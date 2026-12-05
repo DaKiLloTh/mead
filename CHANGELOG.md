@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/DaKiLloTh/mead/compare/v0.15.0...v0.15.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **i18n:** show brew commands in monospace instead of literal backticks ([#230](https://github.com/DaKiLloTh/mead/issues/230)) ([be79991](https://github.com/DaKiLloTh/mead/commit/be799915ce81690d880540667931b33b7261bb27)), closes [#226](https://github.com/DaKiLloTh/mead/issues/226)
+
 ## [0.15.0](https://github.com/DaKiLloTh/mead/compare/v0.14.0...v0.15.0) (2026-12-05)
 
 
