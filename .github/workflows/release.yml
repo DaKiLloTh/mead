@@ -33,7 +33,7 @@ jobs:
   build-and-upload:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -197,7 +197,7 @@ jobs:
   update-tap:
     needs: [release-please, build-and-upload]
     if: ${{ needs.release-please.outputs.release_created }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Check tap token is configured
         id: check
@@ -262,3 +262,15 @@ jobs:
           git add Casks/mead.rb
           git commit -m "chore: bump cask to ${VERSION}"
           git push
+
+  # Refreshes mead-site's app screenshots from the new tag. Called from here
+  # because the tag push itself can't start screenshots.yml (see there).
+  screenshots:
+    needs: [release-please, build-and-upload]
+    if: ${{ needs.release-please.outputs.release_created }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/screenshots.yml
+    with:
+      ref: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit

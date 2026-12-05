@@ -6,12 +6,18 @@ name: Screenshots
 # hand and went stale as the UI evolved (the Search page's screenshot on the
 # live site today still shows its pre-redesign grid-card layout).
 #
-# Triggers: every tagged release (release.yml's release-please job creates
-# the tag), and workflow_dispatch for an on-demand refresh against any ref
-# without cutting a new release.
+# Triggers: every published release, called from release.yml (a tag push
+# can't start it, because release-please creates tags with GITHUB_TOKEN and
+# GitHub doesn't let that token's events start workflows), and
+# workflow_dispatch for an on-demand refresh against any ref without
+# cutting a new release.
 on:
-  push:
-    tags: ['v*']
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Tag to build and screenshot'
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       ref:
@@ -27,12 +33,12 @@ concurrency:
 
 jobs:
   capture:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || github.ref }}
 
       - uses: actions/setup-go@v5
         with:
@@ -55,6 +61,12 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
+
+      # GitHub's macOS images set HOMEBREW_NO_AUTO_UPDATE, so without this
+      # mead shows the image's own, often months-old Homebrew version and
+      # "Last updated N days ago" in every screenshot's header.
+      - name: Update Homebrew
+        run: brew update
 
       # A small, deterministic set of real formulae, installed so the
       # Installed/Search/Dashboard views are never sparse regardless of what
@@ -131,7 +143,7 @@ jobs:
           GH_TOKEN: ${{ secrets.MEAD_SITE_TOKEN }}
         run: |
           set -e
-          LABEL="${{ github.event.inputs.ref || github.ref_name }}"
+          LABEL="${{ inputs.ref || github.ref_name }}"
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/DaKiLloTh/mead-site.git" "$RUNNER_TEMP/mead-site"
           cd "$RUNNER_TEMP/mead-site"
           BRANCH="screenshots/${LABEL}-${{ github.run_id }}"
