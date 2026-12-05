@@ -76,6 +76,22 @@ jobs:
       - name: Install a few packages so the screenshots have real data to show
         run: brew install wget jq ripgrep fd bat htop
 
+      # Adopt Apps lists apps in /Applications that Homebrew doesn't manage
+      # yet. A fresh runner has none, so put a few there the way a person
+      # would have: install the cask, keep a copy of the app, uninstall it
+      # from Homebrew, and put the copy back.
+      - name: Add a few hand-installed apps for Adopt Apps
+        run: |
+          mkdir -p "$RUNNER_TEMP/apps"
+          for cask in rectangle maccy stats; do
+            brew install --cask "$cask"
+            app=$(brew info --cask --json=v2 "$cask" | jq -r '.casks[0].artifacts[] | select(.app) | .app[0]')
+            cp -R "/Applications/$app" "$RUNNER_TEMP/apps/"
+            brew uninstall --cask "$cask"
+            cp -R "$RUNNER_TEMP/apps/$app" /Applications/
+          done
+          ls /Applications
+
       - name: Start wails dev in the background
         run: |
           nohup wails dev -browser=false > "$RUNNER_TEMP/wails-dev.log" 2>&1 &

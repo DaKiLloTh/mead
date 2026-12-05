@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Captures the four app screenshots mead-site embeds (dashboard, installed,
-// search, security), in both light and dark, against a real `wails dev`
-// instance.
+// Captures the app screenshots mead-site embeds (dashboard, installed,
+// search, security, plus the EXTRA_VIEWS below), in both light and dark,
+// against a real `wails dev` instance.
 //
 // Why against `wails dev` and not a static mock: `wails.json`'s
 // `frontend:dev:serverUrl: "auto"` makes Wails also serve the exact same
@@ -15,7 +15,7 @@
 //
 // Usage: node capture.mjs <serverUrl> <outDir>
 //   serverUrl  the wails dev bridge, e.g. http://localhost:34115
-//   outDir     where to write the 8 PNGs (converted to .webp separately --
+//   outDir     where to write the PNGs (converted to .webp separately --
 //              see screenshots.yml, since Playwright itself can't write webp)
 
 import { chromium } from 'playwright'
@@ -28,6 +28,32 @@ if (!serverUrl || !outDir) {
 }
 
 const VIEWPORT = { width: 1600, height: 1000 } // matches the existing screenshots in mead-site/assets/screenshots
+
+// Extra views for the site's feature pages: sidebar label, page heading,
+// file name, and an optional step that gets the view past its empty state.
+const EXTRA_VIEWS = [
+  { label: 'Updates', heading: 'Updates', file: 'updates' },
+  { label: 'Collections', heading: 'Collections', file: 'collections' },
+  {
+    label: 'Adopt Apps',
+    heading: 'Adopt Existing Apps',
+    file: 'adopt',
+    prepare: async (page) => {
+      await page.getByRole('button', { name: /Scan/ }).click()
+      await page.waitForTimeout(15_000)
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    file: 'maintenance',
+    // The Cleanup tab lists the largest installed packages.
+    prepare: async (page) => {
+      await page.getByRole('tab', { name: 'Cleanup' }).click()
+      await page.waitForSelector('table tbody tr td', { timeout: 30_000 })
+    },
+  },
+]
 
 async function clickNavItem(page, label) {
   // Sidebar items are <a> tags with plain text, not routed URLs (App.tsx
@@ -77,6 +103,22 @@ async function captureTheme(browser, theme, outDir) {
   await page.getByText('Scan installed formulae').waitFor({ timeout: 30_000 })
   await shoot(page, `${outDir}/security${suffix}.png`)
 
+  // The site's feature pages show these too. Each waits for the view's own
+  // heading, then gives its data a few seconds to load, and a view that
+  // fails is skipped with a warning so the four core screenshots above still
+  // ship.
+  for (const { label, heading, file, prepare } of EXTRA_VIEWS) {
+    try {
+      await clickNavItem(page, label)
+      await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 15_000 })
+      await page.waitForTimeout(3_000)
+      if (prepare) await prepare(page)
+      await shoot(page, `${outDir}/${file}${suffix}.png`)
+    } catch (err) {
+      console.warn(`skipping ${label} (${theme}): ${err.message}`)
+    }
+  }
+
   await context.close()
 }
 
@@ -91,7 +133,7 @@ async function main() {
   } finally {
     await browser.close()
   }
-  console.log(`wrote 8 screenshots to ${outDir}`)
+  console.log(`wrote screenshots to ${outDir}`)
 }
 
 main().catch((err) => {

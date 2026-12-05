@@ -19,10 +19,16 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Rea
 - **History**: a local activity log of everything mead has done
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
+- **Menu bar app**: a small separate helper (`mead-mon`) that shows the outdated count, with Update all and Open mead; on by default, switchable in Settings
+- **12 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish
 
 Favorites, tags, notes, snoozes, and history are stored locally in
-`~/Library/Application Support/mead/store.json`. Nothing leaves your machine
-except the OSV.dev vulnerability lookups, made by `brew vulns` (or directly by mead on Homebrew older than 7).
+`~/Library/Application Support/mead/store.json`. mead has no analytics or
+telemetry of its own. Network traffic comes from the tools it runs for you:
+`brew` (Homebrew and GitHub, with Homebrew's analytics turned off for mead's
+commands), `brew vulns` (OSV.dev, or mead asks OSV.dev directly on Homebrew
+older than 7), `mas` (the App Store), and `brew gist-logs` when you choose to
+share logs from a failed install.
 
 ## Requirements
 
