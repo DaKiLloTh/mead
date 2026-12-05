@@ -33,7 +33,7 @@ jobs:
   build-and-upload:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -197,7 +197,7 @@ jobs:
   update-tap:
     needs: [release-please, build-and-upload]
     if: ${{ needs.release-please.outputs.release_created }}
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Check tap token is configured
         id: check
