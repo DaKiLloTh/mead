@@ -121,3 +121,7 @@ and there's nothing to release.
 Release builds are unsigned (no Apple Developer ID in this project), so
 Gatekeeper will block a plain double-click. See the release notes on each
 [release](../../releases) for the one-line fix.
+
+## License
+
+[MIT](LICENSE)
