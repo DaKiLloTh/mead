@@ -171,6 +171,21 @@ const otherLocaleCodes = readdirSync(localesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && entry.name !== 'en')
   .map((entry) => entry.name)
   .sort()
+// i18next plural suffixes (CLDR categories). Languages differ in which they
+// need: Japanese only _other, Russian _one/_few/_many/_other. Keys that
+// differ only by these count as the same key when comparing against en.
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/
+const enPluralBases = new Set(
+  collectLeaves(en)
+    .map(([k]) => k)
+    .filter((k) => k.endsWith('_other'))
+    .map((k) => k.replace(PLURAL_SUFFIX, ''))
+)
+function pluralBase(key: string): string {
+  const base = key.replace(PLURAL_SUFFIX, '')
+  return base !== key && enPluralBases.has(base) ? `${base}_#plural` : key
+}
+
 const enLeafKeys = collectLeaves(en)
   .map(([k]) => k)
   .sort()
@@ -201,10 +216,15 @@ describe.each(otherLocaleCodes)('%s translation resource file', (code) => {
   })
 
   it('has exactly the same set of leaf keys as en -- nothing missing, nothing orphaned', () => {
-    const localeLeafKeys = collectLeaves(JSON.parse(raw))
-      .map(([k]) => k)
-      .sort()
-    expect(localeLeafKeys).toEqual(enLeafKeys)
+    const localeLeafKeys = collectLeaves(JSON.parse(raw)).map(([k]) => k)
+    const normalized = [...new Set(localeLeafKeys.map(pluralBase))].sort()
+    expect(normalized).toEqual([...new Set(enLeafKeys.map(pluralBase))].sort())
+  })
+
+  it('has an _other form for every plural key, the one i18next falls back to', () => {
+    const localeLeafKeys = new Set(collectLeaves(JSON.parse(raw)).map(([k]) => k))
+    const missing = enLeafKeys.filter((k) => k.endsWith('_other')).filter((k) => !localeLeafKeys.has(k))
+    expect(missing).toEqual([])
   })
 
   it("every interpolation placeholder used in a matching en value also appears in this locale's value", () => {
@@ -217,11 +237,30 @@ describe.each(otherLocaleCodes)('%s translation resource file', (code) => {
       const enPlaceholders = new Set([...enValue.matchAll(placeholderRe)].map((m) => m[1]))
       if (enPlaceholders.size === 0) continue
       const localeValue = localeByKey.get(key)
+      // A language with no singular form (Japanese, Chinese, ...) may drop
+      // _one keys; i18next uses _other for every count there.
+      if (localeValue === undefined && pluralBase(key) !== key) continue
       const localePlaceholders = new Set(
         typeof localeValue === 'string' ? [...localeValue.matchAll(placeholderRe)].map((m) => m[1]) : []
       )
       for (const p of enPlaceholders) {
         if (!localePlaceholders.has(p)) mismatches.push(`${key}: missing {{${p}}}`)
+      }
+    }
+    expect(mismatches).toEqual([])
+  })
+
+  it("keeps en's placeholders in extra plural forms (_few, _many, ...)", () => {
+    const enByKey = new Map(collectLeaves(en))
+    const placeholderRe = /\{\{\s*(\w+)\s*\}\}/g
+    const mismatches: string[] = []
+    for (const [key, value] of collectLeaves(JSON.parse(raw))) {
+      if (enByKey.has(key) || pluralBase(key) === key || typeof value !== 'string') continue
+      const enOther = enByKey.get(key.replace(PLURAL_SUFFIX, '_other'))
+      if (typeof enOther !== 'string') continue
+      const have = new Set([...value.matchAll(placeholderRe)].map((m) => m[1]))
+      for (const m of enOther.matchAll(placeholderRe)) {
+        if (!have.has(m[1])) mismatches.push(`${key}: missing {{${m[1]}}}`)
       }
     }
     expect(mismatches).toEqual([])
