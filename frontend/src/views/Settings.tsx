@@ -5,7 +5,7 @@ import { SIZES, textSizeSignal } from '../context/TextSizeSignal'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { userDataSignal, useUserData } from '../context/UserDataContext'
-import { supportedLngs } from '../i18n'
+import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import MenuBarSetting from '../components/MenuBarSetting'
 
@@ -14,11 +14,6 @@ import MenuBarSetting from '../components/MenuBarSetting'
 // English or French) rather than translated -- so this map is intentionally
 // separate from the i18n resource files. Extend it alongside `resources` in
 // i18n/index.ts as new locales are added.
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English',
-  de: 'Deutsch',
-}
-
 export default function Settings() {
   const { t, i18n } = useTranslation()
   const { runAction, notify } = useJobs()
@@ -202,7 +197,7 @@ export default function Settings() {
           >
             {supportedLngs.map((lng) => (
               <option key={lng} value={lng}>
-                {LANGUAGE_NAMES[lng] ?? lng}
+                {nativeLanguageName(lng)}
               </option>
             ))}
           </select>

@@ -2,23 +2,38 @@ import { signal } from '@preact/signals'
 import i18n, { type i18n as I18nInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
-import en from './locales/en/translation.json'
-import de from './locales/de/translation.json'
 import { fetchSystemLocale } from './systemLocale'
 
+const localeFiles = import.meta.glob<Record<string, unknown>>('./locales/*/translation.json', {
+  eager: true,
+  import: 'default',
+})
+
 /**
- * Every locale that actually has a translation resource. Adding a new
+ * Every locale that has a translation resource, found on disk. Adding a
  * language is: drop `locales/<code>/translation.json` (copy en's, translate
- * the values, keep every key) next to this one, add it to this map, and it
- * shows up everywhere automatically -- no component changes required, since
+ * the values, keep every key) next to this one. It shows up everywhere,
+ * including the Settings language picker, with no other changes, since
  * every user-visible string in the app is already routed through `t()`.
  */
-export const resources = {
-  en: { translation: en },
-  de: { translation: de },
-} as const
+export const resources = Object.fromEntries(
+  Object.entries(localeFiles).map(([file, translation]) => [file.split('/')[2], { translation }])
+)
 
-export const supportedLngs = Object.keys(resources)
+export const supportedLngs = Object.keys(resources).sort()
+
+/**
+ * A language's name in that language ("Deutsch", "日本語"), for the
+ * language picker. Falls back to the code if the runtime doesn't know it.
+ */
+export function nativeLanguageName(lng: string): string {
+  try {
+    const name = new Intl.DisplayNames([lng], { type: 'language' }).of(lng)
+    return name ? name.charAt(0).toLocaleUpperCase(lng) + name.slice(1) : lng
+  } catch {
+    return lng
+  }
+}
 
 /**
  * The active language, as a signal. Computeds that translate labels read
