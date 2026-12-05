@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.15.0](https://github.com/DaKiLloTh/mead/compare/v0.14.0...v0.15.0) (2026-12-05)
+
+
+### Features
+
+* **i18n:** a new language is just one translation file ([#213](https://github.com/DaKiLloTh/mead/issues/213)) ([724f07d](https://github.com/DaKiLloTh/mead/commit/724f07d9e6dcebd656556e630cb64a2d70705e91))
+* **i18n:** Brazilian Portuguese translation ([#222](https://github.com/DaKiLloTh/mead/issues/222)) ([70fa756](https://github.com/DaKiLloTh/mead/commit/70fa756aea5d476b746d7e9594227fc2a798840e))
+* **i18n:** French translation ([#219](https://github.com/DaKiLloTh/mead/issues/219)) ([5848700](https://github.com/DaKiLloTh/mead/commit/5848700493852237579ee025e5c8d8f770488b1c))
+* **i18n:** Italian translation ([#217](https://github.com/DaKiLloTh/mead/issues/217)) ([25ced4f](https://github.com/DaKiLloTh/mead/commit/25ced4f4605396f36923b798d028f4d1d66ea57c))
+* **i18n:** Japanese translation ([#218](https://github.com/DaKiLloTh/mead/issues/218)) ([994b410](https://github.com/DaKiLloTh/mead/commit/994b410c06bddba31eb609f7f2e5e0d7fb257503))
+* **i18n:** Korean translation ([#223](https://github.com/DaKiLloTh/mead/issues/223)) ([f2e0e0d](https://github.com/DaKiLloTh/mead/commit/f2e0e0deb29ef0c904d26faeb5bd7d2c30feea56))
+* **i18n:** Russian translation ([#220](https://github.com/DaKiLloTh/mead/issues/220)) ([b358a0d](https://github.com/DaKiLloTh/mead/commit/b358a0d9bcd017d0fd27874355f7b39cdffdbf03))
+* **i18n:** Simplified Chinese translation ([#214](https://github.com/DaKiLloTh/mead/issues/214)) ([ae7764d](https://github.com/DaKiLloTh/mead/commit/ae7764d08afa2d8b8c077bd09cd5186796d988eb))
+* **i18n:** Spanish translation ([#216](https://github.com/DaKiLloTh/mead/issues/216)) ([ef6a98c](https://github.com/DaKiLloTh/mead/commit/ef6a98c98b4e300d32c369cee255b0d173795ddf))
+* **i18n:** Traditional Chinese translation ([#221](https://github.com/DaKiLloTh/mead/issues/221)) ([cec7710](https://github.com/DaKiLloTh/mead/commit/cec7710674fffd56c90eece4535266e0703d3449))
+* **i18n:** Turkish translation ([#215](https://github.com/DaKiLloTh/mead/issues/215)) ([b761287](https://github.com/DaKiLloTh/mead/commit/b761287a3b17022d4fc11bc7dc877e2e2c03a6a2))
+
 ## [0.14.0](https://github.com/DaKiLloTh/mead/compare/v0.13.0...v0.14.0) (2026-10-19)
 
 
