@@ -128,6 +128,11 @@ Release builds are unsigned (no Apple Developer ID in this project), so
 Gatekeeper will block a plain double-click. See the release notes on each
 [release](../../releases) for the one-line fix.
 
+## Contributing
+
+Bug reports, ideas, translations and PRs are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to get set up and what a PR needs.
+
 ## License
 
 [MIT](LICENSE)

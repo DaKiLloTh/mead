@@ -1,0 +1,83 @@
+# Contributing to mead
+
+Thanks for helping. Bug reports, ideas, translations and code are all welcome.
+
+## Reporting a bug or asking for a feature
+
+[Open an issue](https://github.com/DaKiLloTh/mead/issues/new). For a bug, include:
+
+- your mead version (`brew list --cask --versions mead` shows it) and macOS version
+- Apple Silicon or Intel
+- what you did, what you expected and what happened
+- any error from the console at the bottom of the window
+
+## Pull requests
+
+PRs are welcome for bug fixes, translations, docs and small improvements.
+
+For a new feature or a bigger change, open an issue first so we can agree on
+it before you spend time on code.
+
+1. Fork the repo and branch from `master`.
+2. Make your change, with tests (see below).
+3. Give the PR a [Conventional Commits](https://www.conventionalcommits.org)
+   title, such as `fix: services list doesn't refresh` or
+   `feat: filter installed packages by tap`. PRs are squash-merged, so the
+   title becomes the commit and the changelog entry. CI checks the format.
+4. If your change affects something the README or website describes, say so in
+   the PR and we'll update the site.
+
+By contributing, you agree your work is released under the
+[MIT License](LICENSE), like the rest of mead.
+
+## Setting up
+
+You need Go, Node.js and the [Wails CLI](https://wails.io/docs/gettingstarted/installation),
+plus Homebrew.
+
+```sh
+git clone https://github.com/<you>/mead.git
+cd mead
+wails dev
+```
+
+`wails dev` opens the app with hot reload. See the [README](README.md#development)
+for more.
+
+## Before you push
+
+```sh
+go test ./...
+cd frontend && npm run check
+```
+
+`npm run check` runs Prettier, ESLint, the TypeScript compiler and the tests.
+CI runs the same, and both have to pass.
+
+### Tests
+
+Every change needs tests. Keep logic that decides things separate from code
+that runs `brew` or touches the disk, so it can be tested on its own.
+
+### Frontend
+
+The frontend is Preact with signals. React hooks like `useState` and
+`useEffect` are blocked by ESLint. See [CLAUDE.md](CLAUDE.md#frontend-state)
+for which signal to use where.
+
+Every user-visible string goes through `t()` and lives in
+`frontend/src/i18n/locales/en/translation.json`.
+
+## Translations
+
+mead is in 12 languages. To add one:
+
+1. Copy `frontend/src/i18n/locales/en/translation.json` to
+   `frontend/src/i18n/locales/<code>/translation.json`, using a language code
+   such as `nl` or `pt-BR`.
+2. Translate the values. Keep every key, and leave `{{placeholders}}` and
+   `<tags>` as they are.
+3. Open a PR titled `feat(i18n): Dutch translation`.
+
+The language appears in Settings automatically, and tests check that no keys
+are missing. Fixes to an existing translation are welcome too.
