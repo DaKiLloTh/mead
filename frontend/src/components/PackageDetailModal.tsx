@@ -1,5 +1,5 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
@@ -613,7 +613,12 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
 
             {tab.value === 'security' && !pkg.installed && (
               <div className="mt-3 text-sm space-y-3">
-                <p className="text-xs text-base-content/60">{t('packageDetail.verifyBeforeInstallExplainer')}</p>
+                <p className="text-xs text-base-content/60">
+                  <Trans
+                    i18nKey="packageDetail.verifyBeforeInstallExplainer"
+                    components={{ path: <span className="font-mono" /> } as any}
+                  />
+                </p>
                 {!preInstallSecurity.value && !preInstallLoading.value && (
                   <button className="btn btn-sm" onClick={verifyBeforeInstall}>
                     <ShieldIcon className="size-4" /> {t('packageDetail.verifyBeforeInstallButton')}

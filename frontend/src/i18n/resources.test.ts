@@ -309,3 +309,15 @@ describe('t() resolution against the en resource', () => {
     expect(() => instance.t('nonexistent.key.path')).not.toThrow()
   })
 })
+
+// Strings are rendered as plain text, so Markdown code spans show their
+// backticks literally. Mark code with <path>...</path> and render it with
+// <Trans> instead.
+describe.each(['en', ...otherLocaleCodes])('%s strings', (code) => {
+  const resource = JSON.parse(readFileSync(path.join(localesDir, code, 'translation.json'), 'utf-8'))
+
+  it('contain no Markdown backticks', () => {
+    const withBackticks = collectLeaves(resource).filter(([, v]) => typeof v === 'string' && v.includes('`'))
+    expect(withBackticks).toEqual([])
+  })
+})
