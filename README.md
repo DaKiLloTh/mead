@@ -1,6 +1,6 @@
 # mead
 
-A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + React.
+A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Preact.
 
 [getmead.app](https://getmead.app)
 

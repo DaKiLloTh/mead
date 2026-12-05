@@ -111,7 +111,7 @@ future change needs one that isn't already vendored.
 ## Icon set
 
 Source: `docs/design_handoff_mead_icons/icons/*.svg` (see the handoff's
-`README.md`), recreated as React SVG components in
+`README.md`), recreated as Preact SVG components in
 `frontend/src/components/Icons.tsx`. The handoff is checked in unchanged, as
 received.
 

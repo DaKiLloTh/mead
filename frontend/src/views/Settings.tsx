@@ -123,7 +123,9 @@ export default function Settings() {
       <div className="card bg-base-200">
         <div className="card-body">
           <h2 className="card-title text-base">{t('settings.privacyTitle')}</h2>
-          <p className="text-sm text-base-content/70">{t('settings.privacyDescription')}</p>
+          <p className="text-sm text-base-content/70">
+            <Trans i18nKey="settings.privacyDescription" components={{ path: <span className="font-mono" /> } as any} />
+          </p>
           {analyticsLoading.value ? (
             <div className="flex items-center gap-2 text-base-content/60 text-sm py-1">
               <span className="loading loading-spinner loading-xs" /> {t('settings.checking')}

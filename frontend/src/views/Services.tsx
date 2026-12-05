@@ -1,5 +1,5 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { servicesSignal, ensureServicesLoaded, loadServices } from '../context/ServicesSignal'
@@ -56,7 +56,9 @@ export default function Services() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold">{t('services.title')}</h1>
-          <p className="text-base-content/60 text-sm">{t('services.subtitle')}</p>
+          <p className="text-base-content/60 text-sm">
+            <Trans i18nKey="services.subtitle" components={{ path: <span className="font-mono" /> } as any} />
+          </p>
         </div>
         <div className="flex gap-2">
           <button className="btn btn-sm" disabled={cleaningUp.value} onClick={cleanup}>
