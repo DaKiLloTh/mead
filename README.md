@@ -87,7 +87,7 @@ That's it. `.github/workflows/release.yml` then runs automatically (about
 4 minutes) and:
 
 - creates the `vX.Y.Z` tag and GitHub Release, marked as a pre-release
-  titled `Pre-Alpha vX.Y.Z`
+  titled `Beta vX.Y.Z`
 - builds `mead.app` for Apple Silicon (arm64) and Intel (amd64), and
   attaches a zip and a DMG for each
 - adds the Gatekeeper install notes to the release body
