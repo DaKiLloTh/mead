@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/DaKiLloTh/mead/compare/v0.15.1...v0.16.0) (2026-12-15)
+
+
+### Miscellaneous Chores
+
+* label releases as beta instead of pre-alpha ([#232](https://github.com/DaKiLloTh/mead/issues/232)) ([09774c9](https://github.com/DaKiLloTh/mead/commit/09774c98f28804cd3a646558097fd529c3793a4f))
+
 ## [0.15.1](https://github.com/DaKiLloTh/mead/compare/v0.15.0...v0.15.1) (2026-12-05)
 
 
