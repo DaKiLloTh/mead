@@ -66,9 +66,33 @@ This starts Xvfb and fluxbox, launches the binary, confirms it is still
 running after 6 seconds and saves `build/bin/screenshot.png`. The script
 exits non-zero if mead exited early.
 
+## Use it with a real Homebrew
+
+`Dockerfile.brew` adds Homebrew and a normal user to the image, so mead has
+packages to manage. Build it on top of the image above:
+
+```sh
+docker build --platform linux/arm64 --build-arg BASE=mead-linux-build:arm64 \
+  -t mead-linux-brew:arm64 -f docker/linux-build/Dockerfile.brew .
+```
+
+Then run `wails dev` in it, again on a copy of the repo:
+
+```sh
+docker run -d --name mead-linux -p 127.0.0.1:34116:34115 -e LANG=en_GB.UTF-8 \
+  -v /tmp/mead-linux-src:/repo mead-linux-brew:arm64 bash docker/linux-build/dev.sh
+docker exec mead-linux brew install jq
+```
+
+Open http://localhost:34116 in a browser. The page is served by the Linux
+backend, so everything it does happens inside the container. Remove the
+container rather than restarting it: a restart leaves Xvfb's lock file behind.
+
+The container has no systemd, so starting a service fails there.
+
 ## Clean up
 
 ```sh
-docker rmi mead-linux-build:arm64 mead-linux-build:amd64
+docker rmi mead-linux-brew:arm64 mead-linux-build:arm64 mead-linux-build:amd64
 docker builder prune
 ```

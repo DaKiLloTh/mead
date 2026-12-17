@@ -1,15 +1,37 @@
 # Cross-platform architecture: what a Linux build actually needs
 
-Answers the question issue [#105](https://github.com/DaKiLloTh/mead/issues/105)
-left open: not whether Linux is worth doing (it is, mead would be a real,
-differentiated Homebrew GUI where the existing options are CLI-only or
-formula-only), but what specifically has to change, and in what order. This
-is a design document, not an implementation; nothing in this repo has been
-changed to build for Linux yet.
+Design document for issue
+[#105](https://github.com/DaKiLloTh/mead/issues/105): what had to change for
+mead to run on Linux, and what's left. The inventory and reasoning below were
+written before any of it was built.
 
-Chose "native Linux build first" over WSL (see below for why) at the
-maintainer's direction. This document covers the full architecture pass,
-including why WSL follows rather than leads.
+## Status
+
+mead builds and runs on Linux against a real Homebrew, and CI builds and
+starts it on every PR. There's no Linux download yet. To run it, see
+[docker/linux-build](../docker/linux-build/README.md).
+
+Done:
+
+- `internal/platform` reports what the OS supports. The frontend reads it
+  through `useCapabilities()` and hides what doesn't apply: the App Store,
+  Adopt and Applications views, the Gatekeeper tab, the snapshot checkboxes,
+  the leftovers scan and the cask install folder setting.
+- "Reveal in Finder" is "Open folder" and uses `xdg-open`
+  (`internal/security/reveal_linux.go`).
+- The language comes from `LC_ALL`, `LC_MESSAGES` or `LANG`.
+- Casks work. Homebrew leaves macOS-only casks out of search on Linux by
+  itself. mead's built-in collections leave theirs out too.
+- The vulnerability scan uses Homebrew's `curl` when the system's is too old
+  (before 7.82, as on Ubuntu 22.04).
+
+Left:
+
+- Packaging: a `.deb`, an AppImage or a Flatpak.
+- Icons for Linux casks. They show the letter tile for now.
+- The menu bar app (mead-mon).
+- Flatpak packages as a second catalogue.
+- Testing on a real desktop, including starting services with systemd.
 
 ## Method
 
@@ -172,8 +194,3 @@ GUI).
   all in the first milestone**, or whether the main app's own background
   polling (already present, see `App.UpdateQuiet`) is enough for v1 and
   mead-mon's systray/notification port is deferred.
-
-## Explicitly out of scope for this document
-
-No code changes. No build-tag restructuring. No CI job. Those are the next
-piece of work, once the open questions above have real answers.

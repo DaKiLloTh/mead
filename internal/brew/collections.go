@@ -43,16 +43,34 @@ var curatedCollections = []Collection{
 	},
 }
 
-// GetCollections returns the curated list of package collections.
-func GetCollections() []Collection {
-	return curatedCollections
+// GetCollections returns the curated list of package collections. Every
+// cask in it is a macOS .app, so without appBundles (Linux) the casks are
+// left out: brew would install the rest and then fail with "This cask
+// requires macOS".
+func GetCollections(appBundles bool) []Collection {
+	if appBundles {
+		return curatedCollections
+	}
+	out := make([]Collection, 0, len(curatedCollections))
+	for _, c := range curatedCollections {
+		formulae := make([]CollectionPackage, 0, len(c.Packages))
+		for _, p := range c.Packages {
+			if !p.IsCask {
+				formulae = append(formulae, p)
+			}
+		}
+		c.Packages = formulae
+		out = append(out, c)
+	}
+	return out
 }
 
-// FindCollection looks up a curated collection by name.
-func FindCollection(name string) *Collection {
-	for i := range curatedCollections {
-		if curatedCollections[i].Name == name {
-			return &curatedCollections[i]
+// FindCollection looks up a curated collection by name, with the same
+// packages GetCollections lists.
+func FindCollection(name string, appBundles bool) *Collection {
+	for _, c := range GetCollections(appBundles) {
+		if c.Name == name {
+			return &c
 		}
 	}
 	return nil

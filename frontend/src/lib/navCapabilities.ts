@@ -3,14 +3,11 @@
 // results), so the two can never disagree about what's navigable on the
 // current platform.
 //
-// Milestone 1 of issue #105 only gates what's cheap and unambiguous: App
-// Store (mas has zero Linux meaning) and Adopt (scanning a single
-// conventional Applications directory has zero Linux meaning, see
-// internal/platform's HasAppAdoption doc comment). Everything else stays
-// visible regardless of capabilities for now -- see docs/cross-platform-
-// architecture.md and the milestone 1 PR description for what's
-// deliberately left ungated (Security's Gatekeeper-specific sub-tabs, the
-// zap/appdir cask settings).
+// Only whole views are gated here. Views that stay visible but have
+// macOS-only parts (the package detail's security tab, the snapshot
+// checkboxes, Maintenance's leftovers, Settings' install folder) read
+// useCapabilities() themselves. See internal/platform for what each
+// capability means.
 
 import type { Capabilities } from './api'
 import type { ViewKey } from '../components/Sidebar'
@@ -19,6 +16,7 @@ import type { ViewKey } from '../components/Sidebar'
 const requiredCapability: Partial<Record<ViewKey, keyof Capabilities>> = {
   appstore: 'hasAppStore',
   adopt: 'hasAppAdoption',
+  applications: 'hasAppBundles',
 }
 
 /** True if this nav item should be shown given the platform's capabilities. Ungated items are always visible. */

@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Открыть папку",
     "loading": "Загрузка…",
     "tryAgain": "Повторить",
     "refresh": "Обновить",
@@ -317,6 +318,7 @@
     "scanSummary": "Проверено формул: {{count}}, с открытыми уязвимостями: {{affectedCount}}",
     "scanSummaryPatchedSuffix": ", исправлено патчами формул: {{count}} (не учтены)",
     "scanSummaryErroredSuffix": ", не удалось проверить: {{count}}",
+    "scanErrorTitle": "Не удалось проверить некоторые пакеты",
     "noVulnerabilities": "Известных уязвимостей не найдено.",
     "colPackage": "Пакет",
     "colVersion": "Версия",
@@ -447,7 +449,7 @@
     "casksDescription": "Куда устанавливаются приложения cask. Оставьте пустым для значения Homebrew по умолчанию (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Язык",
-    "languageDescription": "Язык интерфейса mead. Определяется автоматически по системному языку вашего Mac, если доступен перевод.",
+    "languageDescription": "Язык интерфейса mead. Определяется автоматически по системному языку, если доступен перевод.",
     "languageEnglish": "English",
     "languageAutoHint": "Новые языки появятся здесь по мере добавления переводов.",
     "appearanceTitle": "Оформление",
@@ -457,7 +459,7 @@
     "sizeLarge": "Крупный",
     "sizeExtraLarge": "Очень крупный",
     "dataTitle": "Данные",
-    "dataDescription": "Избранное, теги, заметки, отложенные обновления и история хранятся локально в <path>~/Library/Application Support/mead/store.json</path>. Экспортируйте резервную копию или импортируйте её для восстановления: это пригодится, если локальный файл будет потерян или при настройке mead на новом Mac.",
+    "dataDescription": "Избранное, теги, заметки, отложенные обновления и история хранятся локально в <path>{{path}}</path>. Экспортируйте резервную копию или импортируйте её для восстановления: это пригодится, если локальный файл будет потерян или при настройке mead на новом компьютере.",
     "revealInFinder": "Показать в Finder",
     "exportData": "Экспортировать данные…",
     "importData": "Импортировать данные…",

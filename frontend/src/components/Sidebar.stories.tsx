@@ -16,6 +16,8 @@ const linuxCapabilities: Capabilities = {
   hasTimeMachine: false,
   hasTouchID: false,
   hasAppAdoption: false,
+  hasAppBundles: false,
+  hasFinder: false,
   hasFloatingTitleBar: false,
   hasCmdModifierKey: false,
 }

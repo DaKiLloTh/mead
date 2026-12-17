@@ -154,6 +154,12 @@ func RunBrew(ctx context.Context, args ...string) (string, error) {
 	return runBrewWithEnv(ctx, Env(), args...)
 }
 
+// RunBrewWith is RunBrew with extra environment variables ("KEY=value") on
+// top of Env().
+func RunBrewWith(ctx context.Context, extraEnv []string, args ...string) (string, error) {
+	return runBrewWithEnv(ctx, append(Env(), extraEnv...), args...)
+}
+
 // runBrewWithEnv is RunBrew with an explicit environment instead of the
 // default Env(). Split out so Update (below) can run with
 // EnvAllowingAutoUpdate instead of Env's update-suppressing default, the
