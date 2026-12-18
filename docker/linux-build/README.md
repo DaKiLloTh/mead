@@ -90,9 +90,30 @@ container rather than restarting it: a restart leaves Xvfb's lock file behind.
 
 The container has no systemd, so starting a service fails there.
 
+## Use it on a real desktop
+
+`Dockerfile.desktop` adds XFCE and systemd to the Homebrew image, so services,
+the file manager and the native window can be tried by hand. Build it, then
+copy a Linux build of mead in and start it:
+
+```sh
+docker build --platform linux/arm64 -t mead-linux-desktop:arm64 \
+  -f docker/linux-build/Dockerfile.desktop .
+docker run -d --name mead-desktop --privileged --cgroupns=host \
+  -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock \
+  -p 127.0.0.1:6080:6080 mead-linux-desktop:arm64
+docker cp build/bin/mead mead-desktop:/home/dev/mead
+docker exec -u dev -e XDG_RUNTIME_DIR=/run/user/1000 mead-desktop \
+  systemd-run --user --unit mead /home/dev/mead
+```
+
+Open http://localhost:6080 and press Connect. `--privileged` is there for
+systemd, so only run images you built yourself this way.
+
 ## Clean up
 
 ```sh
-docker rmi mead-linux-brew:arm64 mead-linux-build:arm64 mead-linux-build:amd64
+docker rm -f mead-desktop
+docker rmi mead-linux-desktop:arm64 mead-linux-brew:arm64 mead-linux-build:arm64 mead-linux-build:amd64
 docker builder prune
 ```

@@ -1,0 +1,9 @@
+[Unit]
+Description=XFCE on a virtual display, shared over VNC
+
+[Service]
+ExecStart=/usr/local/bin/mead-desktop
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -22,6 +22,7 @@ Done:
 - The language comes from `LC_ALL`, `LC_MESSAGES` or `LANG`.
 - Casks work. Homebrew leaves macOS-only casks out of search on Linux by
   itself. mead's built-in collections leave theirs out too.
+- Services start and stop through systemd user units, tested on XFCE.
 - The vulnerability scan uses Homebrew's `curl` when the system's is too old
   (before 7.82, as on Ubuntu 22.04).
 
@@ -31,7 +32,6 @@ Left:
 - Icons for Linux casks. They show the letter tile for now.
 - The menu bar app (mead-mon).
 - Flatpak packages as a second catalogue.
-- Testing on a real desktop, including starting services with systemd.
 
 ## Method
 
