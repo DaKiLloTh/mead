@@ -206,7 +206,7 @@ func (a *App) Config() (string, error) {
 	return brew.Config(a.ctx)
 }
 
-// SystemLocale reports the current macOS user's preferred locale (e.g.
+// SystemLocale reports the current user's preferred locale (e.g.
 // "en-US"), or "" if it can't be determined. The frontend calls this once
 // at startup to seed i18next's initial language -- see system.SystemLocale
 // for why this is more reliable here than the webview's navigator.language.
@@ -590,7 +590,24 @@ func (a *App) ClearAllData() error {
 }
 
 func (a *App) RevealLocalDataFile() error {
-	return security.RevealInFinder(a.ctx, a.store.Path())
+	return security.RevealPath(a.ctx, a.store.Path())
+}
+
+// LocalDataPath is where store.json lives, with the home folder shown as ~.
+func (a *App) LocalDataPath() string {
+	home, _ := os.UserHomeDir()
+	return abbreviateHome(a.store.Path(), home)
+}
+
+// abbreviateHome replaces a leading home folder with ~.
+func abbreviateHome(path, home string) string {
+	if home == "" {
+		return path
+	}
+	if rel, ok := strings.CutPrefix(path, home+string(filepath.Separator)); ok {
+		return "~" + string(filepath.Separator) + rel
+	}
+	return path
 }
 
 // ---- user data backup/restore (native file dialogs, same pattern as the
@@ -741,19 +758,30 @@ func (a *App) CreateSnapshot() error {
 	return security.CreateLocalSnapshot(a.ctx)
 }
 
-// RevealPackage opens Finder at an installed package's location -- the .app
-// for a cask, or its Cellar keg directory for a formula.
+// installDir is where Homebrew keeps an installed package: its Caskroom
+// folder for a cask, or its versioned Cellar keg for a formula.
+func installDir(prefix, name string, isCask bool, version string) string {
+	if isCask {
+		return filepath.Join(prefix, "Caskroom", name)
+	}
+	return filepath.Join(prefix, "Cellar", name, version)
+}
+
+// RevealPackage shows an installed package in the file manager: the .app for
+// a cask (its Caskroom folder on Linux, which has no .app bundles), or the
+// Cellar keg for a formula.
 func (a *App) RevealPackage(name string, isCask bool) error {
 	pkg, err := brew.GetInfo(a.ctx, name, isCask)
 	if err != nil {
 		return err
 	}
 	if isCask {
-		appPath := security.ResolveCaskAppPath(pkg)
-		if appPath == "" {
+		if appPath := security.ResolveCaskAppPath(pkg); appPath != "" {
+			return security.RevealPath(a.ctx, appPath)
+		}
+		if platform.Current().HasAppBundles {
 			return fmt.Errorf("couldn't find an installed .app for %s", name)
 		}
-		return security.RevealInFinder(a.ctx, appPath)
 	}
 	if !pkg.Installed {
 		return fmt.Errorf("%s isn't installed", name)
@@ -762,8 +790,7 @@ func (a *App) RevealPackage(name string, isCask bool) error {
 	if err != nil {
 		return err
 	}
-	kegPath := filepath.Join(strings.TrimSpace(prefixOut), "Cellar", name, pkg.InstalledVersion)
-	return security.RevealInFinder(a.ctx, kegPath)
+	return security.RevealPath(a.ctx, installDir(strings.TrimSpace(prefixOut), name, isCask, pkg.InstalledVersion))
 }
 
 // CaskIcon returns a cask's app icon as a base64 "data:image/png;base64,..."

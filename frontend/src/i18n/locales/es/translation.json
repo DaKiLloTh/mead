@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Abrir carpeta",
     "loading": "Cargando…",
     "tryAgain": "Reintentar",
     "refresh": "Actualizar",
@@ -301,6 +302,7 @@
     "scanSummary": "Se analizaron {{count}} fórmulas, {{affectedCount}} con vulnerabilidades abiertas",
     "scanSummaryPatchedSuffix": ", {{count}} resueltas con parches de la fórmula (no se cuentan)",
     "scanSummaryErroredSuffix": ", {{count}} no se pudieron comprobar",
+    "scanErrorTitle": "No se pudieron comprobar algunos paquetes",
     "noVulnerabilities": "No se encontraron vulnerabilidades conocidas.",
     "colPackage": "Paquete",
     "colVersion": "Versión",
@@ -419,7 +421,7 @@
     "casksDescription": "Dónde se instalan las apps de los casks. Déjalo en blanco para usar el valor predeterminado de Homebrew (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Idioma",
-    "languageDescription": "El idioma de la interfaz de mead. Se detecta automáticamente a partir del idioma del sistema de tu Mac cuando hay una traducción disponible.",
+    "languageDescription": "El idioma de la interfaz de mead. Se detecta automáticamente a partir del idioma del sistema cuando hay una traducción disponible.",
     "languageEnglish": "English",
     "languageAutoHint": "Aparecerán más idiomas aquí a medida que se añadan traducciones.",
     "appearanceTitle": "Apariencia",
@@ -429,7 +431,7 @@
     "sizeLarge": "Grande",
     "sizeExtraLarge": "Muy grande",
     "dataTitle": "Datos",
-    "dataDescription": "Los favoritos, etiquetas, notas, pospuestos e historial se guardan localmente en <path>~/Library/Application Support/mead/store.json</path>. Exporta una copia de seguridad o importa una para restaurarla; es útil si alguna vez se pierde el archivo local o al configurar mead en un Mac nuevo.",
+    "dataDescription": "Los favoritos, etiquetas, notas, pospuestos e historial se guardan localmente en <path>{{path}}</path>. Exporta una copia de seguridad o importa una para restaurarla; es útil si alguna vez se pierde el archivo local o al configurar mead en un ordenador nuevo.",
     "revealInFinder": "Mostrar en el Finder",
     "exportData": "Exportar datos…",
     "importData": "Importar datos…",

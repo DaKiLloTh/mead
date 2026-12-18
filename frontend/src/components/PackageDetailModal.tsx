@@ -4,6 +4,7 @@ import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/a
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useUserData } from '../context/UserDataContext'
+import { useCapabilities } from '../context/CapabilitiesSignal'
 import {
   ArrowUpCircleIcon,
   BadgeBrokenIcon,
@@ -56,6 +57,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
   const confirm = useConfirm()
   const uninstallWithElevation = useUninstall()
   const userData = useUserData()
+  const capabilities = useCapabilities()
   // The fetched package, tagged with the key it was fetched for. pkg and
   // loading are derived from it so a result from a previous target (the
   // modal stays mounted while closed) or a late response for a package the
@@ -197,7 +199,9 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
       ? checkboxes.push({ label: t('packageDetail.checkboxRemoveAppData') }) - 1
       : -1
     const forceIdx = checkboxes.push({ label: t('packageDetail.checkboxRemoveAllVersions') }) - 1
-    const snapshotIdx = checkboxes.push({ label: t('packageDetail.checkboxSnapshot') }) - 1
+    const snapshotIdx = capabilities.hasTimeMachine
+      ? checkboxes.push({ label: t('packageDetail.checkboxSnapshot') }) - 1
+      : -1
 
     const zapTrashPaths = pkg.zapTrashPaths ?? []
     const body =
@@ -215,7 +219,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
     if (!ok) return
     const zap = zapIdx >= 0 && checked[zapIdx]
     const force = checked[forceIdx]
-    const snapshot = checked[snapshotIdx]
+    const snapshot = snapshotIdx >= 0 && checked[snapshotIdx]
 
     busy.value = true
     if (snapshot) {
@@ -391,7 +395,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
               )}
               {pkg.installed && (
                 <button className="link link-hover" onClick={doReveal}>
-                  {t('packageDetail.revealInFinder')}
+                  {capabilities.hasFinder ? t('packageDetail.revealInFinder') : t('common.openFolder')}
                 </button>
               )}
             </div>
@@ -437,7 +441,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
               >
                 {t('packageDetail.tabDependencyGraph')}
               </button>
-              {pkg.isCask && (
+              {pkg.isCask && capabilities.hasGatekeeper && (
                 <button
                   role="tab"
                   className={`tab ${tab.value === 'security' ? 'tab-active' : ''}`}

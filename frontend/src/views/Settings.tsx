@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { SIZES, textSizeSignal } from '../context/TextSizeSignal'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
+import { useCapabilities } from '../context/CapabilitiesSignal'
 import { userDataSignal, useUserData } from '../context/UserDataContext'
 import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
@@ -19,6 +20,7 @@ export default function Settings() {
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
   const userData = useUserData()
+  const capabilities = useCapabilities()
 
   const analytics = useSignal<string | null>(null)
   const analyticsLoading = useSignal(false)
@@ -30,6 +32,7 @@ export default function Settings() {
   const appDir = useComputed(() => appDirDraft.value ?? userDataSignal.value?.settings?.caskAppDir ?? '')
   const appDirSaved = useSignal(false)
 
+  const dataPath = useSignal('')
   const exportingData = useSignal(false)
   const importingData = useSignal(false)
 
@@ -43,6 +46,13 @@ export default function Settings() {
   }
 
   useSignalEffect(() => untracked(loadAnalytics))
+
+  useSignalEffect(() => {
+    api
+      .localDataPath()
+      .then((p) => (dataPath.value = p))
+      .catch(() => {})
+  })
 
   async function analyticsToggle(enabled: boolean) {
     analyticsBusy.value = enabled ? 'on' : 'off'
@@ -164,26 +174,28 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="card bg-base-200">
-        <div className="card-body">
-          <h2 className="card-title text-base">{t('settings.casksTitle')}</h2>
-          <p className="text-sm text-base-content/70">
-            <Trans i18nKey="settings.casksDescription" components={{ path: <span className="font-mono" /> } as any} />
-          </p>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              className="input input-sm flex-1"
-              placeholder={t('settings.appDirPlaceholder')}
-              value={appDir.value}
-              onChange={(e) => (appDirDraft.value = e.currentTarget.value)}
-            />
-            <button className="btn btn-sm btn-primary" onClick={saveAppDir}>
-              {appDirSaved.value ? t('common.saved') : t('common.save')}
-            </button>
+      {capabilities.hasAppBundles && (
+        <div className="card bg-base-200">
+          <div className="card-body">
+            <h2 className="card-title text-base">{t('settings.casksTitle')}</h2>
+            <p className="text-sm text-base-content/70">
+              <Trans i18nKey="settings.casksDescription" components={{ path: <span className="font-mono" /> } as any} />
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                className="input input-sm flex-1"
+                placeholder={t('settings.appDirPlaceholder')}
+                value={appDir.value}
+                onChange={(e) => (appDirDraft.value = e.currentTarget.value)}
+              />
+              <button className="btn btn-sm btn-primary" onClick={saveAppDir}>
+                {appDirSaved.value ? t('common.saved') : t('common.save')}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <MenuBarSetting />
 
@@ -193,7 +205,7 @@ export default function Settings() {
           <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
           <select
             className="select select-sm w-fit"
-            value={i18n.language}
+            value={i18n.resolvedLanguage ?? i18n.language}
             disabled={supportedLngs.length <= 1}
             onChange={(e) => void i18n.changeLanguage(e.currentTarget.value)}
           >
@@ -231,11 +243,15 @@ export default function Settings() {
         <div className="card-body">
           <h2 className="card-title text-base">{t('settings.dataTitle')}</h2>
           <p className="text-sm text-base-content/70">
-            <Trans i18nKey="settings.dataDescription" components={{ path: <span className="font-mono" /> } as any} />
+            <Trans
+              i18nKey="settings.dataDescription"
+              values={{ path: dataPath.value }}
+              components={{ path: <span className="font-mono" /> } as any}
+            />
           </p>
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
-              {t('settings.revealInFinder')}
+              {capabilities.hasFinder ? t('settings.revealInFinder') : t('common.openFolder')}
             </button>
             <button className="btn btn-sm" disabled={exportingData.value} onClick={exportData}>
               {exportingData.value ? (

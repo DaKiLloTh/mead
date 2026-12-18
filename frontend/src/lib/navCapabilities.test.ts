@@ -13,6 +13,8 @@ const macCaps: Capabilities = {
   hasTimeMachine: true,
   hasTouchID: true,
   hasAppAdoption: true,
+  hasAppBundles: true,
+  hasFinder: true,
   hasFloatingTitleBar: true,
   hasCmdModifierKey: true,
 }
@@ -23,6 +25,8 @@ const linuxCaps: Capabilities = {
   hasTimeMachine: false,
   hasTouchID: false,
   hasAppAdoption: false,
+  hasAppBundles: false,
+  hasFinder: false,
   hasFloatingTitleBar: false,
   hasCmdModifierKey: false,
 }
@@ -38,6 +42,11 @@ describe('isNavItemVisible', () => {
 
   it('shows adopt when hasAppAdoption is true', () => {
     expect(isNavItemVisible('adopt', macCaps)).toBe(true)
+  })
+
+  it('shows applications only when hasAppBundles is true', () => {
+    expect(isNavItemVisible('applications', macCaps)).toBe(true)
+    expect(isNavItemVisible('applications', linuxCaps)).toBe(false)
   })
 
   it('hides adopt when hasAppAdoption is false', () => {

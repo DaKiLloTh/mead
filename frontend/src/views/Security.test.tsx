@@ -81,6 +81,16 @@ describe('Security vulnerabilities tab', () => {
     const view = await scan([result({ name: 'x', error: 'boom' })])
     expect(view.container.textContent).toContain('security.scanSummaryErroredSuffix:1')
   })
+
+  it('shows why a scan failed, once, instead of the all-clear', async () => {
+    const view = await scan([
+      result({ name: 'x', error: 'curl is too old' }),
+      result({ name: 'y', error: 'curl is too old' }),
+    ])
+    expect(view.getByText('security.scanErrorTitle')).toBeTruthy()
+    expect(view.getByText('curl is too old')).toBeTruthy()
+    expect(view.queryByText('security.noVulnerabilities')).toBeNull()
+  })
 })
 
 describe('Security other tabs', () => {

@@ -14,6 +14,8 @@ func Current() Capabilities {
 		HasTimeMachine:      true,
 		HasTouchID:          true,
 		HasAppAdoption:      true,
+		HasAppBundles:       true,
+		HasFinder:           true,
 		HasFloatingTitleBar: true,
 		HasCmdModifierKey:   true,
 	}

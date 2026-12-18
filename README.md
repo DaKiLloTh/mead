@@ -59,6 +59,11 @@ Runs a Vite dev server with hot reload. A dev bridge also runs at
 `http://localhost:34115` if you want to drive the Go bindings from a regular
 browser tab's devtools.
 
+mead also runs on Linux, but only from source for now. See
+[docker/linux-build](docker/linux-build/README.md) to build and try it from a
+Mac, and the [status](docs/cross-platform-architecture.md#status) for what's
+left.
+
 ## Building
 
 ```sh

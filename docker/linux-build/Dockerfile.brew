@@ -1,0 +1,32 @@
+# Adds Homebrew to the mead-linux-build image, so mead can be run and
+# tested against a real Homebrew on Linux, not just built. Homebrew refuses
+# to run as root, so this runs as a normal user with passwordless sudo.
+#
+# Build the base image first (see README.md), then:
+#   docker build --platform linux/arm64 --build-arg BASE=mead-linux-build:arm64 \
+#     -t mead-linux-brew:arm64 -f docker/linux-build/Dockerfile.brew .
+ARG BASE=mead-linux-build:arm64
+FROM ${BASE}
+
+# sudo: Homebrew's installer creates /home/linuxbrew with it.
+# procps: `brew` itself needs ps. dbus-x11: GTK apps want a session bus.
+# xdg-utils: mead opens folders with xdg-open. locales: so LANG is real.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sudo procps dbus-x11 xdg-utils locales \
+    && locale-gen en_GB.UTF-8 de_DE.UTF-8 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -s /bin/bash dev \
+    && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev \
+    && cp /root/go/bin/wails /usr/local/bin/wails
+
+USER dev
+ENV GOPATH=/home/dev/go
+# brew goes last: its gcc and binutils would otherwise replace the system
+# toolchain that the GTK headers belong to, and wails build fails to link.
+ENV PATH="/usr/local/go/bin:/home/dev/go/bin:${PATH}:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin"
+ENV HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_AUTO_UPDATE=1
+
+RUN NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" \
+    && brew --version
+
+WORKDIR /repo

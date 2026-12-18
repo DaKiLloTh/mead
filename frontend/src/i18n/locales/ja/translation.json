@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "フォルダを開く",
     "loading": "読み込み中…",
     "tryAgain": "再試行",
     "refresh": "更新",
@@ -293,6 +294,7 @@
     "scanSummary": "{{count}}個のフォーミュラをスキャンしました。未解決の脆弱性があるもの: {{affectedCount}}個",
     "scanSummaryPatchedSuffix": "、フォーミュラのパッチで解決済み(集計対象外): {{count}}個",
     "scanSummaryErroredSuffix": "、確認できなかったもの: {{count}}個",
+    "scanErrorTitle": "一部のパッケージを確認できませんでした",
     "noVulnerabilities": "既知の脆弱性は見つかりませんでした。",
     "colPackage": "パッケージ",
     "colVersion": "バージョン",
@@ -405,7 +407,7 @@
     "casksDescription": "Caskのアプリをインストールする場所です。Homebrewのデフォルト(<path>/Applications</path>)を使う場合は空欄のままにします。",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "言語",
-    "languageDescription": "meadの表示言語です。翻訳が用意されている場合は、Macのシステム言語から自動的に検出されます。",
+    "languageDescription": "meadの表示言語です。翻訳が用意されている場合は、システムの言語から自動的に検出されます。",
     "languageEnglish": "English",
     "languageAutoHint": "翻訳が追加されると、ここに言語が増えていきます。",
     "appearanceTitle": "外観",
@@ -415,7 +417,7 @@
     "sizeLarge": "大",
     "sizeExtraLarge": "特大",
     "dataTitle": "データ",
-    "dataDescription": "お気に入り、タグ、メモ、スヌーズ、履歴は<path>~/Library/Application Support/mead/store.json</path>にローカルで保存されます。バックアップを書き出したり、読み込んで復元したりできます。ローカルファイルを失った場合や、新しいMacでmeadを設定するときに便利です。",
+    "dataDescription": "お気に入り、タグ、メモ、スヌーズ、履歴は<path>{{path}}</path>にローカルで保存されます。バックアップを書き出したり、読み込んで復元したりできます。ローカルファイルを失った場合や、新しいコンピュータでmeadを設定するときに便利です。",
     "revealInFinder": "Finderで表示",
     "exportData": "データを書き出す…",
     "importData": "データを読み込む…",

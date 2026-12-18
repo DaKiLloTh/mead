@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Apri cartella",
     "loading": "Caricamento…",
     "tryAgain": "Riprova",
     "refresh": "Aggiorna",
@@ -309,6 +310,7 @@
     "scanSummary": "Analizzate {{count}} formulae, {{affectedCount}} con vulnerabilità aperte",
     "scanSummaryPatchedSuffix": ", {{count}} risolte da patch delle formulae (non conteggiate)",
     "scanSummaryErroredSuffix": ", {{count}} non è stato possibile controllarle",
+    "scanErrorTitle": "Non è stato possibile controllare alcuni pacchetti",
     "noVulnerabilities": "Nessuna vulnerabilità nota trovata.",
     "colPackage": "Pacchetto",
     "colVersion": "Versione",
@@ -433,7 +435,7 @@
     "casksDescription": "Dove vengono installate le app dei cask. Lascia vuoto per usare il valore predefinito di Homebrew (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Lingua",
-    "languageDescription": "La lingua dell'interfaccia di mead. Viene rilevata automaticamente dalla lingua di sistema del Mac quando è disponibile una traduzione.",
+    "languageDescription": "La lingua dell'interfaccia di mead. Viene rilevata automaticamente dalla lingua di sistema quando è disponibile una traduzione.",
     "languageEnglish": "Inglese",
     "languageAutoHint": "Qui compariranno altre lingue man mano che vengono aggiunte le traduzioni.",
     "appearanceTitle": "Aspetto",
@@ -443,7 +445,7 @@
     "sizeLarge": "Grande",
     "sizeExtraLarge": "Molto grande",
     "dataTitle": "Dati",
-    "dataDescription": "Preferiti, tag, note, posticipi e cronologia sono salvati in locale in <path>~/Library/Application Support/mead/store.json</path>. Esporta un backup, o importane uno per ripristinarlo: utile se il file locale va perso o quando configuri mead su un nuovo Mac.",
+    "dataDescription": "Preferiti, tag, note, posticipi e cronologia sono salvati in locale in <path>{{path}}</path>. Esporta un backup, o importane uno per ripristinarlo: utile se il file locale va perso o quando configuri mead su un nuovo computer.",
     "revealInFinder": "Mostra nel Finder",
     "exportData": "Esporta dati…",
     "importData": "Importa dati…",

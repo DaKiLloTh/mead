@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Abrir pasta",
     "loading": "Carregando…",
     "tryAgain": "Tentar novamente",
     "refresh": "Atualizar",
@@ -309,6 +310,7 @@
     "scanSummary": "{{count}} fórmulas verificadas, {{affectedCount}} com vulnerabilidades em aberto",
     "scanSummaryPatchedSuffix": ", {{count}} resolvidas por patches de fórmula (não contadas)",
     "scanSummaryErroredSuffix": ", {{count}} não puderam ser verificadas",
+    "scanErrorTitle": "Não foi possível verificar alguns pacotes",
     "noVulnerabilities": "Nenhuma vulnerabilidade conhecida encontrada.",
     "colPackage": "Pacote",
     "colVersion": "Versão",
@@ -433,7 +435,7 @@
     "casksDescription": "Onde os apps dos casks são instalados. Deixe em branco para usar o padrão do Homebrew (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Idioma",
-    "languageDescription": "O idioma da interface do mead. É detectado automaticamente a partir do idioma do sistema do seu Mac quando há uma tradução disponível.",
+    "languageDescription": "O idioma da interface do mead. É detectado automaticamente a partir do idioma do sistema quando há uma tradução disponível.",
     "languageEnglish": "Inglês",
     "languageAutoHint": "Mais idiomas vão aparecer aqui conforme forem adicionados.",
     "appearanceTitle": "Aparência",
@@ -443,7 +445,7 @@
     "sizeLarge": "Grande",
     "sizeExtraLarge": "Extra grande",
     "dataTitle": "Dados",
-    "dataDescription": "Favoritos, tags, notas, itens adiados e histórico ficam armazenados localmente em <path>~/Library/Application Support/mead/store.json</path>. Exporte um backup ou importe um para restaurar. É útil se o arquivo local for perdido ou ao configurar o mead em um novo Mac.",
+    "dataDescription": "Favoritos, tags, notas, itens adiados e histórico ficam armazenados localmente em <path>{{path}}</path>. Exporte um backup ou importe um para restaurar. É útil se o arquivo local for perdido ou ao configurar o mead em um novo computador.",
     "revealInFinder": "Mostrar no Finder",
     "exportData": "Exportar dados…",
     "importData": "Importar dados…",

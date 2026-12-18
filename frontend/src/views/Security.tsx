@@ -2,6 +2,7 @@ import { useSignal } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api, DuplicateApp, VulnResult, VulnSeverity } from '../lib/api'
 import { AlertIcon, CopyIcon, ExternalLinkIcon, ShieldIcon, WrenchIcon } from '../components/Icons'
+import ErrorAlert from '../components/ErrorAlert'
 import ExternalLink from '../components/ExternalLink'
 import SeverityBadge from '../components/SeverityBadge'
 import PatchedBadge from '../components/PatchedBadge'
@@ -54,6 +55,8 @@ export default function Security() {
   const affected = (vulns.value ?? []).filter((v) => v.open.length > 0)
   const patchedOnly = (vulns.value ?? []).filter((v) => v.open.length === 0 && v.patched.length > 0)
   const errored = (vulns.value ?? []).filter((v) => v.error)
+  // A failed `brew vulns` run reports the same error for every package.
+  const scanErrors = [...new Set(errored.map((v) => v.error))]
 
   return (
     <div className="p-6 max-w-3xl">
@@ -117,8 +120,16 @@ export default function Security() {
                 {errored.length > 0 && t('security.scanSummaryErroredSuffix', { count: errored.length })}.
               </div>
 
+              {scanErrors.length > 0 && (
+                <ErrorAlert title={t('security.scanErrorTitle')} message={scanErrors.join('\n')} className="text-sm" />
+              )}
+
               {affected.length === 0 && patchedOnly.length === 0 ? (
-                <div className="alert alert-success alert-soft text-sm">{t('security.noVulnerabilities')}</div>
+                // Packages that couldn't be checked might be vulnerable, so
+                // this only shows when every one of them was.
+                errored.length === 0 && (
+                  <div className="alert alert-success alert-soft text-sm">{t('security.noVulnerabilities')}</div>
+                )
               ) : (
                 <>
                   {affected.length > 0 && (

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, BundleCleanupItem, BundleEntryType, CacheInfo, LeftoverItem, LeftoverKind, PackageSize } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
+import { useCapabilities } from '../context/CapabilitiesSignal'
 import {
   AppWindowIcon,
   BeakerIcon,
@@ -32,6 +33,7 @@ export default function Maintenance() {
   const { t } = useTranslation()
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
+  const capabilities = useCapabilities()
   const tab = useSignal<Tab>('doctor')
 
   const doctorOutput = useSignal<string[] | null>(null)
@@ -162,7 +164,7 @@ export default function Maintenance() {
       body: t('maintenance.confirmRemoveBody', { names: cleanupPreview.value.map((i) => i.name).join(', ') }),
       confirmLabel: t('maintenance.confirmRemoveLabel'),
       danger: true,
-      checkboxes: [{ label: t('maintenance.checkboxSnapshot') }],
+      checkboxes: capabilities.hasTimeMachine ? [{ label: t('maintenance.checkboxSnapshot') }] : [],
     })
     if (!ok) return
     if (checked[0]) {
@@ -292,13 +294,15 @@ export default function Maintenance() {
         >
           <TrashIcon className="size-3.5 mr-1" /> {t('maintenance.tabCleanup')}
         </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'leftovers' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'leftovers')}
-        >
-          <AppWindowIcon className="size-3.5 mr-1" /> {t('maintenance.tabLeftovers')}
-        </button>
+        {capabilities.hasAppBundles && (
+          <button
+            role="tab"
+            className={`tab ${tab.value === 'leftovers' ? 'tab-active' : ''}`}
+            onClick={() => (tab.value = 'leftovers')}
+          >
+            <AppWindowIcon className="size-3.5 mr-1" /> {t('maintenance.tabLeftovers')}
+          </button>
+        )}
         <button
           role="tab"
           className={`tab ${tab.value === 'brewfile' ? 'tab-active' : ''}`}

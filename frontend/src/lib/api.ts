@@ -134,6 +134,7 @@ export const api = {
   // reveal / snapshot
   revealPackage: (name: string, isCask: boolean) => App.RevealPackage(name, isCask),
   revealLocalDataFile: () => App.RevealLocalDataFile(),
+  localDataPath: () => App.LocalDataPath(),
   createSnapshot: () => App.CreateSnapshot(),
 
   // app icons / launching

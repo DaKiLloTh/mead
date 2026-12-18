@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Klasörü aç",
     "loading": "Yükleniyor…",
     "tryAgain": "Tekrar dene",
     "refresh": "Yenile",
@@ -301,6 +302,7 @@
     "scanSummary": "{{count}} formula tarandı, {{affectedCount}} tanesinde açık güvenlik açığı var",
     "scanSummaryPatchedSuffix": ", {{count}} tanesi formula yamalarıyla çözüldü (sayılmadı)",
     "scanSummaryErroredSuffix": ", {{count}} tanesi denetlenemedi",
+    "scanErrorTitle": "Bazı paketler denetlenemedi",
     "noVulnerabilities": "Bilinen güvenlik açığı bulunamadı.",
     "colPackage": "Paket",
     "colVersion": "Sürüm",
@@ -419,7 +421,7 @@
     "casksDescription": "Cask uygulamalarının yükleneceği yer. Homebrew'un varsayılanı için boş bırakın (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Dil",
-    "languageDescription": "mead'in arayüz dili. Çeviri mevcutsa Mac'inizin sistem dilinden otomatik olarak algılanır.",
+    "languageDescription": "mead'in arayüz dili. Çeviri mevcutsa sistem dilinizden otomatik olarak algılanır.",
     "languageEnglish": "English",
     "languageAutoHint": "Çeviriler eklendikçe buraya daha fazla dil gelecek.",
     "appearanceTitle": "Görünüm",
@@ -429,7 +431,7 @@
     "sizeLarge": "Büyük",
     "sizeExtraLarge": "Çok büyük",
     "dataTitle": "Veriler",
-    "dataDescription": "Favoriler, etiketler, notlar, ertelemeler ve geçmiş yerel olarak <path>~/Library/Application Support/mead/store.json</path> dosyasında saklanır. Yedek dışa aktarın ya da geri yüklemek için içe aktarın. Yerel dosya kaybolursa veya mead'i yeni bir Mac'e kurarken işe yarar.",
+    "dataDescription": "Favoriler, etiketler, notlar, ertelemeler ve geçmiş yerel olarak <path>{{path}}</path> dosyasında saklanır. Yedek dışa aktarın ya da geri yüklemek için içe aktarın. Yerel dosya kaybolursa veya mead'i yeni bir bilgisayara kurarken işe yarar.",
     "revealInFinder": "Finder'da göster",
     "exportData": "Verileri dışa aktar…",
     "importData": "Verileri içe aktar…",

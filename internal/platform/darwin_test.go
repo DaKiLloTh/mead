@@ -12,6 +12,8 @@ func TestCurrent_Darwin(t *testing.T) {
 		HasTimeMachine:      true,
 		HasTouchID:          true,
 		HasAppAdoption:      true,
+		HasAppBundles:       true,
+		HasFinder:           true,
 		HasFloatingTitleBar: true,
 		HasCmdModifierKey:   true,
 	}

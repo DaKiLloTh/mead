@@ -436,6 +436,13 @@ func Services(ctx context.Context) ([]Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parseServices(out)
+}
+
+// parseServices reads `brew services list --json`. That only has name,
+// status, user, file and exit_code: running and pid are in `brew services
+// info` alone. So "started" is what says a service is running.
+func parseServices(out string) ([]Service, error) {
 	var raw []map[string]any
 	if err := json.Unmarshal([]byte(out), &raw); err != nil {
 		return nil, fmt.Errorf("parsing brew services output: %w", err)
@@ -453,7 +460,7 @@ func Services(ctx context.Context) ([]Service, error) {
 			Status:  mGetString(s, "status"),
 			User:    mGetString(s, "user"),
 			File:    mGetString(s, "file"),
-			Running: mGetBool(s, "running"),
+			Running: mGetBool(s, "running") || mGetString(s, "status") == "started",
 			PID:     pid,
 		})
 	}

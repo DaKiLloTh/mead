@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "打開檔案夾",
     "loading": "載入中…",
     "tryAgain": "重試",
     "refresh": "重新整理",
@@ -293,6 +294,7 @@
     "scanSummary": "已掃描 {{count}} 個 formulae，其中 {{affectedCount}} 個有未解決的弱點",
     "scanSummaryPatchedSuffix": "，{{count}} 個已由 formula 修補程式解決（不計入）",
     "scanSummaryErroredSuffix": "，{{count}} 個無法檢查",
+    "scanErrorTitle": "部分套件無法檢查",
     "noVulnerabilities": "未發現已知弱點。",
     "colPackage": "套件",
     "colVersion": "版本",
@@ -405,7 +407,7 @@
     "casksDescription": "cask App 的安裝位置。留空則使用 Homebrew 的預設值（<path>/Applications</path>）。",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "語言",
-    "languageDescription": "mead 的介面語言。若有可用的翻譯，會根據你 Mac 的系統語言自動偵測。",
+    "languageDescription": "mead 的介面語言。若有可用的翻譯，會根據系統語言自動偵測。",
     "languageEnglish": "English",
     "languageAutoHint": "新增翻譯後，更多語言會顯示在這裡。",
     "appearanceTitle": "外觀",
@@ -415,7 +417,7 @@
     "sizeLarge": "大",
     "sizeExtraLarge": "特大",
     "dataTitle": "資料",
-    "dataDescription": "我的最愛、標籤、備註、延後項目和記錄都儲存在本機的 <path>~/Library/Application Support/mead/store.json</path>。你可以匯出備份，或匯入備份來還原，在本機檔案遺失或在新的 Mac 上設定 mead 時很實用。",
+    "dataDescription": "我的最愛、標籤、備註、延後項目和記錄都儲存在本機的 <path>{{path}}</path>。你可以匯出備份，或匯入備份來還原，在本機檔案遺失或在新電腦上設定 mead 時很實用。",
     "revealInFinder": "在 Finder 中顯示",
     "exportData": "匯出資料…",
     "importData": "匯入資料…",

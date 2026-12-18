@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json/v2" // OSV.dev request/response bodies; unrelated to the
 	// Wails RPC boundary (see internal/brew/brewinfo.go for the full note).
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -219,6 +220,32 @@ func buildVulnResults(targets []brew.BrewPackage, parsed *brewVulnsOutput) []Vul
 	return results
 }
 
+// errCurlTooOld is what the Security page shows when neither the system's
+// curl nor Homebrew's can run the scan.
+var errCurlTooOld = errors.New("Homebrew's vulnerability scan needs curl 7.82 or newer, and this system's is older. Install curl with Homebrew, then scan again")
+
+// curlTooOld reports whether `brew vulns` failed because curl doesn't know
+// --json, which curl 7.82 added. Ubuntu 22.04 and other older Linux
+// distributions ship an older one.
+func curlTooOld(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "option --json: is unknown")
+}
+
+// runVulns runs `brew vulns`. If the system's curl is too old for it, it
+// tries once more with the curl formula, which Homebrew only uses for this
+// when told to.
+func runVulns(ctx context.Context, run func(context.Context, []string, ...string) (string, error), args []string) (string, error) {
+	out, err := run(ctx, nil, args...)
+	if !curlTooOld(err) {
+		return out, err
+	}
+	out, err = run(ctx, []string{"HOMEBREW_FORCE_BREWED_CURL=1"}, args...)
+	if curlTooOld(err) {
+		return out, errCurlTooOld
+	}
+	return out, err
+}
+
 // scanVulnerabilitiesViaBrew runs `brew vulns --json` against exactly the
 // given targets and turns its output into mead's own VulnResult shape.
 //
@@ -237,7 +264,7 @@ func scanVulnerabilitiesViaBrew(ctx context.Context, targets []brew.BrewPackage)
 		names[i] = p.Name
 	}
 	args := append([]string{"vulns", "--json"}, names...)
-	out, runErr := brew.RunBrew(ctx, args...)
+	out, runErr := runVulns(ctx, brew.RunBrewWith, args)
 	parsed, parseErr := parseBrewVulnsJSON([]byte(out))
 	if parseErr != nil {
 		if runErr != nil {
@@ -507,16 +534,4 @@ func CreateLocalSnapshot(ctx context.Context) error {
 		return fmt.Errorf("couldn't create a local snapshot: %s", msg)
 	}
 	return nil
-}
-
-// RevealInFinder opens Finder with the given path selected, via `open -R`.
-func RevealInFinder(ctx context.Context, path string) error {
-	if path == "" {
-		return fmt.Errorf("no path to reveal")
-	}
-	if _, err := os.Stat(path); err != nil {
-		return fmt.Errorf("not found: %s", path)
-	}
-	_, err := system.RunCmd(ctx, "open", "-R", path)
-	return err
 }

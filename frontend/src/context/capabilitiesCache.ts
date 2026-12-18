@@ -31,6 +31,8 @@ export const defaultCapabilities: Capabilities = {
   hasTimeMachine: true,
   hasTouchID: true,
   hasAppAdoption: true,
+  hasAppBundles: true,
+  hasFinder: true,
   hasFloatingTitleBar: true,
   hasCmdModifierKey: true,
 }
