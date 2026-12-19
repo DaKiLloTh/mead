@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { jobsSignal, selectedJobIdSignal, useJobs } from '../context/JobsContext'
 import { duration } from '../lib/format'
 import { api } from '../lib/api'
+import { untrustedTapIn } from '../lib/tapTrust'
+import { tapsSignal } from '../context/TapsSignal'
 import ExternalLink from './ExternalLink'
+import UntrustedTapNotice from './UntrustedTapNotice'
 
 function StatusIcon({ status }: { status: 'running' | 'success' | 'error' }) {
   if (status === 'running') return <span className="loading loading-spinner loading-xs text-primary" />
@@ -66,6 +69,15 @@ export default function JobConsole() {
     return all.find((j) => j.id === selectedJobIdSignal.value) ?? all[all.length - 1]
   })
   const selected = selectedSignal.value
+
+  // The tap that stopped this job, until the user trusts it.
+  const blockingTap = useComputed(() => {
+    const job = selectedSignal.value
+    if (job?.status !== 'error') return null
+    const name = untrustedTapIn(job.lines.map((l) => l.text).join('\n'))
+    const trusted = tapsSignal.value.taps.some((tap) => tap.name === name && tap.trust !== 'untrusted')
+    return trusted ? null : name
+  })
 
   // Only a pty-backed job (currently mas upgrade -- see App.SendJobInput)
   // can actually receive this. The draft is tagged with the job it was
@@ -162,6 +174,11 @@ export default function JobConsole() {
                   </button>
                 )}
                 {selected.status === 'error' && <GistLogsButton title={selected.title} />}
+              </div>
+            )}
+            {blockingTap.value && (
+              <div className="p-2 border-b border-base-300">
+                <UntrustedTapNotice taps={[blockingTap.value]} />
               </div>
             )}
             <div ref={bodyEl} className="flex-1 overflow-y-auto bg-neutral text-neutral-content font-mono text-xs p-3">

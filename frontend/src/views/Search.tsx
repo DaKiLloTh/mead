@@ -5,7 +5,9 @@ import { useJobs } from '../context/JobsContext'
 import { bump, useRefreshEffect } from '../context/RefreshSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import SearchResultCard from '../components/SearchResultCard'
+import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
+import { loadTaps, untrustedTaps } from '../context/TapsSignal'
 
 type Filter = 'all' | 'formula' | 'cask'
 
@@ -20,6 +22,8 @@ export default function Search() {
   const installedKeys = useSignal<Set<string>>(new Set())
   const rowBusy = useSignal<string | null>(null)
   const searchDesc = useSignal(false)
+  // Bumped to run the same search again, after trusting a tap reveals more.
+  const rerun = useSignal(0)
   // issuedSeq: id of the most recently *fired* search request (assigned
   // when its debounce elapses, not on every keystroke). appliedSeq: id
   // of the most recently *applied* (rendered) response. Together these let
@@ -36,17 +40,19 @@ export default function Search() {
   const appliedSeq = useSignal(0)
 
   useRefreshEffect(() => {
+    void loadTaps()
     api
       .listInstalled()
       .then((pkgs) => (installedKeys.value = new Set(pkgs.map((p) => `${p.isCask ? 'c' : 'f'}:${p.name}`))))
       .catch(() => {})
   })
 
-  // Tracks only the query and the descriptions toggle; the rest runs
+  // Tracks only the query, the descriptions toggle and rerun; the rest runs
   // untracked so writing results/loading doesn't re-trigger it.
   useSignalEffect(() => {
     const q = query.value.trim()
     const desc = searchDesc.value
+    void rerun.value
     return untracked(() => {
       if (!q) {
         results.value = null
@@ -103,9 +109,9 @@ export default function Search() {
   async function quickInstall(r: SearchResult) {
     const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
     rowBusy.value = key
-    await runAction(() => api.install(r.name, r.isCask))
+    const job = await runAction(() => api.install(r.name, r.isCask))
     rowBusy.value = null
-    installedKeys.value = new Set(installedKeys.value).add(key)
+    if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()
   }
 
@@ -166,6 +172,12 @@ export default function Search() {
 
       {!results.value && !loading.value && (
         <div className="text-base-content/50 text-sm py-8 text-center">{t('search.emptyPrompt')}</div>
+      )}
+
+      {results.value && untrustedTaps.value.length > 0 && (
+        <div className="mb-4">
+          <UntrustedTapNotice taps={untrustedTaps.value} onTrusted={() => rerun.value++} />
+        </div>
       )}
 
       {results.value && (

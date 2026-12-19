@@ -68,20 +68,26 @@ type Service struct {
 	PID     int    `json:"pid"`
 }
 
-// Tap represents an installed tap.
-type Tap struct {
-	Name string `json:"name"`
-}
+// TapTrust says whether Homebrew will load packages from a tap. Since
+// Homebrew 6, unofficial taps need `brew trust` first.
+type TapTrust string
 
-// TapDetail is the result of `brew tap-info --json`.
-type TapDetail struct {
-	Name         string `json:"name"`
-	Installed    bool   `json:"installed"`
-	Official     bool   `json:"official"`
-	Remote       string `json:"remote"`
-	FormulaCount int    `json:"formulaCount"`
-	CaskCount    int    `json:"caskCount"`
-	LastCommit   string `json:"lastCommit"`
+const (
+	TapOfficial  TapTrust = "official"
+	TapTrusted   TapTrust = "trusted"
+	TapUntrusted TapTrust = "untrusted"
+	// TapTrustUnknown is for a Homebrew too old to have tap trust.
+	TapTrustUnknown TapTrust = ""
+)
+
+// Tap is an installed tap, from `brew tap-info --json --installed`.
+type Tap struct {
+	Name         string   `json:"name"`
+	Trust        TapTrust `json:"trust"`
+	Remote       string   `json:"remote"`
+	FormulaCount int      `json:"formulaCount"`
+	CaskCount    int      `json:"caskCount"`
+	LastCommit   string   `json:"lastCommit"`
 }
 
 // CacheInfo describes brew's download cache.

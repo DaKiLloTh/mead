@@ -1,68 +1,65 @@
 import { useSignal } from '@preact/signals'
 import type { TargetedSubmitEvent } from 'preact'
 import { useTranslation } from 'react-i18next'
-import { api, TapDetail } from '../lib/api'
+import { api, Tap } from '../lib/api'
+import { useTapTrust } from '../lib/tapTrust'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { bump, useRefreshEffect } from '../context/RefreshSignal'
+import { loadTaps, tapsSignal, untrustedTaps } from '../context/TapsSignal'
 import { ChevronDownIcon, ExternalLinkIcon, TapIcon, TrashIcon } from '../components/Icons'
 import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
 import ErrorAlert from '../components/ErrorAlert'
 
+function TrustBadge({ trust }: { trust: string }) {
+  const { t } = useTranslation()
+  if (trust === 'official') return <span className="badge badge-sm badge-ghost">{t('taps.badgeOfficial')}</span>
+  if (trust === 'trusted') {
+    return <span className="badge badge-sm badge-success badge-outline">{t('taps.badgeTrusted')}</span>
+  }
+  if (trust === 'untrusted') {
+    return <span className="badge badge-sm badge-warning badge-outline">{t('taps.badgeUntrusted')}</span>
+  }
+  return null
+}
+
 export default function Taps() {
   const { t } = useTranslation()
   const { runAction } = useJobs()
   const confirm = useConfirm()
-  const taps = useSignal<string[]>([])
-  const loading = useSignal(true)
-  const error = useSignal<string | null>(null)
+  const { trust, untrust } = useTapTrust()
+  const { taps, loading, error } = tapsSignal.value
   const newTap = useSignal('')
   const adding = useSignal(false)
   const rowBusy = useSignal<string | null>(null)
   const expanded = useSignal<string | null>(null)
-  const detail = useSignal<TapDetail | null>(null)
-  const detailLoading = useSignal(false)
   const removeError = useSignal<Record<string, string>>({})
 
-  function load() {
-    loading.value = true
-    error.value = null
-    api
-      .taps()
-      .then((v) => (taps.value = v))
-      .catch((e) => (error.value = String(e)))
-      .finally(() => (loading.value = false))
-  }
-
-  useRefreshEffect(load)
+  useRefreshEffect(() => void loadTaps())
 
   async function addTap(e: TargetedSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const name = newTap.value.trim()
     if (!name) return
+    const before = new Set(tapsSignal.peek().taps.map((tap) => tap.name))
     adding.value = true
-    await runAction(() => api.tapAdd(name))
+    const job = await runAction(() => api.tapAdd(name))
+    await loadTaps()
     adding.value = false
+    if (job.status !== 'success') return
     newTap.value = ''
-    load()
     bump()
+    // Found by comparing lists, since Homebrew tidies the name that was typed
+    // ("HashiCorp/homebrew-tap" becomes "hashicorp/tap").
+    const added = untrustedTaps.peek().find((n) => !before.has(n))
+    if (added) await trust(added)
   }
 
-  async function toggleExpand(name: string) {
-    if (expanded.value === name) {
-      expanded.value = null
-      return
-    }
-    expanded.value = name
-    detail.value = null
-    detailLoading.value = true
-    try {
-      const d = await api.tapInfo(name)
-      detail.value = d
-    } finally {
-      detailLoading.value = false
-    }
+  async function changeTrust(tap: Tap) {
+    rowBusy.value = tap.name
+    await (tap.trust === 'untrusted' ? trust(tap.name) : untrust(tap.name))
+    rowBusy.value = null
   }
 
   async function removeTap(name: string) {
@@ -80,7 +77,6 @@ export default function Taps() {
       removeError.value = { ...removeError.value, [name]: job.error || t('taps.removeFailedFallback') }
       return
     }
-    load()
     bump()
   }
 
@@ -96,7 +92,6 @@ export default function Taps() {
     await runAction(() => api.tapRemoveForce(name))
     rowBusy.value = null
     removeError.value = { ...removeError.value, [name]: '' }
-    load()
     bump()
   }
 
@@ -120,67 +115,64 @@ export default function Taps() {
         </button>
       </form>
 
-      {loading.value ? (
+      {loading && taps.length === 0 ? (
         <LoadingRow>{t('common.loading')}</LoadingRow>
-      ) : error.value ? (
-        <ErrorAlert title={t('taps.errorTitle')} message={error.value} onRetry={load} />
+      ) : error ? (
+        <ErrorAlert title={t('taps.errorTitle')} message={error} onRetry={() => void loadTaps()} />
       ) : (
         <ul className="menu bg-base-200 rounded-box w-full">
-          {taps.value.map((tapName) => (
-            <li key={tapName}>
+          {taps.map((tap) => (
+            <li key={tap.name}>
               <div className="flex flex-col items-stretch p-0!">
-                <div className="flex items-center justify-between px-3 py-2">
-                  <button className="flex items-center gap-1.5 font-mono text-sm" onClick={() => toggleExpand(tapName)}>
+                <div className="flex items-center gap-2 px-3 py-2">
+                  <button
+                    className="flex items-center gap-1.5 font-mono text-sm min-w-0"
+                    aria-expanded={expanded.value === tap.name}
+                    onClick={() => (expanded.value = expanded.value === tap.name ? null : tap.name)}
+                  >
                     <ChevronDownIcon
-                      className={`size-3.5 transition-transform ${expanded.value === tapName ? '' : '-rotate-90'}`}
+                      className={`size-3.5 shrink-0 transition-transform ${expanded.value === tap.name ? '' : '-rotate-90'}`}
                     />
-                    {tapName}
+                    <span className="truncate">{tap.name}</span>
                   </button>
+                  <TrustBadge trust={tap.trust} />
+                  <span className="flex-1" />
+                  {(tap.trust === 'trusted' || tap.trust === 'untrusted') && (
+                    <button
+                      className={`btn btn-xs ${tap.trust === 'untrusted' ? 'btn-primary' : 'btn-ghost'}`}
+                      disabled={rowBusy.value === tap.name}
+                      onClick={() => void changeTrust(tap)}
+                    >
+                      {tap.trust === 'untrusted' ? t('taps.trustButton') : t('taps.untrustButton')}
+                    </button>
+                  )}
                   <button
                     className="btn btn-xs btn-ghost text-error"
-                    disabled={rowBusy.value === tapName}
-                    onClick={() => removeTap(tapName)}
+                    disabled={rowBusy.value === tap.name}
+                    onClick={() => void removeTap(tap.name)}
                     title={t('taps.untapTooltip')}
                   >
                     <TrashIcon className="size-4" />
                   </button>
                 </div>
-                {expanded.value === tapName && (
-                  <div className="px-3 pb-3 text-xs text-base-content/60">
-                    {detailLoading.value ? (
-                      <span className="flex items-center gap-2">
-                        <span className="loading loading-spinner loading-xs" /> {t('common.loading')}
-                      </span>
-                    ) : detail.value ? (
-                      <div className="space-y-0.5">
-                        {detail.value.remote && (
-                          <div className="flex items-center gap-1">
-                            <ExternalLink className="link inline-flex items-center gap-1" href={detail.value.remote}>
-                              {detail.value.remote} <ExternalLinkIcon className="size-3" />
-                            </ExternalLink>
-                          </div>
-                        )}
-                        <div>
-                          {t('taps.formulaCaskCounts', {
-                            formulaCount: detail.value.formulaCount,
-                            caskCount: detail.value.caskCount,
-                          })}
-                          {detail.value.official && t('taps.officialSuffix')}
-                        </div>
-                        {detail.value.lastCommit && (
-                          <div>{t('taps.lastCommit', { commit: detail.value.lastCommit })}</div>
-                        )}
-                      </div>
-                    ) : (
-                      <span>{t('taps.noDetail')}</span>
+                {expanded.value === tap.name && (
+                  <div className="px-3 pb-3 text-xs text-base-content/60 space-y-0.5">
+                    {tap.remote && (
+                      <ExternalLink className="link inline-flex items-center gap-1" href={tap.remote}>
+                        {tap.remote} <ExternalLinkIcon className="size-3" />
+                      </ExternalLink>
                     )}
+                    <div>
+                      {t('taps.formulaCaskCounts', { formulaCount: tap.formulaCount, caskCount: tap.caskCount })}
+                    </div>
+                    {tap.lastCommit && <div>{t('taps.lastCommit', { commit: tap.lastCommit })}</div>}
                   </div>
                 )}
-                {removeError.value[tapName] && (
+                {removeError.value[tap.name] && (
                   <div className="px-3 pb-3">
                     <div className="alert alert-warning alert-soft text-xs flex items-center justify-between gap-2">
-                      <span>{removeError.value[tapName]}</span>
-                      <button className="btn btn-xs" onClick={() => forceRemoveTap(tapName)}>
+                      <span>{removeError.value[tap.name]}</span>
+                      <button className="btn btn-xs" onClick={() => void forceRemoveTap(tap.name)}>
                         {t('taps.forceUntap')}
                       </button>
                     </div>
@@ -189,7 +181,7 @@ export default function Taps() {
               </div>
             </li>
           ))}
-          {taps.value.length === 0 && <li className="text-base-content/50 text-sm px-3 py-2">{t('taps.noTaps')}</li>}
+          {taps.length === 0 && <li className="text-base-content/50 text-sm px-3 py-2">{t('taps.noTaps')}</li>}
         </ul>
       )}
     </div>
