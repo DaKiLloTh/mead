@@ -163,7 +163,7 @@ func TestExtractAppIconMissingAppFailsGracefully(t *testing.T) {
 
 // TestOpenAppMissingPath verifies OpenApp fails gracefully (a plain error,
 // no subprocess launched) for paths that don't resolve to anything on
-// disk, mirroring RevealInFinder's existing guard.
+// disk, mirroring RevealPath's existing guard.
 func TestOpenAppMissingPath(t *testing.T) {
 	ctx := t.Context()
 

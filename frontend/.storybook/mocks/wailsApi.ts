@@ -70,12 +70,15 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   // seed the shared capabilitiesSignal directly instead (see
   // Sidebar.stories.tsx), the same way CommandPalette.stories.tsx seeds
   // installedPackagesSignal directly rather than overriding this mock.
+  'app.App.LocalDataPath': () => '~/Library/Application Support/mead/store.json',
   'app.App.Capabilities': () => ({
     hasGatekeeper: true,
     hasAppStore: true,
     hasTimeMachine: true,
     hasTouchID: true,
     hasAppAdoption: true,
+    hasAppBundles: true,
+    hasFinder: true,
     hasFloatingTitleBar: true,
     hasCmdModifierKey: true,
   }),

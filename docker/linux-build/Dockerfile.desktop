@@ -1,0 +1,22 @@
+# A full Linux desktop for trying mead by hand: XFCE, systemd (so
+# `brew services` works) and a browser-based VNC viewer. Builds on
+# Dockerfile.brew; see README.md.
+ARG BASE=mead-linux-brew:arm64
+FROM ${BASE}
+
+USER root
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    systemd systemd-sysv dbus-user-session \
+    xfce4 xfce4-terminal thunar xvfb x11vnc novnc websockify xdotool imagemagick \
+    && rm -rf /var/lib/apt/lists/* \
+    # Start dev's systemd user session at boot, without a login.
+    && mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/dev \
+    && systemctl mask getty@tty1 \
+    && ln -s /usr/share/novnc/vnc.html /usr/share/novnc/index.html
+
+COPY docker/linux-build/desktop/desktop.sh /usr/local/bin/mead-desktop
+COPY docker/linux-build/desktop/desktop.service /etc/systemd/user/desktop.service
+RUN chmod +x /usr/local/bin/mead-desktop && systemctl --global enable desktop.service
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

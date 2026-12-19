@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "打开文件夹",
     "loading": "正在加载…",
     "tryAgain": "重试",
     "refresh": "刷新",
@@ -293,6 +294,7 @@
     "scanSummary": "已扫描 {{count}} 个 Formula，其中 {{affectedCount}} 个存在未修复的漏洞",
     "scanSummaryPatchedSuffix": "，{{count}} 个已由 Formula 补丁解决（不计入）",
     "scanSummaryErroredSuffix": "，{{count}} 个无法检查",
+    "scanErrorTitle": "部分软件包无法检查",
     "noVulnerabilities": "未发现已知漏洞。",
     "colPackage": "软件包",
     "colVersion": "版本",
@@ -405,7 +407,7 @@
     "casksDescription": "Cask 应用的安装位置。留空则使用 Homebrew 的默认位置（<path>/Applications</path>）。",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "语言",
-    "languageDescription": "mead 的界面语言。有可用翻译时，会根据你 Mac 的系统语言自动检测。",
+    "languageDescription": "mead 的界面语言。有可用翻译时，会根据系统语言自动检测。",
     "languageEnglish": "English",
     "languageAutoHint": "随着翻译的增加，更多语言会显示在这里。",
     "appearanceTitle": "外观",
@@ -415,7 +417,7 @@
     "sizeLarge": "大",
     "sizeExtraLarge": "特大",
     "dataTitle": "数据",
-    "dataDescription": "收藏、标签、备注、推迟项和历史记录都存储在本地的 <path>~/Library/Application Support/mead/store.json</path>。你可以导出备份，或导入备份来恢复数据，这在本地文件丢失或在新的 Mac 上设置 mead 时很有用。",
+    "dataDescription": "收藏、标签、备注、推迟项和历史记录都存储在本地的 <path>{{path}}</path>。你可以导出备份，或导入备份来恢复数据，这在本地文件丢失或在新电脑上设置 mead 时很有用。",
     "revealInFinder": "在 Finder 中显示",
     "exportData": "导出数据…",
     "importData": "导入数据…",

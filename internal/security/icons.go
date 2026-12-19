@@ -136,7 +136,7 @@ func ExtractAppIcon(ctx context.Context, appPath string) (string, error) {
 }
 
 // OpenApp launches an app bundle via `open`, as if the user had
-// double-clicked it in Finder -- distinct from RevealInFinder (`open -R`),
+// double-clicked it in Finder -- distinct from RevealPath (`open -R`),
 // which only selects the app there without launching it.
 func OpenApp(ctx context.Context, path string) error {
 	if path == "" {

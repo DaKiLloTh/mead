@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "폴더 열기",
     "loading": "로드 중…",
     "tryAgain": "다시 시도",
     "refresh": "새로 고침",
@@ -301,6 +302,7 @@
     "scanSummary": "포뮬러 {{count}}개 검사, 열린 취약점이 있는 항목 {{affectedCount}}개",
     "scanSummaryPatchedSuffix": ", 포뮬러 패치로 해결된 항목 {{count}}개(집계 제외)",
     "scanSummaryErroredSuffix": ", 확인할 수 없는 항목 {{count}}개",
+    "scanErrorTitle": "일부 패키지를 확인할 수 없습니다",
     "noVulnerabilities": "알려진 취약점이 없습니다.",
     "colPackage": "패키지",
     "colVersion": "버전",
@@ -419,7 +421,7 @@
     "casksDescription": "캐스크 앱이 설치되는 위치입니다. Homebrew 기본값(<path>/Applications</path>)을 사용하려면 비워 두십시오.",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "언어",
-    "languageDescription": "mead의 인터페이스 언어입니다. 번역이 있는 경우 Mac의 시스템 언어에 따라 자동으로 감지됩니다.",
+    "languageDescription": "mead의 인터페이스 언어입니다. 번역이 있는 경우 시스템 언어에 따라 자동으로 감지됩니다.",
     "languageEnglish": "English",
     "languageAutoHint": "번역이 추가되면 더 많은 언어가 여기에 표시됩니다.",
     "appearanceTitle": "화면 모드",
@@ -429,7 +431,7 @@
     "sizeLarge": "크게",
     "sizeExtraLarge": "매우 크게",
     "dataTitle": "데이터",
-    "dataDescription": "즐겨찾기, 태그, 메모, 보류 항목, 기록은 <path>~/Library/Application Support/mead/store.json</path>에 로컬로 저장됩니다. 백업을 내보내거나, 가져와서 복원할 수 있습니다. 로컬 파일이 손실되었거나 새 Mac에 mead를 설정할 때 유용합니다.",
+    "dataDescription": "즐겨찾기, 태그, 메모, 보류 항목, 기록은 <path>{{path}}</path>에 로컬로 저장됩니다. 백업을 내보내거나, 가져와서 복원할 수 있습니다. 로컬 파일이 손실되었거나 새 컴퓨터에 mead를 설정할 때 유용합니다.",
     "revealInFinder": "Finder에서 보기",
     "exportData": "데이터 내보내기…",
     "importData": "데이터 가져오기…",

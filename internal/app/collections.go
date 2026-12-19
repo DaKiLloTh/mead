@@ -4,10 +4,11 @@ import (
 	"fmt"
 
 	"mead/internal/brew"
+	"mead/internal/platform"
 )
 
 func (a *App) GetCollections() []brew.Collection {
-	return brew.GetCollections()
+	return brew.GetCollections(platform.Current().HasAppBundles)
 }
 
 // buildCollectionInstallArgs builds the `brew install` argument list for a
@@ -34,7 +35,7 @@ func buildCollectionInstallArgs(pkgs []brew.CollectionPackage, caskAppDir string
 }
 
 func (a *App) InstallCollection(name string) string {
-	c := brew.FindCollection(name)
+	c := brew.FindCollection(name, platform.Current().HasAppBundles)
 	if c == nil {
 		return a.jobs.Fail(fmt.Sprintf("Install %s", name), "unknown collection")
 	}

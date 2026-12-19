@@ -46,6 +46,17 @@ type Capabilities struct {
 	// internal/brew/adopt.go and issue #105.
 	HasAppAdoption bool `json:"hasAppAdoption"`
 
+	// HasAppBundles is true when GUI apps are .app bundles in /Applications
+	// that keep their files under ~/Library. It gates the Applications view,
+	// the install folder setting (brew's --appdir) and Maintenance's
+	// leftovers scan. Linux casks install binaries and AppImages instead.
+	HasAppBundles bool `json:"hasAppBundles"`
+
+	// HasFinder is true when the file manager is Finder, which can select
+	// one file. Elsewhere mead opens the containing folder, and the button
+	// says so. See security.RevealPath.
+	HasFinder bool `json:"hasFinder"`
+
 	// HasFloatingTitleBar is true when the native title bar floats over the
 	// window's own content (macOS's hidden-inset title bar, see main.go's
 	// mac.Options.TitleBar) rather than the window manager drawing its own

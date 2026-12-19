@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Ouvrir le dossier",
     "loading": "Chargement…",
     "tryAgain": "Réessayer",
     "refresh": "Actualiser",
@@ -309,6 +310,7 @@
     "scanSummary": "{{count}} formules analysées, {{affectedCount}} avec des vulnérabilités ouvertes",
     "scanSummaryPatchedSuffix": ", {{count}} corrigées par des correctifs de formule (non comptées)",
     "scanSummaryErroredSuffix": ", {{count}} n’ont pas pu être vérifiées",
+    "scanErrorTitle": "Certains paquets n’ont pas pu être vérifiés",
     "noVulnerabilities": "Aucune vulnérabilité connue.",
     "colPackage": "Paquet",
     "colVersion": "Version",
@@ -433,7 +435,7 @@
     "casksDescription": "Emplacement d’installation des apps des casks. Laissez vide pour utiliser la valeur par défaut de Homebrew (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Langue",
-    "languageDescription": "Langue de l’interface de mead. Détectée automatiquement d’après la langue du système de votre Mac lorsqu’une traduction est disponible.",
+    "languageDescription": "Langue de l’interface de mead. Détectée automatiquement d’après la langue du système lorsqu’une traduction est disponible.",
     "languageEnglish": "English",
     "languageAutoHint": "D’autres langues apparaîtront ici à mesure que des traductions seront ajoutées.",
     "appearanceTitle": "Apparence",
@@ -443,7 +445,7 @@
     "sizeLarge": "Grande",
     "sizeExtraLarge": "Très grande",
     "dataTitle": "Données",
-    "dataDescription": "Les favoris, étiquettes, notes, reports et l’historique sont stockés localement dans <path>~/Library/Application Support/mead/store.json</path>. Exportez une sauvegarde, ou importez-en une pour la restaurer, ce qui est utile si le fichier local est perdu ou pour configurer mead sur un nouveau Mac.",
+    "dataDescription": "Les favoris, étiquettes, notes, reports et l’historique sont stockés localement dans <path>{{path}}</path>. Exportez une sauvegarde, ou importez-en une pour la restaurer, ce qui est utile si le fichier local est perdu ou pour configurer mead sur un nouvel ordinateur.",
     "revealInFinder": "Afficher dans le Finder",
     "exportData": "Exporter les données…",
     "importData": "Importer des données…",

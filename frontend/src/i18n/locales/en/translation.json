@@ -1,5 +1,6 @@
 {
   "common": {
+    "openFolder": "Open folder",
     "loading": "Loading…",
     "tryAgain": "Try again",
     "refresh": "Refresh",
@@ -301,6 +302,7 @@
     "scanSummary": "Scanned {{count}} formulae, {{affectedCount}} with open vulnerabilities",
     "scanSummaryPatchedSuffix": ", {{count}} resolved by formula patches (not counted)",
     "scanSummaryErroredSuffix": ", {{count}} couldn't be checked",
+    "scanErrorTitle": "Some packages couldn't be checked",
     "noVulnerabilities": "No known vulnerabilities found.",
     "colPackage": "Package",
     "colVersion": "Version",
@@ -419,7 +421,7 @@
     "casksDescription": "Where cask apps get installed. Leave blank for Homebrew's default (<path>/Applications</path>).",
     "appDirPlaceholder": "/Applications",
     "languageTitle": "Language",
-    "languageDescription": "mead's interface language. Detected automatically from your Mac's system language when a translation is available.",
+    "languageDescription": "mead's interface language. Detected automatically from your system language when a translation is available.",
     "languageEnglish": "English",
     "languageAutoHint": "More languages will show up here as translations are added.",
     "appearanceTitle": "Appearance",
@@ -429,7 +431,7 @@
     "sizeLarge": "Large",
     "sizeExtraLarge": "Extra large",
     "dataTitle": "Data",
-    "dataDescription": "Favorites, tags, notes, snoozes, and history are stored locally at <path>~/Library/Application Support/mead/store.json</path>. Export a backup, or import one to restore it, useful if the local file is ever lost, or when setting up mead on a new Mac.",
+    "dataDescription": "Favorites, tags, notes, snoozes, and history are stored locally at <path>{{path}}</path>. Export a backup, or import one to restore it, useful if the local file is ever lost, or when setting up mead on a new computer.",
     "revealInFinder": "Reveal in Finder",
     "exportData": "Export data…",
     "importData": "Import data…",

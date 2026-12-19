@@ -66,9 +66,54 @@ This starts Xvfb and fluxbox, launches the binary, confirms it is still
 running after 6 seconds and saves `build/bin/screenshot.png`. The script
 exits non-zero if mead exited early.
 
+## Use it with a real Homebrew
+
+`Dockerfile.brew` adds Homebrew and a normal user to the image, so mead has
+packages to manage. Build it on top of the image above:
+
+```sh
+docker build --platform linux/arm64 --build-arg BASE=mead-linux-build:arm64 \
+  -t mead-linux-brew:arm64 -f docker/linux-build/Dockerfile.brew .
+```
+
+Then run `wails dev` in it, again on a copy of the repo:
+
+```sh
+docker run -d --name mead-linux -p 127.0.0.1:34116:34115 -e LANG=en_GB.UTF-8 \
+  -v /tmp/mead-linux-src:/repo mead-linux-brew:arm64 bash docker/linux-build/dev.sh
+docker exec mead-linux brew install jq
+```
+
+Open http://localhost:34116 in a browser. The page is served by the Linux
+backend, so everything it does happens inside the container. Remove the
+container rather than restarting it: a restart leaves Xvfb's lock file behind.
+
+The container has no systemd, so starting a service fails there.
+
+## Use it on a real desktop
+
+`Dockerfile.desktop` adds XFCE and systemd to the Homebrew image, so services,
+the file manager and the native window can be tried by hand. Build it, then
+copy a Linux build of mead in and start it:
+
+```sh
+docker build --platform linux/arm64 -t mead-linux-desktop:arm64 \
+  -f docker/linux-build/Dockerfile.desktop .
+docker run -d --name mead-desktop --privileged --cgroupns=host \
+  -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock \
+  -p 127.0.0.1:6080:6080 mead-linux-desktop:arm64
+docker cp build/bin/mead mead-desktop:/home/dev/mead
+docker exec -u dev -e XDG_RUNTIME_DIR=/run/user/1000 mead-desktop \
+  systemd-run --user --unit mead /home/dev/mead
+```
+
+Open http://localhost:6080 and press Connect. `--privileged` is there for
+systemd, so only run images you built yourself this way.
+
 ## Clean up
 
 ```sh
-docker rmi mead-linux-build:arm64 mead-linux-build:amd64
+docker rm -f mead-desktop
+docker rmi mead-linux-desktop:arm64 mead-linux-brew:arm64 mead-linux-build:arm64 mead-linux-build:amd64
 docker builder prune
 ```

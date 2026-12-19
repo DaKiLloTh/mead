@@ -28,3 +28,26 @@ func TestNormalizeLocale(t *testing.T) {
 		})
 	}
 }
+
+func TestLocaleFromEnv(t *testing.T) {
+	cases := []struct {
+		name string
+		env  map[string]string
+		want string
+	}{
+		{"LANG with a charset", map[string]string{"LANG": "en_GB.UTF-8"}, "en-GB"},
+		{"charset and variant", map[string]string{"LANG": "de_DE.UTF-8@euro"}, "de-DE"},
+		{"LC_ALL wins over LANG", map[string]string{"LC_ALL": "fr_FR.UTF-8", "LANG": "en_US.UTF-8"}, "fr-FR"},
+		{"LC_MESSAGES wins over LANG", map[string]string{"LC_MESSAGES": "ko_KR.UTF-8", "LANG": "en_US.UTF-8"}, "ko-KR"},
+		{"C means no preference", map[string]string{"LANG": "C.UTF-8"}, ""},
+		{"POSIX means no preference", map[string]string{"LC_ALL": "POSIX", "LANG": "en_US.UTF-8"}, ""},
+		{"nothing set", nil, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := localeFromEnv(func(k string) string { return c.env[k] }); got != c.want {
+				t.Errorf("localeFromEnv(%v) = %q, want %q", c.env, got, c.want)
+			}
+		})
+	}
+}

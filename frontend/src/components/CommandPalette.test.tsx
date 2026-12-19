@@ -17,6 +17,8 @@ const macCaps = {
   hasTimeMachine: true,
   hasTouchID: true,
   hasAppAdoption: true,
+  hasAppBundles: true,
+  hasFinder: true,
   hasFloatingTitleBar: true,
   hasCmdModifierKey: true,
 }
@@ -24,6 +26,8 @@ const linuxCaps = {
   ...macCaps,
   hasAppStore: false,
   hasAppAdoption: false,
+  hasAppBundles: false,
+  hasFinder: false,
   hasFloatingTitleBar: false,
   hasCmdModifierKey: false,
 }
