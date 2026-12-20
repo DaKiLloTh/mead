@@ -646,6 +646,41 @@ func (a *App) setTapTrust(command, verb, name string) string {
 	return a.jobs.StartTracked(title, a.record(command, name, false), command, "--tap", name)
 }
 
+// RepairTaps puts back missing links to what taps provide, and follows any
+// whose main branch was renamed.
+func (a *App) RepairTaps() string {
+	return a.jobs.Start("Repair taps", "tap", "--repair")
+}
+
+// RunSetup runs the step a formula runs after it's installed again.
+func (a *App) RunSetup(name string) string {
+	title := fmt.Sprintf("Set up %s", name)
+	if err := brew.ValidName(name); err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.Start(title, "postinstall", name)
+}
+
+// ResetTargets lists what ResetHomebrew can reset.
+func (a *App) ResetTargets() ([]brew.ResetTarget, error) {
+	return brew.ResetTargets(a.ctx)
+}
+
+// ResetHomebrew sets Homebrew or taps back to the latest version. It looks for
+// local work again first, and only deletes it when discard is set.
+func (a *App) ResetHomebrew(names []string, discard bool) string {
+	const title = "Reset Homebrew"
+	targets, err := brew.ResetTargets(a.ctx)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	args, err := brew.ResetArgs(targets, names, discard)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.Start(title, args...)
+}
+
 func (a *App) ServiceStart(name string) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Start service %s", name), err.Error())

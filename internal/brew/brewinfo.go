@@ -110,6 +110,7 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		KegOnly:       mGetBool(f, "keg_only"),
 		Dependencies:  mGetStringSlice(f, "dependencies"),
 		ConflictsWith: mGetStringSlice(f, "conflicts_with"),
+		HasSetup:      mGetBool(f, "post_install_defined") || len(mGetArr(f, "post_install_steps")) > 0,
 	}
 	if reason := mGetMap(f, "keg_only_reason"); reason != nil {
 		switch mGetString(reason, "reason") {

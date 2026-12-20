@@ -13,16 +13,18 @@ import {
   CheckIcon,
   DownloadIcon,
   ImportIcon,
+  GearIcon,
   RefreshIcon,
   TrashIcon,
   WrenchIcon,
 } from '../components/Icons'
+import RepairTab from '../components/RepairTab'
 import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 
-type Tab = 'doctor' | 'cleanup' | 'leftovers' | 'brewfile' | 'config'
+type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'config'
 
 const leftoverKindLabelKeys: Record<LeftoverKind, string> = {
   applicationSupport: 'maintenance.kindApplicationSupport',
@@ -317,6 +319,13 @@ export default function Maintenance() {
         </button>
         <button
           role="tab"
+          className={`tab ${tab.value === 'repair' ? 'tab-active' : ''}`}
+          onClick={() => (tab.value = 'repair')}
+        >
+          <GearIcon className="size-3.5 mr-1" /> {t('maintenance.tabRepair')}
+        </button>
+        <button
+          role="tab"
           className={`tab ${tab.value === 'cleanup' ? 'tab-active' : ''}`}
           onClick={() => (tab.value = 'cleanup')}
         >
@@ -370,6 +379,8 @@ export default function Maintenance() {
           )}
         </div>
       )}
+
+      {tab.value === 'repair' && <RepairTab />}
 
       {tab.value === 'cleanup' && (
         <div className="space-y-3">

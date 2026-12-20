@@ -28,6 +28,18 @@ describe('confirm', () => {
     expect(screen.queryByText('Remove it?')).toBeNull()
   })
 
+  it('waits for a required tick before it can be confirmed', async () => {
+    render(<ConfirmDialog />)
+    await act(async () => {
+      void confirm({ title: 'Reset?', confirmLabel: 'Reset', checkboxes: [{ label: 'Delete', required: true }] })
+    })
+    const button = screen.getByText<HTMLButtonElement>('Reset')
+    expect(button.disabled).toBe(true)
+    await act(async () => void fireEvent.click(screen.getByLabelText('Delete')))
+    expect(button.disabled).toBe(false)
+    fireEvent.click(button)
+  })
+
   it('resolves not ok on cancel', async () => {
     render(<ConfirmDialog />)
     let result: Promise<{ ok: boolean; checked: boolean[] }> | undefined

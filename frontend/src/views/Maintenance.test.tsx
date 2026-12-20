@@ -42,6 +42,8 @@ const bump = vi.hoisted(() => vi.fn())
 vi.mock('../context/RefreshSignal', () => ({ bump }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
+vi.mock('../components/RepairTab', () => ({ default: () => <div>repairs</div> }))
+
 import Maintenance from './Maintenance'
 
 // A promise the test resolves by hand, so the view stays in its loading state.
@@ -79,6 +81,12 @@ beforeEach(() => {
 })
 
 afterEach(cleanup)
+
+it('has a Repair tab', async () => {
+  render(<Maintenance />)
+  openTab('Repair')
+  expect(await screen.findByText('repairs')).toBeTruthy()
+})
 
 describe('Maintenance loading state', () => {
   it('shows a single spinner while the largest packages load', async () => {
