@@ -147,8 +147,8 @@ func (jm *Manager) runPhase(id, path string, env []string, args ...string) (stri
 // succeedDone reports a multi-phase job as finished successfully: the
 // counterpart of failDone.
 func (jm *Manager) succeedDone(id string, onDone func(success bool)) {
-	jm.emit(eventJobDone, DoneEvent{ID: id, Success: true, ExitCode: 0})
 	if onDone != nil {
 		onDone(true)
 	}
+	jm.emit(eventJobDone, DoneEvent{ID: id, Success: true, ExitCode: 0})
 }

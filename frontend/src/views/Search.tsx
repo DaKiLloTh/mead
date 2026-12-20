@@ -11,10 +11,10 @@ import { loadTaps, untrustedTaps } from '../context/TapsSignal'
 
 type Filter = 'all' | 'formula' | 'cask'
 
-export default function Search() {
+export default function Search({ initialQuery = '' }: { initialQuery?: string }) {
   const { t } = useTranslation()
   const { runAction } = useJobs()
-  const query = useSignal('')
+  const query = useSignal(initialQuery)
   const results = useSignal<SearchResult[] | null>(null)
   const loading = useSignal(false)
   const filter = useSignal<Filter>('all')

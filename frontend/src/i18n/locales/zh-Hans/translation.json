@@ -93,14 +93,10 @@
   },
   "dashboard": {
     "title": "仪表盘",
-    "subtitle": "快速了解你的 Homebrew 安装情况。",
     "errorTitle": "找不到 Homebrew",
     "installHint": "mead 需要先安装 Homebrew 才能工作。如果尚未安装，请在终端中运行官方安装程序：",
     "statFormulaeInstalled": "已安装的 Formula",
     "statCasksInstalled": "已安装的 Cask",
-    "statOutdated": "已过期",
-    "statOutdatedDesc": "点按以查看并升级",
-    "quickActionsTitle": "快捷操作",
     "runDoctor": "运行 doctor",
     "healthTitle": "健康状况",
     "deprecatedTooltip": "上游已标记为弃用的 Formula/Cask",
@@ -109,8 +105,13 @@
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 Formula",
     "pinned": "已固定",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "前缀"
+    "searchPlaceholder": "查找要安装的软件包",
+    "viewAll": "查看全部",
+    "recentActivity": "最近活动",
+    "vulnerable": "有漏洞的软件包",
+    "scan": "扫描",
+    "servicesRunning": "正在运行的服务",
+    "servicesFailed": "出错的服务"
   },
   "installed": {
     "title": "已安装",

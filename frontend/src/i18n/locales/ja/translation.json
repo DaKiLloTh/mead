@@ -93,14 +93,10 @@
   },
   "dashboard": {
     "title": "ダッシュボード",
-    "subtitle": "Homebrewのインストール状況の概要です。",
     "errorTitle": "Homebrewが見つかりません",
     "installHint": "meadを使用するにはHomebrewが必要です。まだインストールしていない場合は、ターミナルで公式のインストーラを実行してください:",
     "statFormulaeInstalled": "インストール済みのフォーミュラ",
     "statCasksInstalled": "インストール済みのCask",
-    "statOutdated": "古いパッケージ",
-    "statOutdatedDesc": "クリックして確認とアップグレード",
-    "quickActionsTitle": "クイックアクション",
     "runDoctor": "doctorを実行",
     "healthTitle": "ヘルスチェック",
     "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask",
@@ -109,8 +105,13 @@
     "disabled": "無効",
     "pinnedTooltip": "固定されているフォーミュラ",
     "pinned": "固定済み",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "プレフィックス"
+    "searchPlaceholder": "インストールするパッケージを検索",
+    "viewAll": "すべて表示",
+    "recentActivity": "最近のアクティビティ",
+    "vulnerable": "脆弱性のあるパッケージ",
+    "scan": "スキャン",
+    "servicesRunning": "実行中のサービス",
+    "servicesFailed": "エラーのあるサービス"
   },
   "installed": {
     "title": "インストール済み",

@@ -96,14 +96,10 @@
   },
   "dashboard": {
     "title": "Pano",
-    "subtitle": "Homebrew kurulumunuza hızlı bir bakış.",
     "errorTitle": "Homebrew bulunamadı",
     "installHint": "mead'in çalışması için Homebrew'un yüklü olması gerekir. Henüz yüklü değilse resmi yükleyiciyi bir terminalden çalıştırın:",
     "statFormulaeInstalled": "Yüklü formula",
     "statCasksInstalled": "Yüklü cask",
-    "statOutdated": "Güncel değil",
-    "statOutdatedDesc": "İncelemek ve yükseltmek için tıklayın",
-    "quickActionsTitle": "Hızlı işlemler",
     "runDoctor": "Doctor'ı çalıştır",
     "healthTitle": "Durum",
     "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler",
@@ -112,8 +108,13 @@
     "disabled": "Devre dışı",
     "pinnedTooltip": "Sabitlenen formula'lar",
     "pinned": "Sabitlendi",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "Önek"
+    "searchPlaceholder": "Yüklenecek bir paket bul",
+    "viewAll": "Tümünü göster",
+    "recentActivity": "Son etkinlikler",
+    "vulnerable": "Güvenlik açığı olan paketler",
+    "scan": "Tara",
+    "servicesRunning": "Çalışan servisler",
+    "servicesFailed": "Hatalı servisler"
   },
   "installed": {
     "title": "Yüklü",

@@ -6,7 +6,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 
 ## Features
 
-- **Dashboard**: installed/outdated counts, a health tile (deprecated/disabled/pinned), one-click update/upgrade-all/doctor
+- **Dashboard**: what can be upgraded, with a button for each package or all of them, package search, a health summary (vulnerable/deprecated/disabled/pinned packages and failed services) and recent activity
 - **Installed**: browse formulae + casks, filter by type/outdated/favorites, bulk multi-select actions, per-row pin/upgrade/uninstall
 - **Search**: live `brew search` across formulae and casks, install inline
 - **Collections**: curated package bundles (Web Dev, DevOps, Data Science, …) installable in one click

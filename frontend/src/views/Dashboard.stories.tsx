@@ -8,7 +8,7 @@ const meta: Meta<typeof Dashboard> = {
   title: 'Views/Dashboard',
   component: Dashboard,
   parameters: { backend: {} },
-  args: { onNavigate: () => {}, onNavigateInstalled: () => {} },
+  args: { onNavigate: () => {}, onNavigateInstalled: () => {}, onSearch: () => {} },
 }
 export default meta
 
@@ -16,7 +16,9 @@ type Story = StoryObj<typeof Dashboard>
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Dashboard')).toBeVisible()
+    await expect(await canvas.findByRole('heading', { name: '2 packages can be upgraded' })).toBeVisible()
+    await expect(await canvas.findByText('1.2 GB')).toBeVisible()
+    await expect(await canvas.findByRole('button', { name: 'Upgrade node' })).toBeEnabled()
   },
 }
 
@@ -42,7 +44,17 @@ export const OneSnoozed: Story = {
 export const EverythingSnoozed: Story = {
   beforeEach: snoozed(['formula:node', 'cask:firefox']),
   play: async ({ canvas }) => {
-    const button = await canvas.findByRole('button', { name: /Upgrade all/ })
-    await waitFor(() => expect(button).toBeDisabled())
+    await expect(await canvas.findByRole('heading', { name: 'Everything is up to date.' })).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: /Upgrade all/ })).toBeNull()
+  },
+}
+
+/** The smallest window, where the panels stack. */
+export const Narrow: Story = {
+  decorators: [(Story) => <div style={{ width: 560 }}>{Story()}</div>],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('1.2 GB')
+    const page = canvasElement.querySelector('[class*="@container"]')!
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth)
   },
 }

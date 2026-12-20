@@ -81,6 +81,10 @@ async function captureTheme(browser, theme, outDir) {
   // Wait for its real stats, not just the static heading, which is on screen
   // immediately while SystemInfo is still loading.
   await page.getByText('Formulae installed').waitFor({ timeout: 30_000 })
+  // Services and the cache size load last, and show a dash until they do.
+  await page
+    .waitForFunction(() => !/^\u2013$/m.test(document.querySelector('.space-y-4').innerText), null, { timeout: 60_000 })
+    .catch(() => console.warn('dashboard: still loading, capturing it as it is'))
   await shoot(page, `${outDir}/dashboard${suffix}.png`)
 
   await clickNavItem(page, 'Installed')
