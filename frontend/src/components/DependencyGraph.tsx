@@ -1,15 +1,8 @@
-import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { untracked, useAsyncComputed, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useSignalRef } from '@preact/signals/utils'
 import { useTranslation } from 'react-i18next'
-import cytoscape from 'cytoscape'
-import CytoscapeComponent from 'react-cytoscapejs'
-
-// react-cytoscapejs's own types are written against React's ComponentClass,
-// which doesn't structurally match Preact's JSX.Element under our
-// jsxImportSource: 'preact' tsconfig (ComponentChildren vs ReactNode) --
-// the component itself runs fine at runtime via the preact/compat alias in
-// vite.config.ts, this cast only works around the type mismatch.
-const CytoscapeGraph = CytoscapeComponent as unknown as (props: Record<string, unknown>) => import('preact').VNode
-import { api, DependencyGraph as DependencyGraphData, pkgKey } from '../lib/api'
+import type cytoscape from 'cytoscape'
+import { api, pkgKey } from '../lib/api'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { themeColorsSignal } from '../context/ThemeColorsSignal'
 import { useJobs } from '../context/JobsContext'
@@ -60,60 +53,32 @@ function layoutOptionsFor(mode: LayoutMode, root: string): cytoscape.LayoutOptio
 export default function DependencyGraph({ target, onSelectPackage }: Props) {
   const { t } = useTranslation()
   const { notify } = useJobs()
-  const graph = useSignal<DependencyGraphData | null>(null)
-  const loading = useSignal(false)
-  const error = useSignal<string | null>(null)
+  const container = useSignalRef<HTMLDivElement | null>(null)
   const layoutMode = useSignal<LayoutMode>('hierarchical')
   const exporting = useSignal(false)
   const cy = useSignal<cytoscape.Core | null>(null)
   const colors = themeColorsSignal()
   // Fetches once per mount. PackageDetailModal keys this component on the
-  // package, so a different target is a fresh mount.
-  useSignalEffect(() =>
-    untracked(() => {
-      let cancelled = false
-      loading.value = true
-      error.value = null
-      graph.value = null
-      api
-        .depsGraph(target.name, target.isCask)
-        .then((g) => {
-          if (!cancelled) graph.value = g
-        })
-        .catch((e) => {
-          if (!cancelled) error.value = String(e)
-        })
-        .finally(() => {
-          if (!cancelled) loading.value = false
-        })
-      return () => {
-        cancelled = true
-      }
-    })
+  // package, so a different target is a fresh mount. The graph library is big
+  // and only used here, so it's loaded along with the first graph.
+  const loaded = useAsyncComputed(
+    async () => {
+      const [graph, library] = await Promise.all([
+        api.depsGraph(target.name, target.isCask),
+        import('cytoscape').then((m) => m.default),
+      ])
+      return { graph, library }
+    },
+    { throwOnError: false }
   )
+  const loading = loaded.pending.value
+  const error = loaded.failed.value ? String(loaded.error.value) : null
+  const nodeCount = loaded.value?.graph.nodes.length ?? 0
 
   const installedKeys = useComputed(() => {
     const set = new Set<string>()
     for (const p of installedPackagesSignal.value.packages ?? []) set.add(pkgKey(p.name, p.isCask))
     return set
-  })
-
-  const elements = useComputed(() => {
-    const g = graph.value
-    if (!g) return []
-    const nodes = g.nodes.map((n) => ({
-      data: {
-        id: n.name,
-        label: n.name,
-        isRoot: n.name === g.root,
-        isCask: n.isCask,
-        installed: installedKeys.value.has(pkgKey(n.name, n.isCask)),
-      },
-    }))
-    const edges = g.edges.map((e, i) => ({
-      data: { id: `e${i}:${e.from}->${e.to}`, source: e.from, target: e.to },
-    }))
-    return [...nodes, ...edges]
   })
 
   const stylesheet = useComputed<cytoscape.StylesheetJson>(() => [
@@ -167,30 +132,60 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
     },
   ])
 
-  // The `layout` prop passed to CytoscapeComponent is intentionally a fixed
-  // no-op ('preset') -- see below -- so layout runs are entirely driven from
-  // here instead of relying on react-cytoscapejs's shallow prop diffing
-  // (which wouldn't reliably detect "same layout name, but the underlying
-  // element set changed" as something worth re-laying-out for).
+  // Draws the graph once both it and its element are there.
   useSignalEffect(() => {
-    const c = cy.value
-    const g = graph.value
-    const mode = layoutMode.value
-    if (!c || !g) return
-    untracked(() => c.layout(layoutOptionsFor(mode, g.root)).run())
+    if (!container.value || !loaded.value) return
+    const { graph, library } = loaded.value
+    const c = library({
+      container: container.value,
+      elements: {
+        nodes: graph.nodes.map((n) => ({
+          data: {
+            id: n.name,
+            label: n.name,
+            isRoot: n.name === graph.root,
+            isCask: n.isCask,
+            installed: untracked(() => installedKeys.value.has(pkgKey(n.name, n.isCask))),
+          },
+        })),
+        edges: graph.edges.map((e, i) => ({
+          data: { id: `e${i}:${e.from}->${e.to}`, source: e.from, target: e.to },
+        })),
+      },
+      style: untracked(() => stylesheet.value),
+      layout: { name: 'preset' }, // the effect below runs the real one
+      minZoom: 0.1,
+      maxZoom: 3,
+    })
+    c.on('tap', 'node', (evt) => {
+      const data = evt.target.data() as { id: string; isCask: boolean }
+      onSelectPackage({ name: data.id, isCask: data.isCask })
+    })
+    cy.value = c
+    return () => {
+      cy.value = null
+      c.destroy()
+    }
+  })
+
+  // Keeps the colours right if the theme or what's installed changes later.
+  useSignalEffect(() => {
+    cy.value?.style(stylesheet.value)
+  })
+
+  useSignalEffect(() => {
+    const keys = installedKeys.value
+    cy.value?.nodes().forEach((n) => {
+      n.data('installed', keys.has(pkgKey(n.id(), n.data('isCask'))))
+    })
   })
 
   useSignalEffect(() => {
     const c = cy.value
+    const mode = layoutMode.value
     if (!c) return
-    const handler = (evt: cytoscape.EventObject) => {
-      const data = evt.target.data() as { id: string; isCask: boolean }
-      onSelectPackage({ name: data.id, isCask: data.isCask })
-    }
-    c.on('tap', 'node', handler)
-    return () => {
-      c.off('tap', 'node', handler)
-    }
+    const root = untracked(() => loaded.value!.graph.root)
+    c.layout(layoutOptionsFor(mode, root)).run()
   })
 
   function fitToView() {
@@ -268,35 +263,25 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
       </div>
 
       <div className="relative rounded-box border border-base-300 bg-base-100" style={{ height: 320 }}>
-        {loading.value && (
+        {loading && (
           <div className="absolute inset-0 flex items-center gap-2 text-base-content/60 text-sm justify-center">
             <span className="loading loading-spinner loading-xs" /> {t('packageDetail.depGraphLoading')}
           </div>
         )}
-        {!loading.value && error.value && (
+        {!loading && error && (
           <div className="absolute inset-0 flex items-center justify-center text-error text-xs px-4 text-center">
-            {error.value}
+            {error}
           </div>
         )}
-        {!loading.value && !error.value && graph.value && graph.value.nodes.length <= 1 && (
+        {!loading && !error && nodeCount <= 1 && (
           <div className="absolute inset-0 flex items-center justify-center text-base-content/50 text-xs">
             {t('packageDetail.depGraphEmpty')}
           </div>
         )}
-        {!loading.value && !error.value && graph.value && graph.value.nodes.length > 1 && (
-          <CytoscapeGraph
-            elements={elements.value}
-            stylesheet={stylesheet.value}
-            layout={{ name: 'preset' }}
-            cy={(v: cytoscape.Core) => (cy.value = v)}
-            style={{ width: '100%', height: '100%' }}
-            minZoom={0.1}
-            maxZoom={3}
-          />
-        )}
+        {nodeCount > 1 && <div ref={container} className="size-full" />}
       </div>
 
-      {!loading.value && !error.value && graph.value && graph.value.nodes.length > 1 && (
+      {nodeCount > 1 && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-base-content/60">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: colors.value.primary }} />

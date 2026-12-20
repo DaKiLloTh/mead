@@ -11,7 +11,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 // in vite.config.ts so `npm test` needs no browser.
 export default defineConfig({
   plugins: [storybookTest({ configDir: path.join(dirname, '.storybook') })],
-  // react-i18next and react-cytoscapejs import React. The app gets these
+  // react-i18next imports React. The app gets these
   // aliases from @preact/preset-vite, which can't be used alongside
   // Storybook's own Preact setup (see .storybook/main.ts).
   resolve: {
@@ -35,7 +35,6 @@ export default defineConfig({
       '@preact/signals',
       '@preact/signals/utils',
       'react-i18next',
-      'react-cytoscapejs',
       'i18next',
       'i18next-browser-languagedetector',
       'cytoscape',

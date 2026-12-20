@@ -72,7 +72,7 @@ export function ConfirmDialog() {
                 checked.value = next
               }}
             />
-            <span className="label-text">{cb.label}</span>
+            <span className="text-base-content text-sm whitespace-normal">{cb.label}</span>
           </label>
         ))}
         <div className="modal-action">

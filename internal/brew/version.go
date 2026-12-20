@@ -46,11 +46,8 @@ func CompareVersions(a, b string) int {
 		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
 	}
 
-	n := len(segA)
-	if len(segB) < n {
-		n = len(segB)
-	}
-	for i := 0; i < n; i++ {
+	n := min(len(segB), len(segA))
+	for i := range n {
 		if c := compareVersionSegment(segA[i], segB[i]); c != 0 {
 			return c
 		}

@@ -118,7 +118,7 @@ export default function Settings() {
                 className="input input-sm flex-1"
                 placeholder={t('settings.appDirPlaceholder')}
                 value={appDir.value}
-                onChange={(e) => (appDirDraft.value = e.currentTarget.value)}
+                onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
               />
               <button className="btn btn-sm btn-primary" onClick={saveAppDir}>
                 {appDirSaved.value ? t('common.saved') : t('common.save')}

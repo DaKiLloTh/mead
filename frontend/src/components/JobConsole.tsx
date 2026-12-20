@@ -201,7 +201,7 @@ export default function JobConsole() {
                   className="input input-sm w-full font-mono"
                   placeholder={t('jobConsole.inputPlaceholder')}
                   value={inputValue.value}
-                  onChange={(e) => selected && (draft.value = { jobId: selected.id, text: e.currentTarget.value })}
+                  onInput={(e) => selected && (draft.value = { jobId: selected.id, text: e.currentTarget.value })}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') sendInput()
                   }}

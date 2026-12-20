@@ -472,7 +472,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
                 type="text"
                 placeholder={t('packageDetail.tagPlaceholder')}
                 value={tagInput.value}
-                onChange={(e) => (tagInput.value = e.currentTarget.value)}
+                onInput={(e) => (tagInput.value = e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault()
@@ -614,7 +614,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
                     rows={2}
                     placeholder={t('packageDetail.notePlaceholder')}
                     value={note.value}
-                    onChange={(e) => (note.value = e.currentTarget.value)}
+                    onInput={(e) => (note.value = e.currentTarget.value)}
                     onBlur={() => void userData.setNote(viewTarget.value.name, viewTarget.value.isCask, note.value)}
                   />
                 </div>
