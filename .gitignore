@@ -11,3 +11,4 @@ frontend/storybook-static
 .idea/
 .DS_Store
 /Mead app icon set.zip
+frontend/.storybook/storybook.lock
