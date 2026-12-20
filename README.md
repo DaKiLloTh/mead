@@ -51,7 +51,7 @@ Gatekeeper fix.
 
 ## Development
 
-You need Go, Node 24 and the Wails 3 command:
+You need Go, Node 26 and the Wails 3 command:
 
 ```sh
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
