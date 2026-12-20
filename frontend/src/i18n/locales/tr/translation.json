@@ -485,7 +485,14 @@
     "confirmDeleteLeftoversBody": "Bu işlem seçili dosya ve klasörleri kalıcı olarak siler. Bu geri alınamaz:\n{{names}}",
     "confirmDeleteLeftoversLabel": "Sil",
     "leftoversDeleted_one": "{{count}} artık öğe kaldırıldı",
-    "leftoversDeleted_other": "{{count}} artık öğe kaldırıldı"
+    "leftoversDeleted_other": "{{count}} artık öğe kaldırıldı",
+    "brokenTitle": "Bozuk paketleri bul",
+    "brokenBody": "Genellikle bir yükseltmeden sonra \"Library not loaded\" hatasıyla aniden çalışmayı bırakan komutlar için. Her formülün kitaplıklarını denetler. Yeniden yükleyene kadar hiçbir şey değişmez.",
+    "brokenCheck": "Bozuk paketleri ara",
+    "brokenNone": "Bozuk bir şey yok.",
+    "brokenMissing": "Bulunamadı:",
+    "brokenReinstallAll": "Hepsini yeniden yükle",
+    "brokenError": "Bozuk paketler aranamadı"
   },
   "history": {
     "title": "Geçmiş",

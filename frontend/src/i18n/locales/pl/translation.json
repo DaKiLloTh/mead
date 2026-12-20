@@ -513,7 +513,14 @@
     "leftoversDeleted_one": "Usunięto {{count}} pozostałość",
     "leftoversDeleted_few": "Usunięto {{count}} pozostałości",
     "leftoversDeleted_many": "Usunięto {{count}} pozostałości",
-    "leftoversDeleted_other": "Usunięto {{count}} pozostałości"
+    "leftoversDeleted_other": "Usunięto {{count}} pozostałości",
+    "brokenTitle": "Znajdź uszkodzone pakiety",
+    "brokenBody": "Gdy polecenie nagle przestaje działać z błędem „Library not loaded”, zwykle po aktualizacji. Sprawdza biblioteki każdej formuły. Nic się nie zmienia, dopóki nie zainstalujesz ponownie.",
+    "brokenCheck": "Szukaj uszkodzonych pakietów",
+    "brokenNone": "Nic nie jest uszkodzone.",
+    "brokenMissing": "Nie znaleziono:",
+    "brokenReinstallAll": "Zainstaluj wszystkie ponownie",
+    "brokenError": "Nie udało się wyszukać uszkodzonych pakietów"
   },
   "history": {
     "title": "Historia",

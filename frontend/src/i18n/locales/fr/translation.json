@@ -499,7 +499,14 @@
     "confirmDeleteLeftoversLabel": "Supprimer",
     "leftoversDeleted_one": "{{count}} résidu supprimé",
     "leftoversDeleted_many": "{{count}} de résidus supprimés",
-    "leftoversDeleted_other": "{{count}} résidus supprimés"
+    "leftoversDeleted_other": "{{count}} résidus supprimés",
+    "brokenTitle": "Trouver les paquets cassés",
+    "brokenBody": "Pour une commande qui s'arrête soudain avec « Library not loaded », souvent après une mise à jour. Vérifie les bibliothèques de chaque formule. Rien ne change tant que vous ne réinstallez pas.",
+    "brokenCheck": "Chercher les paquets cassés",
+    "brokenNone": "Rien n'est cassé.",
+    "brokenMissing": "Introuvable :",
+    "brokenReinstallAll": "Tout réinstaller",
+    "brokenError": "Impossible de chercher les paquets cassés"
   },
   "history": {
     "title": "Historique",

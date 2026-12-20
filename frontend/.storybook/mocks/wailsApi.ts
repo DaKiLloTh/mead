@@ -144,6 +144,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.TapAdd': jobId,
   'app.App.RepairTaps': jobId,
   'app.App.RunSetup': jobId,
+  'app.App.BrokenPackages': () => [{ name: 'ffmpeg', missing: ['/opt/homebrew/opt/x265/lib/libx265.215.dylib'] }],
   'app.App.ResetHomebrew': jobId,
   'app.App.ResetTargets': () => [
     { name: 'homebrew', hasChanges: false },

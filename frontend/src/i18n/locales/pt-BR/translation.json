@@ -499,7 +499,14 @@
     "confirmDeleteLeftoversLabel": "Apagar",
     "leftoversDeleted_one": "{{count}} item restante removido",
     "leftoversDeleted_many": "{{count}} de itens restantes removidos",
-    "leftoversDeleted_other": "{{count}} itens restantes removidos"
+    "leftoversDeleted_other": "{{count}} itens restantes removidos",
+    "brokenTitle": "Encontrar pacotes quebrados",
+    "brokenBody": "Para um comando que de repente parou com \"Library not loaded\", geralmente depois de uma atualização. Confere as bibliotecas de cada fórmula. Nada muda até você reinstalar.",
+    "brokenCheck": "Procurar pacotes quebrados",
+    "brokenNone": "Nada está quebrado.",
+    "brokenMissing": "Não encontrado:",
+    "brokenReinstallAll": "Reinstalar todos",
+    "brokenError": "Não foi possível procurar pacotes quebrados"
   },
   "history": {
     "title": "Histórico",

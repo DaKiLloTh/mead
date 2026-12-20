@@ -25,3 +25,13 @@ export const Repair: Story = {
     await expect(await canvas.findByRole('option', { name: 'hashicorp/tap' })).toBeInTheDocument()
   },
 }
+
+/** A package that lost a library in an upgrade. */
+export const BrokenPackages: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Check for broken packages' }))
+    await expect(await canvas.findByText('ffmpeg')).toBeVisible()
+    await expect(canvas.getByText('/opt/homebrew/opt/x265/lib/libx265.215.dylib')).toBeVisible()
+  },
+}
