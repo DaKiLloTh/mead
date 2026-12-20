@@ -5,6 +5,7 @@ import { ConfirmDialog } from './context/ConfirmContext'
 import { startUserDataLoad, snoozedUntil } from './context/UserDataContext'
 import { bump } from './context/RefreshSignal'
 import { startTextSize } from './context/TextSizeSignal'
+import { startFullscreenTracking } from './context/FullscreenSignal'
 import { startInstalledPackagesPolling } from './context/InstalledPackagesSignal'
 import { useSystemInfo, startSystemInfoPolling } from './context/SystemInfoSignal'
 import { outdatedSignal, startOutdatedPolling } from './context/OutdatedSignal'
@@ -84,6 +85,7 @@ function AppShell() {
     untracked(() => {
       startJobEvents()
       startTextSize()
+      startFullscreenTracking()
       startUserDataLoad()
       startInstalledPackagesPolling()
       startSystemInfoPolling()
@@ -202,28 +204,12 @@ function AppShell() {
 
   return (
     <div className="h-full flex flex-col bg-base-100 text-base-content">
-      {/* Traffic lights (macOS TitleBarHiddenInset, see main.go's mac.Options) are
-          painted by the OS at a fixed pixel offset from the window's actual top
-          edge, independent of DOM layout -- they aren't reserved by any element,
-          they just need empty draggable background sitting under them. This strip
-          used to live inside Sidebar (its own first child) since the sidebar was
-          always the thing at y=0, but RestartBanner now needs to render above
-          Sidebar when an update is detected, which would otherwise put the
-          banner's own colored content at y=0 and paint it right under the lights.
-          Keeping this strip here, unconditionally above RestartBanner, means
-          something neutral always occupies y=0 regardless of whether the banner
-          is showing -- see Sidebar.tsx for the matching removal.
-
-          Gated on hasFloatingTitleBar: only macOS's floating, hidden-inset
-          title bar needs this reserved strip at all. Wails' Linux backend
-          always draws the window manager's own native title bar above the
-          content instead, so this would just be dead space there. See
-          platform.Capabilities' HasFloatingTitleBar doc comment. */}
-      {capabilities.hasFloatingTitleBar && <div className="drag-region h-9 shrink-0" />}
-      {updateAvailableVersion && <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />}
       <div className="flex flex-1 min-h-0">
         <Sidebar view={view.value} onSelect={changeView} onHover={handleNavHover} outdatedCount={outdatedCount.value} />
         <div className="flex-1 min-w-0 flex flex-col">
+          {/* Beside the sidebar rather than above it, so it's never under
+              macOS's traffic lights. */}
+          {updateAvailableVersion && <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />}
           <div className="drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
             <span className="text-sm font-medium text-base-content/60">{t(viewTitleKeys[view.value])}</span>
             <div className="ml-auto flex items-center gap-4">

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect } from 'storybook/test'
 import { useArgs } from 'storybook/preview-api'
 import Sidebar, { navItems, type ViewKey } from './Sidebar'
+import { fullscreenSignal } from '../context/FullscreenSignal'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
 import { defaultCapabilities } from '../context/capabilitiesCache'
 import type { Capabilities } from '../lib/api'
@@ -36,6 +38,7 @@ interface StoryArgs {
   view: ViewKey
   outdatedCount: number
   platform: PlatformArg
+  fullscreen: boolean
 }
 
 function Render(args: StoryArgs) {
@@ -47,6 +50,7 @@ function Render(args: StoryArgs) {
     loading: false,
     error: null,
   }
+  fullscreenSignal.value = args.fullscreen
   return <Sidebar view={args.view} outdatedCount={args.outdatedCount} onSelect={(v) => updateArgs({ view: v })} />
 }
 
@@ -57,6 +61,7 @@ const meta: Meta<StoryArgs> = {
       control: 'select',
       options: navItems.map((item) => item.key),
     },
+    fullscreen: { control: 'boolean' },
     outdatedCount: { control: { type: 'number', min: 0 } },
     platform: {
       control: 'radio',
@@ -68,6 +73,7 @@ const meta: Meta<StoryArgs> = {
     view: 'dashboard',
     outdatedCount: 3,
     platform: 'macOS',
+    fullscreen: false,
   },
   decorators: [
     (Story) => (
@@ -82,7 +88,26 @@ export default meta
 
 type Story = StoryObj<StoryArgs>
 
-export const Default: Story = {}
+/** Where the logo starts, in pixels from the sidebar's left edge. */
+function logoLeft(canvasElement: HTMLElement) {
+  const row = canvasElement.querySelector('.drag-region')!
+  return row.firstElementChild!.getBoundingClientRect().left - row.getBoundingClientRect().left
+}
+
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    // Clear of the traffic lights, which end 79px in.
+    await expect(logoLeft(canvasElement)).toBe(90)
+  },
+}
+
+/** macOS hides the traffic lights in full screen, so the logo moves left. */
+export const FullScreen: Story = {
+  args: { fullscreen: true },
+  play: async ({ canvasElement }) => {
+    await expect(logoLeft(canvasElement)).toBe(16)
+  },
+}
 
 export const NothingOutdated: Story = {
   args: { outdatedCount: 0 },
@@ -90,10 +115,11 @@ export const NothingOutdated: Story = {
 
 // Demonstrates milestone 1 of issue #105's capability gating for real: the
 // App Store and Adopt nav items are absent (not disabled, not grayed out --
-// genuinely not rendered, see navCapabilities.ts), and the drag-region strip
-// above the brand row collapses to nothing, since Wails' Linux backend draws
-// its own native title bar and there's no floating chrome to reserve space
-// for.
+// genuinely not rendered, see navCapabilities.ts), and the logo isn't moved
+// over for traffic lights, since Linux has its own title bar.
 export const LinuxPlatform: Story = {
   args: { platform: 'Linux' },
+  play: async ({ canvasElement }) => {
+    await expect(logoLeft(canvasElement)).toBe(16)
+  },
 }
