@@ -5,6 +5,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { CheckIcon, ClockIcon, TrashIcon, XIcon } from '../components/Icons'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
+import PageTitle from '../components/PageTitle'
 
 export default function History() {
   const { t } = useTranslation()
@@ -34,7 +35,7 @@ export default function History() {
     <div className="p-6 max-w-3xl">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold">{t('history.title')}</h1>
+          <PageTitle>{t('history.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">{t('history.subtitle')}</p>
         </div>
         {sorted.length > 0 && (

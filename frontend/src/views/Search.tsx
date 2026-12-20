@@ -8,6 +8,7 @@ import SearchResultCard from '../components/SearchResultCard'
 import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
 import { loadTaps, untrustedTaps } from '../context/TapsSignal'
+import PageTitle from '../components/PageTitle'
 
 type Filter = 'all' | 'formula' | 'cask'
 
@@ -153,7 +154,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-1">{t('search.title')}</h1>
+      <PageTitle className="mb-1">{t('search.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('search.subtitle')}</p>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">

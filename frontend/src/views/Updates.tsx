@@ -13,6 +13,7 @@ import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import { ArrowUpCircleIcon, CheckIcon, ClockIcon } from '../components/Icons'
 import ErrorAlert from '../components/ErrorAlert'
+import PageTitle from '../components/PageTitle'
 
 const SNOOZE_OPTIONS = [
   { labelKey: 'updates.snoozeOneDay', days: 1 },
@@ -106,7 +107,7 @@ export default function Updates() {
     <div className="p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4">
         <div>
-          <h1 className="text-2xl font-bold">{t('updates.title')}</h1>
+          <PageTitle>{t('updates.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">
             {error
               ? t('updates.subtitleError')

@@ -12,6 +12,7 @@ import { ChevronDownIcon, ExternalLinkIcon, TapIcon, TrashIcon } from '../compon
 import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
 import ErrorAlert from '../components/ErrorAlert'
+import PageTitle from '../components/PageTitle'
 
 function TrustBadge({ trust }: { trust: string }) {
   const { t } = useTranslation()
@@ -133,7 +134,7 @@ export default function Taps() {
 
   return (
     <div className="p-6 max-w-2xl">
-      <h1 className="text-2xl font-bold mb-1">{t('taps.title')}</h1>
+      <PageTitle className="mb-1">{t('taps.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('taps.subtitle')}</p>
 
       <form onSubmit={addTap} className="mb-6 space-y-2">

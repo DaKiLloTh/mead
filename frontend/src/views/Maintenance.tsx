@@ -23,6 +23,7 @@ import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
+import PageTitle from '../components/PageTitle'
 
 type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'config'
 
@@ -306,7 +307,7 @@ export default function Maintenance() {
 
   return (
     <div className="p-6 max-w-3xl">
-      <h1 className="text-2xl font-bold mb-1">{t('maintenance.title')}</h1>
+      <PageTitle className="mb-1">{t('maintenance.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('maintenance.subtitle')}</p>
 
       <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">

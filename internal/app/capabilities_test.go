@@ -5,14 +5,17 @@ import (
 	"testing"
 
 	"mead/internal/platform"
+	"mead/internal/toolbar"
 )
 
 // TestCapabilitiesMatchesPlatform checks the bound method returns exactly
-// what internal/platform reports for the OS the tests run on, so the
-// frontend never sees a value that differs from the platform layer's.
+// what internal/platform reports for the OS the tests run on, plus whether this
+// build has a toolbar, so the frontend never sees a value that differs.
 func TestCapabilitiesMatchesPlatform(t *testing.T) {
 	a := &App{}
-	if got, want := a.Capabilities(), platform.Current(); got != want {
+	want := platform.Current()
+	want.HasNativeToolbar = toolbar.Available
+	if got := a.Capabilities(); got != want {
 		t.Errorf("Capabilities() = %+v, want %+v", got, want)
 	}
 }
@@ -30,7 +33,7 @@ func TestCapabilitiesJSONKeys(t *testing.T) {
 	}
 	keys := []string{
 		"hasGatekeeper", "hasAppStore", "hasTimeMachine", "hasTouchID",
-		"hasAppAdoption", "hasFloatingTitleBar", "hasCmdModifierKey",
+		"hasAppAdoption", "hasFloatingTitleBar", "hasNativeToolbar", "hasCmdModifierKey",
 	}
 	for _, k := range keys {
 		if _, ok := m[k]; !ok {

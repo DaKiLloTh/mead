@@ -29,6 +29,7 @@ import UntrustedTapNotice from './UntrustedTapNotice'
 import { deriveChangelogUrl } from '../lib/changelog'
 import { useUninstall } from '../lib/useUninstall'
 import { untrustedTapIn } from '../lib/tapTrust'
+import { HoldToolbar } from '../context/ToolbarSignal'
 
 export interface DetailTarget {
   name: string
@@ -356,6 +357,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
 
   return (
     <dialog className="modal modal-open">
+      <HoldToolbar />
       <div className={`modal-box ${tab.value === 'graph' ? 'max-w-4xl' : 'max-w-2xl'}`}>
         <button
           className="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"

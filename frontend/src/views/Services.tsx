@@ -10,6 +10,7 @@ import { ChevronDownIcon, PlayIcon, RefreshIcon, SquareIcon } from '../component
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
+import PageTitle from '../components/PageTitle'
 
 function statusBadge(status: string) {
   const s = status.toLowerCase()
@@ -63,7 +64,7 @@ export default function Services() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold">{t('services.title')}</h1>
+          <PageTitle>{t('services.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">
             <Trans i18nKey="services.subtitle" components={{ path: <span className="font-mono" /> } as any} />
           </p>

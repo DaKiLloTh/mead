@@ -68,6 +68,13 @@ type Capabilities struct {
 	// is dead space on Linux, not a smaller version of the same problem.
 	HasFloatingTitleBar bool `json:"hasFloatingTitleBar"`
 
+	// HasNativeToolbar is true when the page's title and main buttons are in
+	// the window's own toolbar (macOS), so the page leaves room for it instead
+	// of drawing a header. It depends on how mead was built as well as the
+	// platform, since the browser build has no window, so App.Capabilities
+	// fills it in. See internal/toolbar.
+	HasNativeToolbar bool `json:"hasNativeToolbar"`
+
 	// HasCmdModifierKey is true when the platform's primary keyboard
 	// shortcut modifier is Cmd (macOS). Where it's false, the convention is
 	// Ctrl instead (Linux, matching GTK/most window managers' own

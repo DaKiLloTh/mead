@@ -34,6 +34,7 @@ export const defaultCapabilities: Capabilities = {
   hasAppBundles: true,
   hasFinder: true,
   hasFloatingTitleBar: true,
+  hasNativeToolbar: true,
   hasCmdModifierKey: true,
 }
 

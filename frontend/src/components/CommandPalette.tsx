@@ -1,6 +1,7 @@
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useSignalRef } from '@preact/signals/utils'
 import type { VNode, TargetedKeyboardEvent } from 'preact'
+import { Events } from '@wailsio/runtime'
 import { useTranslation } from 'react-i18next'
 import { filterNavItems, filterPackages } from '../lib/paletteFilter'
 import { isPrimaryShortcutModifierPressed, visibleNavItems } from '../lib/navCapabilities'
@@ -13,6 +14,7 @@ import { navItems, type ViewKey } from './Sidebar'
 import PackageDetailModal, { type DetailTarget } from './PackageDetailModal'
 import TypeBadge from './TypeBadge'
 import { PackageIcon, SearchIcon } from './Icons'
+import { HoldToolbar } from '../context/ToolbarSignal'
 
 interface Props {
   onNavigate: (view: ViewKey) => void
@@ -86,6 +88,9 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     return () => window.removeEventListener('keydown', handleKeyDown)
   })
 
+  // The search button in the window's toolbar.
+  useSignalEffect(() => Events.On('toolbar:search', () => setOpen(true)))
+
   useSignalEffect(() => {
     if (open.value) inputEl.peek()?.focus()
   })
@@ -145,6 +150,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
   return (
     <>
       <dialog className={`modal ${open.value ? 'modal-open' : ''}`}>
+        {open.value && <HoldToolbar />}
         <div className="modal-box max-w-lg p-0 overflow-hidden">
           <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">
             <SearchIcon className="size-4 opacity-50" />

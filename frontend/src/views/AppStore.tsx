@@ -12,6 +12,7 @@ import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import TouchIdBanner from '../components/TouchIdBanner'
 import ErrorAlert from '../components/ErrorAlert'
+import PageTitle from '../components/PageTitle'
 
 // How often, and for how long, to check whether the Terminal window finished.
 const TOUCH_ID_POLL_MS = 2000
@@ -116,7 +117,7 @@ export default function AppStore() {
 
   return (
     <div className="p-6 max-w-3xl">
-      <h1 className="text-2xl font-bold mb-1">{t('appstore.title')}</h1>
+      <PageTitle className="mb-1">{t('appstore.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">
         <Trans i18nKey="appstore.subtitle" components={{ cli: <span className="font-mono" /> } as any} />
       </p>

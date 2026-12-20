@@ -11,6 +11,7 @@ import { DownloadIcon, ImportIcon } from '../components/Icons'
 import AnalyticsSetting from '../components/AnalyticsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
+import PageTitle from '../components/PageTitle'
 
 // Language names in a language picker are conventionally shown in their own
 // endonym (a French speaker sees "Français" whether the UI is currently in
@@ -99,7 +100,7 @@ export default function Settings() {
   return (
     <div className="p-6 max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-1">{t('settings.title')}</h1>
+        <PageTitle className="mb-1">{t('settings.title')}</PageTitle>
         <p className="text-base-content/60 text-sm">{t('settings.subtitle')}</p>
       </div>
 
