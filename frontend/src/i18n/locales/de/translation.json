@@ -643,7 +643,15 @@
     "appFilesConfirmTitle_other": "{{count}} Objekte in den Papierkorb legen?",
     "appFilesTrashed": "In den Papierkorb gelegt. Von dort kannst du sie zurücklegen.",
     "appFilesAdmin": "Admin nötig",
-    "appFilesAdminHint": "Außerhalb deines Benutzerordners. Entferne es im Finder, der nach deinem Passwort fragt."
+    "appFilesAdminHint": "Außerhalb deines Benutzerordners. Entferne es im Finder, der nach deinem Passwort fragt.",
+    "olderTitle": "Ältere Version installieren",
+    "olderVersionLabel": "Version",
+    "olderInstall": "Installieren",
+    "olderHint": "Wird neben dieser als eigenes Paket installiert, etwa jq@1.7. Sie wird aus dem Quellcode gebaut und bekommt keine Updates.",
+    "olderConfirmTitle": "{{name}} {{version}} installieren?",
+    "olderConfirmBody": "Homebrew sucht diese Version in seiner Historie und baut sie aus dem Quellcode, das kann dauern. Sie wird als eigenes Paket installiert und bekommt keine Fehler- oder Sicherheitskorrekturen.",
+    "olderConfirmHistory": "Dafür lädt Homebrew zuerst seine komplette Formel-Historie, etwa 1 GB. mead entfernt sie danach wieder.",
+    "olderInstalled": "{{name}} installiert."
   },
   "jobConsole": {
     "activity": "Aktivität",

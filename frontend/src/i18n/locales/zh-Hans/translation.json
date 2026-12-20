@@ -629,7 +629,15 @@
     "appFilesTrashed": "已移到废纸篓,可以从那里放回。",
     "appFilesAdmin": "需要管理员",
     "appFilesAdminHint": "位于你的个人文件夹之外。请在访达中删除,它会要求输入密码。",
-    "appFilesConfirmTitle_one": "将 {{count}} 个项目移到废纸篓?"
+    "appFilesConfirmTitle_one": "将 {{count}} 个项目移到废纸篓?",
+    "olderTitle": "安装旧版本",
+    "olderVersionLabel": "版本",
+    "olderInstall": "安装",
+    "olderHint": "作为单独的软件包与当前版本并存安装,例如 jq@1.7。它从源代码构建,不会收到更新。",
+    "olderConfirmTitle": "安装 {{name}} {{version}}?",
+    "olderConfirmBody": "Homebrew 会在历史记录中找到这个版本并从源代码构建,可能需要一段时间。它作为单独的软件包安装,不会收到错误或安全修复。",
+    "olderConfirmHistory": "为了找到它,Homebrew 会先下载完整的公式历史,约 1 GB。完成后 mead 会将其删除。",
+    "olderInstalled": "已安装 {{name}}。"
   },
   "jobConsole": {
     "activity": "活动",

@@ -176,6 +176,8 @@ export const CaskLeftoverFiles: Story = {
     await waitFor(() => expect(path).toBeVisible())
     await expect(canvas.getByRole('button', { name: /Move to Trash \(464 MB\)/ })).toBeVisible()
     await expect(canvas.getByLabelText('/Library/LaunchDaemons/com.microsoft.VSCode.plist')).toBeDisabled()
+  },
+}
 
 /** Installing an older version. Storybook confirms by itself, so it goes straight through. */
 export const InstallOlderVersion: Story = {

@@ -673,7 +673,15 @@
     "appFilesConfirmTitle_other": "Przenieść {{count}} elementu do kosza?",
     "appFilesTrashed": "Przeniesiono do kosza. Możesz je stamtąd przywrócić.",
     "appFilesAdmin": "Wymaga admina",
-    "appFilesAdminHint": "Poza folderem domowym. Usuń to w Finderze, który poprosi o hasło."
+    "appFilesAdminHint": "Poza folderem domowym. Usuń to w Finderze, który poprosi o hasło.",
+    "olderTitle": "Zainstaluj starszą wersję",
+    "olderVersionLabel": "Wersja",
+    "olderInstall": "Zainstaluj",
+    "olderHint": "Instaluje się obok tej jako osobny pakiet, np. jq@1.7. Jest budowana ze źródeł i nie dostaje aktualizacji.",
+    "olderConfirmTitle": "Zainstalować {{name}} {{version}}?",
+    "olderConfirmBody": "Homebrew znajdzie tę wersję w swojej historii i zbuduje ją ze źródeł, co może potrwać. Zainstaluje się jako osobny pakiet i nie dostanie poprawek błędów ani bezpieczeństwa.",
+    "olderConfirmHistory": "Żeby ją znaleźć, Homebrew najpierw pobiera całą historię formuł, około 1 GB. mead potem ją usuwa.",
+    "olderInstalled": "Zainstalowano {{name}}."
   },
   "jobConsole": {
     "activity": "Aktywność",
