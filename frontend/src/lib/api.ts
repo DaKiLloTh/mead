@@ -51,6 +51,7 @@ export type ContainerKind = 'dmg' | 'pkg' | 'zip' | 'unknown'
 export const api = {
   getSystemInfo: () => App.GetSystemInfo(),
   capabilities: () => App.Capabilities(),
+  setUpdateCount: (count: number) => App.SetUpdateCount(count),
   setToolbar: (state: ToolbarState) => App.SetToolbar(state),
   listInstalled: () => App.ListInstalled(),
   getInfo: (name: string, isCask: boolean) => App.GetInfo(name, isCask),
