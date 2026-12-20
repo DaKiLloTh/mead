@@ -92,7 +92,10 @@ type binaryTarget struct {
 	defaultEnv func() []string
 }
 
-var brewTarget = binaryTarget{resolve: brew.ResolveBrewPath, defaultEnv: brew.Env}
+// brewTarget runs brew from wherever brewPath finds it, which a test can replace.
+func (jm *Manager) brewTarget() binaryTarget {
+	return binaryTarget{resolve: func() (string, error) { return jm.brewPath() }, defaultEnv: brew.Env}
+}
 
 // Fail immediately reports a job that never started (e.g. failed input
 // validation) so the frontend's job-tracking UI behaves consistently.
@@ -119,33 +122,33 @@ func (jm *Manager) failDone(id string, onDone func(success bool), errMsg string)
 // output to the frontend as job:output events, and returns the job id
 // immediately so the caller (App method) can hand it back to JS.
 func (jm *Manager) Start(title string, args ...string) string {
-	return jm.start(brewTarget, title, false, false, nil, nil, args...)
+	return jm.start(jm.brewTarget(), title, false, false, nil, nil, args...)
 }
 
 // StartLenient behaves like Start, but a non-zero exit code is still
 // reported as Success so the UI doesn't flag it as a failure (e.g. `brew
 // doctor` exits 1 merely to signal it found something worth mentioning).
 func (jm *Manager) StartLenient(title string, args ...string) string {
-	return jm.start(brewTarget, title, true, false, nil, nil, args...)
+	return jm.start(jm.brewTarget(), title, true, false, nil, nil, args...)
 }
 
 // StartTracked behaves like Start, but additionally invokes onDone with the
 // final success flag once the job finishes — used to record history entries
 // without threading that concern through every call site.
 func (jm *Manager) StartTracked(title string, onDone func(success bool), args ...string) string {
-	return jm.start(brewTarget, title, false, false, nil, onDone, args...)
+	return jm.start(jm.brewTarget(), title, false, false, nil, onDone, args...)
 }
 
 // StartWithEnv behaves like Start, but replaces the default brew.Env() with
 // env -- used only by the explicit "Update Homebrew" action, which is the
 // one place we actually want brew's auto-update behavior to run.
 func (jm *Manager) StartWithEnv(title string, env []string, args ...string) string {
-	return jm.start(brewTarget, title, false, false, env, nil, args...)
+	return jm.start(jm.brewTarget(), title, false, false, env, nil, args...)
 }
 
 // StartTrackedWithEnv is StartTracked with env in place of brew.Env().
 func (jm *Manager) StartTrackedWithEnv(title string, env []string, onDone func(success bool), args ...string) string {
-	return jm.start(brewTarget, title, false, false, env, onDone, args...)
+	return jm.start(jm.brewTarget(), title, false, false, env, onDone, args...)
 }
 
 // StartQuietWithEnv behaves like StartWithEnv, but marks the job "quiet" in
@@ -156,7 +159,7 @@ func (jm *Manager) StartTrackedWithEnv(title string, env []string, onDone func(s
 // fires. It still runs through the normal job machinery, so it's visible in
 // job history if the user opens the console themselves.
 func (jm *Manager) StartQuietWithEnv(title string, env []string, args ...string) string {
-	return jm.start(brewTarget, title, false, true, env, nil, args...)
+	return jm.start(jm.brewTarget(), title, false, true, env, nil, args...)
 }
 
 // StartMas behaves like Start, but launches the `mas` CLI (Mac App Store
