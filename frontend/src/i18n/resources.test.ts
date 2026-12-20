@@ -227,6 +227,16 @@ describe.each(otherLocaleCodes)('%s translation resource file', (code) => {
     expect(missing).toEqual([])
   })
 
+  it('has every plural form the language uses for whole numbers up to 100', () => {
+    const rules = new Intl.PluralRules(code)
+    const forms = new Set(Array.from({ length: 101 }, (_, n) => rules.select(n)))
+    const keys = new Set(collectLeaves(JSON.parse(raw)).map(([k]) => k))
+    const missing = [...enPluralBases].flatMap((base) =>
+      [...forms].map((form) => `${base}_${form}`).filter((key) => !keys.has(key))
+    )
+    expect(missing).toEqual([])
+  })
+
   it("every interpolation placeholder used in a matching en value also appears in this locale's value", () => {
     const enByKey = new Map(collectLeaves(en))
     const localeByKey = new Map(collectLeaves(JSON.parse(raw)))
@@ -265,6 +275,21 @@ describe.each(otherLocaleCodes)('%s translation resource file', (code) => {
     }
     expect(mismatches).toEqual([])
   })
+})
+
+it('uses the right Polish plural for each count', async () => {
+  const pl = JSON.parse(readFileSync(path.join(localesDir, 'pl/translation.json'), 'utf-8'))
+  const instance = createInstance()
+  await instance.init({ lng: 'pl', resources: { pl: { translation: pl } } })
+  const text = (count: number) => instance.t('updates.subtitleCanUpgrade', { count })
+  expect([1, 2, 5, 12, 22, 25].map(text)).toEqual([
+    '1 pakiet do uaktualnienia',
+    '2 pakiety do uaktualnienia',
+    '5 pakietów do uaktualnienia',
+    '12 pakietów do uaktualnienia',
+    '22 pakiety do uaktualnienia',
+    '25 pakietów do uaktualnienia',
+  ])
 })
 
 describe('t() resolution against the en resource', () => {

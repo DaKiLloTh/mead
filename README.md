@@ -20,7 +20,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
 - **Menu bar app**: a small separate helper (`mead-mon`) that shows the outdated count, with Update all and Open mead; on by default, switchable in Settings
-- **12 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish
+- **13 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish
 
 Favorites, tags, notes, snoozes, and history are stored locally in
 `~/Library/Application Support/mead/store.json`. mead has no analytics or
