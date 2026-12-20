@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
+import AppFilesPanel from './AppFilesPanel'
 import { useUserData } from '../context/UserDataContext'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import {
@@ -588,6 +589,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                   </ul>
                 </div>
               )}
+              {pkg.isCask && capabilities.hasGatekeeper && <AppFilesPanel key={pkg.name} cask={pkg.name} />}
               {(pkg.otherVersions?.length ?? 0) > 0 && (
                 <div>
                   <div className="font-medium text-xs uppercase text-base-content/50 mb-1">

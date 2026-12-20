@@ -617,7 +617,19 @@
     "linkTitle": "链接 {{name}}？",
     "linkReplaces": "以下文件会造成冲突，将被删除：",
     "linkKegOnly": "Homebrew 有意不链接 {{name}}，通常是因为它与其他软件包或版本冲突。链接后，其他工具使用的版本可能会改变。",
-    "linkRefused": "macOS 已自带 {{name}}，因此 Homebrew 不会链接此软件包。"
+    "linkRefused": "macOS 已自带 {{name}}，因此 Homebrew 不会链接此软件包。",
+    "appFilesTitle": "它留下的文件",
+    "appFilesBody": "这个 App 存放在自己文件夹之外的设置、缓存和支持文件。只有打开过 App 后才会出现。",
+    "appFilesFind": "查找",
+    "appFilesNone": "未找到任何文件。",
+    "appFilesError": "无法查找它的文件",
+    "appFilesTrashSize": "移到废纸篓({{size}})",
+    "appFilesTrash": "移到废纸篓",
+    "appFilesConfirmTitle_other": "将 {{count}} 个项目移到废纸篓?",
+    "appFilesTrashed": "已移到废纸篓,可以从那里放回。",
+    "appFilesAdmin": "需要管理员",
+    "appFilesAdminHint": "位于你的个人文件夹之外。请在访达中删除,它会要求输入密码。",
+    "appFilesConfirmTitle_one": "将 {{count}} 个项目移到废纸篓?"
   },
   "jobConsole": {
     "activity": "活动",

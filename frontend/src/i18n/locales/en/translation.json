@@ -631,7 +631,19 @@
     "linkTitle": "Link {{name}}?",
     "linkReplaces": "These files are in the way and will be deleted:",
     "linkKegOnly": "Homebrew leaves {{name}} unlinked on purpose, often because it clashes with another package or version. Linking it can change which one your other tools use.",
-    "linkRefused": "macOS already has its own {{name}}, so Homebrew won't link this one."
+    "linkRefused": "macOS already has its own {{name}}, so Homebrew won't link this one.",
+    "appFilesTitle": "Files it leaves behind",
+    "appFilesBody": "Settings, caches and support files this app keeps outside its own folder. They're only there once the app has been opened.",
+    "appFilesFind": "Find them",
+    "appFilesNone": "Nothing found.",
+    "appFilesError": "Couldn't look for its files",
+    "appFilesTrashSize": "Move to Trash ({{size}})",
+    "appFilesTrash": "Move to Trash",
+    "appFilesConfirmTitle_one": "Move {{count}} item to the Trash?",
+    "appFilesConfirmTitle_other": "Move {{count}} items to the Trash?",
+    "appFilesTrashed": "Moved to the Trash. You can put them back from there.",
+    "appFilesAdmin": "Needs admin",
+    "appFilesAdminHint": "Outside your home folder. Remove it in Finder, which asks for your password."
   },
   "jobConsole": {
     "activity": "Activity",

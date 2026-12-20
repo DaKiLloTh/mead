@@ -645,7 +645,19 @@
     "linkTitle": "Collegare {{name}}?",
     "linkReplaces": "Questi file sono d'intralcio e verranno eliminati:",
     "linkKegOnly": "Homebrew lascia {{name}} scollegato di proposito, spesso perché è in conflitto con un altro pacchetto o un'altra versione. Collegarlo può cambiare quale viene usato dagli altri strumenti.",
-    "linkRefused": "macOS ha già il proprio {{name}}, quindi Homebrew non collega questo."
+    "linkRefused": "macOS ha già il proprio {{name}}, quindi Homebrew non collega questo.",
+    "appFilesTitle": "File che lascia in giro",
+    "appFilesBody": "Impostazioni, cache e file di supporto che questa app tiene fuori dalla sua cartella. Esistono solo dopo che l'app è stata aperta.",
+    "appFilesFind": "Trovali",
+    "appFilesNone": "Non è stato trovato nulla.",
+    "appFilesError": "Impossibile cercare i suoi file",
+    "appFilesTrashSize": "Sposta nel Cestino ({{size}})",
+    "appFilesTrash": "Sposta nel Cestino",
+    "appFilesConfirmTitle_one": "Spostare {{count}} elemento nel Cestino?",
+    "appFilesConfirmTitle_other": "Spostare {{count}} elementi nel Cestino?",
+    "appFilesTrashed": "Spostati nel Cestino. Puoi ripristinarli da lì.",
+    "appFilesAdmin": "Serve admin",
+    "appFilesAdminHint": "Fuori dalla tua cartella Inizio. Rimuovilo nel Finder, che ti chiederà la password."
   },
   "jobConsole": {
     "activity": "Attività",

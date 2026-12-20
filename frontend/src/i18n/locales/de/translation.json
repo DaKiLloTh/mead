@@ -631,7 +631,19 @@
     "linkTitle": "{{name}} verknüpfen?",
     "linkReplaces": "Diese Dateien sind im Weg und werden gelöscht:",
     "linkKegOnly": "Homebrew verknüpft {{name}} absichtlich nicht, oft weil es mit einem anderen Paket oder einer anderen Version kollidiert. Durch das Verknüpfen kann sich ändern, welche Version deine anderen Tools verwenden.",
-    "linkRefused": "macOS bringt bereits ein eigenes {{name}} mit, deshalb verknüpft Homebrew dieses nicht."
+    "linkRefused": "macOS bringt bereits ein eigenes {{name}} mit, deshalb verknüpft Homebrew dieses nicht.",
+    "appFilesTitle": "Dateien, die sie hinterlässt",
+    "appFilesBody": "Einstellungen, Caches und Supportdateien, die diese App außerhalb ihres eigenen Ordners ablegt. Es gibt sie erst, wenn die App einmal geöffnet wurde.",
+    "appFilesFind": "Suchen",
+    "appFilesNone": "Nichts gefunden.",
+    "appFilesError": "Ihre Dateien konnten nicht gesucht werden",
+    "appFilesTrashSize": "In den Papierkorb ({{size}})",
+    "appFilesTrash": "In den Papierkorb",
+    "appFilesConfirmTitle_one": "{{count}} Objekt in den Papierkorb legen?",
+    "appFilesConfirmTitle_other": "{{count}} Objekte in den Papierkorb legen?",
+    "appFilesTrashed": "In den Papierkorb gelegt. Von dort kannst du sie zurücklegen.",
+    "appFilesAdmin": "Admin nötig",
+    "appFilesAdminHint": "Außerhalb deines Benutzerordners. Entferne es im Finder, der nach deinem Passwort fragt."
   },
   "jobConsole": {
     "activity": "Aktivität",

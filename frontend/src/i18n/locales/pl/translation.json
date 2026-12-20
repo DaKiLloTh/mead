@@ -659,7 +659,21 @@
     "linkTitle": "Podlinkować {{name}}?",
     "linkReplaces": "Te pliki przeszkadzają i zostaną usunięte:",
     "linkKegOnly": "Homebrew celowo nie linkuje {{name}}, często z powodu konfliktu z innym pakietem lub wersją. Podlinkowanie może zmienić to, której wersji używają inne narzędzia.",
-    "linkRefused": "macOS ma już własną wersję {{name}}, więc Homebrew nie podlinkuje tej."
+    "linkRefused": "macOS ma już własną wersję {{name}}, więc Homebrew nie podlinkuje tej.",
+    "appFilesTitle": "Pliki, które zostawia",
+    "appFilesBody": "Ustawienia, pamięć podręczna i pliki pomocnicze, które ta aplikacja trzyma poza własnym folderem. Pojawiają się dopiero po jej otwarciu.",
+    "appFilesFind": "Znajdź je",
+    "appFilesNone": "Nic nie znaleziono.",
+    "appFilesError": "Nie udało się wyszukać jej plików",
+    "appFilesTrashSize": "Przenieś do kosza ({{size}})",
+    "appFilesTrash": "Przenieś do kosza",
+    "appFilesConfirmTitle_one": "Przenieść {{count}} element do kosza?",
+    "appFilesConfirmTitle_few": "Przenieść {{count}} elementy do kosza?",
+    "appFilesConfirmTitle_many": "Przenieść {{count}} elementów do kosza?",
+    "appFilesConfirmTitle_other": "Przenieść {{count}} elementu do kosza?",
+    "appFilesTrashed": "Przeniesiono do kosza. Możesz je stamtąd przywrócić.",
+    "appFilesAdmin": "Wymaga admina",
+    "appFilesAdminHint": "Poza folderem domowym. Usuń to w Finderze, który poprosi o hasło."
   },
   "jobConsole": {
     "activity": "Aktywność",

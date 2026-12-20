@@ -617,7 +617,19 @@
     "linkTitle": "{{name}}をリンクしますか？",
     "linkReplaces": "次のファイルが邪魔になっているため、削除されます:",
     "linkKegOnly": "Homebrewは{{name}}を意図的にリンクしていません。多くの場合、別のパッケージやバージョンと競合するためです。リンクすると、他のツールが使うものが変わることがあります。",
-    "linkRefused": "macOSには独自の{{name}}があるため、Homebrewはこれをリンクしません。"
+    "linkRefused": "macOSには独自の{{name}}があるため、Homebrewはこれをリンクしません。",
+    "appFilesTitle": "残していくファイル",
+    "appFilesBody": "このアプリが自分のフォルダの外に保存する設定、キャッシュ、サポートファイルです。アプリを一度開いたあとにだけ作られます。",
+    "appFilesFind": "探す",
+    "appFilesNone": "見つかりませんでした。",
+    "appFilesError": "ファイルを探せませんでした",
+    "appFilesTrashSize": "ゴミ箱に入れる({{size}})",
+    "appFilesTrash": "ゴミ箱に入れる",
+    "appFilesConfirmTitle_other": "{{count}} 項目をゴミ箱に入れますか?",
+    "appFilesTrashed": "ゴミ箱に入れました。ゴミ箱から戻せます。",
+    "appFilesAdmin": "管理者が必要",
+    "appFilesAdminHint": "ホームフォルダの外にあります。Finder で削除してください。パスワードを求められます。",
+    "appFilesConfirmTitle_one": "{{count}} 項目をゴミ箱に入れますか?"
   },
   "jobConsole": {
     "activity": "アクティビティ",

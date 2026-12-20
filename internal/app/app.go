@@ -1225,6 +1225,16 @@ func (a *App) ScanLeftovers() ([]security.LeftoverItem, error) {
 	return security.ScanLeftovers(a.ctx)
 }
 
+// FindAppFiles lists the files a cask's app keeps around the Mac.
+func (a *App) FindAppFiles(cask string) ([]security.AppFile, error) {
+	return security.FindAppFiles(a.ctx, cask)
+}
+
+// TrashAppFiles moves the chosen files of a cask's app to the Trash.
+func (a *App) TrashAppFiles(cask string, paths []string) error {
+	return security.TrashAppFiles(a.ctx, cask, paths)
+}
+
 // DeleteLeftovers permanently removes exactly the given paths, which must
 // come from a prior ScanLeftovers result the user explicitly selected --
 // see security.DeleteLeftovers for the well-known-location safety check
