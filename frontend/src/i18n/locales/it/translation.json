@@ -641,7 +641,9 @@
     "cancel": "Annulla",
     "createGist": "Crea gist con i log",
     "uploading": "Caricamento…",
-    "inputPlaceholder": "Se viene chiesta una password, digitala qui e premi Invio…"
+    "inputPlaceholder": "Se viene chiesta una password, digitala qui e premi Invio…",
+    "notifyDone": "Completato",
+    "notifyFailed": "Non riuscito. Fai clic per vedere cosa è andato storto."
   },
   "confirmDialog": {
     "cancel": "Annulla",

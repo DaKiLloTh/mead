@@ -641,7 +641,9 @@
     "cancel": "Cancelar",
     "createGist": "Criar gist com os logs",
     "uploading": "Enviando…",
-    "inputPlaceholder": "Se for pedida uma senha, digite aqui e pressione Enter…"
+    "inputPlaceholder": "Se for pedida uma senha, digite aqui e pressione Enter…",
+    "notifyDone": "Concluído",
+    "notifyFailed": "Falhou. Clique para ver o que deu errado."
   },
   "confirmDialog": {
     "cancel": "Cancelar",

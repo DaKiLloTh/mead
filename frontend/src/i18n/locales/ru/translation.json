@@ -656,7 +656,9 @@
     "cancel": "Отмена",
     "createGist": "Создать gist с логами",
     "uploading": "Отправка…",
-    "inputPlaceholder": "Если запрошен пароль, введите его здесь и нажмите Return…"
+    "inputPlaceholder": "Если запрошен пароль, введите его здесь и нажмите Return…",
+    "notifyDone": "Готово",
+    "notifyFailed": "Не удалось. Нажмите, чтобы узнать, что пошло не так."
   },
   "confirmDialog": {
     "cancel": "Отмена",

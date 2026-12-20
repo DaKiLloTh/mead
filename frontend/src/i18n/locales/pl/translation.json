@@ -656,7 +656,9 @@
     "cancel": "Anuluj",
     "createGist": "Utwórz gist z logami",
     "uploading": "Wysyłanie…",
-    "inputPlaceholder": "Jeśli pojawi się prośba o hasło, wpisz je tutaj i naciśnij Enter…"
+    "inputPlaceholder": "Jeśli pojawi się prośba o hasło, wpisz je tutaj i naciśnij Enter…",
+    "notifyDone": "Zakończono",
+    "notifyFailed": "Nie powiodło się. Kliknij, aby zobaczyć, co poszło nie tak."
   },
   "confirmDialog": {
     "cancel": "Anuluj",

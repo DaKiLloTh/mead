@@ -53,6 +53,7 @@ type App struct {
 	icons   map[string]string
 
 	menus   appMenus
+	notify  *notifier
 	preview onlyLatest // the upgrade preview that's being worked out
 }
 
@@ -72,6 +73,7 @@ func New() *App {
 func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	a.ctx = ctx
 	a.jobs.SetContext(ctx)
+	a.notify = newNotifier(ctx)
 	if agent, err := menubar.NewAgent(); err == nil {
 		if err := agent.RepairIfMoved(); err != nil {
 			log.Printf("menu bar: repairing launch agent: %v", err)
