@@ -10,6 +10,7 @@ import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import AnalyticsSetting from '../components/AnalyticsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
+import AssistantsSetting from '../components/AssistantsSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 import PageTitle from '../components/PageTitle'
 
@@ -132,6 +133,8 @@ export default function Settings() {
       <HomebrewSettings />
 
       <MenuBarSetting />
+
+      <AssistantsSetting />
 
       <div className="card bg-base-200">
         <div className="card-body">

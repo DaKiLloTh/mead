@@ -535,7 +535,16 @@
     "confirmImportTitle": "要导入 mead 数据吗？",
     "confirmImportBody": "这会用所选文件的内容替换收藏、标签、备注、推迟项和活动历史记录。你的设置（例如 Cask 安装目录）不会受到影响。",
     "confirmImportLabel": "导入数据",
-    "dataImportedToast": "数据已导入"
+    "dataImportedToast": "数据已导入",
+    "assistantsTitle": "AI 助手",
+    "assistantsDescription": "让 Claude 等 AI 助手向 mead 询问已安装的内容、需要更新的内容、安全问题和你的备注。它在这台 Mac 上运行,只与启动它的助手通信。用以下方式之一把 mead 添加到你的助手:",
+    "assistantsClaudeCode": "Claude Code,在终端中",
+    "assistantsOtherApps": "Claude Desktop、Cursor、VS Code 等",
+    "assistantsCopy": "复制",
+    "assistantsCopied": "已复制",
+    "assistantsAllowChanges": "允许助手进行更改",
+    "assistantsAllowChangesHint": "开启后,助手可以安装、升级和卸载软件包。大多数助手每次都会先询问你。",
+    "assistantsFailed": "无法保存"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

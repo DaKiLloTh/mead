@@ -563,7 +563,16 @@
     "confirmImportTitle": "Importare i dati di mead?",
     "confirmImportBody": "Sostituisce preferiti, tag, note, posticipi e cronologia delle attività con il contenuto del file selezionato. Le tue Impostazioni (come la cartella di installazione dei cask) restano invariate.",
     "confirmImportLabel": "Importa dati",
-    "dataImportedToast": "Dati importati"
+    "dataImportedToast": "Dati importati",
+    "assistantsTitle": "Assistenti IA",
+    "assistantsDescription": "Lascia che un assistente IA come Claude chieda a mead cosa è installato, cosa va aggiornato, i problemi di sicurezza e le tue note. Funziona su questo Mac e parla solo con l'assistente che lo avvia. Aggiungi mead al tuo assistente con uno di questi:",
+    "assistantsClaudeCode": "Claude Code, nel Terminale",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code e altri",
+    "assistantsCopy": "Copia",
+    "assistantsCopied": "Copiato",
+    "assistantsAllowChanges": "Consenti agli assistenti di fare modifiche",
+    "assistantsAllowChangesHint": "Quando è attivo, un assistente può installare, aggiornare e disinstallare pacchetti. La maggior parte degli assistenti ti chiede prima di ognuno.",
+    "assistantsFailed": "Impossibile salvare"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",

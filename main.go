@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"log"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/app"
+	"mead/internal/mcpserver"
 	"mead/internal/menubar"
 )
 
@@ -22,6 +24,15 @@ var assets embed.FS
 var appIcon []byte
 
 func main() {
+	// AI assistants start mead this way to ask it about Homebrew (see
+	// internal/mcpserver). No window opens.
+	if slices.Contains(os.Args[1:], mcpserver.Flag) {
+		if err := mcpserver.Run(context.Background(), mcpserver.NewReal(), mcpserver.AppVersion()); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
 	// How mead starts at login (see internal/menubar).
 	background := slices.Contains(os.Args[1:], menubar.BackgroundFlag)
 	mac := application.MacOptions{}

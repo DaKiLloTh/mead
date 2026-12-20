@@ -215,7 +215,7 @@ func (s *Store) Unsnooze(key string) error {
 func (s *Store) IsSnoozed(name string, isCask bool) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return snoozeActive(s.data.Snoozed[PkgKey(name, isCask)])
+	return SnoozeActive(s.data.Snoozed[PkgKey(name, isCask)])
 }
 
 // HasSnoozes reports whether any package is snoozed right now.
@@ -223,14 +223,15 @@ func (s *Store) HasSnoozes() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, until := range s.data.Snoozed {
-		if snoozeActive(until) {
+		if SnoozeActive(until) {
 			return true
 		}
 	}
 	return false
 }
 
-func snoozeActive(until string) bool {
+// SnoozeActive reports whether a snooze, stored as an RFC 3339 time, hasn't ended.
+func SnoozeActive(until string) bool {
 	t, err := time.Parse(time.RFC3339, until)
 	return err == nil && t.After(time.Now())
 }

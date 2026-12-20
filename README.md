@@ -26,6 +26,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Notifications** (macOS): tells you when an upgrade or other job finishes while you're in another app
 - **Dock icon**: shows how many updates are waiting, leaving out snoozed ones
 - **Menu bar item** (macOS): shows how many updates are waiting, with Upgrade all and Open mead. It starts when you log in, and stays when you close mead's window or press ⌘Q. To quit it too, use Quit mead in its own menu. On by default, switchable in Settings
+- **AI assistants**: mead is an MCP server, so Claude and other assistants can ask it what's installed, what needs updating (leaving out snoozed ones), about vulnerabilities, verification and broken packages, and read your notes and tags. Settings shows the line to add it to Claude Code (`claude mcp add mead -- /Applications/mead.app/Contents/MacOS/mead --mcp`) and the JSON for Claude Desktop, Cursor and VS Code. Installing, upgrading and uninstalling stay off until you turn on Let assistants make changes
 - **13 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish
 
 Favorites, tags, notes, snoozes, and history are stored locally in
@@ -34,6 +35,9 @@ telemetry of its own. Network traffic comes from the tools it runs for you:
 `brew` (Homebrew, GitHub and the host of any tap you add from another git
 address, with Homebrew's analytics turned off for mead's commands), `brew vulns` (OSV.dev), `mas` (the App Store), and
 `brew gist-logs` when you choose to share logs from a failed install.
+`mead --mcp` only talks to the assistant that started it, over standard input
+and output on your Mac. What it answers goes to that assistant, and on to
+whoever runs its AI model.
 
 ## Requirements
 

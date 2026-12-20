@@ -549,7 +549,16 @@
     "confirmImportTitle": "mead-Daten importieren?",
     "confirmImportBody": "Ersetzt Favoriten, Tags, Notizen, Zurückstellungen und Aktivitätsverlauf durch den Inhalt der ausgewählten Datei. Deine Einstellungen (wie das Cask-Installationsverzeichnis) bleiben unverändert.",
     "confirmImportLabel": "Daten importieren",
-    "dataImportedToast": "Daten importiert"
+    "dataImportedToast": "Daten importiert",
+    "assistantsTitle": "KI-Assistenten",
+    "assistantsDescription": "Lass einen KI-Assistenten wie Claude mead fragen, was installiert ist, was ein Update braucht, nach Sicherheitsproblemen und deinen Notizen. Das läuft auf diesem Mac und spricht nur mit dem Assistenten, der es startet. Füge mead so zu deinem Assistenten hinzu:",
+    "assistantsClaudeCode": "Claude Code, im Terminal",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code und andere",
+    "assistantsCopy": "Kopieren",
+    "assistantsCopied": "Kopiert",
+    "assistantsAllowChanges": "Assistenten Änderungen erlauben",
+    "assistantsAllowChangesHint": "Wenn das an ist, kann ein Assistent Pakete installieren, aktualisieren und deinstallieren. Die meisten Assistenten fragen dich vorher jedes Mal.",
+    "assistantsFailed": "Konnte das nicht speichern"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
