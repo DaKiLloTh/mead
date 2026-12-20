@@ -96,7 +96,8 @@ the pattern to use going forward.
 
 Both are loaded from local font files vendored into the repo under
 `frontend/src/assets/fonts/` (`manrope-400.woff2`, `manrope-500.woff2`,
-`manrope-600.woff2`, `manrope-700.woff2`, `instrument-serif-italic.woff2`),
+`manrope-600.woff2`, `manrope-700.woff2`, `instrument-serif-italic.woff2`, and
+`manrope-latin-ext-*.woff2` for letters such as Polish ł and Turkish ğ),
 declared via `@font-face` in `frontend/src/style.css`, rather than fetched
 from Google Fonts at runtime. This is a native desktop app that should
 look the same fully offline. The files came from the `@fontsource/manrope`
