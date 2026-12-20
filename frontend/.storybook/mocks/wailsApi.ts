@@ -117,6 +117,22 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { ...base, ...flags, name: `${query}-app`, isCask: true, tap: 'someone/tap' },
     ]
   },
+  'app.App.Providers': (...args: unknown[]) =>
+    args[0] === 'convert'
+      ? [
+          {
+            name: 'imagemagick',
+            isCask: false,
+            desc: 'Tools and libraries to manipulate images',
+            version: '7.1.2',
+            homepage: 'https://imagemagick.org',
+            tap: 'homebrew/core',
+            deprecated: false,
+            disabled: false,
+            autoUpdates: false,
+          },
+        ]
+      : [],
   'app.App.Taps': () => fakeTaps,
   'app.App.TapAdd': jobId,
   'app.App.TapTrust': jobId,

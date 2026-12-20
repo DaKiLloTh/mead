@@ -165,6 +165,7 @@
     "tabCasks": "Casks ({{count}})",
     "emptyPrompt": "Empieza a escribir para buscar en Homebrew.",
     "noResults": "Sin resultados.",
+    "providesCommand": "Incluye el comando {{command}}",
     "homepageLink": "Página web",
     "formulaeBrewShLink": "Ver en formulae.brew.sh",
     "nonStandardTapTooltip": "Proviene de un tap de terceros, fuera de homebrew/core y homebrew/cask, los oficiales de Homebrew"

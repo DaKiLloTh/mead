@@ -47,6 +47,7 @@ vi.mock('../context/UserDataContext', () => ({
 
 const searchMock = vi.fn()
 const listInstalledMock = vi.fn()
+const providersMock = vi.fn(async (_command: string): Promise<SearchResult[]> => [])
 
 vi.mock('../context/RefreshSignal', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../context/RefreshSignal')>()),
@@ -55,6 +56,7 @@ vi.mock('../context/RefreshSignal', async (importOriginal) => ({
 vi.mock('../lib/api', () => ({
   api: {
     search: (...args: unknown[]) => searchMock(...args),
+    providers: (command: string) => providersMock(command),
     listInstalled: (...args: unknown[]) => listInstalledMock(...args),
   },
 }))
@@ -183,4 +185,71 @@ it('starts with the search typed on the Dashboard', async () => {
   const Search = (await import('./Search')).default
   const view = render(<Search initialQuery="wget" />)
   expect((view.container.querySelector('input[type=text]') as HTMLInputElement).value).toBe('wget')
+})
+
+describe('Search: packages that provide a command', () => {
+  beforeEach(() => {
+    cleanup()
+    vi.useFakeTimers()
+    searchMock.mockReset().mockResolvedValue([result('converter')])
+    listInstalledMock.mockReset().mockResolvedValue([])
+    providersMock.mockReset().mockResolvedValue([])
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  async function searchFor(q: string) {
+    const Search = (await import('./Search')).default
+    render(<Search />)
+    await typeQuery(screen.getByPlaceholderText('search.placeholder'), q)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+  }
+
+  it('lists them above the normal results', async () => {
+    providersMock.mockResolvedValue([result('imagemagick')])
+    await searchFor(' convert ')
+    expect(providersMock).toHaveBeenCalledWith('convert')
+    const heading = screen.getByText('search.providesCommand')
+    const provider = screen.getByText('imagemagick')
+    const normal = screen.getByText('converter')
+    expect(heading.compareDocumentPosition(provider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(provider.compareDocumentPosition(normal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.click(screen.getByText(/^search.tabCasks/))
+    expect(screen.queryByText('imagemagick')).toBeNull()
+  })
+
+  it('marks the ones already installed', async () => {
+    listInstalledMock.mockResolvedValue([{ name: 'imagemagick', isCask: false }])
+    providersMock.mockResolvedValue([result('imagemagick')])
+    await searchFor('convert')
+    expect(screen.getByText('common.badgeInstalled')).toBeTruthy()
+  })
+
+  it('shows the normal results while the lookup is still running', async () => {
+    providersMock.mockReturnValue(new Promise(() => {}))
+    await searchFor('convert')
+    expect(screen.getByText('converter')).toBeTruthy()
+    expect(screen.queryByText('search.providesCommand')).toBeNull()
+  })
+
+  it('leaves the normal results alone when the lookup fails', async () => {
+    providersMock.mockRejectedValue(new Error('nope'))
+    await searchFor('convert')
+    expect(screen.getByText('converter')).toBeTruthy()
+    expect(screen.queryByText('search.providesCommand')).toBeNull()
+  })
+
+  it('drops an answer for something no longer being searched', async () => {
+    const slow = deferred<SearchResult[]>()
+    providersMock.mockReturnValueOnce(slow.promise)
+    await searchFor('convert')
+    await typeQuery(screen.getByPlaceholderText('search.placeholder'), 'wget')
+    await act(async () => slow.resolve([result('imagemagick')]))
+    expect(screen.queryByText('imagemagick')).toBeNull()
+  })
 })
