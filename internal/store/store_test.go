@@ -1,6 +1,9 @@
 package store
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 // TestStoreEmptyPathIsUnpersistedNotBroken exercises the fallback path used
 // by app.New when NewStore fails to initialize a real config directory: a
@@ -111,5 +114,27 @@ func TestStoreImportRejectsGarbage(t *testing.T) {
 	snap := s.Snapshot()
 	if !snap.Favorites["cask:keep-me"] {
 		t.Fatalf("expected existing state to survive a rejected import, snapshot = %+v", snap.Favorites)
+	}
+}
+
+func TestSnoozes(t *testing.T) {
+	s := NewInMemory()
+	if s.HasSnoozes() {
+		t.Error("new store has snoozes")
+	}
+	_ = s.Snooze(PkgKey("old", false), time.Now().Add(-time.Minute))
+	if s.HasSnoozes() || s.IsSnoozed("old", false) {
+		t.Error("an expired snooze still counts")
+	}
+	_ = s.Snooze(PkgKey("git", false), time.Now().Add(time.Hour))
+	if !s.HasSnoozes() || !s.IsSnoozed("git", false) {
+		t.Error("git should be snoozed")
+	}
+	if s.IsSnoozed("git", true) {
+		t.Error("snoozing a formula snoozed the cask of the same name")
+	}
+	_ = s.Unsnooze(PkgKey("git", false))
+	if s.HasSnoozes() {
+		t.Error("git is still snoozed")
 	}
 }

@@ -79,15 +79,6 @@ func countBadge(count int) string {
 	return strconv.Itoa(count)
 }
 
-// upgradeArgs is the brew command Update all runs, matching the main app's
-// UpgradeAll in internal/app.
-func upgradeArgs(greedy bool) []string {
-	if greedy {
-		return []string{"upgrade", "--greedy"}
-	}
-	return []string{"upgrade"}
-}
-
 // openMeadArgs launches (or brings forward) the main mead app.
 func openMeadArgs() []string {
 	return []string{"-a", "mead"}
@@ -96,7 +87,7 @@ func openMeadArgs() []string {
 // upgradeResultText is the notification body after Update all finishes.
 func upgradeResultText(err error) string {
 	if err == nil {
-		return "All packages are up to date."
+		return "Updates installed."
 	}
 	return "Update all failed: " + err.Error()
 }

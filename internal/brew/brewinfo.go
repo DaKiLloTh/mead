@@ -393,6 +393,7 @@ func decodeOutdatedV2(data []byte) ([]OutdatedPackage, error) {
 			IsCask:            true,
 			InstalledVersions: mGetStringSlice(c, "installed_versions"),
 			CurrentVersion:    mGetString(c, "current_version"),
+			Pinned:            mGetBool(c, "pinned"),
 		})
 	}
 	return results, nil
@@ -461,17 +462,19 @@ func tapTrust(t map[string]any) TapTrust {
 
 // Services lists brew services.
 func Services(ctx context.Context) ([]Service, error) {
-	out, err := RunBrew(ctx, "services", "list", "--json")
+	out, err := RunBrew(ctx, "services", "info", "--all", "--json")
 	if err != nil {
 		return nil, err
 	}
 	return parseServices(out)
 }
 
-// parseServices reads `brew services list --json`. That only has name,
-// status, user, file and exit_code: running and pid are in `brew services
-// info` alone. So "started" is what says a service is running.
+// parseServices reads `brew services info --all --json`. `brew services list`
+// has no pid. With no services to list, brew prints nothing.
 func parseServices(out string) ([]Service, error) {
+	if strings.TrimSpace(out) == "" {
+		return []Service{}, nil
+	}
 	var raw []map[string]any
 	if err := json.Unmarshal([]byte(out), &raw); err != nil {
 		return nil, fmt.Errorf("parsing brew services output: %w", err)
@@ -489,7 +492,7 @@ func parseServices(out string) ([]Service, error) {
 			Status:  mGetString(s, "status"),
 			User:    mGetString(s, "user"),
 			File:    mGetString(s, "file"),
-			Running: mGetBool(s, "running") || mGetString(s, "status") == "started",
+			Running: mGetBool(s, "running"),
 			PID:     pid,
 		})
 	}

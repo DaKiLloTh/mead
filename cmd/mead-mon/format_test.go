@@ -67,15 +67,6 @@ func TestMenuView(t *testing.T) {
 	}
 }
 
-func TestUpgradeArgs(t *testing.T) {
-	if got := upgradeArgs(false); !reflect.DeepEqual(got, []string{"upgrade"}) {
-		t.Errorf("upgradeArgs(false) = %v", got)
-	}
-	if got := upgradeArgs(true); !reflect.DeepEqual(got, []string{"upgrade", "--greedy"}) {
-		t.Errorf("upgradeArgs(true) = %v", got)
-	}
-}
-
 func TestOpenMeadArgs(t *testing.T) {
 	if got := openMeadArgs(); !reflect.DeepEqual(got, []string{"-a", "mead"}) {
 		t.Errorf("openMeadArgs() = %v", got)
@@ -83,7 +74,7 @@ func TestOpenMeadArgs(t *testing.T) {
 }
 
 func TestUpgradeResultText(t *testing.T) {
-	if got := upgradeResultText(nil); got != "All packages are up to date." {
+	if got := upgradeResultText(nil); got != "Updates installed." {
 		t.Errorf("success = %q", got)
 	}
 	if got := upgradeResultText(errors.New("cask needs sudo")); got != "Update all failed: cask needs sudo" {

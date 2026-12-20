@@ -1,7 +1,9 @@
-import { useSignal } from '@preact/signals'
+import { useComputed, useSignal } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
+import { outdatedSignal } from '../context/OutdatedSignal'
+import { snoozedUntil } from '../context/UserDataContext'
 import { useSystemInfo } from '../context/SystemInfoSignal'
 import { useRefreshEffect } from '../context/RefreshSignal'
 import { ArrowUpCircleIcon, ExternalLinkIcon, RefreshIcon, WrenchIcon } from '../components/Icons'
@@ -21,6 +23,13 @@ export default function Dashboard({ onNavigate, onNavigateInstalled }: Props) {
   const { runAction } = useJobs()
   const { info, loading, error, refresh } = useSystemInfo()
   const busy = useSignal<string | null>(null)
+
+  // Upgrade all skips snoozed packages, so with nothing else outdated it has
+  // nothing to do.
+  const allSnoozed = useComputed(() => {
+    const items = outdatedSignal.value.items ?? []
+    return items.length > 0 && items.every((p) => snoozedUntil(p.name, p.isCask))
+  })
 
   // Forces the shared system info cache to re-fetch on mount and on every
   // bump(), so Dashboard never shows a stale cached copy.
@@ -87,7 +96,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled }: Props) {
               <div className="flex flex-wrap gap-2 mt-1">
                 <button
                   className="btn btn-sm btn-warning"
-                  disabled={busy.value !== null || info.outdatedCount === 0}
+                  disabled={busy.value !== null || info.outdatedCount === 0 || allSnoozed.value}
                   onClick={() => run('upgrade', () => api.upgradeAll())}
                 >
                   {busy.value === 'upgrade' ? (
