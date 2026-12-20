@@ -170,9 +170,8 @@ export const api = {
   exportUserDataToFile: () => App.ExportUserDataToFile(),
   pickUserDataFile: () => App.PickUserDataFile(),
   importUserDataFromFile: (path: string) => App.ImportUserDataFromFile(path),
-  analyticsState: () => App.AnalyticsState(),
+  analyticsEnabled: () => App.AnalyticsEnabled(),
   analyticsSetEnabled: (enabled: boolean) => App.AnalyticsSetEnabled(enabled),
-  analyticsRegenerateUUID: () => App.AnalyticsRegenerateUUID(),
 
   // locale
   systemLocale: () => App.SystemLocale(),

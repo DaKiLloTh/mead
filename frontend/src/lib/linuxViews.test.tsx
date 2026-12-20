@@ -50,7 +50,7 @@ vi.mock('./api', () => ({
     uses: async () => [],
     createSnapshot: m.createSnapshot,
     uninstall: async () => 'job-1',
-    analyticsState: async () => 'off',
+    analyticsEnabled: async () => false,
     localDataPath: async () => '~/.config/mead/store.json',
     cacheInfo: async () => null,
     largestInstalledPackages: async () => [],

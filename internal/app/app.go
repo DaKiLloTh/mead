@@ -912,8 +912,8 @@ func (a *App) ImportUserDataFromFile(path string) error {
 // HOMEBREW_NO_ANALYTICS suppression in brew.Env, which only affects mead's
 // own invocations) ----
 
-func (a *App) AnalyticsState() (string, error) {
-	return brew.RunBrew(a.ctx, "analytics")
+func (a *App) AnalyticsEnabled() (bool, error) {
+	return brew.AnalyticsEnabled(a.ctx)
 }
 
 func (a *App) AnalyticsSetEnabled(enabled bool) string {
@@ -921,10 +921,6 @@ func (a *App) AnalyticsSetEnabled(enabled bool) string {
 		return a.jobs.Start("Enable Homebrew analytics", "analytics", "on")
 	}
 	return a.jobs.Start("Disable Homebrew analytics", "analytics", "off")
-}
-
-func (a *App) AnalyticsRegenerateUUID() string {
-	return a.jobs.Start("Regenerate analytics ID", "analytics", "regenerate-uuid")
 }
 
 // ---- security ----
