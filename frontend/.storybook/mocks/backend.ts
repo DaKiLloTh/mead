@@ -12,6 +12,7 @@ import { loadServices, servicesSignal } from '../../src/context/ServicesSignal'
 import { refreshSystemInfo, systemInfoSignal } from '../../src/context/SystemInfoSignal'
 import { initialSystemInfoState } from '../../src/context/systemInfoCache'
 import { tapsSignal } from '../../src/context/TapsSignal'
+import { initialVulnScanState, vulnScanSignal } from '../../src/context/VulnScanSignal'
 import { defaultGoMocks } from './wailsApi'
 
 /**
@@ -32,6 +33,7 @@ export function setUpBackend(overrides: typeof defaultGoMocks) {
   outdatedSignal.value = initialOutdatedState
   servicesSignal.value = { services: [], loading: true, error: null }
   systemInfoSignal.value = initialSystemInfoState
+  vulnScanSignal.value = initialVulnScanState
   refreshCapabilities()
   refreshInstalledPackages()
   refreshOutdated()

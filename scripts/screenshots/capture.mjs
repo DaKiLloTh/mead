@@ -97,10 +97,13 @@ async function captureTheme(browser, theme, outDir) {
   await shoot(page, `${outDir}/search${suffix}.png`)
 
   await clickNavItem(page, 'Security')
-  // Matches the currently published screenshot: the tab before a scan is run
-  // (Security's own scan is a real, possibly slow OSV.dev lookup per
-  // installed formula, not something worth waiting out here).
-  await page.getByText('Scan installed formulae').waitFor({ timeout: 30_000 })
+  // Shows the results. If the scan is slow or fails, the page is still worth
+  // having as it is.
+  await page.getByRole('button', { name: 'Scan installed formulae' }).click()
+  await page
+    .getByText(/Scanned \d+ formulae/)
+    .waitFor({ timeout: 180_000 })
+    .catch(() => console.warn('security: no scan results, capturing the page without them'))
   await shoot(page, `${outDir}/security${suffix}.png`)
 
   // The site's feature pages show these too. Each waits for the view's own

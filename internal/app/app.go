@@ -7,11 +7,13 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -348,6 +350,34 @@ func (a *App) Upgrade(name string, isCask bool) string {
 	}
 	args = append(args, name)
 	return a.jobs.StartTracked(fmt.Sprintf("Upgrade %s", name), a.record("upgrade", name, isCask), args...)
+}
+
+// UpgradeFormulae upgrades just the named formulae, in one go.
+func (a *App) UpgradeFormulae(names []string) string {
+	title := "Upgrade " + strings.Join(names, ", ")
+	args, err := buildUpgradeFormulaeArgs(names)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.StartTracked(title, func(success bool) {
+		for _, name := range names {
+			a.record("upgrade", name, false)(success)
+		}
+	}, args...)
+}
+
+// buildUpgradeFormulaeArgs refuses an empty list, which brew would take to
+// mean everything.
+func buildUpgradeFormulaeArgs(names []string) ([]string, error) {
+	if len(names) == 0 {
+		return nil, errors.New("no packages to upgrade")
+	}
+	for _, name := range names {
+		if err := brew.ValidName(name); err != nil {
+			return nil, err
+		}
+	}
+	return append([]string{"upgrade", "--formula"}, names...), nil
 }
 
 // UpgradeAll upgrades every outdated package that isn't snoozed.
@@ -716,6 +746,17 @@ func (a *App) ScanVulnerabilities() ([]security.VulnResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	return security.ScanVulnerabilities(a.ctx, pkgs)
+}
+
+// RescanVulnerabilities scans only the named formulae, to check them again
+// after an upgrade.
+func (a *App) RescanVulnerabilities(names []string) ([]security.VulnResult, error) {
+	pkgs, err := brew.ListInstalled(a.ctx)
+	if err != nil {
+		return nil, err
+	}
+	pkgs = slices.DeleteFunc(pkgs, func(p brew.BrewPackage) bool { return !slices.Contains(names, p.Name) })
 	return security.ScanVulnerabilities(a.ctx, pkgs)
 }
 
