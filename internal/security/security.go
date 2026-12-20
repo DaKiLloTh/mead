@@ -1,53 +1,35 @@
-// Package security covers OSV.dev vulnerability scanning, Gatekeeper/
+// Package security covers vulnerability scanning, Gatekeeper/
 // code-signing inspection, quarantine removal, and local APFS snapshots --
 // everything mead does to help a user reason about whether it's safe to
 // run or remove something.
 package security
 
 import (
-	"bytes"
 	"context"
-	"encoding/json/v2" // OSV.dev request/response bodies; unrelated to the
-	// Wails RPC boundary (see internal/brew/brewinfo.go for the full note).
+	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
-	"time"
 
 	"mead/internal/brew"
 	"mead/internal/system"
 )
 
-// ---- CVE scanning: `brew vulns` (Homebrew >= 7) with an OSV.dev direct-API
-// fallback for older Homebrew installs that don't have the command ----
+// ---- CVE scanning with `brew vulns` ----
 //
-// Homebrew 7 added a native `brew vulns` command that checks installed
-// formulae against the same OSV.dev database mead used to query directly
-// itself, but with more: severity, fixed-version info, and a formula's own
-// patch already resolving a CVE reported separately from one that's still
-// open. ScanVulnerabilities prefers that native command -- one fewer
-// network-calling code path for mead to maintain, and strictly more
-// information for the same check -- and only falls back to the old direct
-// OSV.dev HTTP call when `brew vulns` genuinely isn't available (Homebrew
-// 6 and earlier). That's a real capability check (see HasVulnsCommand),
-// not a hardcoded minimum-version guess: it asks Homebrew itself, via
-// `brew commands`, whether the command exists.
+// `brew vulns` came with Homebrew 7, the oldest version mead supports. Older
+// ones used to get a direct OSV.dev query instead, which found nothing for
+// packages with known vulnerabilities and so looked like an all-clear (#235).
 //
-// Casks were never covered by the old OSV.dev path (it only ever built
-// queries for non-cask, installed, versioned packages) and aren't covered
-// by `brew vulns` either -- see its own --help: "Check formula for known
-// security vulnerabilities". vulnScanTargets preserves that exclusion for
-// both paths.
+// Casks aren't covered: `brew vulns` only checks formulae.
 
 // vulnScanTargets is the pure filtering logic behind ScanVulnerabilities:
 // only installed formulae with a known version are worth checking. Casks
-// are always excluded here, matching what `brew vulns` itself limits
-// itself to (see its --help text) and what the old direct OSV.dev call
-// did too.
+// are always excluded, as `brew vulns` only checks formulae.
 func vulnScanTargets(pkgs []brew.BrewPackage) []brew.BrewPackage {
 	var targets []brew.BrewPackage
 	for _, p := range pkgs {
@@ -56,36 +38,6 @@ func vulnScanTargets(pkgs []brew.BrewPackage) []brew.BrewPackage {
 		}
 	}
 	return targets
-}
-
-// hasCommand is the pure lookup behind HasVulnsCommand: does `want` appear
-// in a list of command names (as `brew commands --quiet` reports them)?
-func hasCommand(names []string, want string) bool {
-	for _, n := range names {
-		if n == want {
-			return true
-		}
-	}
-	return false
-}
-
-// HasVulnsCommand reports whether this Homebrew installation has a native
-// `brew vulns` command (added in Homebrew 7). It's checked via
-// `brew commands --quiet`, which lists every command Homebrew currently
-// recognizes, rather than by parsing `brew --version` against a hardcoded
-// minimum -- that way this reflects a real, present capability instead of
-// an assumption about what a given version number implies, which holds up
-// better against forks/vendored Homebrew builds that don't track upstream
-// version numbers exactly. A failure to even list commands is treated as
-// "not available" -- the safe direction for a feature-detection check --
-// which naturally routes to the OSV.dev fallback rather than a genuine
-// error.
-func HasVulnsCommand(ctx context.Context) bool {
-	names, err := brew.CommandNames(ctx)
-	if err != nil {
-		return false
-	}
-	return hasCommand(names, "vulns")
 }
 
 // normalizeSeverity lower-cases and validates a severity string (as
@@ -275,150 +227,45 @@ func scanVulnerabilitiesViaBrew(ctx context.Context, targets []brew.BrewPackage)
 	return buildVulnResults(targets, parsed), nil
 }
 
-// ---- OSV.dev direct API (fallback for Homebrew < 7, which has no
-// `brew vulns` command) ----
+var errHomebrewTooOld = errors.New("mead needs Homebrew 7 or newer to scan for vulnerabilities. Update Homebrew, then scan again")
 
-const osvBatchURL = "https://api.osv.dev/v1/querybatch"
+// commandNames is brew.CommandNames, replaced in tests.
+var commandNames = brew.CommandNames
 
-type osvQuery struct {
-	Version string    `json:"version,omitempty"`
-	Package osvPkgRef `json:"package"`
-}
-
-type osvPkgRef struct {
-	Name      string `json:"name"`
-	Ecosystem string `json:"ecosystem"`
-}
-
-type osvBatchRequest struct {
-	Queries []osvQuery `json:"queries"`
-}
-
-type osvVulnRef struct {
-	ID string `json:"id"`
-}
-
-type osvResult struct {
-	Vulns []osvVulnRef `json:"vulns"`
-}
-
-type osvBatchResponse struct {
-	Results []osvResult `json:"results"`
-}
-
-// buildOSVResults is the pure decision logic behind
-// scanVulnerabilitiesViaOSV: given the packages that were queried and
-// OSV.dev's batch response (aligned index-for-index with the request's own
-// queries), produce one VulnResult per target. OSV.dev's querybatch
-// endpoint returns bare vulnerability IDs with no severity, summary, or
-// patched-vs-open distinction, so Open only ever gets an ID plus
-// VulnSeverityUnknown -- this is strictly less informative than
-// scanVulnerabilitiesViaBrew's result, which is exactly why `brew vulns`
-// is preferred whenever it's available.
-func buildOSVResults(targets []brew.BrewPackage, batchResp osvBatchResponse) []VulnResult {
-	results := make([]VulnResult, len(targets))
-	for i, p := range targets {
-		open := []Vulnerability{}
-		if i < len(batchResp.Results) {
-			for _, v := range batchResp.Results[i].Vulns {
-				open = append(open, Vulnerability{
-					ID:            v.ID,
-					Severity:      VulnSeverityUnknown,
-					Aliases:       []string{},
-					FixedVersions: []string{},
-				})
-			}
-		}
-		results[i] = VulnResult{Name: p.Name, Version: p.InstalledVersion, Open: open, Patched: []Vulnerability{}}
-	}
-	return results
-}
-
-// scanVulnerabilitiesViaOSV is the original direct-HTTP OSV.dev path, kept
-// as a fallback for Homebrew installs older than 7 that don't have
-// `brew vulns` (see HasVulnsCommand). It's best-effort: any network/API
-// failure degrades to an Error on each result rather than failing the
-// whole scan, since this is informational, not load-bearing.
-func scanVulnerabilitiesViaOSV(ctx context.Context, targets []brew.BrewPackage) ([]VulnResult, error) {
-	req := osvBatchRequest{}
-	for _, p := range targets {
-		req.Queries = append(req.Queries, osvQuery{
-			Version: p.InstalledVersion,
-			Package: osvPkgRef{Name: p.Name, Ecosystem: "Homebrew"},
-		})
-	}
-
-	body, err := json.Marshal(req)
+// requireVulnsCommand returns an error if this Homebrew has no `brew vulns`.
+// It asks Homebrew for its commands rather than comparing version numbers.
+func requireVulnsCommand(ctx context.Context) error {
+	names, err := commandNames(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
-
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, osvBatchURL, bytes.NewReader(body))
-	if err != nil {
-		return nil, err
+	if !slices.Contains(names, "vulns") {
+		return errHomebrewTooOld
 	}
-	httpReq.Header.Set("Content-Type", "application/json")
-
-	client := &http.Client{Timeout: 20 * time.Second}
-	resp, err := client.Do(httpReq)
-	if err != nil {
-		results := make([]VulnResult, len(targets))
-		for i, p := range targets {
-			results[i] = VulnResult{Name: p.Name, Version: p.InstalledVersion, Open: []Vulnerability{}, Patched: []Vulnerability{}, Error: "network error: " + err.Error()}
-		}
-		return results, nil
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK {
-		results := make([]VulnResult, len(targets))
-		for i, p := range targets {
-			results[i] = VulnResult{Name: p.Name, Version: p.InstalledVersion, Open: []Vulnerability{}, Patched: []Vulnerability{}, Error: fmt.Sprintf("osv.dev returned HTTP %d", resp.StatusCode)}
-		}
-		return results, nil
-	}
-
-	var batchResp osvBatchResponse
-	if err := json.UnmarshalRead(resp.Body, &batchResp); err != nil {
-		return nil, err
-	}
-
-	return buildOSVResults(targets, batchResp), nil
+	return nil
 }
 
-// ScanVulnerabilities checks installed formulae for known vulnerabilities,
-// preferring Homebrew's own `brew vulns` command (Homebrew >= 7) and
-// falling back to a direct OSV.dev API call when it isn't available. See
-// the doc comment above vulnScanTargets for the full reasoning.
-//
-// If `brew vulns` is available but fails at runtime (no network path to
-// OSV.dev, an unexpected output shape, etc), that's reported per-package
-// via VulnResult.Error rather than silently retried against the OSV.dev
-// fallback -- both paths would hit the same underlying OSV.dev outage for
-// the same reason, so a second network round-trip wouldn't recover
-// anything, and silently switching data sources given failure could also
-// mask what's actually wrong. The fallback exists specifically for
-// Homebrew installs where the command itself doesn't exist, not for
-// papering over `brew vulns` having a bad day.
+// ScanVulnerabilities checks installed formulae for known vulnerabilities
+// with `brew vulns`. If the scan can't run, every result carries the reason
+// in VulnResult.Error, so it's never mistaken for an all-clear.
 func ScanVulnerabilities(ctx context.Context, pkgs []brew.BrewPackage) ([]VulnResult, error) {
 	targets := vulnScanTargets(pkgs)
 	if len(targets) == 0 {
 		return []VulnResult{}, nil
 	}
 
-	if HasVulnsCommand(ctx) {
-		results, err := scanVulnerabilitiesViaBrew(ctx, targets)
-		if err == nil {
-			return results, nil
-		}
+	var results []VulnResult
+	err := requireVulnsCommand(ctx)
+	if err == nil {
+		results, err = scanVulnerabilitiesViaBrew(ctx, targets)
+	}
+	if err != nil {
 		results = make([]VulnResult, len(targets))
 		for i, p := range targets {
 			results[i] = VulnResult{Name: p.Name, Version: p.InstalledVersion, Open: []Vulnerability{}, Patched: []Vulnerability{}, Error: err.Error()}
 		}
-		return results, nil
 	}
-
-	return scanVulnerabilitiesViaOSV(ctx, targets)
+	return results, nil
 }
 
 // ---- Gatekeeper / code-signing inspection ----

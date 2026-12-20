@@ -209,7 +209,7 @@ func Update(ctx context.Context) error {
 // CommandNames returns every command name `brew commands --quiet` reports
 // -- every command this Homebrew installation currently recognizes,
 // including ones contributed by taps. Used for feature-detecting an
-// optional native command (see security.HasVulnsCommand) instead of
+// optional native command (see security.ScanVulnerabilities) instead of
 // hardcoding a minimum Homebrew version to assume it from.
 func CommandNames(ctx context.Context) ([]string, error) {
 	return runBrewLines(ctx, "commands", "--quiet")
