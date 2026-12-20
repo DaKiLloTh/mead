@@ -289,9 +289,9 @@ export default function Installed({ initialFilter }: Props) {
           colgroup={[
             <col className="w-8" />,
             <col />,
-            <col className="w-24" />,
-            <col className="w-32" />,
-            <col className="w-56" />,
+            <col className="hidden lg:table-column w-24" />,
+            <col className="w-24 lg:w-32" />,
+            <col className="w-32 lg:w-40 xl:w-56" />,
             <col className="w-28" />,
           ]}
         >
@@ -306,7 +306,7 @@ export default function Installed({ initialFilter }: Props) {
                 />
               </th>
               <th>{t('installed.colName')}</th>
-              <th>{t('installed.colType')}</th>
+              <th className="hidden lg:table-cell">{t('installed.colType')}</th>
               <th>{t('installed.colVersion')}</th>
               <th>{t('installed.colStatus')}</th>
               <th className="text-right">{t('installed.colActions')}</th>
@@ -334,7 +334,7 @@ export default function Installed({ initialFilter }: Props) {
                     </div>
                     {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
                   </td>
-                  <td>
+                  <td className="hidden lg:table-cell">
                     <TypeBadge isCask={p.isCask} />
                   </td>
                   <td className="font-mono text-xs truncate" title={p.installedVersion || p.version}>
@@ -356,7 +356,9 @@ export default function Installed({ initialFilter }: Props) {
                         <span className="badge badge-sm badge-warning badge-outline">{t('common.badgeUnlinked')}</span>
                       )}
                       {p.isCask && p.autoUpdates && (
-                        <span className="badge badge-sm badge-ghost">{t('common.badgeAutoUpdates')}</span>
+                        <span className="badge badge-sm badge-ghost whitespace-nowrap">
+                          {t('common.badgeAutoUpdates')}
+                        </span>
                       )}
                     </div>
                   </td>
