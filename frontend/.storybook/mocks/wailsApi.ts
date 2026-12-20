@@ -142,6 +142,14 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { time: '2026-12-01T10:00:00Z', action: 'upgrade', name: 'firefox', isCask: true, success: false },
     ],
   }),
+  'app.App.BrewSettings': () => ({
+    path: '~/.homebrew/brew.env',
+    settings: [
+      { name: 'HOMEBREW_NO_INSTALL_CLEANUP', value: '1', enabled: true, inUserFile: true, lockedBy: '' },
+      { name: 'HOMEBREW_CLEANUP_MAX_AGE_DAYS', value: '', enabled: false, inUserFile: false, lockedBy: '' },
+      { name: 'HOMEBREW_NO_UPGRADE_QUIT_CASKS', value: '', enabled: false, inUserFile: false, lockedBy: '' },
+    ],
+  }),
   'app.App.AnalyticsState': () => 'InfluxDB analytics are disabled.',
   'app.App.MenuBarStatus': () => ({ available: true, enabled: true }),
   'app.App.SetMenuBarEnabled': () => undefined,

@@ -17,6 +17,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Security**: CVE scanning for installed formulae via Homebrew's `brew vulns` (OSV.dev data, with severity and patch-aware results), upgrading the vulnerable ones from the results, duplicate-install detection, and per-cask Gatekeeper/code-signing inspection with quarantine-flag removal
 - **Maintenance**: `brew doctor`, cleanup (with dry-run + cache size), orphaned-dependency removal (`brew autoremove`) with a Keep button for the ones you want, Brewfile import/export via native dialogs, raw `brew config`
 - **History**: a local activity log of everything mead has done
+- **Homebrew settings**: keep old versions, how long downloads are kept, and whether upgrades quit running apps, saved in Homebrew's own `brew.env` so the terminal follows them too
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
 - **Menu bar app**: a small separate helper (`mead-mon`) that shows the outdated count, with Update all and Open mead; on by default, switchable in Settings

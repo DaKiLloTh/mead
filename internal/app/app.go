@@ -468,6 +468,25 @@ func (a *App) Unpin(name string) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Unpin %s", name), a.record("unpin", name, false), "unpin", name)
 }
 
+// BrewSettings are the Homebrew settings mead can change, as brew sees them.
+func (a *App) BrewSettings() (brew.Settings, error) {
+	settings, err := brew.GetSettings(a.ctx)
+	home, _ := os.UserHomeDir()
+	settings.Path = abbreviateHome(settings.Path, home)
+	return settings, err
+}
+
+// SetBrewSetting saves a setting in the user's brew.env. An empty value turns
+// an on/off setting off.
+func (a *App) SetBrewSetting(name, value string) error {
+	return brew.SetSetting(a.ctx, name, value)
+}
+
+// ResetBrewSetting removes a setting from the user's brew.env.
+func (a *App) ResetBrewSetting(name string) error {
+	return brew.ResetSetting(a.ctx, name)
+}
+
 // SetKeep marks a formula as one the user wants (keep), or as only there for
 // the packages that need it, which lets Homebrew remove it as an orphan.
 func (a *App) SetKeep(name string, keep bool) string {

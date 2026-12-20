@@ -9,6 +9,7 @@ import { userDataSignal, useUserData } from '../context/UserDataContext'
 import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import MenuBarSetting from '../components/MenuBarSetting'
+import HomebrewSettings from '../components/HomebrewSettings'
 
 // Language names in a language picker are conventionally shown in their own
 // endonym (a French speaker sees "Français" whether the UI is currently in
@@ -196,6 +197,8 @@ export default function Settings() {
           </div>
         </div>
       )}
+
+      <HomebrewSettings />
 
       <MenuBarSetting />
 
