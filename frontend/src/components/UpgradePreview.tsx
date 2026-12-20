@@ -1,7 +1,6 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api } from '../lib/api'
-import type { brew } from '../../wailsjs/go/models'
+import { api, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 import LoadingRow from './LoadingRow'
 
@@ -11,7 +10,7 @@ interface Props {
   onUpgrade: () => void
 }
 
-function PlanTable({ items }: { items: brew.PlannedUpgrade[] }) {
+function PlanTable({ items }: { items: PlannedUpgrade[] }) {
   const { t } = useTranslation()
   return (
     <table className="table table-sm table-fixed">
@@ -46,7 +45,7 @@ function PlanTable({ items }: { items: brew.PlannedUpgrade[] }) {
 /** Shows what Upgrade all would change. Mounted only while it's open. */
 export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
   const { t } = useTranslation()
-  const plan = useSignal<brew.UpgradePlan | null>(null)
+  const plan = useSignal<UpgradePlan | null>(null)
   const error = useSignal<string | null>(null)
 
   useSignalEffect(() => {

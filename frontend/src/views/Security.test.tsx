@@ -8,7 +8,6 @@ vi.mock('react-i18next', () => ({
   }),
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
-vi.mock('../../wailsjs/runtime', () => ({ BrowserOpenURL: vi.fn() }))
 
 const { scanVulnerabilities, rescanVulnerabilities, upgradeFormulae, confirm, bump, snoozed } = vi.hoisted(() => ({
   scanVulnerabilities: vi.fn(),

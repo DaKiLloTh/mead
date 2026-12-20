@@ -170,7 +170,7 @@ func (a *Agent) RepairIfMoved() error {
 // EnableByDefaultOnce turns the menu bar companion on the first time a build
 // that bundles it starts. It records that it ran before enabling, so a
 // failed enable isn't retried on every launch and a later "off" sticks.
-// Builds without the helper (wails dev, Linux) leave the marker alone.
+// Builds without the helper (wails3 dev, Linux) leave the marker alone.
 func (a *Agent) EnableByDefaultOnce() error {
 	if _, err := os.Stat(a.defaultMarker); err == nil {
 		return nil

@@ -7,14 +7,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
 )
 
 // Version is mead's own version, embedded at build time via
 // `-ldflags "-X mead/internal/app.Version=1.2.3"` (see .github/workflows/
-// release.yml). Left as the "dev" default for `wails dev`/local builds,
+// release.yml). Left as the "dev" default for `wails3 dev`/local builds,
 // which deliberately never report an update available -- there's no
 // meaningful "version on disk" to compare against outside a real release
 // build in /Applications.
@@ -26,7 +26,7 @@ var Version = "dev"
 // testable from the real os.Executable() call site below.
 //
 // Returns an error for anything that doesn't look like a real bundle
-// layout -- notably `wails dev`'s own build output and `go run`, neither
+// layout -- notably `wails3 dev`'s own build output and `go run`, neither
 // of which places the binary three directories under a `.app` -- since
 // there's no bundle to compare a version against in that case, and
 // UpdateAvailable should just quietly report nothing rather than error.
@@ -60,7 +60,7 @@ func updateAvailable(running, onDisk string) string {
 // run by the user or by Homebrew itself, or a manual reinstall) replaced
 // the bits on disk while this process was already running. Returns "" if
 // no restart is needed: versions match, this isn't a real installed
-// bundle (wails dev/go run), or the on-disk version can't be determined.
+// bundle (wails3 dev/go run), or the on-disk version can't be determined.
 //
 // Mead never triggers this replacement itself -- there's no downloading,
 // no auto-install, nothing silent. This only ever *notices* an update
@@ -113,6 +113,6 @@ func (a *App) RestartApp() error {
 	if err := startCommand("open", restartArgs(bundlePath)...); err != nil {
 		return err
 	}
-	go runtime.Quit(a.ctx)
+	go application.Get().Quit()
 	return nil
 }

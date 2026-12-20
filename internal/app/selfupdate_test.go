@@ -20,7 +20,7 @@ func TestDeriveBundlePath(t *testing.T) {
 			want:    "/Users/dan/Downloads/mead.app",
 		},
 		{
-			name:    "wails dev's own build output, not a real bundle",
+			name:    "wails3 dev's own build output, not a real bundle",
 			exePath: "/Users/dan/Code/mead/build/bin/mead.app/Contents/MacOS/mead",
 			want:    "/Users/dan/Code/mead/build/bin/mead.app",
 		},

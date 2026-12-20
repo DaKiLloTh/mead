@@ -1,15 +1,9 @@
-// Default window.go mocks for App's Wails-bound methods, installed once in
-// preview.tsx via storybook-wails-mock's installWailsMocks. Deterministic,
-// no network -- CaskIcon/MasAppIcon resolve empty so PackageIcon always
-// falls back to its monogram tile rather than depending on real icon
-// extraction, which doesn't exist outside the Wails runtime anyway.
-import type { brew } from '../../wailsjs/go/models'
+// Default answers for App's Go methods, installed once in preview.tsx (see
+// wails.ts). Deterministic, no network: CaskIcon/MasAppIcon resolve empty so
+// PackageIcon always falls back to its monogram tile.
+import type { BrewPackage } from '../../src/lib/api'
 
-export function fakePackage(
-  name: string,
-  isCask: boolean,
-  overrides: Partial<brew.BrewPackage> = {}
-): brew.BrewPackage {
+export function fakePackage(name: string, isCask: boolean, overrides: Partial<BrewPackage> = {}): BrewPackage {
   return {
     name,
     fullName: name,
@@ -39,7 +33,7 @@ export function fakePackage(
     otherVersions: name === 'node' ? ['node@24', 'node@22'] : [],
     zapTrashPaths: [],
     ...overrides,
-  } as brew.BrewPackage
+  } as BrewPackage
 }
 
 const installed = [

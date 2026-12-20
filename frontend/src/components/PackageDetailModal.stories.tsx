@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { installWailsMocks } from '@dakilloth/storybook-wails-mock'
 import PackageDetailModal from './PackageDetailModal'
+import { installBackend } from '../../.storybook/mocks/wails'
 import { fakePackage, defaultGoMocks } from '../../.storybook/mocks/wailsApi'
 
 interface StoryArgs {
@@ -38,32 +38,30 @@ const csv = (s: string) =>
 // GetInfo mock's response on every render, from the rest of these args,
 // is what actually makes those states reachable from Controls -- spreading
 // defaultGoMocks back in so the other App methods (Uses, DepsGraph, ...)
-// stay mocked too, since installWailsMocks replaces window.go wholesale
+// stay mocked too, since installBackend replaces them all
 // rather than merging.
 function Modal(args: StoryArgs) {
   const open = useSignal(true)
 
-  installWailsMocks({
-    go: {
-      ...defaultGoMocks,
-      'app.App.GetInfo': () =>
-        fakePackage(args.name, args.isCask, {
-          installed: args.installed,
-          outdated: args.outdated,
-          homepage: args.homepage,
-          license: args.license,
-          version: args.version,
-          installedVersion: args.installedVersion,
-          dependencies: csv(args.dependencies),
-          conflictsWith: csv(args.conflictsWith),
-          caveats: args.caveats,
-          deprecated: args.deprecated,
-          pinned: args.pinned,
-          linked: args.linked,
-          kegOnly: args.kegOnly,
-          autoUpdates: args.autoUpdates,
-        }),
-    },
+  installBackend({
+    ...defaultGoMocks,
+    'app.App.GetInfo': () =>
+      fakePackage(args.name, args.isCask, {
+        installed: args.installed,
+        outdated: args.outdated,
+        homepage: args.homepage,
+        license: args.license,
+        version: args.version,
+        installedVersion: args.installedVersion,
+        dependencies: csv(args.dependencies),
+        conflictsWith: csv(args.conflictsWith),
+        caveats: args.caveats,
+        deprecated: args.deprecated,
+        pinned: args.pinned,
+        linked: args.linked,
+        kegOnly: args.kegOnly,
+        autoUpdates: args.autoUpdates,
+      }),
   })
 
   if (!open.value) {

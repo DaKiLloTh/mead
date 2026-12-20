@@ -1,8 +1,7 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
-import { api } from '../lib/api'
-import type { brew } from '../../wailsjs/go/models'
+import { api, type ResetTarget } from '../lib/api'
 import { useConfirm } from '../context/ConfirmContext'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { useJobs } from '../context/JobsContext'
@@ -43,13 +42,13 @@ export default function RepairTab() {
   const result = useSignal<{ repair: Repair; output: string } | null>(null)
   const formula = useSignal('')
   const target = useSignal(EVERYTHING)
-  const targets = useSignal<brew.ResetTarget[]>([])
+  const targets = useSignal<ResetTarget[]>([])
 
   const withSetup = useComputed(() =>
     (installedPackagesSignal.value.packages ?? []).filter((p) => p.hasSetup && !p.isCask).map((p) => p.name)
   )
 
-  async function loadTargets(): Promise<brew.ResetTarget[]> {
+  async function loadTargets(): Promise<ResetTarget[]> {
     targets.value = (await api.resetTargets()) ?? []
     return targets.value
   }
@@ -71,7 +70,7 @@ export default function RepairTab() {
 
   async function reset() {
     running.value = 'reset'
-    let chosen: brew.ResetTarget[]
+    let chosen: ResetTarget[]
     try {
       const all = await loadTargets()
       chosen = target.value === EVERYTHING ? all : all.filter((r) => r.name === target.value)

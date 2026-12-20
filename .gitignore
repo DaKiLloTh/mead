@@ -1,7 +1,8 @@
 build/bin
+.task
 node_modules
 frontend/dist
-frontend/wailsjs
+frontend/bindings
 frontend/coverage
 frontend/package.json.md5
 frontend/storybook-static

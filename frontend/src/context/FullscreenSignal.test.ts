@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest'
 
 const isFullscreen = vi.hoisted(() => vi.fn())
-vi.mock('../../wailsjs/runtime', () => ({ WindowIsFullscreen: isFullscreen }))
+vi.mock('@wailsio/runtime', () => ({ Window: { IsFullscreen: isFullscreen } }))
 
 import { fullscreenSignal, startFullscreenTracking } from './FullscreenSignal'
 

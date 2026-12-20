@@ -5,7 +5,6 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/preact'
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { count?: number }) => (opts ? `${key}:${opts.count}` : key) }),
 }))
-vi.mock('../../wailsjs/runtime', () => ({ BrowserOpenURL: vi.fn() }))
 
 const { api, bump, snoozed } = vi.hoisted(() => ({
   api: {

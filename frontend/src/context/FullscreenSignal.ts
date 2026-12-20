@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals'
-import { WindowIsFullscreen } from '../../wailsjs/runtime'
+import { Window } from '@wailsio/runtime'
 
 /** Whether the window is full screen, where macOS hides the traffic lights. */
 export const fullscreenSignal = signal(false)
@@ -12,7 +12,7 @@ export function startFullscreenTracking() {
   started = true
   // Entering and leaving full screen both resize the window.
   const update = () => {
-    WindowIsFullscreen()
+    Window.IsFullscreen()
       .then((on) => (fullscreenSignal.value = on))
       .catch(() => {})
   }

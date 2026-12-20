@@ -1,0 +1,22 @@
+package app
+
+import "github.com/wailsapp/wails/v3/pkg/application"
+
+// askSavePath shows the system's save dialog and returns the chosen path, or ""
+// if the user cancelled.
+func askSavePath(title, filename string) (string, error) {
+	return application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+		Title:                title,
+		Filename:             filename,
+		CanCreateDirectories: true,
+	}).PromptForSingleSelection()
+}
+
+// askOpenPath shows the system's file picker and returns the chosen path, or ""
+// if the user cancelled.
+func askOpenPath(title string) (string, error) {
+	return application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title:          title,
+		CanChooseFiles: true,
+	}).PromptForSingleSelection()
+}

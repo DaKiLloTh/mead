@@ -1,4 +1,3 @@
-import { installWailsMocks } from '@dakilloth/storybook-wails-mock'
 import { adoptSignal } from '../../src/context/AdoptSignal'
 import { initialAdoptState } from '../../src/context/adoptCache'
 import { appStoreSignal, loadAppStore } from '../../src/context/AppStoreSignal'
@@ -13,6 +12,7 @@ import { refreshSystemInfo, systemInfoSignal } from '../../src/context/SystemInf
 import { initialSystemInfoState } from '../../src/context/systemInfoCache'
 import { tapsSignal } from '../../src/context/TapsSignal'
 import { initialVulnScanState, vulnScanSignal } from '../../src/context/VulnScanSignal'
+import { installBackend } from './wails'
 import { defaultGoMocks } from './wailsApi'
 
 /**
@@ -25,7 +25,7 @@ import { defaultGoMocks } from './wailsApi'
  * story's own, which would start two loads that race each other.
  */
 export function setUpBackend(overrides: typeof defaultGoMocks) {
-  installWailsMocks({ go: { ...defaultGoMocks, ...overrides } })
+  installBackend({ ...defaultGoMocks, ...overrides })
   tapsSignal.value = { taps: [], loading: true, error: null }
   adoptSignal.value = initialAdoptState
   appStoreSignal.value = initialAppStoreState

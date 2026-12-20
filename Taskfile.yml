@@ -1,0 +1,99 @@
+# mead's build, run with the wails3 command:
+#
+#   wails3 dev -config build/config.yml       run it with live reload
+#   wails3 build                              build it into build/bin
+#   wails3 build GOARCH=amd64 VERSION=1.2.3   build a release
+#   wails3 task serve                         run it in a browser, with no window
+version: '3'
+
+vars:
+  # `wails3 build` sets this from its own GOARCH argument.
+  ARCH: '{{.ARCH | default ARCH}}'
+  # Left out of local builds, so mead calls itself "dev" and never reports an
+  # update (see internal/app/selfupdate.go).
+  VERSION: '{{.VERSION | default ""}}'
+  APP: build/bin/mead.app
+
+tasks:
+  default:
+    cmds:
+      - task: build
+
+  # main.go embeds frontend/dist, so it has to exist before Go can read the
+  # code the bindings come from.
+  bindings:
+    summary: Generates the TypeScript bindings for the Go methods
+    cmds:
+      - mkdir -p frontend/dist && touch frontend/dist/.gitkeep
+      - wails3 generate bindings -clean=true -ts -i
+
+  frontend:install:
+    internal: true
+    dir: frontend
+    sources: [package.json, package-lock.json]
+    generates: [node_modules/.package-lock.json]
+    cmds:
+      - npm install
+
+  frontend:
+    summary: Builds the frontend
+    deps: [bindings, frontend:install]
+    dir: frontend
+    cmds:
+      - npm run build
+
+  build:
+    summary: Builds mead into build/bin
+    deps: [frontend]
+    cmds:
+      - task: build:{{OS}}
+
+  build:darwin:
+    internal: true
+    # Go's own minimum for the version in go.mod.
+    env:
+      CGO_ENABLED: '1'
+      GOARCH: '{{.ARCH}}'
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+      CGO_CFLAGS: -mmacosx-version-min=13.0
+      CGO_LDFLAGS: -mmacosx-version-min=13.0
+    cmds:
+      - rm -rf {{.APP}}
+      - mkdir -p {{.APP}}/Contents/MacOS {{.APP}}/Contents/Resources
+      - go build -tags production -trimpath -buildvcs=false -ldflags "{{.LDFLAGS}}" -o {{.APP}}/Contents/MacOS/mead .
+      - sed "s/{{"{{VERSION}}"}}/{{.VERSION | default "0.0.0"}}/g" build/darwin/Info.plist > {{.APP}}/Contents/Info.plist
+      - wails3 generate icons -input build/appicon.png -macfilename {{.APP}}/Contents/Resources/iconfile.icns -windowsfilename ""
+      - codesign --force --deep --sign - {{.APP}}
+    vars:
+      LDFLAGS: -s -w{{if .VERSION}} -X mead/internal/app.Version={{.VERSION}}{{end}}
+
+  build:linux:
+    internal: true
+    cmds:
+      - go build -tags production -trimpath -buildvcs=false -ldflags "{{.LDFLAGS}}" -o build/bin/mead .
+    vars:
+      LDFLAGS: -s -w{{if .VERSION}} -X mead/internal/app.Version={{.VERSION}}{{end}}
+
+  # These two are what build/config.yml runs for `wails3 dev`.
+  dev:frontend:
+    deps: [frontend:install]
+    dir: frontend
+    cmds:
+      - npm run dev
+
+  run:dev:
+    cmds:
+      - go build -buildvcs=false -o build/bin/mead-dev .
+      - ./build/bin/mead-dev
+
+  build:server:
+    summary: Builds mead to run in a browser, with no window
+    deps: [frontend]
+    cmds:
+      - go build -tags server -buildvcs=false -o build/bin/mead-server .
+
+  serve:
+    summary: Runs mead at http://localhost:8080 with no window (WAILS_SERVER_PORT changes the port)
+    cmds:
+      - task: build:server
+      - ./build/bin/mead-server

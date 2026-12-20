@@ -51,20 +51,14 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Install create-dmg
         run: brew install create-dmg
 
-      # Both builds below need this: internal/app.Version (compared at
-      # runtime against the on-disk bundle's own Info.plist, see
-      # internal/app/selfupdate.go) via -ldflags, and wails.json's
-      # info.productVersion, which Wails templates into the bundle's
-      # CFBundleShortVersionString separately from any Go ldflags -- so
-      # Finder/System Info and mead's own self-update check agree on the
-      # same version string. Without patching wails.json here, every
-      # release would keep shipping the placeholder version committed
-      # there for local/dev builds.
+      # Both builds below take this. Taskfile.yml puts it in the bundle's
+      # Info.plist and in internal/app.Version, which mead compares with each
+      # other to notice it has been updated (see internal/app/selfupdate.go).
       - name: Compute release version
         id: version
         run: |
@@ -72,13 +66,8 @@ jobs:
           VERSION="${VERSION#v}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Stamp version into wails.json
-        run: |
-          jq --arg v "${{ steps.version.outputs.version }}" '.info.productVersion = $v' wails.json > wails.json.tmp
-          mv wails.json.tmp wails.json
-
       - name: Build (arm64)
-        run: wails build -ldflags "-X mead/internal/app.Version=${{ steps.version.outputs.version }}"
+        run: wails3 build GOARCH=arm64 VERSION="${{ steps.version.outputs.version }}"
 
       # The menu bar companion (cmd/mead-mon) ships as a helper app inside
       # the bundle, where internal/menubar looks for it (see the script for
@@ -114,11 +103,11 @@ jobs:
       # Cross-compiled from the same arm64 runner rather than using a second
       # Intel runner. GitHub no longer offers a hosted Intel macOS image at
       # this project's usual pinned version (macos-13 has been retired), and
-      # a plain `wails build -platform darwin/amd64` was verified locally to
+      # a plain amd64 build was verified locally to
       # produce a correctly linked x86_64 binary with no extra C toolchain
       # flags needed, even though this is a Cgo/webview app.
       - name: Build (amd64)
-        run: wails build -platform darwin/amd64 -ldflags "-X mead/internal/app.Version=${{ steps.version.outputs.version }}"
+        run: wails3 build GOARCH=amd64 VERSION="${{ steps.version.outputs.version }}"
 
       - name: Bundle menu bar app (amd64)
         run: scripts/bundle-menubar.sh build/bin/mead.app amd64 "${{ steps.version.outputs.version }}"

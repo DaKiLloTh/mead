@@ -17,7 +17,7 @@ import (
 	"syscall"
 
 	"github.com/creack/pty"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
 )
@@ -64,7 +64,7 @@ func NewManager() *Manager {
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
 	}
-	jm.emit = func(name string, data ...any) { runtime.EventsEmit(jm.ctx, name, data...) }
+	jm.emit = func(name string, data ...any) { application.Get().Event.Emit(name, data...) }
 	return jm
 }
 

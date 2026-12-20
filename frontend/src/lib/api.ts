@@ -1,36 +1,49 @@
-import * as App from '../../wailsjs/go/app/App'
-import { brew, menubar, platform, security, store, touchid } from '../../wailsjs/go/models'
+import * as bindings from '../../bindings/mead/internal/app/app'
+import type * as brew from '../../bindings/mead/internal/brew/models'
+import type * as menubar from '../../bindings/mead/internal/menubar/models'
+import type * as platform from '../../bindings/mead/internal/platform/models'
+import type * as security from '../../bindings/mead/internal/security/models'
+import type * as store from '../../bindings/mead/internal/store/models'
+import type * as touchid from '../../bindings/mead/internal/touchid/models'
+import { adapt, type Plain } from './bindings'
 
-export type BrewPackage = brew.BrewPackage
-export type CacheInfo = brew.CacheInfo
-export type OutdatedPackage = brew.OutdatedPackage
-export type SearchResult = brew.SearchResult
-export type Service = brew.Service
-export type SystemInfo = brew.SystemInfo
-export type UserData = store.UserData
-export type HistoryEntry = store.HistoryEntry
-export type VulnResult = security.VulnResult
-export type Vulnerability = security.Vulnerability
+const App = adapt(bindings)
+
+export type BrewSettings = Plain<brew.Settings>
+export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
+export type UpgradePlan = Plain<brew.UpgradePlan>
+export type ResetTarget = Plain<brew.ResetTarget>
+export type ServiceLog = Plain<brew.ServiceLog>
+export type BrewPackage = Plain<brew.BrewPackage>
+export type CacheInfo = Plain<brew.CacheInfo>
+export type OutdatedPackage = Plain<brew.OutdatedPackage>
+export type SearchResult = Plain<brew.SearchResult>
+export type Service = Plain<brew.Service>
+export type SystemInfo = Plain<brew.SystemInfo>
+export type UserData = Plain<store.UserData>
+export type HistoryEntry = Plain<store.HistoryEntry>
+export type VulnResult = Plain<security.VulnResult>
+export type Vulnerability = Plain<security.Vulnerability>
 export type VulnSeverity = 'critical' | 'high' | 'medium' | 'low' | 'unknown'
-export type SecurityInfo = security.SecurityInfo
-export type AdoptCandidate = brew.AdoptCandidate
-export type DuplicateApp = brew.DuplicateApp
-export type MasApp = brew.MasApp
-export type Collection = brew.Collection
-export type Tap = brew.Tap
-export type BundleCleanupItem = brew.BundleCleanupItem
+export type SecurityInfo = Plain<security.SecurityInfo>
+export type AdoptCandidate = Plain<brew.AdoptCandidate>
+export type DuplicateApp = Plain<brew.DuplicateApp>
+export type MasApp = Plain<brew.MasApp>
+export type Collection = Plain<brew.Collection>
+export type Tap = Plain<brew.Tap>
+export type BundleCleanupItem = Plain<brew.BundleCleanupItem>
 export type BundleEntryType =
   'formula' | 'cask' | 'tap' | 'mas' | 'vscode' | 'go' | 'cargo' | 'uv' | 'flatpak' | 'winget' | 'krew' | 'npm'
-export type PackageSize = brew.PackageSize
-export type TouchIDStatus = touchid.Status
-export type MenuBarStatus = menubar.Status
-export type Capabilities = platform.Capabilities
-export type DependencyGraph = brew.DependencyGraph
-export type DependencyNode = brew.DependencyNode
-export type DependencyEdge = brew.DependencyEdge
-export type LeftoverItem = security.LeftoverItem
+export type PackageSize = Plain<brew.PackageSize>
+export type TouchIDStatus = Plain<touchid.Status>
+export type MenuBarStatus = Plain<menubar.Status>
+export type Capabilities = Plain<platform.Capabilities>
+export type DependencyGraph = Plain<brew.DependencyGraph>
+export type DependencyNode = Plain<brew.DependencyNode>
+export type DependencyEdge = Plain<brew.DependencyEdge>
+export type LeftoverItem = Plain<security.LeftoverItem>
 export type LeftoverKind = 'applicationSupport' | 'caches' | 'preferences' | 'logs' | 'savedState'
-export type PreInstallSecurityInfo = security.PreInstallSecurityInfo
+export type PreInstallSecurityInfo = Plain<security.PreInstallSecurityInfo>
 export type ContainerKind = 'dmg' | 'pkg' | 'zip' | 'unknown'
 
 export const api = {

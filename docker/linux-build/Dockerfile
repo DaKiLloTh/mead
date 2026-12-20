@@ -1,10 +1,10 @@
 # Linux build environment for mead (milestone 1 of issue #105, see
 # docs/cross-platform-architecture.md). Wails' Linux build links against
-# real GTK3/webkit2gtk C libraries via cgo, so it has to actually run on
+# real GTK 4 and WebKitGTK 6 C libraries via cgo, so it has to actually run on
 # Linux -- cross-compiling from macOS isn't an option. This image gives you
 # that, without needing a persistent Linux VM.
 #
-# Base: ubuntu:22.04, an LTS Wails explicitly documents support for.
+# Base: ubuntu:24.04, the first LTS with WebKitGTK 6.
 #
 # Build (native arch, fast, no QEMU -- Apple Silicon):
 #   docker build --platform linux/arm64 -t mead-linux-build:arm64 -f docker/linux-build/Dockerfile .
@@ -14,7 +14,7 @@
 #
 # See docker/linux-build/README.md for how to actually run a build and the
 # repo root's own mead source through this image.
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 # Populated automatically by BuildKit from the --platform flag above --
 # nothing to pass by hand. Used below to pick the right Go release tarball
@@ -28,18 +28,14 @@ ARG GO_VERSION=1.27.5
 ARG NODE_MAJOR=24
 # Matches .github/workflows/ci.yml's own pinned Wails CLI version exactly --
 # do not introduce a second pin that can drift from it.
-ARG WAILS_VERSION=2.17.4
+ARG WAILS_VERSION=3.1.0
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 # build-essential/pkg-config: cgo needs a real C toolchain and pkg-config to
-# find the GTK/webkit2gtk headers below.
+# find the GTK/WebKitGTK headers below.
 #
-# libgtk-3-dev + libwebkit2gtk-4.1-dev: Wails' Linux backend is GTK3 +
-# WebKitGTK. 4.1, not 4.0 -- confirmed by actually running this Dockerfile:
-# ubuntu:22.04's default repos don't carry libwebkit2gtk-4.0-dev at all
-# (Wails' own GitHub issues warn it's inconsistent even where it exists on
-# newer distros); 4.1 installs cleanly.
+# libgtk-4-dev + libwebkitgtk-6.0-dev: what Wails' Linux backend links against.
 #
 # xvfb + imagemagick: not needed to build mead, only to run and screenshot
 # it headlessly inside this same container afterwards (see README.md) --
@@ -57,8 +53,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
-    libgtk-3-dev \
-    libwebkit2gtk-4.1-dev \
+    libgtk-4-dev \
+    libwebkitgtk-6.0-dev \
     ca-certificates \
     curl \
     git \
@@ -69,7 +65,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Go, installed from the official tarball rather than an apt package --
-# Ubuntu 22.04's own golang-go package is years behind go.mod's 1.27.0.
+# Ubuntu's own golang-go package is years behind go.mod's 1.27.0.
 RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" -o /tmp/go.tar.gz \
     && tar -C /usr/local -xzf /tmp/go.tar.gz \
     && rm /tmp/go.tar.gz
@@ -85,6 +81,6 @@ RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
 
 # Same Wails CLI version this repo's CI pins in .github/workflows/ci.yml --
 # see WAILS_VERSION above, not a second independent pin.
-RUN go install "github.com/wailsapp/wails/v2/cmd/wails@v${WAILS_VERSION}"
+RUN go install "github.com/wailsapp/wails/v3/cmd/wails3@v${WAILS_VERSION}"
 
 WORKDIR /repo
