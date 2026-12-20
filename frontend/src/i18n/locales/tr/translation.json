@@ -632,7 +632,6 @@
     "linkReplaces": "Bu dosyalar engel oluyor ve silinecek:",
     "linkKegOnly": "Homebrew, {{name}} paketini bilerek bağlamaz; bunun nedeni çoğunlukla başka bir paket veya sürümle çakışmasıdır. Bağlamak, diğer araçlarının hangisini kullandığını değiştirebilir.",
     "linkRefused": "macOS'in kendi {{name}} sürümü var, bu yüzden Homebrew bunu bağlamaz.",
-<<<<<<< HEAD
     "appFilesTitle": "Geride bıraktığı dosyalar",
     "appFilesBody": "Bu uygulamanın kendi klasörü dışında tuttuğu ayarlar, önbellekler ve destek dosyaları. Ancak uygulama en az bir kez açıldıysa bulunurlar.",
     "appFilesFind": "Bul",
@@ -644,8 +643,7 @@
     "appFilesConfirmTitle_other": "{{count}} öğe Çöp Sepeti'ne taşınsın mı?",
     "appFilesTrashed": "Çöp Sepeti'ne taşındı. Oradan geri alabilirsin.",
     "appFilesAdmin": "Yönetici gerekir",
-    "appFilesAdminHint": "Ana klasörünün dışında. Finder'da kaldır, parolanı soracaktır."
-=======
+    "appFilesAdminHint": "Ana klasörünün dışında. Finder'da kaldır, parolanı soracaktır.",
     "olderTitle": "Eski bir sürüm yükle",
     "olderVersionLabel": "Sürüm",
     "olderInstall": "Yükle",
@@ -654,7 +652,6 @@
     "olderConfirmBody": "Homebrew bu sürümü geçmişinde bulur ve kaynaktan derler, bu biraz sürebilir. Ayrı bir paket olarak yüklenir ve hata ya da güvenlik düzeltmesi almaz.",
     "olderConfirmHistory": "Bulmak için Homebrew önce tüm formül geçmişini indirir, yaklaşık 1 GB. mead ardından bunu kaldırır.",
     "olderInstalled": "{{name}} yüklendi."
->>>>>>> 23f7db4 (feat: install an older version of a formula)
   },
   "jobConsole": {
     "activity": "Etkinlik",
