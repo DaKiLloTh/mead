@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/DaKiLloTh/mead/compare/v2.6.0...v2.6.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* Command-Q keeps the menu bar item, like closing the window ([#306](https://github.com/DaKiLloTh/mead/issues/306)) ([79d1945](https://github.com/DaKiLloTh/mead/commit/79d1945a58d42f471f6973d02bb4ca16115504fb))
+
 ## [2.6.0](https://github.com/DaKiLloTh/mead/compare/v2.5.0...v2.6.0) (2026-12-20)
 
 
