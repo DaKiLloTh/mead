@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.0.0](https://github.com/DaKiLloTh/mead/compare/v0.16.0...v2.0.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Homebrew 7 ([#243](https://github.com/DaKiLloTh/mead/issues/243))
+
+### Features
+
+* require Homebrew 7 ([#243](https://github.com/DaKiLloTh/mead/issues/243)) ([53ab408](https://github.com/DaKiLloTh/mead/commit/53ab40848d291fa92ef0601abb7aa9024a2514da))
+* run every view on Linux ([#237](https://github.com/DaKiLloTh/mead/issues/237)) ([339520d](https://github.com/DaKiLloTh/mead/commit/339520d3515f8046d9c2efc4a73f7cc48a488f7d))
+* **taps:** trust and untrust third-party taps ([#240](https://github.com/DaKiLloTh/mead/issues/240)) ([9bccb80](https://github.com/DaKiLloTh/mead/commit/9bccb804cae93bc9f4d4355200c8abc8ee615342))
+
+
+### Bug Fixes
+
+* language picker was blank for regional locales like en-GB ([339520d](https://github.com/DaKiLloTh/mead/commit/339520d3515f8046d9c2efc4a73f7cc48a488f7d))
+* run the sidebar to the top of the window ([#242](https://github.com/DaKiLloTh/mead/issues/242)) ([4b76918](https://github.com/DaKiLloTh/mead/commit/4b7691810985733e61a3ca25e5c6b74188c9612d))
+* show why a vulnerability scan failed instead of the all-clear ([339520d](https://github.com/DaKiLloTh/mead/commit/339520d3515f8046d9c2efc4a73f7cc48a488f7d))
+
+
+### Miscellaneous Chores
+
+* publish stable releases ([#244](https://github.com/DaKiLloTh/mead/issues/244)) ([c5316f9](https://github.com/DaKiLloTh/mead/commit/c5316f9726cfb9390e7b1430bdf26c854be70b10))
+
 ## [0.16.0](https://github.com/DaKiLloTh/mead/compare/v0.15.1...v0.16.0) (2026-12-15)
 
 
