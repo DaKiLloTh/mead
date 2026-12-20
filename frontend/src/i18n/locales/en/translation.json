@@ -485,7 +485,14 @@
     "confirmDeleteLeftoversBody": "This permanently deletes the selected files and folders. This can't be undone:\n{{names}}",
     "confirmDeleteLeftoversLabel": "Delete",
     "leftoversDeleted_one": "Removed {{count}} leftover item",
-    "leftoversDeleted_other": "Removed {{count}} leftover items"
+    "leftoversDeleted_other": "Removed {{count}} leftover items",
+    "brokenTitle": "Find broken packages",
+    "brokenBody": "For a command that suddenly stopped working with \"Library not loaded\", usually after an upgrade. Checks the libraries of every formula. Nothing changes until you reinstall.",
+    "brokenCheck": "Check for broken packages",
+    "brokenNone": "Nothing is broken.",
+    "brokenMissing": "Can't find:",
+    "brokenReinstallAll": "Reinstall them all",
+    "brokenError": "Couldn't check for broken packages"
   },
   "history": {
     "title": "History",

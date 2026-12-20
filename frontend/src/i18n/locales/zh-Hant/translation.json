@@ -471,7 +471,14 @@
     "confirmDeleteLeftoversTitle_other": "要移除 {{count}} 個殘留項目嗎？",
     "confirmDeleteLeftoversBody": "這會永久刪除所選的檔案和資料夾，且無法復原：\n{{names}}",
     "confirmDeleteLeftoversLabel": "刪除",
-    "leftoversDeleted_other": "已移除 {{count}} 個殘留項目"
+    "leftoversDeleted_other": "已移除 {{count}} 個殘留項目",
+    "brokenTitle": "尋找損壞的套件",
+    "brokenBody": "當某個指令突然因 \"Library not loaded\" 而無法執行時使用,通常發生在升級之後。檢查每個公式的函式庫。在你重新安裝之前不會做任何變更。",
+    "brokenCheck": "檢查損壞的套件",
+    "brokenNone": "沒有損壞的套件。",
+    "brokenMissing": "找不到:",
+    "brokenReinstallAll": "全部重新安裝",
+    "brokenError": "無法檢查損壞的套件"
   },
   "history": {
     "title": "記錄",

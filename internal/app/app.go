@@ -663,6 +663,12 @@ func (a *App) RepairTaps() string {
 }
 
 // RunSetup runs the step a formula runs after it's installed again.
+// BrokenPackages finds formulae with missing libraries. With no names, it
+// checks every installed formula.
+func (a *App) BrokenPackages(names []string) ([]brew.BrokenPackage, error) {
+	return brew.BrokenPackages(a.ctx, names)
+}
+
 func (a *App) RunSetup(name string) string {
 	title := fmt.Sprintf("Set up %s", name)
 	if err := brew.ValidName(name); err != nil {

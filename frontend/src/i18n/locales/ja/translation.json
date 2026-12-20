@@ -471,7 +471,14 @@
     "confirmDeleteLeftoversTitle_other": "残りファイル{{count}}件を削除しますか?",
     "confirmDeleteLeftoversBody": "選択したファイルとフォルダを完全に削除します。この操作は取り消せません:\n{{names}}",
     "confirmDeleteLeftoversLabel": "削除",
-    "leftoversDeleted_other": "残りファイル{{count}}件を削除しました"
+    "leftoversDeleted_other": "残りファイル{{count}}件を削除しました",
+    "brokenTitle": "壊れたパッケージを探す",
+    "brokenBody": "アップグレードのあとなどに、コマンドが突然「Library not loaded」で動かなくなったときに。すべてのフォーミュラのライブラリを確認します。再インストールするまで何も変わりません。",
+    "brokenCheck": "壊れたパッケージを確認",
+    "brokenNone": "壊れているものはありません。",
+    "brokenMissing": "見つからないもの:",
+    "brokenReinstallAll": "すべて再インストール",
+    "brokenError": "壊れたパッケージを確認できませんでした"
   },
   "history": {
     "title": "履歴",

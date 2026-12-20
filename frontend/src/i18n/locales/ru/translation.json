@@ -513,7 +513,14 @@
     "leftoversDeleted_one": "Удалён {{count}} оставшийся элемент",
     "leftoversDeleted_few": "Удалено {{count}} оставшихся элемента",
     "leftoversDeleted_many": "Удалено {{count}} оставшихся элементов",
-    "leftoversDeleted_other": "Удалено {{count}} оставшегося элемента"
+    "leftoversDeleted_other": "Удалено {{count}} оставшегося элемента",
+    "brokenTitle": "Найти сломанные пакеты",
+    "brokenBody": "Для команды, которая вдруг перестала работать с ошибкой «Library not loaded», обычно после обновления. Проверяет библиотеки каждой формулы. Ничего не меняется, пока вы не переустановите.",
+    "brokenCheck": "Искать сломанные пакеты",
+    "brokenNone": "Ничего не сломано.",
+    "brokenMissing": "Не найдено:",
+    "brokenReinstallAll": "Переустановить все",
+    "brokenError": "Не удалось проверить пакеты"
   },
   "history": {
     "title": "История",

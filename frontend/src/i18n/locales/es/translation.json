@@ -485,7 +485,14 @@
     "confirmDeleteLeftoversBody": "Esto elimina de forma permanente los archivos y carpetas seleccionados. No se puede deshacer:\n{{names}}",
     "confirmDeleteLeftoversLabel": "Eliminar",
     "leftoversDeleted_one": "Se eliminó {{count}} elemento sobrante",
-    "leftoversDeleted_other": "Se eliminaron {{count}} elementos sobrantes"
+    "leftoversDeleted_other": "Se eliminaron {{count}} elementos sobrantes",
+    "brokenTitle": "Buscar paquetes rotos",
+    "brokenBody": "Para un comando que de repente falla con «Library not loaded», normalmente tras una actualización. Revisa las bibliotecas de cada fórmula. No cambia nada hasta que reinstales.",
+    "brokenCheck": "Buscar paquetes rotos",
+    "brokenNone": "No hay nada roto.",
+    "brokenMissing": "No se encuentra:",
+    "brokenReinstallAll": "Reinstalar todos",
+    "brokenError": "No se pudieron buscar paquetes rotos"
   },
   "history": {
     "title": "Historial",

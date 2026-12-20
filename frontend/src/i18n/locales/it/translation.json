@@ -499,7 +499,14 @@
     "confirmDeleteLeftoversLabel": "Elimina",
     "leftoversDeleted_one": "Rimosso {{count}} residuo",
     "leftoversDeleted_many": "Rimossi {{count}} di residui",
-    "leftoversDeleted_other": "Rimossi {{count}} residui"
+    "leftoversDeleted_other": "Rimossi {{count}} residui",
+    "brokenTitle": "Trova i pacchetti guasti",
+    "brokenBody": "Per un comando che all'improvviso si ferma con «Library not loaded», di solito dopo un aggiornamento. Controlla le librerie di ogni formula. Non cambia nulla finché non reinstalli.",
+    "brokenCheck": "Cerca pacchetti guasti",
+    "brokenNone": "Niente è guasto.",
+    "brokenMissing": "Non trovato:",
+    "brokenReinstallAll": "Reinstalla tutti",
+    "brokenError": "Impossibile cercare i pacchetti guasti"
   },
   "history": {
     "title": "Cronologia",

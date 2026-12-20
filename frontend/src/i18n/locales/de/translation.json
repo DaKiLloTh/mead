@@ -485,7 +485,14 @@
     "confirmDeleteLeftoversBody": "Dies löscht die ausgewählten Dateien und Ordner endgültig. Dies kann nicht rückgängig gemacht werden:\n{{names}}",
     "confirmDeleteLeftoversLabel": "Löschen",
     "leftoversDeleted_one": "{{count}} Überbleibsel entfernt",
-    "leftoversDeleted_other": "{{count}} Überbleibsel entfernt"
+    "leftoversDeleted_other": "{{count}} Überbleibsel entfernt",
+    "brokenTitle": "Defekte Pakete finden",
+    "brokenBody": "Für einen Befehl, der plötzlich mit „Library not loaded“ abbricht, meist nach einem Upgrade. Prüft die Bibliotheken jeder Formel. Es ändert sich nichts, bis du neu installierst.",
+    "brokenCheck": "Nach defekten Paketen suchen",
+    "brokenNone": "Nichts ist defekt.",
+    "brokenMissing": "Nicht gefunden:",
+    "brokenReinstallAll": "Alle neu installieren",
+    "brokenError": "Defekte Pakete konnten nicht gesucht werden"
   },
   "history": {
     "title": "Verlauf",

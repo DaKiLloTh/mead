@@ -63,6 +63,7 @@ beforeEach(() => {
 it('puts the repair that can delete changes last', () => {
   render(<RepairTab />)
   expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
+    'maintenance.brokenTitle',
     'maintenance.repairTapsTitle',
     'maintenance.repairSetupTitle',
     'maintenance.repairResetTitle',

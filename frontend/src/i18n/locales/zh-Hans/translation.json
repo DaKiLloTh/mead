@@ -471,7 +471,14 @@
     "confirmDeleteLeftoversTitle_other": "要移除 {{count}} 个残留项目吗？",
     "confirmDeleteLeftoversBody": "这将永久删除所选的文件和文件夹，且无法撤销：\n{{names}}",
     "confirmDeleteLeftoversLabel": "删除",
-    "leftoversDeleted_other": "已移除 {{count}} 个残留项目"
+    "leftoversDeleted_other": "已移除 {{count}} 个残留项目",
+    "brokenTitle": "查找损坏的软件包",
+    "brokenBody": "当某个命令突然因 \"Library not loaded\" 而无法运行时使用,通常发生在升级之后。检查每个公式的库。在你重新安装之前不会做任何更改。",
+    "brokenCheck": "检查损坏的软件包",
+    "brokenNone": "没有损坏的软件包。",
+    "brokenMissing": "找不到:",
+    "brokenReinstallAll": "全部重新安装",
+    "brokenError": "无法检查损坏的软件包"
   },
   "history": {
     "title": "历史记录",
