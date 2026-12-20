@@ -61,6 +61,8 @@ export const api = {
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
   upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),
   upgradeAll: (greedy = false) => App.UpgradeAll(greedy),
+  previewUpgradeAll: (greedy: boolean) => App.PreviewUpgradeAll(greedy),
+  cancelUpgradePreview: () => App.CancelUpgradePreview(),
   update: () => App.Update(),
   updateQuiet: () => App.UpdateQuiet(),
   cleanup: (dryRun: boolean) => App.Cleanup(dryRun),

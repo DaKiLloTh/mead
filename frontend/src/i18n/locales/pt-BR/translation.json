@@ -206,7 +206,15 @@
     "snoozeTooltip": "Adiar",
     "snoozeOneDay": "1 dia",
     "snoozeOneWeek": "1 semana",
-    "snoozeOneMonth": "1 mês"
+    "snoozeOneMonth": "1 mês",
+    "preview": "Pré-visualizar",
+    "previewTitle": "O que mudaria ao atualizar tudo",
+    "previewWorking": "O Homebrew está montando o plano…",
+    "previewNeeded": "Também necessários para estes",
+    "previewSnoozed": "Adiado, mas necessário",
+    "previewDownload": "Pelo menos {{size}} para baixar",
+    "previewRaw": "O mead não conseguiu ler o plano do Homebrew. Este é o texto original.",
+    "previewError": "Não foi possível montar o plano"
   },
   "applications": {
     "title": "Aplicativos",

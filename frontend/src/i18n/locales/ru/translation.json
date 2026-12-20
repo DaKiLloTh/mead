@@ -213,7 +213,15 @@
     "snoozeTooltip": "Отложить",
     "snoozeOneDay": "На 1 день",
     "snoozeOneWeek": "На 1 неделю",
-    "snoozeOneMonth": "На 1 месяц"
+    "snoozeOneMonth": "На 1 месяц",
+    "preview": "Предпросмотр",
+    "previewTitle": "Что изменится при обновлении всего",
+    "previewWorking": "Homebrew составляет план…",
+    "previewNeeded": "Также нужны для них",
+    "previewSnoozed": "Отложен, но нужен",
+    "previewDownload": "Загрузка: не менее {{size}}",
+    "previewRaw": "mead не удалось разобрать план Homebrew. Вот его исходный текст.",
+    "previewError": "Не удалось составить план"
   },
   "applications": {
     "title": "Приложения",

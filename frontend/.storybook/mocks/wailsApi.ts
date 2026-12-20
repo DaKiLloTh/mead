@@ -94,6 +94,18 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
     { name: 'firefox', isCask: true, installedVersions: ['140.0'], currentVersion: '141.0', pinned: false },
   ],
+  'app.App.PreviewUpgradeAll': () => ({
+    packages: [
+      { name: 'node', from: '24.1.0', to: '24.2.0', size: '19.5MB', snoozed: false },
+      { name: 'firefox', from: '140.0', to: '141.0', size: '', snoozed: false },
+    ],
+    needed: [
+      { name: 'icu4c@78', from: '78.1', to: '78.2', size: '30.1MB', snoozed: true },
+      { name: 'simdjson', from: '', to: '4.2.0', size: '1.2MB', snoozed: false },
+    ],
+    download: '50.8MB',
+    raw: '',
+  }),
   'app.App.GetSystemInfo': () => ({
     brewPath: '/opt/homebrew/bin/brew',
     brewVersion: 'Homebrew 7.0.21',

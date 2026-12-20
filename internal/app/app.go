@@ -50,6 +50,8 @@ type App struct {
 	// persisting it to disk isn't worth the complexity.
 	iconsMu sync.Mutex
 	icons   map[string]string
+
+	preview onlyLatest // the upgrade preview that's being worked out
 }
 
 // New creates a new App application struct.
@@ -385,6 +387,8 @@ func buildUpgradeFormulaeArgs(names []string) ([]string, error) {
 	return append([]string{"upgrade", "--formula"}, names...), nil
 }
 
+const nothingToUpgrade = "Nothing to upgrade: everything outdated is snoozed or pinned"
+
 // UpgradeAll upgrades every outdated package that isn't snoozed.
 func (a *App) UpgradeAll(greedy bool) string {
 	title := "Upgrade all packages"
@@ -400,9 +404,30 @@ func (a *App) UpgradeAll(greedy bool) string {
 	}
 	cmds := brew.UpgradeAllCommands(outdated, a.store.IsSnoozed, greedy, a.store.CaskAppDir())
 	if len(cmds) == 0 {
-		return a.jobs.Fail(title, "Nothing to upgrade: everything outdated is snoozed or pinned")
+		return a.jobs.Fail(title, nothingToUpgrade)
 	}
 	return a.jobs.StartSequence(title, a.record("upgrade", "all packages", false), cmds...)
+}
+
+// PreviewUpgradeAll works out what UpgradeAll would do, without doing it. A
+// new preview replaces one that's still running.
+func (a *App) PreviewUpgradeAll(greedy bool) (brew.UpgradePlan, error) {
+	ctx, done := a.preview.start(a.ctx)
+	defer done()
+	outdated, err := brew.Outdated(ctx, greedy)
+	if err != nil {
+		return brew.UpgradePlan{}, err
+	}
+	cmds := brew.UpgradeAllCommands(outdated, a.store.IsSnoozed, greedy, a.store.CaskAppDir())
+	if len(cmds) == 0 {
+		return brew.UpgradePlan{}, errors.New(nothingToUpgrade)
+	}
+	return brew.PlanUpgrade(ctx, cmds, outdated, a.store.IsSnoozed)
+}
+
+// CancelUpgradePreview stops a PreviewUpgradeAll that's still running.
+func (a *App) CancelUpgradePreview() {
+	a.preview.cancel()
 }
 
 // Update is the one job allowed to run brew's own auto-update machinery --

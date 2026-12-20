@@ -199,7 +199,15 @@
     "snoozeTooltip": "Zurückstellen",
     "snoozeOneDay": "1 Tag",
     "snoozeOneWeek": "1 Woche",
-    "snoozeOneMonth": "1 Monat"
+    "snoozeOneMonth": "1 Monat",
+    "preview": "Vorschau",
+    "previewTitle": "Was „Alle aktualisieren“ ändern würde",
+    "previewWorking": "Homebrew stellt den Plan zusammen…",
+    "previewNeeded": "Wird dafür ebenfalls benötigt",
+    "previewSnoozed": "Zurückgestellt, aber benötigt",
+    "previewDownload": "Mindestens {{size}} herunterzuladen",
+    "previewRaw": "mead konnte den Plan von Homebrew nicht lesen. Hier ist der Originaltext.",
+    "previewError": "Plan konnte nicht erstellt werden"
   },
   "applications": {
     "title": "Anwendungen",

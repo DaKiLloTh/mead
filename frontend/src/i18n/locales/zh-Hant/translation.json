@@ -192,7 +192,15 @@
     "snoozeTooltip": "延後",
     "snoozeOneDay": "1 天",
     "snoozeOneWeek": "1 週",
-    "snoozeOneMonth": "1 個月"
+    "snoozeOneMonth": "1 個月",
+    "preview": "預覽",
+    "previewTitle": "全部升級將變更的內容",
+    "previewWorking": "Homebrew 正在擬定計畫…",
+    "previewNeeded": "這些套件還需要",
+    "previewSnoozed": "已延後，但需要",
+    "previewDownload": "至少需下載 {{size}}",
+    "previewRaw": "mead 無法讀取 Homebrew 的計畫，以下是其原文。",
+    "previewError": "無法擬定計畫"
   },
   "applications": {
     "title": "應用程式",

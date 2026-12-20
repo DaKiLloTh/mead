@@ -199,7 +199,15 @@
     "snoozeTooltip": "Snooze",
     "snoozeOneDay": "1 day",
     "snoozeOneWeek": "1 week",
-    "snoozeOneMonth": "1 month"
+    "snoozeOneMonth": "1 month",
+    "preview": "Preview",
+    "previewTitle": "What Upgrade all would change",
+    "previewWorking": "Homebrew is working out the plan…",
+    "previewNeeded": "Also needed by these",
+    "previewSnoozed": "Snoozed, but needed",
+    "previewDownload": "At least {{size}} to download",
+    "previewRaw": "mead couldn't read Homebrew's plan, so here is its own text.",
+    "previewError": "Couldn't work out the plan"
   },
   "applications": {
     "title": "Applications",
