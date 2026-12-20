@@ -23,7 +23,7 @@ wails generate module
 # holds macOS-native binaries (esbuild, rollup) that cannot run on Linux.
 (cd frontend && npm ci)
 
-# -tags webkit2_41: Wails v2.15.0 links against webkit2gtk-4.0 unless this
+# -tags webkit2_41: Wails v2.17.4 links against webkit2gtk-4.0 unless this
 # tag is set, and Ubuntu 22.04's libwebkit2gtk-4.1-dev does not provide the
 # 4.0 pkg-config file. Without the tag the build fails with "Package
 # webkit2gtk-4.0 was not found in the pkg-config search path".

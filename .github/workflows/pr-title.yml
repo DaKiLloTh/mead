@@ -22,6 +22,6 @@ jobs:
       # version and changelog entry, so it has to be a valid Conventional
       # Commit (feat:, fix:, feat!: / "BREAKING CHANGE:" for breaking
       # changes, docs:, chore:, refactor:, etc).
-      - uses: amannn/action-semantic-pull-request@v5
+      - uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
