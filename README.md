@@ -91,8 +91,7 @@ and it also stops release-please from creating that version later.
 That's it. `.github/workflows/release.yml` then runs automatically (about
 4 minutes) and:
 
-- creates the `vX.Y.Z` tag and GitHub Release, marked as a pre-release
-  titled `Beta vX.Y.Z`
+- creates the `vX.Y.Z` tag and GitHub Release
 - builds `mead.app` for Apple Silicon (arm64) and Intel (amd64), and
   attaches a zip and a DMG for each
 - adds the Gatekeeper install notes to the release body
@@ -109,11 +108,11 @@ must be [Conventional Commits](https://www.conventionalcommits.org)
 [release-please](https://github.com/googleapis/release-please) reads them
 and keeps the release PR up to date:
 
-| PR title | Effect while below 1.0 |
+| PR title | Effect |
 | --- | --- |
-| `fix: ...` | patch bump (0.12.0 → 0.12.1) |
-| `feat: ...` | minor bump (0.12.0 → 0.13.0) |
-| `feat!: ...` or a `BREAKING CHANGE:` footer | minor bump |
+| `fix: ...` | patch bump (2.0.0 → 2.0.1) |
+| `feat: ...` | minor bump (2.0.0 → 2.1.0) |
+| `feat!: ...` or a `BREAKING CHANGE:` footer | major bump (2.0.0 → 3.0.0) |
 | `docs:`, `chore:`, `refactor:`, `test:`, `ci:` | no release, and not in the changelog |
 
 If only `refactor:`/`chore:`-type PRs have merged, there's no release PR,
