@@ -236,6 +236,14 @@ body {
   -webkit-app-region: drag;
 }
 
+/* macOS draws the window's toolbar over the top 52px of the page. */
+[data-native-toolbar] .modal {
+  padding-top: 52px;
+}
+[data-native-toolbar] .modal-box {
+  max-height: calc(100vh - 52px - 2.5em);
+}
+
 .no-drag {
   --wails-draggable: no-drag;
   -webkit-app-region: no-drag;

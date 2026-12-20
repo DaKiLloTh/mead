@@ -13,6 +13,7 @@ import LoadingRow from '../components/LoadingRow'
 import ExternalLink from '../components/ExternalLink'
 import SeverityBadge from '../components/SeverityBadge'
 import PatchedBadge from '../components/PatchedBadge'
+import PageTitle from '../components/PageTitle'
 
 type Tab = 'vulns' | 'duplicates' | 'missing'
 
@@ -146,7 +147,7 @@ export default function Security() {
 
   return (
     <div className="p-6 max-w-3xl">
-      <h1 className="text-2xl font-bold mb-1">{t('security.title')}</h1>
+      <PageTitle className="mb-1">{t('security.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('security.subtitle')}</p>
 
       <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">

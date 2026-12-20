@@ -1,13 +1,24 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render } from '@testing-library/preact'
+import { act, cleanup, fireEvent, render } from '@testing-library/preact'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
+import { dialogOpenSignal } from '../context/ToolbarSignal'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }))
 vi.mock('./PackageDetailModal', () => ({ default: () => null }))
+
+const handlers = new Map<string, () => void>()
+vi.mock('@wailsio/runtime', () => ({
+  Events: {
+    On: (name: string, fn: () => void) => {
+      handlers.set(name, fn)
+      return () => handlers.delete(name)
+    },
+  },
+}))
 
 import CommandPalette from './CommandPalette'
 
@@ -20,6 +31,7 @@ const macCaps = {
   hasAppBundles: true,
   hasFinder: true,
   hasFloatingTitleBar: true,
+  hasNativeToolbar: true,
   hasCmdModifierKey: true,
 }
 const linuxCaps = {
@@ -29,6 +41,7 @@ const linuxCaps = {
   hasAppBundles: false,
   hasFinder: false,
   hasFloatingTitleBar: false,
+  hasNativeToolbar: false,
   hasCmdModifierKey: false,
 }
 
@@ -36,6 +49,25 @@ beforeEach(() => {
   installedPackagesSignal.value = { packages: [], loading: false, error: null }
 })
 afterEach(cleanup)
+
+describe('CommandPalette from the window toolbar', () => {
+  it('opens on its search button, and turns the toolbar off until it closes', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    const { container, unmount } = render(<CommandPalette onNavigate={vi.fn()} />)
+    await vi.waitFor(() => expect(dialogOpenSignal.value).toBe(false))
+
+    await vi.waitFor(() => expect(handlers.has('toolbar:search')).toBe(true))
+    act(() => handlers.get('toolbar:search')!())
+    expect(container.querySelector('dialog')!.className).toContain('modal-open')
+    await vi.waitFor(() => expect(dialogOpenSignal.value).toBe(true))
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await vi.waitFor(() => expect(dialogOpenSignal.value).toBe(false))
+
+    unmount()
+    await vi.waitFor(() => expect(handlers.has('toolbar:search')).toBe(false))
+  })
+})
 
 describe('CommandPalette keyboard shortcut (issue #192)', () => {
   it('on a platform with a Cmd key, Cmd+K opens and toggles it, Ctrl+K does nothing', () => {

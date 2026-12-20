@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 import LoadingRow from './LoadingRow'
+import { HoldToolbar } from '../context/ToolbarSignal'
 
 interface Props {
   greedy: boolean
@@ -65,6 +66,7 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
   const p = plan.value
   return (
     <dialog className="modal modal-open" aria-labelledby="upgrade-preview-title">
+      <HoldToolbar />
       <div className="modal-box max-w-2xl flex flex-col">
         <h3 id="upgrade-preview-title" className="font-bold text-lg">
           {t('updates.previewTitle')}

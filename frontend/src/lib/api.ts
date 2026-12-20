@@ -4,6 +4,7 @@ import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
 import type * as security from '../../bindings/mead/internal/security/models'
 import type * as store from '../../bindings/mead/internal/store/models'
+import type * as toolbar from '../../bindings/mead/internal/toolbar/models'
 import type * as touchid from '../../bindings/mead/internal/touchid/models'
 import { adapt, type Plain } from './bindings'
 
@@ -38,6 +39,7 @@ export type PackageSize = Plain<brew.PackageSize>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
 export type Capabilities = Plain<platform.Capabilities>
+export type ToolbarState = Plain<toolbar.State>
 export type DependencyGraph = Plain<brew.DependencyGraph>
 export type DependencyNode = Plain<brew.DependencyNode>
 export type DependencyEdge = Plain<brew.DependencyEdge>
@@ -49,6 +51,7 @@ export type ContainerKind = 'dmg' | 'pkg' | 'zip' | 'unknown'
 export const api = {
   getSystemInfo: () => App.GetSystemInfo(),
   capabilities: () => App.Capabilities(),
+  setToolbar: (state: ToolbarState) => App.SetToolbar(state),
   listInstalled: () => App.ListInstalled(),
   getInfo: (name: string, isCask: boolean) => App.GetInfo(name, isCask),
   search: (query: string, desc = false) => App.Search(query, desc),

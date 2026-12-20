@@ -4,6 +4,7 @@ import { api, Collection } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
 import { DownloadIcon, GridIcon } from '../components/Icons'
+import PageTitle from '../components/PageTitle'
 
 export default function Collections() {
   const { t } = useTranslation()
@@ -26,7 +27,7 @@ export default function Collections() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-1">{t('collections.title')}</h1>
+      <PageTitle className="mb-1">{t('collections.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('collections.subtitle')}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

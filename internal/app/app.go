@@ -27,6 +27,7 @@ import (
 	"mead/internal/security"
 	"mead/internal/store"
 	"mead/internal/system"
+	"mead/internal/toolbar"
 	"mead/internal/touchid"
 )
 
@@ -105,7 +106,9 @@ func (a *App) GetSystemInfo() (*brew.SystemInfo, error) {
 // instead of assuming they're always available. See internal/platform and
 // docs/cross-platform-architecture.md.
 func (a *App) Capabilities() platform.Capabilities {
-	return platform.Current()
+	caps := platform.Current()
+	caps.HasNativeToolbar = toolbar.Available
+	return caps
 }
 
 func (a *App) ListInstalled() ([]brew.BrewPackage, error) {

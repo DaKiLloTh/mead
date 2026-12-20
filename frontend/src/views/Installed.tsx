@@ -15,6 +15,7 @@ import { ArrowUpCircleIcon, BadgeOutdatedIcon, PinIcon, SearchIcon, StarIcon, Tr
 import ErrorAlert from '../components/ErrorAlert'
 import { useUninstall, useUninstallMany } from '../lib/useUninstall'
 import { rankBySearch } from '../lib/searchRelevance'
+import PageTitle from '../components/PageTitle'
 
 export type Filter = 'all' | 'formula' | 'cask' | 'outdated' | 'favorites' | 'deprecated' | 'disabled' | 'pinned'
 
@@ -188,7 +189,7 @@ export default function Installed({ initialFilter }: Props) {
     <div className="p-6">
       <div className="flex items-center justify-between mb-4 gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{t('installed.title')}</h1>
+          <PageTitle>{t('installed.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">
             {error ? t('installed.subtitleError') : t('installed.subtitleCount', { count: pkgs.length })}
           </p>

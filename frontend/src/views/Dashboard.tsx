@@ -29,6 +29,7 @@ import PackageDetailModal, { type DetailTarget } from '../components/PackageDeta
 import PackageIcon from '../components/PackageIcon'
 import type { ViewKey } from '../components/Sidebar'
 import type { Filter as InstalledFilter } from './Installed'
+import PageTitle from '../components/PageTitle'
 
 const UPDATES_SHOWN = 6
 const ACTIVITY_SHOWN = 5
@@ -173,7 +174,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
   if (!loading && error) {
     return (
       <div className="p-6 max-w-2xl">
-        <h1 className="text-2xl font-bold mb-1">{t('dashboard.title')}</h1>
+        <PageTitle className="mb-1">{t('dashboard.title')}</PageTitle>
         <ErrorAlert title={t('dashboard.errorTitle')} message={error} className="mt-4" />
         <p className="text-sm text-base-content/70 mt-4">{t('dashboard.installHint')}</p>
         <pre className="mockup-code text-xs mt-2">

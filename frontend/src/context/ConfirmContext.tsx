@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
+import { HoldToolbar } from './ToolbarSignal'
 
 interface ConfirmCheckbox {
   label: string
@@ -53,6 +54,7 @@ export function ConfirmDialog() {
   const { t } = useTranslation()
   return (
     <dialog className={`modal ${pending.value ? 'modal-open' : ''}`}>
+      {pending.value && <HoldToolbar />}
       <div className="modal-box">
         <h3 className="font-bold text-lg">{pending.value?.title}</h3>
         {pending.value?.body && (

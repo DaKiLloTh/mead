@@ -30,6 +30,14 @@ func startURL(devServer string) string {
 	return "wails://wails/"
 }
 
+// titleBar lets the sidebar run up behind the window buttons. mead puts its own
+// items in the toolbar (see internal/toolbar), and they stay in full screen.
+func titleBar() application.MacTitleBar {
+	bar := application.MacTitleBarHiddenInset
+	bar.ShowToolbarWhenFullscreen = true
+	return bar
+}
+
 func main() {
 	wails := application.New(application.Options{
 		Name:        "mead",
@@ -42,16 +50,16 @@ func main() {
 	})
 
 	wails.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:      app.MainWindow,
 		Title:     "mead",
 		URL:       startURL(os.Getenv("FRONTEND_DEVSERVER_URL")),
 		Width:     1180,
 		Height:    800,
 		MinWidth:  820,
 		MinHeight: 520,
-		// The sidebar runs up behind the traffic lights. Linux has no
-		// equivalent, so the window gets a normal title bar there.
+		// Linux has no equivalent, so the window gets a normal title bar there.
 		Mac: application.MacWindow{
-			TitleBar: application.MacTitleBarHiddenInset,
+			TitleBar: titleBar(),
 			Backdrop: application.MacBackdropTranslucent,
 		},
 	})

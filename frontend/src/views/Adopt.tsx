@@ -9,6 +9,7 @@ import { DownloadIcon, ImportIcon, AlertIcon, CheckIcon } from '../components/Ic
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import ErrorAlert from '../components/ErrorAlert'
 import ResultCard from '../components/ResultCard'
+import PageTitle from '../components/PageTitle'
 
 // Whether the installed app's version differs from the cask's, meaning
 // brew's --adopt (which only succeeds for an identical on-disk version)
@@ -68,7 +69,7 @@ export default function Adopt() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-1">{t('adopt.title')}</h1>
+      <PageTitle className="mb-1">{t('adopt.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">
         <Trans i18nKey="adopt.subtitle" components={{ path: <span className="font-mono" /> } as any} />
       </p>

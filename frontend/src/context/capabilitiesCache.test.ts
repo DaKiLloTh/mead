@@ -18,6 +18,7 @@ function linuxCaps(): Capabilities {
     hasAppBundles: false,
     hasFinder: false,
     hasFloatingTitleBar: false,
+    hasNativeToolbar: false,
     hasCmdModifierKey: false,
   }
 }

@@ -21,6 +21,7 @@ const linuxCapabilities: Capabilities = {
   hasAppBundles: false,
   hasFinder: false,
   hasFloatingTitleBar: false,
+  hasNativeToolbar: false,
   hasCmdModifierKey: false,
 }
 

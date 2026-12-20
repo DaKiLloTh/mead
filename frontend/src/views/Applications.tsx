@@ -10,6 +10,7 @@ import { SearchIcon } from '../components/Icons'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
+import PageTitle from '../components/PageTitle'
 
 export default function Applications() {
   const { t } = useTranslation()
@@ -44,7 +45,7 @@ export default function Applications() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-4 gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{t('applications.title')}</h1>
+          <PageTitle>{t('applications.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">
             {error ? t('applications.subtitleError') : t('applications.subtitleCount', { count: apps.value.length })}
           </p>

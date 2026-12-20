@@ -1,5 +1,4 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
-import { useTranslation } from 'react-i18next'
 import { startJobEvents, useJobs } from './context/JobsContext'
 import { ConfirmDialog } from './context/ConfirmContext'
 import { startUserDataLoad, snoozedUntil } from './context/UserDataContext'
@@ -7,16 +6,14 @@ import { bump } from './context/RefreshSignal'
 import { startTextSize } from './context/TextSizeSignal'
 import { startFullscreenTracking } from './context/FullscreenSignal'
 import { startInstalledPackagesPolling } from './context/InstalledPackagesSignal'
-import { useSystemInfo, startSystemInfoPolling } from './context/SystemInfoSignal'
+import { startSystemInfoPolling } from './context/SystemInfoSignal'
 import { outdatedSignal, startOutdatedPolling } from './context/OutdatedSignal'
 import { useUpdateAvailable, startUpdateAvailablePolling } from './context/UpdateAvailableSignal'
 import { startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
-import { primaryShortcutModifierLabel } from './lib/navCapabilities'
 import { ensureServicesLoaded } from './context/ServicesSignal'
 import { ensureAppStoreLoaded } from './context/AppStoreSignal'
-import { RefreshIcon } from './components/Icons'
-import { formatHomebrewLastUpdated } from './lib/formatHomebrewLastUpdated'
 import Sidebar, { type ViewKey } from './components/Sidebar'
+import Toolbar from './components/Toolbar'
 import JobConsole from './components/JobConsole'
 import Toasts from './components/Toasts'
 import RestartBanner from './components/RestartBanner'
@@ -67,15 +64,14 @@ const viewTitleKeys: Record<ViewKey, string> = {
 }
 
 function AppShell() {
-  const { t } = useTranslation()
   const { runAction } = useJobs()
-  const { info: systemInfo } = useSystemInfo()
   const { version: updateAvailableVersion } = useUpdateAvailable()
   const capabilities = useCapabilities()
   const view = useSignal<ViewKey>('dashboard')
   const installedInitialFilter = useSignal<InstalledFilter | undefined>(undefined)
   const searchInitialQuery = useSignal('')
-  const headerUpdateBusy = useSignal(false)
+  const updating = useSignal(false)
+  const titleKey = useComputed(() => viewTitleKeys[view.value])
 
   // Starts the app's signal stores exactly once, for the life of the app.
   // startOutdatedPolling() internally defers its first fetch until
@@ -145,13 +141,13 @@ function AppShell() {
   // bump() so Dashboard and Updates pick up the fresh state, same as
   // Dashboard's own button does via its local refresh().
   const runHeaderUpdate = () => {
-    headerUpdateBusy.value = true
+    updating.value = true
     runAction(() => api.update())
       .catch((e) => {
         console.error('Homebrew update failed:', e)
       })
       .finally(() => {
-        headerUpdateBusy.value = false
+        updating.value = false
         bump()
       })
   }
@@ -209,43 +205,19 @@ function AppShell() {
     return () => clearInterval(interval)
   })
 
+  const restartBanner = updateAvailableVersion && (
+    <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />
+  )
+
   return (
     <div className="h-full flex flex-col bg-base-100 text-base-content">
       <div className="flex flex-1 min-h-0">
         <Sidebar view={view.value} onSelect={changeView} onHover={handleNavHover} outdatedCount={outdatedCount.value} />
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Beside the sidebar rather than above it, so it's never under
-              macOS's traffic lights. */}
-          {updateAvailableVersion && <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />}
-          <div className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
-            <span className="text-sm font-medium text-base-content/60">{t(viewTitleKeys[view.value])}</span>
-            <div className="ml-auto flex items-center gap-4">
-              {systemInfo && (
-                <div className="text-xs text-base-content/50 text-right no-drag hidden @lg:block whitespace-nowrap leading-tight">
-                  <div className="font-mono">{systemInfo.brewVersion}</div>
-                  <div>
-                    {t('common.lastUpdatedLabel')} {formatHomebrewLastUpdated(t, systemInfo.homebrewLastUpdated)}
-                  </div>
-                </div>
-              )}
-              <button
-                className="btn btn-sm btn-outline no-drag"
-                disabled={headerUpdateBusy.value}
-                onClick={runHeaderUpdate}
-              >
-                {headerUpdateBusy.value ? (
-                  <span className="loading loading-spinner loading-xs" />
-                ) : (
-                  <RefreshIcon className="size-4" />
-                )}
-                {t('common.updateHomebrew')}
-              </button>
-              <span className="flex items-center gap-1 text-base-content/40">
-                <kbd className="kbd kbd-xs">{primaryShortcutModifierLabel(capabilities)}</kbd>
-                <kbd className="kbd kbd-xs">K</kbd>
-              </span>
-            </div>
-          </div>
+          {/* Below the window's own toolbar on macOS, which would cover it. */}
+          {!capabilities.hasNativeToolbar && restartBanner}
+          <Toolbar titleKey={titleKey} updating={updating} onUpdate={runHeaderUpdate} />
+          {capabilities.hasNativeToolbar && restartBanner}
           <div className="flex-1 min-h-0 overflow-y-auto">
             {view.value === 'dashboard' && (
               <Dashboard

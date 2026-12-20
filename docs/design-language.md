@@ -109,6 +109,22 @@ the font-weight utility classes actually used in the codebase today
 default 400); add a new weight's `.woff2` file and `@font-face` block if a
 future change needs one that isn't already vendored.
 
+## Window toolbar
+
+On macOS the page's title, Update Homebrew and search are in the window's own
+toolbar (`internal/toolbar`), which mead fills in through AppKit. macOS draws
+it, so it uses the system font and SF Symbols rather than Manrope and mead's
+icons, and gets each macOS version's look, such as glass buttons on macOS 26.
+Don't restyle it to match the page.
+
+The page shows through it, so the background stays honey and the sidebar runs
+to the top. It's 52px high at every text size. A page's heading goes in
+`PageTitle`, which hides it when the toolbar is already showing it. A dialog
+needs `HoldToolbar` inside it, because it can't cover the toolbar's buttons.
+
+Linux and the browser build have no toolbar, so `Toolbar.tsx` draws a header in
+mead's own style.
+
 ## Icon set
 
 Source: `docs/design_handoff_mead_icons/icons/*.svg` (see the handoff's
