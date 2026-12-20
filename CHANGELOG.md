@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.6.0](https://github.com/DaKiLloTh/mead/compare/v2.5.0...v2.6.0) (2026-12-20)
+
+
+### Features
+
+* add Mac menu bar commands and right-click menus ([#301](https://github.com/DaKiLloTh/mead/issues/301)) ([d5e077d](https://github.com/DaKiLloTh/mead/commit/d5e077ddf18ee377ffdc2f0178d4a97bd43f0e80))
+* build the menu bar item into mead and remove the old helper ([#304](https://github.com/DaKiLloTh/mead/issues/304)) ([97dba80](https://github.com/DaKiLloTh/mead/commit/97dba80d3ffdb80092268c641804eb649b6fe085))
+* notify when a job finishes in the background ([#303](https://github.com/DaKiLloTh/mead/issues/303)) ([8689539](https://github.com/DaKiLloTh/mead/commit/8689539ccf4a6ca18a029f2cd03d297c51c4edb1))
+* open Settings and packages in their own windows ([#302](https://github.com/DaKiLloTh/mead/issues/302)) ([364b139](https://github.com/DaKiLloTh/mead/commit/364b139c298d2fc22e9ad6c0781e83c86237c61a))
+* put the page title and main buttons in a native Mac toolbar ([#296](https://github.com/DaKiLloTh/mead/issues/296)) ([a032568](https://github.com/DaKiLloTh/mead/commit/a0325681bdfa3813f1d66f0b06ee08cbe72a800f))
+* show the number of updates on the Dock icon ([#299](https://github.com/DaKiLloTh/mead/issues/299)) ([a19f172](https://github.com/DaKiLloTh/mead/commit/a19f1721fad97aa642b93e1230be3dec59cc67ec))
+
 ## [2.5.0](https://github.com/DaKiLloTh/mead/compare/v2.4.0...v2.5.0) (2026-12-20)
 
 
