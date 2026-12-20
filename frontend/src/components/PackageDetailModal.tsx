@@ -260,6 +260,34 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
     refresh()
   }
 
+  async function doKeepToggle() {
+    if (!pkg) return
+    const { name } = viewTarget.value
+    const keep = !pkg.installedOnRequest
+    busy.value = true
+    try {
+      if (!keep) {
+        const users = uses.value ?? (await api.uses(name))
+        const { ok } = await confirm({
+          title: t('packageDetail.unkeepTitle', { name }),
+          body:
+            users.length > 0
+              ? t('packageDetail.unkeepUsed', { name, users: users.join(', ') })
+              : t('packageDetail.unkeepUnused', { name }),
+          confirmLabel: t('packageDetail.unkeep'),
+          danger: users.length === 0,
+        })
+        if (!ok) return
+      }
+      await runAction(() => api.setKeep(name, keep))
+      refresh()
+    } catch (e) {
+      notify('error', String(e))
+    } finally {
+      busy.value = false
+    }
+  }
+
   async function doLinkToggle() {
     if (!pkg) return
     const { name } = viewTarget.value
@@ -739,6 +767,11 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
               {!pkg.isCask && pkg.installed && (
                 <button className="btn btn-sm" disabled={busy.value} onClick={doLinkToggle}>
                   <RefreshIcon className="size-4" /> {pkg.linked ? t('common.unlink') : t('common.link')}
+                </button>
+              )}
+              {!pkg.isCask && pkg.installed && (
+                <button className="btn btn-sm" disabled={busy.value} onClick={doKeepToggle}>
+                  {pkg.installedOnRequest ? t('packageDetail.unkeep') : t('packageDetail.keep')}
                 </button>
               )}
               {!pkg.isCask && pkg.installed && (

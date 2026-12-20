@@ -67,6 +67,7 @@ export const api = {
   doctor: () => App.Doctor(),
   pin: (name: string) => App.Pin(name),
   unpin: (name: string) => App.Unpin(name),
+  setKeep: (name: string, keep: boolean) => App.SetKeep(name, keep),
   linkPreview: (name: string) => App.LinkPreview(name),
   link: (name: string, overwrite: boolean, force: boolean) => App.Link(name, overwrite, force),
   unlink: (name: string) => App.Unlink(name),

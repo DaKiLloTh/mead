@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   notify: vi.fn(),
   confirm: vi.fn(),
   // What the next runAction() resolves to.
-  job: { lines: [] as { text: string }[] },
+  job: { lines: [] as { text: string }[] } as { lines: { text: string }[]; status?: string },
   api: {
     cacheInfo: vi.fn(),
     largestInstalledPackages: vi.fn(),
@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
     doctor: vi.fn(),
     cleanup: vi.fn(),
     autoremove: vi.fn(),
+    setKeep: vi.fn(),
     clearCache: vi.fn(),
     config: vi.fn(),
     exportBrewfileToFile: vi.fn(),
@@ -37,6 +38,8 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ runAction: m.runAction, notify: m.notify }) }))
 vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => m.confirm }))
+const bump = vi.hoisted(() => vi.fn())
+vi.mock('../context/RefreshSignal', () => ({ bump }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
 import Maintenance from './Maintenance'
@@ -167,6 +170,34 @@ describe('Maintenance cleanup tab', () => {
     expect(m.api.autoremove).toHaveBeenLastCalledWith(true)
     click('maintenance.removeOrphanedDeps')
     await waitFor(() => expect(m.api.autoremove).toHaveBeenLastCalledWith(false))
+  })
+
+  it('keeps an orphan and looks again', async () => {
+    m.job = { lines: lines('==> Would autoremove 2 unneeded formulae:', 'jq', 'oniguruma'), status: 'success' }
+    render(<Maintenance />)
+    openTab('Cleanup')
+    click('maintenance.previewOrphans')
+    await waitFor(() => expect(screen.getByText('oniguruma')).toBeTruthy())
+    m.api.autoremove.mockImplementation(() => void (m.job = { lines: [], status: 'success' }))
+    fireEvent.click(screen.getAllByText('maintenance.keep')[0])
+    await waitFor(() => expect(screen.getByText('maintenance.nothingToCleanUp')).toBeTruthy())
+    expect(m.api.setKeep).toHaveBeenCalledWith('jq', true)
+    expect(m.api.autoremove).toHaveBeenLastCalledWith(true)
+    expect(bump).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the orphan list alone when keeping fails', async () => {
+    m.job = { lines: lines('==> Would autoremove 1 unneeded formula:', 'jq'), status: 'success' }
+    render(<Maintenance />)
+    openTab('Cleanup')
+    click('maintenance.previewOrphans')
+    await waitFor(() => expect(screen.getByText('jq')).toBeTruthy())
+    m.job = { lines: lines('Error: nope'), status: 'failed' }
+    click('maintenance.keep')
+    await waitFor(() => expect(m.api.setKeep).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(button('maintenance.keep').disabled).toBe(false))
+    expect(screen.getByText('jq')).toBeTruthy()
+    expect(m.api.autoremove).toHaveBeenCalledTimes(1)
   })
 
   it('lists the largest packages', async () => {
