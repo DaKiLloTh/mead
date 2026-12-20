@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 interface ConfirmCheckbox {
   label: string
   defaultChecked?: boolean
+  /** Confirming is only possible once this is ticked. */
+  required?: boolean
 }
 
 interface ConfirmOptions {
@@ -77,7 +79,11 @@ export function ConfirmDialog() {
           <button className="btn" onClick={() => close(false)}>
             {pending.value?.cancelLabel ?? t('confirmDialog.cancel')}
           </button>
-          <button className={`btn ${pending.value?.danger ? 'btn-error' : 'btn-primary'}`} onClick={() => close(true)}>
+          <button
+            className={`btn ${pending.value?.danger ? 'btn-error' : 'btn-primary'}`}
+            disabled={pending.value?.checkboxes?.some((cb, i) => cb.required && !checked.value[i])}
+            onClick={() => close(true)}
+          >
             {pending.value?.confirmLabel ?? t('confirmDialog.confirm')}
           </button>
         </div>

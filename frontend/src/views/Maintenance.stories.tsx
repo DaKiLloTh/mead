@@ -16,3 +16,12 @@ export const Default: Story = {
     await expect(await canvas.findByText('Maintenance')).toBeVisible()
   },
 }
+
+export const Repair: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await expect(await canvas.findByRole('button', { name: 'Repair taps' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Reset' })).toBeVisible()
+    await expect(await canvas.findByRole('option', { name: 'hashicorp/tap' })).toBeInTheDocument()
+  },
+}

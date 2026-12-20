@@ -30,6 +30,9 @@ type BrewPackage struct {
 	Linked                bool     `json:"linked"`
 	ConflictsWith         []string `json:"conflictsWith"`
 	ZapTrashPaths         []string `json:"zapTrashPaths"`
+	// HasSetup is set for a formula with a step Homebrew runs after installing
+	// it, which `brew postinstall` can run again.
+	HasSetup bool `json:"hasSetup"`
 }
 
 // SearchResult is an entry returned by `brew search`, enriched with a
