@@ -535,7 +535,16 @@
     "confirmImportTitle": "meadのデータを読み込みますか?",
     "confirmImportBody": "お気に入り、タグ、メモ、スヌーズ、アクティビティ履歴を、選択したファイルの内容に置き換えます。設定(Caskのインストール先など)は変更されません。",
     "confirmImportLabel": "データを読み込む",
-    "dataImportedToast": "データを読み込みました"
+    "dataImportedToast": "データを読み込みました",
+    "assistantsTitle": "AI アシスタント",
+    "assistantsDescription": "Claude などの AI アシスタントが、インストール済みのもの、アップデートが必要なもの、セキュリティの問題、あなたのメモを mead に尋ねられるようにします。この Mac 上で動き、起動したアシスタントとだけやり取りします。次のどれかで mead をアシスタントに追加します:",
+    "assistantsClaudeCode": "Claude Code(ターミナル)",
+    "assistantsOtherApps": "Claude Desktop、Cursor、VS Code など",
+    "assistantsCopy": "コピー",
+    "assistantsCopied": "コピーしました",
+    "assistantsAllowChanges": "アシスタントによる変更を許可",
+    "assistantsAllowChangesHint": "オンにすると、アシスタントがパッケージをインストール、アップグレード、アンインストールできます。ほとんどのアシスタントは毎回確認します。",
+    "assistantsFailed": "保存できませんでした"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

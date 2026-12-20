@@ -577,7 +577,16 @@
     "confirmImportTitle": "Импортировать данные mead?",
     "confirmImportBody": "Избранное, теги, заметки, отложенные обновления и история действий будут заменены содержимым выбранного файла. Ваши настройки (например, папка установки cask) не изменятся.",
     "confirmImportLabel": "Импортировать данные",
-    "dataImportedToast": "Данные импортированы"
+    "dataImportedToast": "Данные импортированы",
+    "assistantsTitle": "ИИ-ассистенты",
+    "assistantsDescription": "Позвольте ИИ-ассистенту, например Claude, спрашивать mead, что установлено, что нужно обновить, о проблемах безопасности и ваших заметках. Это работает на этом Mac и общается только с ассистентом, который его запустил. Добавьте mead в ассистента одним из способов:",
+    "assistantsClaudeCode": "Claude Code, в Терминале",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code и другие",
+    "assistantsCopy": "Копировать",
+    "assistantsCopied": "Скопировано",
+    "assistantsAllowChanges": "Разрешить ассистентам вносить изменения",
+    "assistantsAllowChangesHint": "Когда это включено, ассистент может устанавливать, обновлять и удалять пакеты. Большинство ассистентов спрашивают вас перед каждым действием.",
+    "assistantsFailed": "Не удалось сохранить"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

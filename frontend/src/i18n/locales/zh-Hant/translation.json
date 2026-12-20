@@ -535,7 +535,16 @@
     "confirmImportTitle": "要匯入 mead 資料嗎？",
     "confirmImportBody": "這會以所選檔案的內容取代我的最愛、標籤、備註、延後項目和活動記錄。你的設定（例如 cask 安裝位置）不會被更動。",
     "confirmImportLabel": "匯入資料",
-    "dataImportedToast": "資料已匯入"
+    "dataImportedToast": "資料已匯入",
+    "assistantsTitle": "AI 助理",
+    "assistantsDescription": "讓 Claude 等 AI 助理向 mead 詢問已安裝的項目、需要更新的項目、安全性問題和你的備註。它在這台 Mac 上執行,只與啟動它的助理溝通。用以下其中一種方式把 mead 加入你的助理:",
+    "assistantsClaudeCode": "Claude Code,在終端機中",
+    "assistantsOtherApps": "Claude Desktop、Cursor、VS Code 等",
+    "assistantsCopy": "複製",
+    "assistantsCopied": "已複製",
+    "assistantsAllowChanges": "允許助理進行變更",
+    "assistantsAllowChangesHint": "開啟後,助理可以安裝、升級和解除安裝套件。大多數助理每次都會先詢問你。",
+    "assistantsFailed": "無法儲存"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

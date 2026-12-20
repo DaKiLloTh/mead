@@ -549,7 +549,16 @@
     "confirmImportTitle": "Import mead data?",
     "confirmImportBody": "Replaces favorites, tags, notes, snoozes, and activity history with the contents of the selected file. Your Settings (like the cask install directory) are left untouched.",
     "confirmImportLabel": "Import data",
-    "dataImportedToast": "Data imported"
+    "dataImportedToast": "Data imported",
+    "assistantsTitle": "AI assistants",
+    "assistantsDescription": "Let an AI assistant such as Claude ask mead what's installed, what needs updating, and about security problems and your notes. It runs on this Mac and only talks to the assistant that starts it. Add mead to your assistant with one of these:",
+    "assistantsClaudeCode": "Claude Code, in Terminal",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code and others",
+    "assistantsCopy": "Copy",
+    "assistantsCopied": "Copied",
+    "assistantsAllowChanges": "Let assistants make changes",
+    "assistantsAllowChangesHint": "When this is on, an assistant can install, upgrade and uninstall packages. Most assistants ask you before each one.",
+    "assistantsFailed": "Couldn't save that"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

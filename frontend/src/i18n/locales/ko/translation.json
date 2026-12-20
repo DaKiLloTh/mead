@@ -549,7 +549,16 @@
     "confirmImportTitle": "mead 데이터를 가져오시겠습니까?",
     "confirmImportBody": "즐겨찾기, 태그, 메모, 보류 항목, 활동 기록이 선택한 파일의 내용으로 교체됩니다. 설정(예: 캐스크 설치 디렉토리)은 변경되지 않습니다.",
     "confirmImportLabel": "데이터 가져오기",
-    "dataImportedToast": "데이터를 가져왔습니다"
+    "dataImportedToast": "데이터를 가져왔습니다",
+    "assistantsTitle": "AI 어시스턴트",
+    "assistantsDescription": "Claude 같은 AI 어시스턴트가 mead에 설치된 항목, 업데이트가 필요한 항목, 보안 문제와 메모를 물어볼 수 있게 합니다. 이 Mac에서 실행되며 자신을 시작한 어시스턴트하고만 대화합니다. 다음 중 하나로 mead를 어시스턴트에 추가하세요:",
+    "assistantsClaudeCode": "Claude Code, 터미널에서",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code 등",
+    "assistantsCopy": "복사",
+    "assistantsCopied": "복사됨",
+    "assistantsAllowChanges": "어시스턴트가 변경하도록 허용",
+    "assistantsAllowChangesHint": "켜면 어시스턴트가 패키지를 설치, 업그레이드, 제거할 수 있습니다. 대부분의 어시스턴트는 매번 먼저 물어봅니다.",
+    "assistantsFailed": "저장하지 못했습니다"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",

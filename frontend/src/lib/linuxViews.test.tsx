@@ -52,6 +52,7 @@ vi.mock('./api', () => ({
     uninstall: async () => 'job-1',
     analyticsEnabled: async () => false,
     localDataPath: async () => '~/.config/mead/store.json',
+    assistantSetup: async () => ({ path: '/usr/bin/mead', command: '/usr/bin/mead --mcp', allowChanges: false }),
     cacheInfo: async () => null,
     largestInstalledPackages: async () => [],
   },

@@ -563,7 +563,16 @@
     "confirmImportTitle": "Importer les données de mead ?",
     "confirmImportBody": "Remplace les favoris, étiquettes, notes, reports et l’historique d’activité par le contenu du fichier sélectionné. Vos réglages (comme le dossier d’installation des casks) ne sont pas modifiés.",
     "confirmImportLabel": "Importer les données",
-    "dataImportedToast": "Données importées"
+    "dataImportedToast": "Données importées",
+    "assistantsTitle": "Assistants IA",
+    "assistantsDescription": "Permettez à un assistant IA comme Claude de demander à mead ce qui est installé, ce qui doit être mis à jour, les problèmes de sécurité et vos notes. Cela tourne sur ce Mac et ne parle qu'à l'assistant qui le lance. Ajoutez mead à votre assistant avec l'un de ceux-ci :",
+    "assistantsClaudeCode": "Claude Code, dans le Terminal",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code et autres",
+    "assistantsCopy": "Copier",
+    "assistantsCopied": "Copié",
+    "assistantsAllowChanges": "Autoriser les assistants à faire des changements",
+    "assistantsAllowChangesHint": "Quand c'est activé, un assistant peut installer, mettre à jour et désinstaller des paquets. La plupart des assistants vous demandent avant chacun.",
+    "assistantsFailed": "Impossible d'enregistrer"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",

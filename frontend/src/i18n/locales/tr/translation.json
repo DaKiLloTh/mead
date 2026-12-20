@@ -549,7 +549,16 @@
     "confirmImportTitle": "mead verileri içe aktarılsın mı?",
     "confirmImportBody": "Favorileri, etiketleri, notları, ertelemeleri ve etkinlik geçmişini seçili dosyanın içeriğiyle değiştirir. Ayarlarınıza (cask yükleme dizini gibi) dokunulmaz.",
     "confirmImportLabel": "Verileri içe aktar",
-    "dataImportedToast": "Veriler içe aktarıldı"
+    "dataImportedToast": "Veriler içe aktarıldı",
+    "assistantsTitle": "Yapay zekâ asistanları",
+    "assistantsDescription": "Claude gibi bir yapay zekâ asistanının mead'e neyin yüklü olduğunu, neyin güncellenmesi gerektiğini, güvenlik sorunlarını ve notlarını sormasına izin ver. Bu Mac'te çalışır ve yalnızca onu başlatan asistanla konuşur. mead'i asistanına şunlardan biriyle ekle:",
+    "assistantsClaudeCode": "Claude Code, Terminal'de",
+    "assistantsOtherApps": "Claude Desktop, Cursor, VS Code ve diğerleri",
+    "assistantsCopy": "Kopyala",
+    "assistantsCopied": "Kopyalandı",
+    "assistantsAllowChanges": "Asistanların değişiklik yapmasına izin ver",
+    "assistantsAllowChangesHint": "Bu açıkken bir asistan paket yükleyebilir, güncelleyebilir ve kaldırabilir. Çoğu asistan her birinden önce sana sorar.",
+    "assistantsFailed": "Kaydedilemedi"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
