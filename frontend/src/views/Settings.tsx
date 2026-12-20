@@ -1,4 +1,4 @@
-import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { SIZES, textSizeSignal } from '../context/TextSizeSignal'
@@ -8,6 +8,7 @@ import { useCapabilities } from '../context/CapabilitiesSignal'
 import { userDataSignal, useUserData } from '../context/UserDataContext'
 import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
+import AnalyticsSetting from '../components/AnalyticsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 
@@ -18,14 +19,10 @@ import HomebrewSettings from '../components/HomebrewSettings'
 // i18n/index.ts as new locales are added.
 export default function Settings() {
   const { t, i18n } = useTranslation()
-  const { runAction, notify } = useJobs()
+  const { notify } = useJobs()
   const confirm = useConfirm()
   const userData = useUserData()
   const capabilities = useCapabilities()
-
-  const analytics = useSignal<string | null>(null)
-  const analyticsLoading = useSignal(false)
-  const analyticsBusy = useSignal<string | null>(null)
 
   // What the user has typed, if anything; until then the field shows the
   // saved value from user data.
@@ -37,37 +34,12 @@ export default function Settings() {
   const exportingData = useSignal(false)
   const importingData = useSignal(false)
 
-  function loadAnalytics() {
-    analyticsLoading.value = true
-    api
-      .analyticsState()
-      .then((v) => (analytics.value = v))
-      .catch((e) => (analytics.value = String(e)))
-      .finally(() => (analyticsLoading.value = false))
-  }
-
-  useSignalEffect(() => untracked(loadAnalytics))
-
   useSignalEffect(() => {
     api
       .localDataPath()
       .then((p) => (dataPath.value = p))
       .catch(() => {})
   })
-
-  async function analyticsToggle(enabled: boolean) {
-    analyticsBusy.value = enabled ? 'on' : 'off'
-    await runAction(() => api.analyticsSetEnabled(enabled))
-    analyticsBusy.value = null
-    loadAnalytics()
-  }
-
-  async function analyticsRegenerate() {
-    analyticsBusy.value = 'regen'
-    await runAction(() => api.analyticsRegenerateUUID())
-    analyticsBusy.value = null
-    loadAnalytics()
-  }
 
   async function saveAppDir() {
     await api.setCaskAppDir(appDir.value.trim())
@@ -131,49 +103,7 @@ export default function Settings() {
         <p className="text-base-content/60 text-sm">{t('settings.subtitle')}</p>
       </div>
 
-      <div className="card bg-base-200">
-        <div className="card-body">
-          <h2 className="card-title text-base">{t('settings.privacyTitle')}</h2>
-          <p className="text-sm text-base-content/70">
-            <Trans i18nKey="settings.privacyDescription" components={{ path: <span className="font-mono" /> } as any} />
-          </p>
-          {analyticsLoading.value ? (
-            <div className="flex items-center gap-2 text-base-content/60 text-sm py-1">
-              <span className="loading loading-spinner loading-xs" /> {t('settings.checking')}
-            </div>
-          ) : (
-            <pre className="mockup-code text-xs mt-1">
-              <code className="px-4">{analytics.value}</code>
-            </pre>
-          )}
-          <div className="flex flex-wrap gap-2 mt-1">
-            <button
-              className="btn btn-sm"
-              disabled={analyticsBusy.value !== null}
-              onClick={() => analyticsToggle(true)}
-            >
-              {analyticsBusy.value === 'on' && <span className="loading loading-spinner loading-xs" />}{' '}
-              {t('settings.turnOn')}
-            </button>
-            <button
-              className="btn btn-sm"
-              disabled={analyticsBusy.value !== null}
-              onClick={() => analyticsToggle(false)}
-            >
-              {analyticsBusy.value === 'off' && <span className="loading loading-spinner loading-xs" />}{' '}
-              {t('settings.turnOff')}
-            </button>
-            <button
-              className="btn btn-sm btn-ghost"
-              disabled={analyticsBusy.value !== null}
-              onClick={analyticsRegenerate}
-            >
-              {analyticsBusy.value === 'regen' && <span className="loading loading-spinner loading-xs" />}{' '}
-              {t('settings.regenerateId')}
-            </button>
-          </div>
-        </div>
-      </div>
+      <AnalyticsSetting />
 
       {capabilities.hasAppBundles && (
         <div className="card bg-base-200">

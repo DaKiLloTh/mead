@@ -206,7 +206,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { name: 'HOMEBREW_NO_UPGRADE_QUIT_CASKS', value: '', enabled: false, inUserFile: false, lockedBy: '' },
     ],
   }),
-  'app.App.AnalyticsState': () => 'InfluxDB analytics are disabled.',
+  'app.App.AnalyticsEnabled': () => true,
   'app.App.MenuBarStatus': () => ({ available: true, enabled: true }),
   'app.App.SetMenuBarEnabled': () => undefined,
   'app.App.ScanAdoptableApps': () => [
