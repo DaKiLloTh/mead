@@ -162,16 +162,16 @@ export default function Updates() {
         <TableShell
           colgroup={[
             <col />,
-            <col className="w-24" />,
-            <col className="w-40" />,
-            <col className="w-28" />,
-            <col className="w-40" />,
+            <col className="hidden lg:table-column w-24" />,
+            <col className="w-24 lg:w-40" />,
+            <col className="w-24 lg:w-28" />,
+            <col className="w-36 lg:w-40" />,
           ]}
         >
           <thead>
             <tr>
               <th>{t('updates.colName')}</th>
-              <th>{t('updates.colType')}</th>
+              <th className="hidden lg:table-cell">{t('updates.colType')}</th>
               <th>{t('updates.colInstalled')}</th>
               <th>{t('updates.colLatest')}</th>
               <th className="text-right">{t('updates.colActions')}</th>
@@ -186,7 +186,7 @@ export default function Updates() {
                 >
                   {p.name}
                 </td>
-                <td>
+                <td className="hidden lg:table-cell">
                   <TypeBadge isCask={p.isCask} />
                 </td>
                 <td className="font-mono text-xs truncate" title={p.installedVersions.join(', ')}>

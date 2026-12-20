@@ -31,3 +31,24 @@ export const LoadError: Story = {
     await expect(await canvas.findByText(/brew list failed/)).toBeVisible()
   },
 }
+
+// The smallest window mead allows, less the sidebar. Names have to stay readable.
+export const NarrowWindow: Story = {
+  parameters: {
+    viewport: { options: { smallest: { name: 'Smallest window', styles: { width: '820px', height: '560px' } } } },
+  },
+  globals: { viewport: { value: 'smallest' } },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 597 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const cell = (await canvas.findByText('git')).closest('td')!
+    await expect(window.innerWidth).toBe(820)
+    await expect(cell.getBoundingClientRect().width).toBeGreaterThan(150)
+    await expect(canvas.getByText('Type')).not.toBeVisible()
+  },
+}

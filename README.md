@@ -26,8 +26,8 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 Favorites, tags, notes, snoozes, and history are stored locally in
 `~/Library/Application Support/mead/store.json`. mead has no analytics or
 telemetry of its own. Network traffic comes from the tools it runs for you:
-`brew` (Homebrew and GitHub, with Homebrew's analytics turned off for mead's
-commands), `brew vulns` (OSV.dev), `mas` (the App Store), and
+`brew` (Homebrew, GitHub and the host of any tap you add from another git
+address, with Homebrew's analytics turned off for mead's commands), `brew vulns` (OSV.dev), `mas` (the App Store), and
 `brew gist-logs` when you choose to share logs from a failed install.
 
 ## Requirements
