@@ -1,6 +1,6 @@
-<!-- mead-mon's menu bar glyph when updates are available: the same mug,
+<!-- The menu bar glyph when updates are available: the same mug,
      filled, with an exclamation mark cut out of it. Render with:
-     rsvg-convert -w 32 -h 32 mead-mon-template-alert.svg -o mead-mon-template-alert.png -->
+     rsvg-convert -w 32 -h 32 alert.svg -o alert.png -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32">
   <defs>
     <mask id="bang">

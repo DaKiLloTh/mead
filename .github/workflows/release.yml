@@ -69,13 +69,6 @@ jobs:
       - name: Build (arm64)
         run: wails3 build GOARCH=arm64 VERSION="${{ steps.version.outputs.version }}"
 
-      # The menu bar companion (cmd/mead-mon) ships as a helper app inside
-      # the bundle, where internal/menubar looks for it (see the script for
-      # why it needs its own .app). mead turns it on the first time it
-      # starts, and the user can switch it off in Settings.
-      - name: Bundle menu bar app (arm64)
-        run: scripts/bundle-menubar.sh build/bin/mead.app arm64 "${{ steps.version.outputs.version }}"
-
       - name: Zip app bundle (arm64)
         working-directory: build/bin
         run: ditto -c -k --sequesterRsrc --keepParent mead.app "mead-${{ needs.release-please.outputs.tag_name }}-macos-arm64.zip"
@@ -108,9 +101,6 @@ jobs:
       # flags needed, even though this is a Cgo/webview app.
       - name: Build (amd64)
         run: wails3 build GOARCH=amd64 VERSION="${{ steps.version.outputs.version }}"
-
-      - name: Bundle menu bar app (amd64)
-        run: scripts/bundle-menubar.sh build/bin/mead.app amd64 "${{ steps.version.outputs.version }}"
 
       - name: Zip app bundle (amd64)
         working-directory: build/bin

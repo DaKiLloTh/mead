@@ -1,14 +1,14 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { OutdatedPackage, UserData } from '../lib/api'
 
-const setUpdateCount = vi.fn((_count: number) => Promise.resolve())
+const setUpdates = vi.fn((_names: string[]) => Promise.resolve())
 vi.mock('../lib/api', async (original) => ({
   ...(await original<typeof import('../lib/api')>()),
-  api: { setUpdateCount: (n: number) => setUpdateCount(n) },
+  api: { setUpdates: (names: string[]) => setUpdates(names) },
 }))
 
 import { outdatedSignal } from './OutdatedSignal'
-import { startDockBadge, updateCountSignal } from './UpdateCountSignal'
+import { startUpdateCount, updateCountSignal } from './UpdateCountSignal'
 import { userDataSignal } from './UserDataContext'
 
 const pkg = (name: string) => ({ name, isCask: false }) as OutdatedPackage
@@ -36,18 +36,22 @@ it('leaves out snoozed packages until the snooze ends', () => {
   expect(updateCountSignal.value).toBe(3)
 })
 
-it('tells the Dock icon when the number changes, and only then', async () => {
-  startDockBadge()
-  startDockBadge() // a second call adds nothing
-  expect(setUpdateCount.mock.calls).toEqual([[0]])
+it('tells the Dock icon and menu bar when the updates change, and only then', async () => {
+  outdatedSignal.value = { items: null, loading: true, error: null }
+  startUpdateCount()
+  expect(setUpdates).not.toHaveBeenCalled() // nothing checked yet
+  outdated()
+  startUpdateCount() // a second call adds nothing
+  expect(setUpdates.mock.calls).toEqual([[[]]])
+  outdated('a', 'b')
   outdated('a', 'b')
   outdated('a', 'c')
-  expect(setUpdateCount.mock.calls).toEqual([[0], [2]])
+  expect(setUpdates.mock.calls).toEqual([[[]], [['a', 'b']], [['a', 'c']]])
   outdated()
-  expect(setUpdateCount).toHaveBeenLastCalledWith(0)
+  expect(setUpdates).toHaveBeenLastCalledWith([])
 
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-  setUpdateCount.mockRejectedValueOnce(new Error('nope'))
+  setUpdates.mockRejectedValueOnce(new Error('nope'))
   outdated('a')
   await vi.waitFor(() => expect(log).toHaveBeenCalled())
   log.mockRestore()

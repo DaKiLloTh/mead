@@ -474,7 +474,7 @@
     "title": "設定",
     "subtitle": "meadとHomebrew自体の環境設定です。",
     "menuBarTitle": "メニューバー",
-    "menuBarDescription": "meadのマグカップをメニューバーに表示し、利用可能なアップデートの数、「すべてアップデート」ボタン、meadを開くショートカットを使えるようにします。ログイン時に起動します。meadがバックグラウンド項目を追加したことがmacOSから通知されます。",
+    "menuBarDescription": "meadのマグカップをメニューバーに表示し、利用可能なアップデートの数を示します。meadはログイン時にメニューバーで起動し、ウインドウを閉じてもそこに残ります。meadがバックグラウンド項目を追加したことがmacOSから通知されます。",
     "menuBarToggle": "meadをメニューバーに表示",
     "menuBarFailedTitle": "メニューバーの設定を変更できませんでした",
     "privacyTitle": "プライバシー",
@@ -657,6 +657,9 @@
     "website": "meadのWebサイト",
     "report": "問題を報告",
     "showDetails": "詳細を表示",
-    "openInNewWindow": "新規ウインドウで開く"
+    "openInNewWindow": "新規ウインドウで開く",
+    "openMead": "meadを開く",
+    "updatesAvailable": "利用可能なアップデート: {{number}}",
+    "checkFailed": "アップデートを確認できませんでした"
   }
 }

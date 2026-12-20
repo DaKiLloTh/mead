@@ -516,7 +516,7 @@
     "title": "Ustawienia",
     "subtitle": "Ustawienia programu mead i samego Homebrew.",
     "menuBarTitle": "Pasek menu",
-    "menuBarDescription": "Pokazuj kufel mead na pasku menu z liczbą dostępnych aktualizacji, przyciskiem aktualizacji wszystkiego i skrótem do otwarcia mead. Uruchamia się po zalogowaniu. macOS poinformuje, że mead dodał element działający w tle.",
+    "menuBarDescription": "Pokazuje kufel mead na pasku menu z liczbą dostępnych aktualizacji. mead uruchamia się tam po zalogowaniu i pozostaje tam po zamknięciu okna. macOS poinformuje, że mead dodał rzecz działającą w tle.",
     "menuBarToggle": "Pokazuj mead na pasku menu",
     "menuBarFailedTitle": "Nie udało się zmienić ustawienia paska menu",
     "privacyTitle": "Prywatność",
@@ -702,6 +702,9 @@
     "website": "Witryna mead",
     "report": "Zgłoś problem",
     "showDetails": "Pokaż szczegóły",
-    "openInNewWindow": "Otwórz w nowym oknie"
+    "openInNewWindow": "Otwórz w nowym oknie",
+    "openMead": "Otwórz mead",
+    "updatesAvailable": "Dostępne aktualizacje: {{number}}",
+    "checkFailed": "Nie udało się sprawdzić aktualizacji"
   }
 }

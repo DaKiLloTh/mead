@@ -8,16 +8,18 @@ import { dialogOpenSignal } from '../context/ToolbarSignal'
 import { languageSignal } from '../i18n'
 import { api } from '../lib/api'
 import { buildAppMenu, viewForCommand } from '../lib/appMenu'
+import { thisWindow } from '../lib/thisWindow'
 import type { ViewKey } from './Sidebar'
 
 interface Props {
   updating: ReadonlySignal<boolean>
   onUpdate: () => void
+  onUpgradeAll: () => void
   onNavigate: (view: ViewKey) => void
 }
 
 /** Keeps the Mac menu bar current and runs its commands. Draws nothing. */
-export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
+export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate }: Props) {
   const { t } = useTranslation()
 
   useSignalEffect(() => {
@@ -39,6 +41,25 @@ export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
     })
   })
 
+  // The menu bar item shows when there's no page to translate for it.
+  useSignalEffect(() => {
+    void languageSignal.value
+    if (!capabilitiesSignal.value.caps?.hasNativeMenus) return
+    api
+      .setMenuBarLabels({
+        available: t('menu.updatesAvailable', { number: '{number}' }),
+        upToDate: t('updates.subtitleUpToDate'),
+        checking: t('updates.checking'),
+        checkFailed: t('menu.checkFailed'),
+        upgradeAll: t('common.upgradeAll'),
+        open: t('menu.openMead'),
+        quit: t('menu.quit'),
+      })
+      .catch((e) => {
+        console.error('Failed to translate the menu bar item:', e)
+      })
+  })
+
   // The palette listens for 'find' itself.
   function run(id: string) {
     const view = viewForCommand(id)
@@ -47,6 +68,7 @@ export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
     if (view) onNavigate(view)
     else if (id === 'refresh') bump()
     else if (id === 'update') onUpdate()
+    else if (id === 'upgradeAll') onUpgradeAll()
     else if (id === 'textDefault') textSizeSignal.value = 'md'
     else if (id === 'textBigger') textSizeSignal.value = stepTextSize(textSizeSignal.value, 1)
     else if (id === 'textSmaller') textSizeSignal.value = stepTextSize(textSizeSignal.value, -1)
@@ -55,6 +77,13 @@ export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
   }
 
   useSignalEffect(() => Events.On('menu:command', (event) => run(event.data)))
+
+  // What the menu bar item opened this window for.
+  useSignalEffect(() =>
+    untracked(() => {
+      if (thisWindow.kind === 'main' && thisWindow.run) run(thisWindow.run)
+    })
+  )
 
   return null
 }

@@ -3,23 +3,31 @@ import { api } from '../lib/api'
 import { outdatedSignal } from './OutdatedSignal'
 import { snoozedUntil } from './UserDataContext'
 
-/**
- * How many packages can be upgraded, leaving out snoozed ones. The sidebar and
- * the Dock icon both show it, and it matches the Updates page's headline.
- */
-export const updateCountSignal = computed(
-  () => (outdatedSignal.value.items ?? []).filter((p) => !snoozedUntil(p.name, p.isCask)).length
+const updatesSignal = computed(() =>
+  (outdatedSignal.value.items ?? []).filter((p) => !snoozedUntil(p.name, p.isCask)).map((p) => p.name)
 )
+
+/**
+ * How many packages can be upgraded, leaving out snoozed ones. The sidebar, the
+ * Dock icon and the menu bar all show it, and it matches the Updates page's
+ * headline.
+ */
+export const updateCountSignal = computed(() => updatesSignal.value.length)
+
+// Text, so checking again and finding the same updates isn't a change.
+const updatesKeySignal = computed(() => (outdatedSignal.value.items ? updatesSignal.value.join('\n') : null))
 
 let started = false
 
-/** Keeps the number on mead's Dock icon current. Called once from App on mount. */
-export function startDockBadge() {
+/** Keeps the Dock icon and the menu bar item current. Called once from App on mount. */
+export function startUpdateCount() {
   if (started) return
   started = true
   effect(() => {
-    api.setUpdateCount(updateCountSignal.value).catch((e) => {
-      console.error('Failed to update the Dock icon:', e)
+    // Until the first check is done there's nothing to say.
+    if (updatesKeySignal.value === null) return
+    api.setUpdates(updatesSignal.peek()).catch((e) => {
+      console.error('Failed to show the number of updates:', e)
     })
   })
 }

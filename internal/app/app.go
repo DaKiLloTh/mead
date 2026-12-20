@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,10 +18,10 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"mead/internal/brew"
 	"mead/internal/jobs"
-	"mead/internal/menubar"
 	"mead/internal/platform"
 	"mead/internal/security"
 	"mead/internal/store"
@@ -54,18 +53,23 @@ type App struct {
 
 	menus   appMenus
 	notify  *notifier
-	preview onlyLatest // the upgrade preview that's being worked out
+	menuBar *menuBar
+	// background is true when mead was started for its menu bar item alone.
+	background bool
+	window     windowState
+	preview    onlyLatest // the upgrade preview that's being worked out
 }
 
-// New creates a new App application struct.
-func New() *App {
+// New creates a new App application struct. background starts it with only its
+// menu bar item.
+func New(background bool) *App {
 	st, err := store.NewStore()
 	if err != nil {
 		// Fall back to an in-memory, unpersisted store rather than failing
 		// startup over what's a nice-to-have (favorites/tags/history).
 		st = store.NewInMemory()
 	}
-	return &App{jobs: jobs.NewManager(), store: st}
+	return &App{jobs: jobs.NewManager(), store: st, background: background, window: windowState{dockHidden: background}}
 }
 
 // ServiceStartup is called by Wails when the app starts. The context is
@@ -73,14 +77,14 @@ func New() *App {
 func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	a.ctx = ctx
 	a.jobs.SetContext(ctx)
-	a.notify = newNotifier(ctx)
-	if agent, err := menubar.NewAgent(); err == nil {
-		if err := agent.RepairIfMoved(); err != nil {
-			log.Printf("menu bar: repairing launch agent: %v", err)
-		}
-		if err := agent.EnableByDefaultOnce(); err != nil {
-			log.Printf("menu bar: turning on by default: %v", err)
-		}
+	a.notify = newNotifier(ctx, a.openNotification)
+	a.startMenuBar(ctx)
+	// Clicking the Dock icon, or opening mead again, when its window is closed.
+	application.Get().Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) { a.openMain("") })
+	if !a.background {
+		a.openMain("")
+	} else if !a.menuBar.isOn() {
+		go a.openMain("") // with no menu bar item there'd be nothing to see
 	}
 	return nil
 }
@@ -746,27 +750,6 @@ func (a *App) CancelJob(id string) bool {
 // run sudo internally.
 func (a *App) TouchIDSudoStatus() touchid.Status {
 	return touchid.GetStatus()
-}
-
-// MenuBarStatus reports whether this build ships the menu bar companion
-// (mead-mon) and whether it's turned on (see package menubar).
-func (a *App) MenuBarStatus() menubar.Status {
-	agent, err := menubar.NewAgent()
-	if err != nil {
-		return menubar.Status{}
-	}
-	return agent.Status()
-}
-
-// SetMenuBarEnabled turns the menu bar companion on (starts it now and at
-// every login) or off (stops it and removes its launch agent). Only ever
-// called from the Settings toggle.
-func (a *App) SetMenuBarEnabled(on bool) error {
-	agent, err := menubar.NewAgent()
-	if err != nil {
-		return err
-	}
-	return agent.SetEnabled(on)
 }
 
 // StartTouchIDSudoSetup opens a Terminal window that adds Touch ID to sudo's

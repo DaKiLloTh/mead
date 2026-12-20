@@ -474,7 +474,7 @@
     "title": "設定",
     "subtitle": "mead 與 Homebrew 本身的偏好設定。",
     "menuBarTitle": "選單列",
-    "menuBarDescription": "在選單列中顯示 mead 的啤酒杯圖示與可用更新的數量、「全部更新」按鈕，以及開啟 mead 的捷徑。它會在你登入時啟動。macOS 會通知你 mead 新增了背景項目。",
+    "menuBarDescription": "在選單列中顯示 mead 酒杯和可用更新數量。mead 會在登入時於選單列啟動，關閉視窗後仍會留在那裡。macOS 會提示 mead 加入了背景項目。",
     "menuBarToggle": "在選單列中顯示 mead",
     "menuBarFailedTitle": "無法變更選單列設定",
     "privacyTitle": "隱私權",
@@ -657,6 +657,9 @@
     "website": "mead 網站",
     "report": "回報問題",
     "showDetails": "顯示詳細資訊",
-    "openInNewWindow": "在新視窗中打開"
+    "openInNewWindow": "在新視窗中打開",
+    "openMead": "打開 mead",
+    "updatesAvailable": "可用更新：{{number}}",
+    "checkFailed": "無法檢查更新"
   }
 }

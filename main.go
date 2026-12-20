@@ -4,11 +4,12 @@ import (
 	"embed"
 	"log"
 	"os"
+	"slices"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"mead/internal/app"
+	"mead/internal/menubar"
 )
 
 //go:embed all:frontend/dist
@@ -20,42 +21,24 @@ var assets embed.FS
 //go:embed build/appicon.png
 var appIcon []byte
 
-// titleBar lets the sidebar run up behind the window buttons. mead puts its own
-// items in the toolbar (see internal/toolbar), and they stay in full screen.
-func titleBar() application.MacTitleBar {
-	bar := application.MacTitleBarHiddenInset
-	bar.ShowToolbarWhenFullscreen = true
-	return bar
-}
-
 func main() {
+	// How mead starts at login (see internal/menubar).
+	background := slices.Contains(os.Args[1:], menubar.BackgroundFlag)
+	mac := application.MacOptions{}
+	if background {
+		mac.ActivationPolicy = application.ActivationPolicyAccessory // not in the Dock
+	}
+
+	// The app opens its own windows once it starts (see internal/app/windows.go).
 	wails := application.New(application.Options{
 		Name:        "mead",
 		Description: "A native Homebrew GUI.",
 		Icon:        appIcon,
-		Services:    []application.Service{application.NewService(app.New())},
+		Services:    []application.Service{application.NewService(app.New(background))},
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
-		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+		Mac:         mac,
 		Linux:       application.LinuxOptions{ProgramName: "mead"},
 	})
-
-	window := wails.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:      app.MainWindow,
-		Title:     "mead",
-		URL:       app.PageURL(os.Getenv("FRONTEND_DEVSERVER_URL"), nil),
-		Width:     1180,
-		Height:    800,
-		MinWidth:  820,
-		MinHeight: 520,
-		// Linux has no equivalent, so the window gets a normal title bar there.
-		Mac: application.MacWindow{
-			TitleBar: titleBar(),
-			Backdrop: application.MacBackdropTranslucent,
-		},
-	})
-
-	window.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) { app.CloseOtherWindows() })
-
 	if err := wails.Run(); err != nil {
 		log.Fatal(err)
 	}

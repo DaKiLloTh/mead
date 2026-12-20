@@ -502,7 +502,7 @@
     "title": "Impostazioni",
     "subtitle": "Preferenze per mead e per Homebrew stesso.",
     "menuBarTitle": "Barra dei menu",
-    "menuBarDescription": "Mostra la tazza di mead nella barra dei menu con il numero di aggiornamenti disponibili, un pulsante Aggiorna tutto e una scorciatoia per aprire mead. Si avvia all'accesso. macOS ti avviserà che mead ha aggiunto un elemento in background.",
+    "menuBarDescription": "Mostra il boccale di mead nella barra dei menu con il numero di aggiornamenti disponibili. mead si avvia lì al login e vi resta quando chiudi la finestra. macOS ti avviserà che mead ha aggiunto un elemento in background.",
     "menuBarToggle": "Mostra mead nella barra dei menu",
     "menuBarFailedTitle": "Impossibile cambiare l'impostazione della barra dei menu",
     "privacyTitle": "Privacy",
@@ -687,6 +687,9 @@
     "website": "Sito web di mead",
     "report": "Segnala un problema",
     "showDetails": "Mostra dettagli",
-    "openInNewWindow": "Apri in una nuova finestra"
+    "openInNewWindow": "Apri in una nuova finestra",
+    "openMead": "Apri mead",
+    "updatesAvailable": "Aggiornamenti disponibili: {{number}}",
+    "checkFailed": "Impossibile cercare aggiornamenti"
   }
 }

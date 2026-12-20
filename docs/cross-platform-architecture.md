@@ -30,16 +30,16 @@ Left:
 
 - Packaging: a `.deb`, an AppImage or a Flatpak.
 - Icons for Linux casks. They show the letter tile for now.
-- The menu bar app (mead-mon).
+- The menu bar item.
 - Flatpak packages as a second catalogue.
 
 ## Method
 
 Rather than restating #105's own bullet points, this is a real inventory:
 every macOS-specific call, path and library the current codebase makes, found
-by grepping `internal/`, `cmd/mead-mon/` and `frontend/src/` for the actual
+by grepping `internal/` and `frontend/src/` for the actual
 mechanisms (`osascript`, `codesign`, `tmutil`, hardcoded `/Applications` and
-`~/Library` paths, the `mas` binary, `fyne.io/systray`, Wails' `mac.Options`),
+`~/Library` paths, the `mas` binary, Wails' `mac.Options`),
 not by assumption.
 
 ## What already works today, unmodified
@@ -61,10 +61,9 @@ scope of the actual work is clear:
   fully cross-platform in the Go standard library (resolves to
   `~/.config/mead` on Linux, `~/Library/Application Support/mead` on macOS,
   with no code change needed).
-- **`fyne.io/systray`** (mead-mon's tray icon) has a real Linux (GTK/
-  AppIndicator via D-Bus) and Windows backend, not just macOS. `go.mod`
-  already carries `github.com/godbus/dbus/v5` as an indirect dependency of
-  it. The tray icon itself does not need porting.
+- **Wails' system tray** (the menu bar item, `internal/app/menubar.go`) has a
+  Linux backend too. Starting at login (`internal/menubar`) uses a LaunchAgent,
+  so Linux needs its own version of that.
 - **Wails' `options.App` struct** has sibling `Mac`, `Windows` and `Linux`
   fields that coexist in one value; a field for a platform the binary isn't
   built for is simply inert. `main.go` doesn't need a build tag just to keep
@@ -93,11 +92,10 @@ reimplemented, because the underlying OS concept does not exist there.
 | Mac App Store (`mas`) | `internal/brew/mas.go`, `internal/brew/exec.go`'s `ResolveMasPath`, `internal/jobs/jobs.go`'s `StartMas`, `internal/app/app.go`'s Mas* methods, the whole App Store view/Adopt's `isAppStoreApp`/`detectAppStoreApp` in `internal/brew/adopt.go` | No equivalent; the App Store nav item disappears entirely on Linux. |
 | **Correction: casks are not macOS-only.** An earlier draft of this document said flatly that casks don't run on Linux at all, sourced from a years-old GitHub Discussion thread rather than checked against the Homebrew actually installed on this machine (7.0.6). Wrong, and corrected below once the maintainer caught it. | | |
 | Casks (the macOS-only *artifact types* within them) | `internal/brew/types.go` (`IsCask` runs through nearly every type), `internal/security/security.go`/`precheck.go`'s Gatekeeper checks, `internal/security/leftovers.go`'s `~/Library/*` scan paths, `RevealInFinder` (`open -R`) | Cask itself is not macOS-only. Verified directly against this machine's installed Homebrew source (`$(brew --repository)/Library/Homebrew/cask/`): the Cask DSL has real `on_system`/`on_macos`/`on_linux` conditional blocks (`cask/dsl.rb`) so one cask file can declare different behavior per OS, and `cask/artifact/appimage.rb` and `binary.rb` are genuine, implemented Linux-native artifact types (AppImage's `install_phase` really does `chmod +x` and places the file at `config.appimagedir`; `binary` symlinks into `HOMEBREW_PREFIX/bin`) -- not stubs, not DSL-only. Shell completions (`bashcompletion.rb`/`zshcompletion.rb`/etc.) and `manpage.rb` are unix-generic too. What's genuinely macOS-only are the artifact types tied to Apple-specific OS integration: `app` (`.app` bundles), `pkg`, `prefpane`, `qlplugin`, `mdimporter`, `input_method`, `colorpicker`, `screen_saver`, `dictionary`, `internet_plugin`, plus `zap`'s trash paths, which are written against macOS `~/Library` conventions specifically. So the correct framing is per-artifact-type, not per-cask: `internal/brew/types.go`'s single `IsCask bool` needs to become artifact-type-aware (does this specific cask define anything Linux can act on) rather than a blanket "cask = macOS" assumption, and `--appdir`/Adopt's `/Applications` scan stay macOS-specific regardless (nothing maps `appimagedir`/`binarydir` to an "Adopt existing installs" flow yet). This needs its own, separate investigation before implementation -- not done here, flagged as follow-up. |
-| Job notifications | `internal/app/notify_darwin.go` (Wails' notification service), shown when a job finishes while another app is in front | `notify_other.go` does nothing. Wails' service also covers Linux over D-Bus, so it can be turned on there. |
-| Notifications | `cmd/mead-mon/notify.go` (`osascript -e 'display notification'`, chosen specifically over `UNUserNotificationCenter` per that file's own doc comment) | Real Linux equivalent exists (`notify-send` / D-Bus `org.freedesktop.Notifications`), needs its own implementation, not a shared code path. |
+| Job notifications | `internal/app/notify_darwin.go` (Wails' notification service), shown when a job finishes, or new updates are found, while another app is in front | `notify_other.go` does nothing. Wails' service also covers Linux over D-Bus, so it can be turned on there. |
 | Icon extraction | `internal/security/icons.go` (`plutil -convert xml1`, `.icns` via `sips`) | Linux apps/packages don't carry `.icns`/`Info.plist`; icon sourcing on Linux (`.desktop` file `Icon=` keys, XDG icon theme lookup) is a different mechanism entirely, needs its own implementation. |
 | Reveal-in-Finder | `internal/security/security.go`'s `RevealInFinder` (`open -R`) | `xdg-open <containing dir>` is the closest equivalent but doesn't support "select this specific file," only "open this folder" -- a real behavior difference to decide on, not just a swapped command. |
-| Window chrome | `main.go`'s `titleBar()`; the native toolbar in `internal/toolbar` (`HasNativeToolbar`, with `Toolbar.tsx` drawing the header where there isn't one); `Sidebar.tsx`'s drag-region assumptions | Needs a `Linux: &linux.Options{...}` block and a frontend check for whether to reserve the drag-region strip at all (Linux window managers draw their own title bar by default; Wails' Linux webview doesn't have macOS's floating traffic-light problem, so the reserved strip either becomes unnecessary or needs its own Linux-specific height). |
+| Window chrome | `titleBar()` in `internal/app/windows.go`; the native toolbar in `internal/toolbar` (`HasNativeToolbar`, with `Toolbar.tsx` drawing the header where there isn't one); `Sidebar.tsx`'s drag-region assumptions | Needs a `Linux: &linux.Options{...}` block and a frontend check for whether to reserve the drag-region strip at all (Linux window managers draw their own title bar by default; Wails' Linux webview doesn't have macOS's floating traffic-light problem, so the reserved strip either becomes unnecessary or needs its own Linux-specific height). |
 
 ## Proposed shape: a capability layer, not a platform recompile
 
@@ -191,7 +189,5 @@ GUI).
 - **Which distro/desktop environment to target first** for packaging
   (a `.deb`, a Flatpak, an AppImage) and for the tray/notification testing
   matrix (GNOME's D-Bus tray situation is notably different from KDE's).
-- **Whether mead-mon (the standalone background poller) ships on Linux at
-  all in the first milestone**, or whether the main app's own background
-  polling (already present, see `App.UpdateQuiet`) is enough for v1 and
-  mead-mon's systray/notification port is deferred.
+- **Whether the menu bar item comes to Linux in the first milestone.** The app's
+  own checks while its window is open may be enough for v1.

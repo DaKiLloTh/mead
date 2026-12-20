@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { api, MenuBarStatus } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 
-// Settings card for the menu bar companion (cmd/mead-mon, see
-// internal/menubar). Hidden in builds that don't bundle it, such as
-// `wails3 dev` and Linux.
+// Settings card for mead's menu bar item (see internal/app/menubar.go). Hidden in
+// builds that can't have it, such as `wails3 dev` and Linux.
 export default function MenuBarSetting() {
   const { t } = useTranslation()
   const status = useSignal<MenuBarStatus | null>(null)
