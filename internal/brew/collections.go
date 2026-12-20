@@ -3,6 +3,8 @@ package brew
 // curatedCollections is a small, static set of package bundles for common
 // workflows. Homebrew installs mixed formula/cask names fine in one
 // `brew install` call, so a whole collection installs as a single job.
+// Only use packages from homebrew/core and homebrew/cask: one name brew
+// can't find fails the whole install.
 var curatedCollections = []Collection{
 	{
 		Name:        "Web Dev",
@@ -17,7 +19,7 @@ var curatedCollections = []Collection{
 		Description: "Containers, orchestration, and cloud CLIs.",
 		Packages: []CollectionPackage{
 			{Name: "docker"}, {Name: "docker-compose"}, {Name: "kubectl"},
-			{Name: "helm"}, {Name: "terraform"}, {Name: "awscli"},
+			{Name: "helm"}, {Name: "opentofu"}, {Name: "awscli"},
 		},
 	},
 	{

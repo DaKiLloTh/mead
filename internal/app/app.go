@@ -661,7 +661,19 @@ func (a *App) ClearAllData() error {
 }
 
 func (a *App) RevealLocalDataFile() error {
-	return security.RevealPath(a.ctx, a.store.Path())
+	return security.RevealPath(a.ctx, existingOrFolder(a.store.Path()))
+}
+
+// existingOrFolder returns path, or its folder when the file isn't there.
+// store.json is only written the first time something is saved.
+func existingOrFolder(path string) string {
+	if path == "" {
+		return ""
+	}
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return filepath.Dir(path)
+	}
+	return path
 }
 
 // LocalDataPath is where store.json lives, with the home folder shown as ~.

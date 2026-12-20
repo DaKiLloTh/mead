@@ -3,6 +3,8 @@ package app
 import (
 	"bytes"
 	"encoding/base64"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -155,5 +157,22 @@ func TestBuildLinkArgs(t *testing.T) {
 func TestLinkPreviewRefusesInvalidNames(t *testing.T) {
 	if _, err := (&App{}).LinkPreview("--force"); err == nil {
 		t.Error("want an error")
+	}
+}
+
+func TestExistingOrFolder(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "store.json")
+	if got := existingOrFolder(file); got != dir {
+		t.Errorf("before anything is saved: got %q, want the folder %q", got, dir)
+	}
+	if err := os.WriteFile(file, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := existingOrFolder(file); got != file {
+		t.Errorf("once the file exists: got %q, want %q", got, file)
+	}
+	if got := existingOrFolder(""); got != "" {
+		t.Errorf("no file: got %q, want empty", got)
 	}
 }

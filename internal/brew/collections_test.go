@@ -42,3 +42,21 @@ func TestFindCollection(t *testing.T) {
 		t.Errorf("unknown collection = %+v, want nil", c)
 	}
 }
+
+// terraform left homebrew/core, so the DevOps bundle couldn't install.
+func TestDevOpsCollectionUsesOpenTofu(t *testing.T) {
+	c := FindCollection("DevOps", true)
+	if c == nil {
+		t.Fatal("no DevOps collection")
+	}
+	found := false
+	for _, p := range c.Packages {
+		if p.Name == "terraform" {
+			t.Error("terraform isn't in homebrew/core")
+		}
+		found = found || p.Name == "opentofu"
+	}
+	if !found {
+		t.Error("opentofu is missing")
+	}
+}
