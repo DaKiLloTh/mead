@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
 import { api } from '../lib/api'
+import i18n from '../i18n'
 import { thisWindow } from '../lib/thisWindow'
 import { JobTracker, type JobState, type JobLine } from './jobTracker'
 
@@ -30,6 +31,20 @@ function pushToast(type: Toast['type'], message: string) {
   setTimeout(() => dismissToast(id), 5000)
 }
 
+function showJob(id: string) {
+  selectedJobIdSignal.value = id
+  consoleOpenSignal.value = true
+}
+
+/** Shows a macOS notification, if mead isn't in front. Only the main window does, so there's one. */
+function notifyJobDone(job: JobState) {
+  if (thisWindow.kind !== 'main') return
+  const body = i18n.t(job.status === 'success' ? 'jobConsole.notifyDone' : 'jobConsole.notifyFailed')
+  api.notifyJobDone(job.id, job.title, body).catch((e) => {
+    console.error('Failed to show a notification:', e)
+  })
+}
+
 // The tracker owns the authoritative, synchronously-updated job list and
 // resolver bookkeeping (see jobTracker.ts for why this must live outside
 // rendered state to avoid the job:done-vs-RPC-promise race). jobsSignal is
@@ -38,10 +53,8 @@ const tracker = new JobTracker({
   ownJobsOnly: thisWindow.kind !== 'main',
   onJobsChange: (next) => (jobsSignal.value = next),
   onNotify: (type, message) => pushToast(type, message),
-  onJobStarted: (id) => {
-    selectedJobIdSignal.value = id
-    consoleOpenSignal.value = true
-  },
+  onJobStarted: showJob,
+  onJobDone: notifyJobDone,
 })
 
 let eventsStarted = false
@@ -53,6 +66,10 @@ export function startJobEvents() {
   Events.On('job:start', (event) => tracker.handleStart(event.data))
   Events.On('job:output', (event) => tracker.handleOutput(event.data))
   Events.On('job:done', (event) => tracker.handleDone(event.data))
+  // The user clicked a job's notification.
+  Events.On('job:show', (event) => {
+    if (jobsSignal.value.some((j) => j.id === event.data)) showJob(event.data)
+  })
 }
 
 function runAction(action: () => Promise<string>): Promise<JobState> {

@@ -626,7 +626,9 @@
     "cancel": "Abbrechen",
     "createGist": "Gist mit Protokollen erstellen",
     "uploading": "Wird hochgeladen…",
-    "inputPlaceholder": "Falls ein Passwort verlangt wird, hier eingeben und Enter drücken…"
+    "inputPlaceholder": "Falls ein Passwort verlangt wird, hier eingeben und Enter drücken…",
+    "notifyDone": "Fertig",
+    "notifyFailed": "Fehlgeschlagen. Klicke, um zu sehen, was schiefgelaufen ist."
   },
   "confirmDialog": {
     "cancel": "Abbrechen",

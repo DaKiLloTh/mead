@@ -611,7 +611,9 @@
     "cancel": "キャンセル",
     "createGist": "ログ付きのGistを作成",
     "uploading": "アップロード中…",
-    "inputPlaceholder": "パスワードを求められた場合は、ここに入力してEnterキーを押してください…"
+    "inputPlaceholder": "パスワードを求められた場合は、ここに入力してEnterキーを押してください…",
+    "notifyDone": "完了しました",
+    "notifyFailed": "失敗しました。クリックして原因を確認してください。"
   },
   "confirmDialog": {
     "cancel": "キャンセル",

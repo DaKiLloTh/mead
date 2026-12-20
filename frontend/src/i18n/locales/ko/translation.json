@@ -626,7 +626,9 @@
     "cancel": "취소",
     "createGist": "로그로 gist 만들기",
     "uploading": "업로드 중…",
-    "inputPlaceholder": "암호를 요청하면 여기에 입력하고 Return 키를 누르십시오…"
+    "inputPlaceholder": "암호를 요청하면 여기에 입력하고 Return 키를 누르십시오…",
+    "notifyDone": "완료됨",
+    "notifyFailed": "실패했습니다. 클릭하여 문제를 확인하세요."
   },
   "confirmDialog": {
     "cancel": "취소",

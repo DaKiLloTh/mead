@@ -611,7 +611,9 @@
     "cancel": "取消",
     "createGist": "建立含記錄的 gist",
     "uploading": "正在上傳…",
-    "inputPlaceholder": "若要求輸入密碼，請在此輸入並按下 Enter…"
+    "inputPlaceholder": "若要求輸入密碼，請在此輸入並按下 Enter…",
+    "notifyDone": "已完成",
+    "notifyFailed": "失敗。按一下以查看發生了什麼問題。"
   },
   "confirmDialog": {
     "cancel": "取消",

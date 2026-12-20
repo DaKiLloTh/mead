@@ -626,7 +626,9 @@
     "cancel": "Cancel",
     "createGist": "Create gist with logs",
     "uploading": "Uploading…",
-    "inputPlaceholder": "If asked for a password, type it here and press Enter…"
+    "inputPlaceholder": "If asked for a password, type it here and press Enter…",
+    "notifyDone": "Finished",
+    "notifyFailed": "Failed. Click to see what went wrong."
   },
   "confirmDialog": {
     "cancel": "Cancel",

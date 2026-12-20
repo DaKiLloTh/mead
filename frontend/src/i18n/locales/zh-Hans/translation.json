@@ -611,7 +611,9 @@
     "cancel": "取消",
     "createGist": "使用日志创建 gist",
     "uploading": "正在上传…",
-    "inputPlaceholder": "如果要求输入密码，请在此输入并按下回车键…"
+    "inputPlaceholder": "如果要求输入密码，请在此输入并按下回车键…",
+    "notifyDone": "已完成",
+    "notifyFailed": "失败。点按以查看出了什么问题。"
   },
   "confirmDialog": {
     "cancel": "取消",

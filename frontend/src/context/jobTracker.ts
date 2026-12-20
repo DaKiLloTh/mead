@@ -72,6 +72,8 @@ export interface JobTrackerCallbacks {
   /** Called synchronously whenever the tracked job list changes, so a host (the jobs signal store) can mirror it. */
   onJobsChange: (jobs: JobState[]) => void
   onNotify: (type: ToastType, message: string) => void
+  /** Called when a job that isn't quiet finishes. */
+  onJobDone?: (job: JobState) => void
   /** Called when a new job starts (e.g. to auto-select it / open a console). */
   onJobStarted?: (id: string) => void
   /**
@@ -154,6 +156,7 @@ export class JobTracker {
     // caller (App.tsx's periodic background update) is responsible for
     // logging a failure itself if it wants that visible for debugging.
     if (job.quiet) return
+    this.callbacks.onJobDone?.(job)
     if (this.callbacks.ownJobsOnly && !resolve) return
 
     this.callbacks.onNotify(

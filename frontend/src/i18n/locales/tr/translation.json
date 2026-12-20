@@ -626,7 +626,9 @@
     "cancel": "İptal",
     "createGist": "Günlüklerle gist oluştur",
     "uploading": "Yükleniyor…",
-    "inputPlaceholder": "Parola istenirse buraya yazıp Return'e basın…"
+    "inputPlaceholder": "Parola istenirse buraya yazıp Return'e basın…",
+    "notifyDone": "Tamamlandı",
+    "notifyFailed": "Başarısız oldu. Neyin ters gittiğini görmek için tıklayın."
   },
   "confirmDialog": {
     "cancel": "İptal",

@@ -626,7 +626,9 @@
     "cancel": "Cancelar",
     "createGist": "Crear gist con los registros",
     "uploading": "Subiendo…",
-    "inputPlaceholder": "Si se pide una contraseña, escríbela aquí y pulsa Intro…"
+    "inputPlaceholder": "Si se pide una contraseña, escríbela aquí y pulsa Intro…",
+    "notifyDone": "Terminado",
+    "notifyFailed": "Ha fallado. Haz clic para ver qué ha ocurrido."
   },
   "confirmDialog": {
     "cancel": "Cancelar",
