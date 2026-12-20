@@ -14,14 +14,16 @@ export const userDataSignal = signal<UserData | null>(null)
 
 /** Reloads user data after a change, here and in mead's other windows. */
 export function refreshUserData() {
-  loadUserData()
+  void loadUserData()
   broadcast({ type: 'userData' })
 }
 
-export function loadUserData() {
-  api
+export function loadUserData(): Promise<void> {
+  return api
     .getUserData()
-    .then((v) => (userDataSignal.value = v))
+    .then((v) => {
+      userDataSignal.value = v
+    })
     .catch(() => {})
 }
 
@@ -31,7 +33,7 @@ let loadStarted = false
 export function startUserDataLoad() {
   if (loadStarted) return
   loadStarted = true
-  loadUserData()
+  void loadUserData()
 }
 
 export function isFavorite(name: string, isCask: boolean) {
@@ -56,9 +58,11 @@ function noteFor(name: string, isCask: boolean) {
   return userDataSignal.value?.notes?.[pkgKey(name, isCask)] ?? ''
 }
 
+/** Resolves once noteFor returns the new note. */
 async function setNote(name: string, isCask: boolean, note: string) {
   await api.setNote(name, isCask, note)
-  refreshUserData()
+  await loadUserData()
+  broadcast({ type: 'userData' })
 }
 
 export function snoozedUntil(name: string, isCask: boolean) {

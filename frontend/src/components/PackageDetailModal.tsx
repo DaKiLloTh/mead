@@ -82,7 +82,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const treeLoading = useSignal(false)
   const busy = useSignal(false)
   const tagInput = useSignal('')
-  const note = useSignal('')
+  // What's been typed and not saved yet. Until then the box shows the saved
+  // note, which can load after this does or change in another window.
+  const noteDraft = useSignal<string | null>(null)
   const security = useSignal<SecurityInfo | null>(null)
   const securityLoading = useSignal(false)
   const securityError = useSignal<string | null>(null)
@@ -113,7 +115,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
       securityError.value = null
       preInstallSecurity.value = null
       preInstallError.value = null
-      note.value = userData.noteFor(target.name, target.isCask)
+      noteDraft.value = null
       api
         .getInfo(target.name, target.isCask)
         .then((p) => (loaded.value = { key, pkg: p }))
@@ -381,6 +383,13 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
       viewTarget.value.isCask,
       tags.filter((x) => x !== t)
     )
+  }
+
+  async function saveNote() {
+    const draft = noteDraft.value
+    if (draft === null) return
+    await userData.setNote(viewTarget.value.name, viewTarget.value.isCask, draft)
+    if (noteDraft.value === draft) noteDraft.value = null
   }
 
   const changelogLink = pkg ? deriveChangelogUrl(pkg) : null
@@ -654,9 +663,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                   className="textarea textarea-sm w-full"
                   rows={2}
                   placeholder={t('packageDetail.notePlaceholder')}
-                  value={note.value}
-                  onInput={(e) => (note.value = e.currentTarget.value)}
-                  onBlur={() => void userData.setNote(viewTarget.value.name, viewTarget.value.isCask, note.value)}
+                  value={noteDraft.value ?? userData.noteFor(viewTarget.value.name, viewTarget.value.isCask)}
+                  onInput={(e) => (noteDraft.value = e.currentTarget.value)}
+                  onBlur={() => void saveNote()}
                 />
               </div>
             </div>

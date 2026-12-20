@@ -40,7 +40,7 @@ export async function startWindowSync() {
         refreshHere()
         break
       case 'userData':
-        loadUserData()
+        void loadUserData()
         break
       case 'language':
         language = change.value
