@@ -58,6 +58,7 @@ export const api = {
     App.UninstallElevated(name, isCask, zap, force),
   reinstall: (name: string, isCask: boolean) => App.Reinstall(name, isCask),
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
+  upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),
   upgradeAll: (greedy = false) => App.UpgradeAll(greedy),
   update: () => App.Update(),
   updateQuiet: () => App.UpdateQuiet(),
@@ -97,6 +98,7 @@ export const api = {
 
   // security
   scanVulnerabilities: () => App.ScanVulnerabilities(),
+  rescanVulnerabilities: (names: string[]) => App.RescanVulnerabilities(names),
   inspectCaskSecurity: (name: string) => App.InspectCaskSecurity(name),
   inspectCaskBeforeInstall: (name: string) => App.InspectCaskBeforeInstall(name),
   removeQuarantine: (name: string) => App.RemoveQuarantine(name),

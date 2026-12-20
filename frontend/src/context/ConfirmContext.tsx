@@ -53,7 +53,11 @@ export function ConfirmDialog() {
     <dialog className={`modal ${pending.value ? 'modal-open' : ''}`}>
       <div className="modal-box">
         <h3 className="font-bold text-lg">{pending.value?.title}</h3>
-        {pending.value?.body && <p className="py-3 text-sm text-base-content/70">{pending.value.body}</p>}
+        {pending.value?.body && (
+          <p className="py-3 text-sm text-base-content/70 whitespace-pre-line max-h-80 overflow-y-auto">
+            {pending.value.body}
+          </p>
+        )}
         {pending.value?.checkboxes?.map((cb, i) => (
           <label key={i} className="label cursor-pointer justify-start gap-2 mt-1">
             <input

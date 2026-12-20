@@ -174,6 +174,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       open: [{ id: 'CVE-2026-0001', severity: 'high', summary: 'An example', aliases: [], fixedVersions: ['3.5.1'] }],
     },
   ],
+  'app.App.RescanVulnerabilities': () => [],
+  'app.App.UpgradeFormulae': () => 'story-job',
   'app.App.FindDuplicateApps': () => [],
   'app.App.Missing': () => [],
   'app.App.GetCacheInfo': () => ({ path: '~/Library/Caches/Homebrew', sizeBytes: 1200000000, sizeHuman: '1.2 GB' }),

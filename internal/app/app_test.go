@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"encoding/base64"
+	"slices"
 	"testing"
 )
 
@@ -118,5 +119,19 @@ func TestDecodeDataURLPNG(t *testing.T) {
 				t.Errorf("decodeDataURLPNG(%q) = %v, want %v", tc.input, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestBuildUpgradeFormulaeArgs(t *testing.T) {
+	got, err := buildUpgradeFormulaeArgs([]string{"curl", "hashicorp/tap/terraform"})
+	want := []string{"upgrade", "--formula", "curl", "hashicorp/tap/terraform"}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %v, %v; want %v", got, err, want)
+	}
+	// With no names brew would upgrade everything.
+	for _, names := range [][]string{nil, {}, {"curl", "--greedy"}, {""}} {
+		if got, err := buildUpgradeFormulaeArgs(names); err == nil {
+			t.Errorf("%q: got %v, want an error", names, got)
+		}
 	}
 }

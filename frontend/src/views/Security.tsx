@@ -1,36 +1,95 @@
 import { useSignal } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
-import { api, DuplicateApp, VulnResult, VulnSeverity } from '../lib/api'
-import { AlertIcon, CopyIcon, ExternalLinkIcon, ShieldIcon, WrenchIcon } from '../components/Icons'
+import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
+import { bySeverity, compareAffected, vulnUpgrade, type VulnUpgrade } from '../lib/vulnUpgrades'
+import { useConfirm } from '../context/ConfirmContext'
+import { useJobs } from '../context/JobsContext'
+import { outdatedSignal } from '../context/OutdatedSignal'
+import { snoozedUntil } from '../context/UserDataContext'
+import { scanVulnerabilities, upgradeVulnerable, vulnScanSignal } from '../context/VulnScanSignal'
+import { AlertIcon, ArrowUpCircleIcon, CopyIcon, ExternalLinkIcon, ShieldIcon, WrenchIcon } from '../components/Icons'
 import ErrorAlert from '../components/ErrorAlert'
+import LoadingRow from '../components/LoadingRow'
 import ExternalLink from '../components/ExternalLink'
 import SeverityBadge from '../components/SeverityBadge'
 import PatchedBadge from '../components/PatchedBadge'
 
 type Tab = 'vulns' | 'duplicates' | 'missing'
 
+const ADVISORIES_SHOWN = 3
+
+function Advisories({ open }: { open: Vulnerability[] }) {
+  const { t } = useTranslation()
+  const showAll = useSignal(false)
+  const sorted = bySeverity(open)
+  const shown = showAll.value ? sorted : sorted.slice(0, ADVISORIES_SHOWN)
+  return (
+    <div className="flex flex-wrap gap-1">
+      {shown.map((vuln) => (
+        <ExternalLink
+          key={vuln.id}
+          className="badge badge-sm badge-outline gap-1"
+          href={`https://osv.dev/vulnerability/${vuln.id}`}
+          title={vuln.summary || vuln.id}
+        >
+          {vuln.id}
+          <SeverityBadge severity={vuln.severity as VulnSeverity} size="xs" />
+          <ExternalLinkIcon className="size-3" />
+        </ExternalLink>
+      ))}
+      {shown.length < open.length && (
+        <button className="btn btn-xs btn-ghost" onClick={() => (showAll.value = true)}>
+          {t('security.moreAdvisories', { count: open.length - shown.length })}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function UpgradeCell({
+  upgrade,
+  disabled,
+  onUpgrade,
+}: {
+  upgrade: VulnUpgrade
+  disabled: boolean
+  onUpgrade: (name: string) => void
+}) {
+  const { t } = useTranslation()
+  if (upgrade.state === 'unknown') return null
+  if (upgrade.state === 'none') return <span className="text-xs text-base-content/60">{t('security.noUpdateYet')}</span>
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="font-mono text-xs truncate max-w-full" title={upgrade.version}>
+        {upgrade.version}
+      </span>
+      {upgrade.state === 'pinned' ? (
+        <span className="badge badge-sm badge-outline">{t('common.badgePinned')}</span>
+      ) : (
+        <button className="btn btn-xs btn-primary" disabled={disabled} onClick={() => onUpgrade(upgrade.name)}>
+          {t('common.upgrade')}
+        </button>
+      )}
+      {upgrade.state === 'snoozed' && (
+        <span className="badge badge-sm badge-outline">{t('security.badgeSnoozed')}</span>
+      )}
+    </div>
+  )
+}
+
 export default function Security() {
   const { t } = useTranslation()
   const tab = useSignal<Tab>('vulns')
 
-  const vulns = useSignal<VulnResult[] | null>(null)
-  const vulnsLoading = useSignal(false)
+  const { runAction } = useJobs()
+  const confirm = useConfirm()
+  const { results: vulns, busy, cleared, rescanError } = vulnScanSignal.value
 
   const dupes = useSignal<DuplicateApp[] | null>(null)
   const dupesLoading = useSignal(false)
 
   const missing = useSignal<string[] | null>(null)
   const missingLoading = useSignal(false)
-
-  async function scanVulns() {
-    vulnsLoading.value = true
-    try {
-      const results = await api.scanVulnerabilities()
-      vulns.value = results
-    } finally {
-      vulnsLoading.value = false
-    }
-  }
 
   async function scanDupes() {
     dupesLoading.value = true
@@ -52,11 +111,38 @@ export default function Security() {
     }
   }
 
-  const affected = (vulns.value ?? []).filter((v) => v.open.length > 0)
-  const patchedOnly = (vulns.value ?? []).filter((v) => v.open.length === 0 && v.patched.length > 0)
-  const errored = (vulns.value ?? []).filter((v) => v.error)
+  const affected = (vulns ?? [])
+    .filter((v) => v.open.length > 0)
+    .map((v) => ({ ...v, upgrade: vulnUpgrade(v, outdatedSignal.value.items, (name) => !!snoozedUntil(name, false)) }))
+    .sort(compareAffected)
+  const patchedOnly = (vulns ?? []).filter((v) => v.open.length === 0 && v.patched.length > 0)
+  const errored = (vulns ?? []).filter((v) => v.error)
   // A failed `brew vulns` run reports the same error for every package.
   const scanErrors = [...new Set(errored.map((v) => v.error))]
+
+  const upgradesIn = (state: 'available' | 'snoozed') =>
+    affected.flatMap((v) => (v.upgrade.state === state ? [{ ...v.upgrade, from: v.version }] : []))
+
+  async function upgradeAllVulnerable() {
+    const available = upgradesIn('available')
+    const snoozed = upgradesIn('snoozed')
+    const list = available.map((u) => `${u.name} ${u.from} \u2192 ${u.version}`).join('\n')
+    const { ok, checked } = await confirm({
+      title: t('security.upgradeVulnerable'),
+      body: [list, t('security.upgradeNote')].filter(Boolean).join('\n\n'),
+      confirmLabel: t('common.upgrade'),
+      checkboxes: snoozed.length
+        ? [
+            {
+              label: t('security.includeSnoozed', { names: snoozed.map((u) => u.name).join(', ') }),
+              defaultChecked: available.length === 0,
+            },
+          ]
+        : undefined,
+    })
+    const names = [...available, ...(checked[0] ? snoozed : [])].map((u) => u.name)
+    if (ok && names.length > 0) await upgradeVulnerable(names, runAction)
+  }
 
   return (
     <div className="p-6 max-w-3xl">
@@ -103,19 +189,34 @@ export default function Security() {
               }
             />
           </p>
-          <button className="btn btn-sm btn-primary" disabled={vulnsLoading.value} onClick={scanVulns}>
-            {vulnsLoading.value ? (
+          <button className="btn btn-sm btn-primary" disabled={busy !== null} onClick={scanVulnerabilities}>
+            {busy === 'scan' ? (
               <span className="loading loading-spinner loading-xs" />
             ) : (
               <ShieldIcon className="size-4" />
             )}
             {t('security.scanFormulae')}
           </button>
+          {affected.some((v) => v.upgrade.state === 'available' || v.upgrade.state === 'snoozed') && (
+            <button className="btn btn-sm ml-2" disabled={busy !== null} onClick={upgradeAllVulnerable}>
+              <ArrowUpCircleIcon className="size-4" /> {t('security.upgradeVulnerable')}
+            </button>
+          )}
 
-          {vulns.value && (
+          {busy === 'rescan' && <LoadingRow>{t('security.checkingAgain')}</LoadingRow>}
+          {cleared.length > 0 && (
+            <div className="alert alert-success alert-soft text-sm">
+              {t('security.cleared', { names: cleared.join(', ') })}
+            </div>
+          )}
+          {rescanError && (
+            <ErrorAlert title={t('security.rescanErrorTitle')} message={rescanError} className="text-sm" />
+          )}
+
+          {vulns && (
             <div className="mt-2 space-y-3">
               <div className="text-sm text-base-content/60">
-                {t('security.scanSummary', { count: vulns.value.length, affectedCount: affected.length })}
+                {t('security.scanSummary', { count: vulns.length, affectedCount: affected.length })}
                 {patchedOnly.length > 0 && t('security.scanSummaryPatchedSuffix', { count: patchedOnly.length })}
                 {errored.length > 0 && t('security.scanSummaryErroredSuffix', { count: errored.length })}.
               </div>
@@ -137,16 +238,16 @@ export default function Security() {
                       <table className="table table-sm table-fixed">
                         <colgroup>
                           <col />
-                          <col className="w-24" />
+                          <col className="w-28" />
                           <col className="w-80" />
-                          <col className="w-24" />
+                          <col className="w-32" />
                         </colgroup>
                         <thead>
                           <tr>
                             <th>{t('security.colPackage')}</th>
                             <th>{t('security.colVersion')}</th>
                             <th>{t('security.colAdvisories')}</th>
-                            <th>{t('security.colPatched')}</th>
+                            <th>{t('security.colUpdate')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -157,27 +258,19 @@ export default function Security() {
                                 {v.version}
                               </td>
                               <td>
-                                <div className="flex flex-wrap gap-1">
-                                  {v.open.map((vuln) => (
-                                    <ExternalLink
-                                      key={vuln.id}
-                                      className="badge badge-sm badge-outline gap-1"
-                                      href={`https://osv.dev/vulnerability/${vuln.id}`}
-                                      title={vuln.summary || vuln.id}
-                                    >
-                                      {vuln.id}
-                                      <SeverityBadge severity={vuln.severity as VulnSeverity} size="xs" />
-                                      <ExternalLinkIcon className="size-3" />
-                                    </ExternalLink>
-                                  ))}
-                                </div>
+                                <Advisories open={v.open} />
+                                {v.patched.length > 0 && (
+                                  <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60">
+                                    <PatchedBadge size="xs" /> {t('security.patchedCount', { count: v.patched.length })}
+                                  </div>
+                                )}
                               </td>
                               <td>
-                                {v.patched.length > 0 && (
-                                  <span className="inline-flex items-center gap-1">
-                                    <PatchedBadge size="xs" /> {t('security.patchedCount', { count: v.patched.length })}
-                                  </span>
-                                )}
+                                <UpgradeCell
+                                  upgrade={v.upgrade}
+                                  disabled={busy !== null}
+                                  onUpgrade={(name) => upgradeVulnerable([name], runAction)}
+                                />
                               </td>
                             </tr>
                           ))}
