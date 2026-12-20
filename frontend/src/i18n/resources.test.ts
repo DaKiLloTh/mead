@@ -138,6 +138,7 @@ describe('en translation resource file', () => {
   it('includes every top-level view/component namespace the app uses', () => {
     const expectedNamespaces = [
       'common',
+      'menu',
       'nav',
       'app',
       'dashboard',

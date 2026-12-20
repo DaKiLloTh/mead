@@ -1,0 +1,102 @@
+// @vitest-environment happy-dom
+import { signal } from '@preact/signals'
+import { act, cleanup, render } from '@testing-library/preact'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { capabilitiesSignal } from '../context/CapabilitiesSignal'
+import { defaultCapabilities } from '../context/capabilitiesCache'
+import { textSizeSignal } from '../context/TextSizeSignal'
+import { languageSignal } from '../i18n'
+import type { MenuItem } from '../lib/api'
+
+const { handlers, openURL, bump, setMenuBar } = vi.hoisted(() => ({
+  handlers: new Map<string, (event: { data: string }) => void>(),
+  openURL: vi.fn(),
+  bump: vi.fn(),
+  setMenuBar: vi.fn<(items: MenuItem[]) => Promise<void>>(),
+}))
+vi.mock('@wailsio/runtime', () => ({
+  Browser: { OpenURL: openURL },
+  Events: {
+    On: (name: string, fn: (event: { data: string }) => void) => {
+      handlers.set(name, fn)
+      return () => handlers.delete(name)
+    },
+  },
+}))
+vi.mock('../context/RefreshSignal', () => ({ bump }))
+let language = 'en'
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => `${language}:${key}` }),
+}))
+vi.mock('../lib/api', () => ({ api: { setMenuBar: (items: MenuItem[]) => setMenuBar(items) } }))
+
+import AppMenu from './AppMenu'
+
+const updating = signal(false)
+const onUpdate = vi.fn()
+const onNavigate = vi.fn()
+const sent = () => JSON.stringify(setMenuBar.mock.lastCall?.[0] ?? null)
+
+async function show(hasNativeMenus = true) {
+  capabilitiesSignal.value = { caps: { ...defaultCapabilities, hasNativeMenus }, loading: false, error: null }
+  render(<AppMenu updating={updating} onUpdate={onUpdate} onNavigate={onNavigate} />)
+  await vi.waitFor(() => expect(handlers.has('menu:command')).toBe(true))
+}
+const choose = (id: string) => act(() => handlers.get('menu:command')!({ data: id }))
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  setMenuBar.mockResolvedValue(undefined)
+  language = 'en'
+  languageSignal.value = 'en'
+  textSizeSignal.value = 'md'
+  updating.value = false
+})
+afterEach(cleanup)
+
+it('sends the menu, and sends it again in a new language', async () => {
+  await show()
+  expect(sent()).toContain('en:menu.about')
+  language = 'de'
+  act(() => {
+    languageSignal.value = 'de'
+  })
+  await vi.waitFor(() => expect(sent()).toContain('de:menu.about'))
+})
+
+it('sends nothing where there is no menu bar', async () => {
+  await show(false)
+  expect(setMenuBar).not.toHaveBeenCalled()
+})
+
+it('runs each command', async () => {
+  await show()
+  choose('go:taps')
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith('taps')
+  choose('refresh')
+  expect(bump).toHaveBeenCalledOnce()
+  choose('update')
+  expect(onUpdate).toHaveBeenCalledOnce()
+  choose('website')
+  expect(openURL).toHaveBeenLastCalledWith('https://getmead.app')
+  choose('report')
+  expect(openURL).toHaveBeenLastCalledWith('https://github.com/DaKiLloTh/mead/issues')
+})
+
+it('changes the text size and stops at the largest', async () => {
+  await show()
+  choose('textSmaller')
+  expect(textSizeSignal.value).toBe('sm')
+  for (let i = 0; i < 5; i++) choose('textBigger')
+  expect(textSizeSignal.value).toBe('xl')
+  choose('textDefault')
+  expect(textSizeSignal.value).toBe('md')
+})
+
+it('logs a failure and carries on', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  setMenuBar.mockRejectedValue(new Error('nope'))
+  await show()
+  await vi.waitFor(() => expect(log).toHaveBeenCalled())
+  log.mockRestore()
+})

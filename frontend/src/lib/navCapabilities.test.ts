@@ -17,6 +17,7 @@ const macCaps: Capabilities = {
   hasFinder: true,
   hasFloatingTitleBar: true,
   hasNativeToolbar: true,
+  hasNativeMenus: true,
   hasCmdModifierKey: true,
 }
 
@@ -30,6 +31,7 @@ const linuxCaps: Capabilities = {
   hasFinder: false,
   hasFloatingTitleBar: false,
   hasNativeToolbar: false,
+  hasNativeMenus: false,
   hasCmdModifierKey: false,
 }
 

@@ -1,0 +1,58 @@
+import { untracked, useSignalEffect, type ReadonlySignal } from '@preact/signals'
+import { Browser, Events } from '@wailsio/runtime'
+import { useTranslation } from 'react-i18next'
+import { capabilitiesSignal } from '../context/CapabilitiesSignal'
+import { bump } from '../context/RefreshSignal'
+import { stepTextSize, textSizeSignal } from '../context/TextSizeSignal'
+import { dialogOpenSignal } from '../context/ToolbarSignal'
+import { languageSignal } from '../i18n'
+import { api } from '../lib/api'
+import { buildAppMenu, viewForCommand } from '../lib/appMenu'
+import type { ViewKey } from './Sidebar'
+
+interface Props {
+  updating: ReadonlySignal<boolean>
+  onUpdate: () => void
+  onNavigate: (view: ViewKey) => void
+}
+
+/** Keeps the Mac menu bar current and runs its commands. Draws nothing. */
+export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
+  const { t } = useTranslation()
+
+  useSignalEffect(() => {
+    void languageSignal.value
+    const { caps } = capabilitiesSignal.value
+    if (!caps?.hasNativeMenus) return
+    const size = textSizeSignal.value
+    const items = buildAppMenu(t, {
+      capabilities: caps,
+      dialogOpen: dialogOpenSignal.value,
+      updating: updating.value,
+      canEnlargeText: stepTextSize(size, 1) !== size,
+      canShrinkText: stepTextSize(size, -1) !== size,
+    })
+    untracked(() => {
+      api.setMenuBar(items).catch((e) => {
+        console.error('Failed to update the menu bar:', e)
+      })
+    })
+  })
+
+  // The palette listens for 'find' itself.
+  function run(id: string) {
+    const view = viewForCommand(id)
+    if (view) onNavigate(view)
+    else if (id === 'refresh') bump()
+    else if (id === 'update') onUpdate()
+    else if (id === 'textDefault') textSizeSignal.value = 'md'
+    else if (id === 'textBigger') textSizeSignal.value = stepTextSize(textSizeSignal.value, 1)
+    else if (id === 'textSmaller') textSizeSignal.value = stepTextSize(textSizeSignal.value, -1)
+    else if (id === 'website') void Browser.OpenURL('https://getmead.app')
+    else if (id === 'report') void Browser.OpenURL('https://github.com/DaKiLloTh/mead/issues')
+  }
+
+  useSignalEffect(() => Events.On('menu:command', (event) => run(event.data)))
+
+  return null
+}

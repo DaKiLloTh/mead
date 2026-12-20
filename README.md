@@ -20,6 +20,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Homebrew settings**: keep old versions, how long downloads are kept, and whether upgrades quit running apps, saved in Homebrew's own `brew.env` so the terminal follows them too
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
+- **Mac menus**: every page and main command in the menu bar with a shortcut, and a right-click menu on installed packages
 - **Dock icon**: shows how many updates are waiting, leaving out snoozed ones
 - **Menu bar app**: a small separate helper (`mead-mon`) that shows the outdated count, with Update all and Open mead; on by default, switchable in Settings
 - **13 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish

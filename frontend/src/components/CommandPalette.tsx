@@ -88,8 +88,13 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     return () => window.removeEventListener('keydown', handleKeyDown)
   })
 
-  // The search button in the window's toolbar.
+  // The search button in the window's toolbar, and the Mac menu bar's command.
   useSignalEffect(() => Events.On('toolbar:search', () => setOpen(true)))
+  useSignalEffect(() =>
+    Events.On('menu:command', (event) => {
+      if (event.data === 'find') setOpen(true)
+    })
+  )
 
   useSignalEffect(() => {
     if (open.value) inputEl.peek()?.focus()
