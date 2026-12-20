@@ -2,6 +2,7 @@ import type { Preview } from '@storybook/preact-vite'
 import { installWailsMocks } from '@dakilloth/storybook-wails-mock'
 import '../src/style.css'
 import { initI18n } from '../src/i18n'
+import { setUpBackend } from './mocks/backend'
 import { defaultGoMocks } from './mocks/wailsApi'
 
 // Any component that calls api.* (see src/lib/api.ts) ultimately calls
@@ -20,6 +21,9 @@ installWailsMocks({ go: defaultGoMocks })
 // case). A Storybook loader runs once before each story renders, so every
 // story can assume i18next is ready without needing its own boilerplate.
 const preview: Preview = {
+  beforeEach: ({ parameters }) => {
+    if (parameters.backend) setUpBackend(parameters.backend)
+  },
   loaders: [async () => ({ i18nReady: await initI18n() })],
 }
 

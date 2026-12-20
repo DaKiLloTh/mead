@@ -17,7 +17,7 @@ export type AdoptCandidate = brew.AdoptCandidate
 export type DuplicateApp = brew.DuplicateApp
 export type MasApp = brew.MasApp
 export type Collection = brew.Collection
-export type TapDetail = brew.TapDetail
+export type Tap = brew.Tap
 export type BundleCleanupItem = brew.BundleCleanupItem
 export type BundleEntryType =
   'formula' | 'cask' | 'tap' | 'mas' | 'vscode' | 'go' | 'cargo' | 'uv' | 'flatpak' | 'winget' | 'krew' | 'npm'
@@ -42,7 +42,6 @@ export const api = {
   outdated: (greedy = false) => App.Outdated(greedy),
   missing: () => App.Missing(),
   taps: () => App.Taps(),
-  tapInfo: (name: string) => App.TapInfo(name),
   services: () => App.Services(),
   leaves: () => App.Leaves(),
   uses: (name: string) => App.Uses(name),
@@ -71,6 +70,8 @@ export const api = {
   unlink: (name: string) => App.Unlink(name),
   tapAdd: (name: string) => App.TapAdd(name),
   tapRemove: (name: string) => App.TapRemove(name),
+  tapTrust: (name: string) => App.TapTrust(name),
+  tapUntrust: (name: string) => App.TapUntrust(name),
   tapRemoveForce: (name: string) => App.TapRemoveForce(name),
   serviceStart: (name: string) => App.ServiceStart(name),
   serviceStop: (name: string) => App.ServiceStop(name),

@@ -25,8 +25,10 @@ import ExternalLink from './ExternalLink'
 import PackageIcon from './PackageIcon'
 import TypeBadge from './TypeBadge'
 import DependencyGraph from './DependencyGraph'
+import UntrustedTapNotice from './UntrustedTapNotice'
 import { deriveChangelogUrl } from '../lib/changelog'
 import { useUninstall } from '../lib/useUninstall'
+import { untrustedTapIn } from '../lib/tapTrust'
 
 export interface DetailTarget {
   name: string
@@ -62,7 +64,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
   // loading are derived from it so a result from a previous target (the
   // modal stays mounted while closed) or a late response for a package the
   // user has since moved away from never renders against the current one.
-  const loaded = useSignal<{ key: string; pkg: BrewPackage | null } | null>(null)
+  const loaded = useSignal<{ key: string; pkg: BrewPackage | null; error?: string } | null>(null)
   const tab = useSignal<Tab>('overview')
   const uses = useSignal<string[] | null>(null)
   const tree = useSignal<string | null>(null)
@@ -85,6 +87,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
   const viewKey = `${viewTarget.value.name}:${viewTarget.value.isCask}`
   const loading = loaded.value?.key !== viewKey
   const pkg = !loading && loaded.value ? loaded.value.pkg : null
+  const untrustedTap = !loading && !pkg ? untrustedTapIn(loaded.value?.error) : null
 
   // Re-runs whenever viewTarget changes (a dependency graph click). Only
   // viewTarget is tracked; the resets and fetches run untracked.
@@ -103,7 +106,7 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
       api
         .getInfo(target.name, target.isCask)
         .then((p) => (loaded.value = { key, pkg: p }))
-        .catch(() => (loaded.value = { key, pkg: null }))
+        .catch((e) => (loaded.value = { key, pkg: null, error: String(e) }))
       if (!target.isCask) {
         api
           .uses(target.name)
@@ -313,7 +316,14 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
         )}
 
         {!loading && !pkg && (
-          <div className="py-8 text-center text-base-content/60">{t('packageDetail.notLoaded')}</div>
+          <div className="py-8 text-center text-base-content/60">
+            {t('packageDetail.notLoaded')}
+            {untrustedTap && (
+              <div className="mt-4">
+                <UntrustedTapNotice taps={[untrustedTap]} onTrusted={refresh} />
+              </div>
+            )}
+          </div>
         )}
 
         {!loading && pkg && (

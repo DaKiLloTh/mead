@@ -17,7 +17,8 @@
     "fix": "prettier --write . && eslint . --fix",
     "check": "prettier --check . && eslint . && tsc --noEmit && vitest run",
     "storybook": "storybook dev -p 6006",
-    "storybook:build": "storybook build"
+    "storybook:build": "storybook build",
+    "storybook:test": "vitest run --config vitest.storybook.config.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.1",
@@ -32,12 +33,15 @@
     "@dakilloth/storybook-wails-mock": "^0.1.1",
     "@eslint/js": "^10.0.1",
     "@preact/preset-vite": "^2.10.6",
+    "@storybook/addon-vitest": "~10.5.10",
     "@storybook/preact-vite": "^10.5.10",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/preact": "^3.2.4",
     "@types/node": "^22.20.1",
     "@types/react": "^19.1.0",
     "@types/react-cytoscapejs": "^1.2.6",
+    "@vitest/browser": "^4.1.12",
+    "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.11",
     "daisyui": "^5.7.20",
     "eslint": "^10.9.1",
@@ -45,6 +49,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.11.0",
     "happy-dom": "^20.11.15",
+    "playwright": "^1.66.1",
     "prettier": "^3.9.6",
     "storybook": "^10.5.10",
     "tailwindcss": "^4.3.3",

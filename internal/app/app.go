@@ -123,7 +123,7 @@ func (a *App) Missing() ([]string, error) {
 	return brew.Missing(a.ctx)
 }
 
-func (a *App) Taps() ([]string, error) {
+func (a *App) Taps() ([]brew.Tap, error) {
 	return brew.Taps(a.ctx)
 }
 
@@ -470,8 +470,23 @@ func (a *App) TapRemoveForce(name string) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Force untap %s", name), a.record("untap", name, false), "untap", "--force", name)
 }
 
-func (a *App) TapInfo(name string) (*brew.TapDetail, error) {
-	return brew.TapInfo(a.ctx, name)
+// TapTrust lets Homebrew load every package in an unofficial tap. Only ever
+// run after the user agrees to it, since a tap's packages can run any code.
+func (a *App) TapTrust(name string) string {
+	return a.setTapTrust("trust", "Trust", name)
+}
+
+// TapUntrust undoes TapTrust. Packages already installed stay installed.
+func (a *App) TapUntrust(name string) string {
+	return a.setTapTrust("untrust", "Untrust", name)
+}
+
+func (a *App) setTapTrust(command, verb, name string) string {
+	title := fmt.Sprintf("%s %s", verb, name)
+	if err := brew.ValidName(name); err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.StartTracked(title, a.record(command, name, false), command, "--tap", name)
 }
 
 func (a *App) ServiceStart(name string) string {

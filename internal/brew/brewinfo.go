@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -397,37 +398,65 @@ func decodeOutdatedV2(data []byte) ([]OutdatedPackage, error) {
 	return results, nil
 }
 
-// Taps lists installed taps.
-func Taps(ctx context.Context) ([]string, error) {
-	return runBrewLines(ctx, "tap")
-}
+// tapInfoEnv stops `brew tap-info` asking GitHub whether each tap is private.
+// mead doesn't use that field, the answer needs the network, and the request
+// can hang for good.
+var tapInfoEnv = []string{"HOMEBREW_NO_GITHUB_API=1"}
 
-// TapInfo fetches detail (remote URL, formula/cask counts) for a single tap.
-func TapInfo(ctx context.Context, name string) (*TapDetail, error) {
-	if err := ValidName(name); err != nil {
-		return nil, err
+// Taps lists installed taps with their details and trust state.
+func Taps(ctx context.Context) ([]Tap, error) {
+	out, err := RunBrewWith(ctx, tapInfoEnv, "tap-info", "--json", "--installed")
+	taps, parseErr := parseTaps(out)
+	if parseErr == nil {
+		// Before 7.0.19 brew could print every tap correctly and still exit 1.
+		return taps, nil
 	}
-	out, err := RunBrew(ctx, "tap-info", "--json", name)
 	if err != nil {
 		return nil, err
 	}
+	return nil, parseErr
+}
+
+// parseTaps reads `brew tap-info --json --installed`, sorted by name. Before
+// 7.0.19 that also listed homebrew/core and homebrew/cask when they weren't
+// tapped, marked "installed": false, so those are left out.
+func parseTaps(out string) ([]Tap, error) {
 	var raw []map[string]any
 	if err := json.Unmarshal([]byte(out), &raw); err != nil {
 		return nil, fmt.Errorf("parsing brew tap-info output: %w", err)
 	}
-	if len(raw) == 0 {
-		return nil, fmt.Errorf("no such tap: %s", name)
+	taps := make([]Tap, 0, len(raw))
+	for _, t := range raw {
+		if installed, ok := t["installed"].(bool); ok && !installed {
+			continue
+		}
+		taps = append(taps, Tap{
+			Name:         mGetString(t, "name"),
+			Trust:        tapTrust(t),
+			Remote:       mGetString(t, "remote"),
+			FormulaCount: len(mGetArr(t, "formula_names")),
+			CaskCount:    len(mGetArr(t, "cask_tokens")),
+			LastCommit:   mGetString(t, "last_commit"),
+		})
 	}
-	t := raw[0]
-	return &TapDetail{
-		Name:         mGetString(t, "name"),
-		Installed:    mGetBool(t, "installed"),
-		Official:     mGetBool(t, "official"),
-		Remote:       mGetString(t, "remote"),
-		FormulaCount: len(mGetArr(t, "formula_names")),
-		CaskCount:    len(mGetArr(t, "cask_tokens")),
-		LastCommit:   mGetString(t, "last_commit"),
-	}, nil
+	slices.SortFunc(taps, func(a, b Tap) int { return strings.Compare(a.Name, b.Name) })
+	return taps, nil
+}
+
+// tapTrust works out a tap's trust state. An official tap pointed at another
+// remote isn't trusted automatically, so "trusted" is checked before
+// "official". Homebrew versions without tap trust have no "trusted" field.
+func tapTrust(t map[string]any) TapTrust {
+	_, known := t["trusted"]
+	switch {
+	case known && !mGetBool(t, "trusted"):
+		return TapUntrusted
+	case mGetBool(t, "official"):
+		return TapOfficial
+	case known:
+		return TapTrusted
+	}
+	return TapTrustUnknown
 }
 
 // Services lists brew services.

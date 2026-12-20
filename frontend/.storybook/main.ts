@@ -42,7 +42,7 @@ function contextMockPlugin(): Plugin {
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)'],
-  addons: [],
+  addons: ['@storybook/addon-vitest'],
   framework: {
     name: '@storybook/preact-vite',
     options: {},

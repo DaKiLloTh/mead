@@ -40,6 +40,31 @@ export function fakePackage(
   } as brew.BrewPackage
 }
 
+const installed = [
+  fakePackage('git', false, { desc: 'Distributed revision control system' }),
+  fakePackage('node', false, {
+    desc: 'Platform built on V8',
+    installedVersion: '24.1.0',
+    version: '24.2.0',
+    outdated: true,
+  }),
+  fakePackage('terraform', false, { tap: 'hashicorp/tap', pinned: true }),
+  fakePackage('old-tool', false, { deprecated: true }),
+  fakePackage('firefox', true, { desc: 'Web browser', autoUpdates: true, appPaths: ['/Applications/Firefox.app'] }),
+  fakePackage('iterm2', true, { desc: 'Terminal emulator', appPaths: ['/Applications/iTerm.app'] }),
+]
+
+export const fakeTaps = [
+  { name: 'dakilloth/mead', trust: 'trusted', formulaCount: 0, caskCount: 1 },
+  { name: 'hashicorp/tap', trust: 'untrusted', formulaCount: 34, caskCount: 2 },
+  { name: 'homebrew/core', trust: 'official', formulaCount: 8000, caskCount: 0 },
+].map((tap) => ({ ...tap, remote: `https://github.com/${tap.name}`, lastCommit: '2 days ago' }))
+
+/** For a call that should fail: rejects the way a Wails-bound method does. */
+export const fails = (message: string) => () => Promise.reject(new Error(message))
+
+const jobId = () => 'story-job'
+
 export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.GetInfo': (...args: unknown[]) => {
     const [name, isCask] = args as [string, boolean]
@@ -61,6 +86,100 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       ],
     }
   },
+  'app.App.ListInstalled': () => installed,
+  'app.App.Outdated': () => [
+    { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
+    { name: 'firefox', isCask: true, installedVersions: ['140.0'], currentVersion: '141.0', pinned: false },
+  ],
+  'app.App.GetSystemInfo': () => ({
+    brewPath: '/opt/homebrew/bin/brew',
+    brewVersion: 'Homebrew 7.0.21',
+    prefix: '/opt/homebrew',
+    cellar: '/opt/homebrew/Cellar',
+    caskroom: '/opt/homebrew/Caskroom',
+    installedFormulaCount: 4,
+    installedCaskCount: 2,
+    outdatedCount: 2,
+    deprecatedCount: 1,
+    disabledCount: 0,
+    pinnedCount: 1,
+    homebrewLastUpdated: '2026-12-01T09:00:00Z',
+  }),
+  'app.App.Search': (...args: unknown[]) => {
+    const [query] = args as [string]
+    const base = { desc: 'A search result', version: '1.0', homepage: 'https://example.com' }
+    const flags = { deprecated: false, disabled: false, autoUpdates: false }
+    return [
+      { ...base, ...flags, name: query, isCask: false, tap: 'homebrew/core' },
+      { ...base, ...flags, name: `${query}-app`, isCask: true, tap: 'someone/tap' },
+    ]
+  },
+  'app.App.Taps': () => fakeTaps,
+  'app.App.TapAdd': jobId,
+  'app.App.TapTrust': jobId,
+  'app.App.TapUntrust': jobId,
+  'app.App.Services': () => [
+    { name: 'redis', status: 'started', user: 'sam', file: '', running: true, pid: 0 },
+    { name: 'nginx', status: 'none', user: '', file: '', running: false, pid: 0 },
+    { name: 'postgresql@17', status: 'error', user: 'sam', file: '', running: false, pid: 0 },
+  ],
+  'app.App.ServiceStop': jobId,
+  'app.App.GetCollections': () => [
+    { name: 'Web', description: 'Tools for web work', packages: [{ name: 'node', isCask: false }] },
+    { name: 'Browsers', description: 'A few browsers', packages: [{ name: 'firefox', isCask: true }] },
+  ],
+  'app.App.GetUserData': () => ({
+    favorites: {},
+    tags: {},
+    notes: {},
+    snoozed: {},
+    settings: { caskAppDir: '' },
+    history: [
+      { time: '2026-12-01T09:00:00Z', action: 'install', name: 'git', isCask: false, success: true },
+      { time: '2026-12-01T10:00:00Z', action: 'upgrade', name: 'firefox', isCask: true, success: false },
+    ],
+  }),
+  'app.App.AnalyticsState': () => 'InfluxDB analytics are disabled.',
+  'app.App.MenuBarStatus': () => ({ available: true, enabled: true }),
+  'app.App.SetMenuBarEnabled': () => undefined,
+  'app.App.ScanAdoptableApps': () => [
+    {
+      appName: 'VLC',
+      appPath: '/Applications/VLC.app',
+      caskToken: 'vlc',
+      caskDesc: 'Multimedia player',
+      caskVersion: '3.0.21',
+      installedVersion: '3.0.20',
+      matchConfidence: 'high',
+      possibleDowngrade: false,
+      isAppStoreApp: false,
+    },
+  ],
+  'app.App.MasAvailable': () => true,
+  'app.App.MasList': () => [
+    { id: '497799835', name: 'Xcode', installedVersion: '27.0', latestVersion: '27.1', outdated: true },
+    { id: '409183694', name: 'Keynote', installedVersion: '15.0', outdated: false },
+  ],
+  'app.App.MasOutdated': () => [
+    { id: '497799835', name: 'Xcode', installedVersion: '27.0', latestVersion: '27.1', outdated: true },
+  ],
+  'app.App.TouchIDSudoStatus': () => ({ available: true, enabled: false }),
+  'app.App.ScanVulnerabilities': () => [
+    {
+      name: 'openssl@3',
+      isCask: false,
+      version: '3.5.0',
+      skipped: false,
+      patched: [],
+      open: [{ id: 'CVE-2026-0001', severity: 'high', summary: 'An example', aliases: [], fixedVersions: ['3.5.1'] }],
+    },
+  ],
+  'app.App.FindDuplicateApps': () => [],
+  'app.App.Missing': () => [],
+  'app.App.GetCacheInfo': () => ({ path: '~/Library/Caches/Homebrew', sizeBytes: 1200000000, sizeHuman: '1.2 GB' }),
+  'app.App.LargestInstalledPackages': () => [{ name: 'node', isCask: false, sizeBytes: 90000000, sizeHuman: '90 MB' }],
+  'app.App.Leaves': () => ['git', 'node'],
+  'app.App.Config': () => 'HOMEBREW_VERSION: 7.0.21',
   'app.App.CaskIcon': () => '',
   'app.App.MasAppIcon': () => '',
   'app.App.GistLogs': () => 'https://gist.github.com/example/story-fixture',

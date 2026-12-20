@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect } from 'storybook/test'
 import JobConsole from './JobConsole'
 import {
   mockJobsSignal,
@@ -43,6 +44,20 @@ const failedJob: JobState = {
   lines: [{ stream: 'stderr', text: 'Error: Permission denied @ unlink_internal' }],
 }
 
+// Refused because the cask's tap isn't trusted, so the console offers to
+// trust it.
+const untrustedTapJob: JobState = {
+  ...failedJob,
+  id: 'install-hashicorp-vagrant',
+  title: 'Install hashicorp-vagrant',
+  lines: [
+    {
+      stream: 'stderr',
+      text: 'Error: Refusing to load cask hashicorp/tap/hashicorp-vagrant from untrusted tap hashicorp/tap.',
+    },
+  ],
+}
+
 // An interactive (pty-backed) job waiting on a password -- see
 // App.SendJobInput/jobs.Manager.StartMas. The "Password:" line has no
 // trailing newline on the real terminal, which is exactly why it's its own
@@ -70,6 +85,7 @@ const scenarios = {
   failed: [failedJob],
   mixed: [finishedJob, runningJob, failedJob],
   awaitingPassword: [awaitingPasswordJob],
+  untrustedTap: [untrustedTapJob],
 } as const
 
 type Scenario = keyof typeof scenarios
@@ -128,4 +144,11 @@ export const Collapsed: Story = {
 
 export const AwaitingPassword: Story = {
   args: { scenario: 'awaitingPassword' },
+}
+
+export const UntrustedTap: Story = {
+  args: { scenario: 'untrustedTap' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Trust hashicorp/tap' })).toBeVisible()
+  },
 }
