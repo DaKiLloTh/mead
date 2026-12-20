@@ -488,7 +488,7 @@
     "title": "Ayarlar",
     "subtitle": "mead ve Homebrew'un kendisi için tercihler.",
     "menuBarTitle": "Menü çubuğu",
-    "menuBarDescription": "mead'in kupasını menü çubuğunda, mevcut güncelleme sayısı, Tümünü güncelle düğmesi ve mead'i açmak için bir kısayolla gösterin. Oturum açtığınızda başlar. macOS, mead'in bir arka plan öğesi eklediğini size bildirir.",
+    "menuBarDescription": "mead kupasını bekleyen güncelleme sayısıyla birlikte menü çubuğunda gösterir. mead, oturum açtığınızda orada başlar ve penceresini kapattığınızda orada kalır. macOS, mead'in bir arka plan öğesi eklediğini bildirir.",
     "menuBarToggle": "mead'i menü çubuğunda göster",
     "menuBarFailedTitle": "Menü çubuğu ayarı değiştirilemedi",
     "privacyTitle": "Gizlilik",
@@ -672,6 +672,9 @@
     "website": "mead Web Sitesi",
     "report": "Sorun Bildir",
     "showDetails": "Ayrıntıları Göster",
-    "openInNewWindow": "Yeni Pencerede Aç"
+    "openInNewWindow": "Yeni Pencerede Aç",
+    "openMead": "mead'i Aç",
+    "updatesAvailable": "Mevcut güncellemeler: {{number}}",
+    "checkFailed": "Güncellemeler denetlenemedi"
   }
 }

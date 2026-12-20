@@ -488,7 +488,7 @@
     "title": "Einstellungen",
     "subtitle": "Einstellungen für mead und für Homebrew selbst.",
     "menuBarTitle": "Menüleiste",
-    "menuBarDescription": "Zeigt den mead-Krug in der Menüleiste mit der Anzahl verfügbarer Updates, einer Schaltfläche „Alle aktualisieren“ und einer Abkürzung zu mead. Startet bei der Anmeldung. macOS meldet, dass mead ein Hintergrundobjekt hinzugefügt hat.",
+    "menuBarDescription": "Zeigt den mead-Krug mit der Anzahl verfügbarer Updates in der Menüleiste. mead startet dort bei der Anmeldung und bleibt dort, wenn du das Fenster schließt. macOS meldet, dass mead ein Hintergrundobjekt hinzugefügt hat.",
     "menuBarToggle": "mead in der Menüleiste anzeigen",
     "menuBarFailedTitle": "Menüleisten-Einstellung konnte nicht geändert werden",
     "privacyTitle": "Datenschutz",
@@ -672,6 +672,9 @@
     "website": "mead-Website",
     "report": "Problem melden",
     "showDetails": "Details anzeigen",
-    "openInNewWindow": "In neuem Fenster öffnen"
+    "openInNewWindow": "In neuem Fenster öffnen",
+    "openMead": "mead öffnen",
+    "updatesAvailable": "Verfügbare Updates: {{number}}",
+    "checkFailed": "Suche nach Updates fehlgeschlagen"
   }
 }

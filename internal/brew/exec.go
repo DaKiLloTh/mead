@@ -197,7 +197,7 @@ func runBrewWithEnv(ctx context.Context, env []string, args ...string) (string, 
 // env var that suppresses *other* commands' auto-update side effect would
 // also suppress this explicit one.
 //
-// mead-mon calls this before each outdated check so its notifications don't
+// The menu bar item calls this before each check so its notifications don't
 // go stale against a local index nothing else ever refreshes (see issue
 // #88); the main GUI app runs the equivalent job itself, see App.Update and
 // App.UpdateQuiet in internal/app.

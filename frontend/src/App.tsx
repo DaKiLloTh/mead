@@ -10,7 +10,7 @@ import { startFullscreenTracking } from './context/FullscreenSignal'
 import { startInstalledPackagesPolling } from './context/InstalledPackagesSignal'
 import { startSystemInfoPolling } from './context/SystemInfoSignal'
 import { startOutdatedPolling } from './context/OutdatedSignal'
-import { startDockBadge, updateCountSignal } from './context/UpdateCountSignal'
+import { startUpdateCount, updateCountSignal } from './context/UpdateCountSignal'
 import { useUpdateAvailable, startUpdateAvailablePolling } from './context/UpdateAvailableSignal'
 import { capabilitiesSignal, startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
 import { ensureServicesLoaded } from './context/ServicesSignal'
@@ -92,7 +92,7 @@ function AppShell() {
       startInstalledPackagesPolling()
       startSystemInfoPolling()
       startOutdatedPolling()
-      startDockBadge()
+      startUpdateCount()
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
       void startWindowSync()
@@ -164,6 +164,16 @@ function AppShell() {
         updating.value = false
         bump()
       })
+  }
+
+  // Upgrade all from the menu bar item, shown on the Updates page.
+  const runUpgradeAll = () => {
+    changeView('updates')
+    runAction(() => api.upgradeAll(false))
+      .catch((e) => {
+        console.error('Upgrade all failed:', e)
+      })
+      .finally(bump)
   }
 
   // Restarts mead from its (already-replaced) on-disk bundle, see
@@ -256,7 +266,7 @@ function AppShell() {
       <JobConsole />
       <Toasts />
       <CommandPalette onNavigate={changeView} />
-      <AppMenu updating={updating} onUpdate={runHeaderUpdate} onNavigate={changeView} />
+      <AppMenu updating={updating} onUpdate={runHeaderUpdate} onUpgradeAll={runUpgradeAll} onNavigate={changeView} />
     </div>
   )
 }

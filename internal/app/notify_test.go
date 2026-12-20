@@ -41,7 +41,7 @@ func TestJobNotifications(t *testing.T) {
 
 func TestNotificationsUnavailable(t *testing.T) {
 	// Tests don't run from an app bundle, like `wails3 dev`.
-	a := &App{notify: newNotifier(t.Context())}
+	a := &App{notify: newNotifier(t.Context(), nil)}
 	if a.notify != nil {
 		t.Fatal("got a notifier with no app bundle")
 	}

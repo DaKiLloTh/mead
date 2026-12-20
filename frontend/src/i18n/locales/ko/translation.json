@@ -488,7 +488,7 @@
     "title": "설정",
     "subtitle": "mead 및 Homebrew 자체에 대한 환경설정입니다.",
     "menuBarTitle": "메뉴 막대",
-    "menuBarDescription": "메뉴 막대에 mead 머그잔 아이콘을 표시하고, 사용 가능한 업데이트 수, 모두 업데이트 버튼, mead를 여는 단축 기능을 제공합니다. 로그인할 때 시작됩니다. mead가 백그라운드 항목을 추가했다고 macOS가 알려줍니다.",
+    "menuBarDescription": "메뉴 막대에 mead 머그잔과 사용 가능한 업데이트 수를 표시합니다. mead는 로그인할 때 메뉴 막대에서 시작되고, 윈도우를 닫아도 그대로 남아 있습니다. mead가 백그라운드 항목을 추가했다고 macOS에서 알려줍니다.",
     "menuBarToggle": "메뉴 막대에 mead 표시",
     "menuBarFailedTitle": "메뉴 막대 설정을 변경할 수 없습니다",
     "privacyTitle": "개인정보 보호",
@@ -672,6 +672,9 @@
     "website": "mead 웹사이트",
     "report": "문제 신고",
     "showDetails": "세부사항 보기",
-    "openInNewWindow": "새로운 윈도우에서 열기"
+    "openInNewWindow": "새로운 윈도우에서 열기",
+    "openMead": "mead 열기",
+    "updatesAvailable": "사용 가능한 업데이트: {{number}}",
+    "checkFailed": "업데이트를 확인할 수 없음"
   }
 }

@@ -3,8 +3,13 @@ package app
 import (
 	"net/url"
 	"os"
+	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+
+	"mead/internal/toolbar"
 )
 
 // MainWindow is the name of mead's main window. The others are named after what
@@ -90,12 +95,132 @@ func openWindow(name, title string, width, height int, query url.Values) {
 	windows.NewWithOptions(options)
 }
 
-// CloseOtherWindows closes everything but the main window. Closing that one
-// quits mead, which it can't do while another is open.
-func CloseOtherWindows() {
+// closeOtherWindows closes everything but the main window.
+func closeOtherWindows() {
 	for _, window := range application.Get().Window.GetAll() {
 		if window.Name() != MainWindow {
 			window.Close()
+		}
+	}
+}
+
+// windowState is what openMain and mainClosing need to remember.
+type windowState struct {
+	mu sync.Mutex
+	// dockHidden is true while mead is out of the Dock, with only its menu bar
+	// item showing.
+	dockHidden bool
+}
+
+func (a *App) setDockHidden(hidden bool) {
+	a.window.mu.Lock()
+	defer a.window.mu.Unlock()
+	if a.window.dockHidden != hidden {
+		a.window.dockHidden = hidden
+		showDockIcon(!hidden)
+	}
+}
+
+func (a *App) isDockHidden() bool {
+	a.window.mu.Lock()
+	defer a.window.mu.Unlock()
+	return a.window.dockHidden
+}
+
+// mainWindow is nil while mead's main window is closed.
+func mainWindow() application.Window {
+	window, ok := application.Get().Window.GetByName(MainWindow)
+	if !ok {
+		return nil
+	}
+	return window
+}
+
+// titleBar lets the sidebar run up behind the window buttons. mead puts its own
+// items in the toolbar (see internal/toolbar), and they stay in full screen.
+func titleBar() application.MacTitleBar {
+	bar := application.MacTitleBarHiddenInset
+	bar.ShowToolbarWhenFullscreen = true
+	return bar
+}
+
+// openMain opens the main window, or brings it to the front, and has the page
+// run a command from its menu bar ("" for none, see AppMenu.tsx).
+func (a *App) openMain(command string) {
+	a.setDockHidden(false)
+	wails := application.Get()
+	if window := mainWindow(); window != nil {
+		window.Show()
+		window.Restore()
+		window.Focus()
+		if command != "" {
+			wails.Event.Emit("menu:command", command)
+		}
+		return
+	}
+	var query url.Values
+	if command != "" {
+		query = url.Values{"run": {command}}
+	}
+	window := wails.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:      MainWindow,
+		Title:     "mead",
+		URL:       PageURL(os.Getenv("FRONTEND_DEVSERVER_URL"), query),
+		Width:     1180,
+		Height:    800,
+		MinWidth:  820,
+		MinHeight: 520,
+		// Linux has no equivalent, so the window gets a normal title bar there.
+		Mac: application.MacWindow{
+			TitleBar: titleBar(),
+			Backdrop: application.MacBackdropTranslucent,
+		},
+	})
+	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) { a.mainClosing(window, event) })
+	window.Focus()
+}
+
+// mainClosing quits mead when its window closes, unless it has a menu bar item to
+// stay for. A window with a job still running is only hidden until it's done, so
+// the page can report how it went and is as it was if the user comes back.
+func (a *App) mainClosing(window application.Window, event *application.WindowEvent) {
+	closeOtherWindows()
+	if !a.menuBar.isOn() {
+		if toolbar.Available { // Linux quits by itself
+			go application.Get().Quit()
+		}
+		return
+	}
+	if a.jobs.Running() > 0 {
+		event.Cancel()
+		window.Hide()
+	}
+	// Not from here, which is on the main thread that it waits for.
+	go func() {
+		a.setDockHidden(true)
+		if event.IsCancelled() {
+			a.closeWhenIdle(window)
+		}
+	}()
+}
+
+// idleTime gives the page time to report a finished job before it goes.
+const idleTime = 10 * time.Second
+
+// closeWhenIdle closes a hidden window once its jobs are done, which frees the
+// page's memory.
+func (a *App) closeWhenIdle(window application.Window) {
+	idle := 0 * time.Second
+	for range time.Tick(time.Second) {
+		// Not window.IsVisible, which is false while another app covers it.
+		if !a.isDockHidden() || mainWindow() != window {
+			return // reopened, or gone
+		}
+		if a.jobs.Running() > 0 {
+			idle = 0
+		} else if idle += time.Second; idle >= idleTime {
+			window.Close()
+			return
 		}
 	}
 }

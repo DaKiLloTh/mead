@@ -10,6 +10,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
+	"mead/internal/menubar"
 )
 
 // Version is mead's own version, embedded at build time via
@@ -87,7 +88,12 @@ func (a *App) UpdateAvailable() string {
 // this process is about to quit anyway, so there needs to be a genuinely
 // new instance already starting rather than a request that would
 // otherwise just refocus the one we're quitting.
-func restartArgs(bundlePath string) []string {
+//
+// background brings it back with only its menu bar item, behind other apps.
+func restartArgs(bundlePath string, background bool) []string {
+	if background {
+		return []string{"-n", "-g", bundlePath, "--args", menubar.BackgroundFlag}
+	}
 	return []string{"-n", bundlePath}
 }
 
@@ -101,7 +107,9 @@ var startCommand = func(name string, args ...string) error {
 // RestartApp relaunches mead from its current on-disk bundle (picking up
 // whatever `brew upgrade --cask mead` just replaced it with) and quits
 // this process.
-func (a *App) RestartApp() error {
+func (a *App) RestartApp() error { return a.restart(false) }
+
+func (a *App) restart(background bool) error {
 	exePath, err := os.Executable()
 	if err != nil {
 		return err
@@ -110,7 +118,7 @@ func (a *App) RestartApp() error {
 	if err != nil {
 		return err
 	}
-	if err := startCommand("open", restartArgs(bundlePath)...); err != nil {
+	if err := startCommand("open", restartArgs(bundlePath, background)...); err != nil {
 		return err
 	}
 	go application.Get().Quit()

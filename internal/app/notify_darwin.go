@@ -11,11 +11,11 @@ import (
 
 // newNotifier returns nil when mead isn't running from an app bundle, as in
 // `wails3 dev`: macOS only shows notifications from one.
-func newNotifier(ctx context.Context) *notifier {
+func newNotifier(ctx context.Context, clicked func(id string)) *notifier {
 	center := notifications.New()
 	center.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil {
-			openNotification(result.Response.ID)
+			clicked(result.Response.ID)
 		}
 	})
 	if err := center.ServiceStartup(ctx, application.ServiceOptions{}); err != nil {

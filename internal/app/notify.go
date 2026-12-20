@@ -9,6 +9,10 @@ import (
 // jobPrefix starts the ID of a job's notification. The rest is the job's ID.
 const jobPrefix = "job:"
 
+// updatesNotification is the ID of the one about new updates. It replaces the
+// last one, so they don't pile up.
+const updatesNotification = "updates"
+
 // notifier shows macOS notifications. Its parts are fields so tests can replace
 // them.
 type notifier struct {
@@ -20,9 +24,9 @@ type notifier struct {
 	send    func(id, title, body string) error
 }
 
-// jobDone tells the user a job has finished, if they're in another app and
-// haven't said no to notifications.
-func (n *notifier) jobDone(id, title, body string) error {
+// show shows a notification, if the user is in another app and hasn't said no to
+// them.
+func (n *notifier) show(id, title, body string) error {
 	if n == nil || n.inFront() {
 		return nil
 	}
@@ -30,13 +34,13 @@ func (n *notifier) jobDone(id, title, body string) error {
 	if ok, err := n.allowed(); err != nil || !ok {
 		return nil
 	}
-	return n.send(jobPrefix+id, title, body)
+	return n.send(id, title, body)
 }
 
 // NotifyJobDone shows a notification for a finished job, unless mead is in
 // front. It does nothing where mead can't show them, such as `wails3 dev`.
 func (a *App) NotifyJobDone(id, title, body string) error {
-	return a.notify.jobDone(id, title, body)
+	return a.notify.show(jobPrefix+id, title, body)
 }
 
 // anyWindowFocused is false when another app is in front.
@@ -49,16 +53,14 @@ func anyWindowFocused() bool {
 	return false
 }
 
-// openNotification brings mead forward at the job whose notification was clicked.
-func openNotification(notificationID string) {
-	id, ok := strings.CutPrefix(notificationID, jobPrefix)
-	if !ok {
+// openNotification opens mead at what a clicked notification was about.
+func (a *App) openNotification(id string) {
+	if id == updatesNotification {
+		a.openMain("go:updates")
 		return
 	}
-	wails := application.Get()
-	if window, found := wails.Window.GetByName(MainWindow); found {
-		window.Restore()
-		window.Focus()
+	if job, ok := strings.CutPrefix(id, jobPrefix); ok {
+		a.openMain("")
+		application.Get().Event.Emit("job:show", job)
 	}
-	wails.Event.Emit("job:show", id)
 }

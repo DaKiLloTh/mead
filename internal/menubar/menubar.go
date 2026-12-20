@@ -1,17 +1,12 @@
-// Package menubar turns mead's menu bar companion (cmd/mead-mon) on and off.
+// Package menubar starts mead at login for its menu bar item, and removes the
+// helper app (mead-mon) that older versions used for it.
 //
-// Release builds ship mead-mon as its own helper app inside mead's bundle
-// (mead.app/Contents/Library/LoginItems/mead-mon.app, built by
-// scripts/bundle-menubar.sh). Turning it on writes a per-user
-// LaunchAgent so macOS starts it at login, and starts it now. Turning it off
-// stops it and removes the LaunchAgent, from the toggle in Settings. It's on
-// by default: the first time a build that bundles it starts, mead turns it
-// on once (EnableByDefaultOnce), and after that it's whatever the user last
-// chose.
+// It writes a per-user LaunchAgent. Apple's SMAppService wants a signed app, and
+// mead's builds aren't. macOS reads the LaunchAgent at the next login, so
+// turning it on or off only writes or removes a file: mead is already running.
 //
-// A LaunchAgent rather than SMAppService: SMAppService needs a signed helper
-// bundle, and mead's builds are unsigned. A LaunchAgent works unsigned, and
-// removing its plist removes every trace of it.
+// The menu bar item is on by default. The first time a build that has it starts,
+// mead turns it on once, and after that it's whatever the user last chose.
 package menubar
 
 import (
@@ -25,15 +20,15 @@ import (
 )
 
 // Label is the LaunchAgent's launchd label, and its plist's file name.
-const Label = "app.mead.menubar"
+const Label = "app.mead.login"
 
-// helperApp is mead-mon's helper app, relative to mead's Contents folder.
-// Its own Info.plist gives it its own identity (app.mead.menubar) and keeps
-// it out of the Dock.
-var helperApp = filepath.Join("Library", "LoginItems", "mead-mon.app")
+// oldLabel is the LaunchAgent that started mead-mon, in mead 2.5 and earlier.
+const oldLabel = "app.mead.menubar"
 
-// Status says whether this build ships the menu bar companion, and whether
-// it's turned on.
+// BackgroundFlag starts mead with only its menu bar item.
+const BackgroundFlag = "--background"
+
+// Status says whether this build can have the menu bar item, and whether it's on.
 type Status struct {
 	Available bool `json:"available"`
 	Enabled   bool `json:"enabled"`
@@ -43,31 +38,24 @@ type Status struct {
 type Agent struct {
 	// launchAgentsDir is ~/Library/LaunchAgents.
 	launchAgentsDir string
-	// defaultMarker records that the on-by-default step has run, so turning
-	// it off sticks. Kept apart from store.json so clearing or importing
-	// user data doesn't switch it back on.
+	// defaultMarker records that the on-by-default step has run, so turning it
+	// off sticks. Kept apart from store.json so clearing or importing user data
+	// doesn't switch it back on. mead-mon's versions wrote the same file.
 	defaultMarker string
-	// helper is the absolute path to the bundled mead-mon executable.
-	helper string
-	uid    int
-	// launchctl runs launchctl with the given arguments. A field so tests
-	// can record calls instead of touching launchd.
+	// executable is mead itself, or empty in a build that can't have the item.
+	executable string
+	uid        int
+	// launchctl runs launchctl with the given arguments. A field so tests can
+	// record calls instead of touching launchd.
 	launchctl func(args ...string) error
 }
 
-// NewAgent returns an Agent for the current user and the running mead
-// binary.
-func NewAgent() (*Agent, error) {
+// NewAgent returns an Agent for the current user. executable is mead's own path
+// inside its app bundle, or empty when this build can't have the menu bar item.
+func NewAgent(executable string) (*Agent, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, err
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		return nil, err
-	}
-	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
-		exe = resolved
 	}
 	configDir, err := os.UserConfigDir()
 	if err != nil {
@@ -76,7 +64,7 @@ func NewAgent() (*Agent, error) {
 	return &Agent{
 		launchAgentsDir: filepath.Join(home, "Library", "LaunchAgents"),
 		defaultMarker:   filepath.Join(configDir, "mead", "menubar-default-applied"),
-		helper:          HelperPath(exe),
+		executable:      executable,
 		uid:             os.Getuid(),
 		launchctl: func(args ...string) error {
 			out, err := exec.Command("/bin/launchctl", args...).CombinedOutput()
@@ -88,114 +76,85 @@ func NewAgent() (*Agent, error) {
 	}, nil
 }
 
-// HelperPath is mead-mon's executable, given mead's own
-// (mead.app/Contents/MacOS/mead).
-func HelperPath(meadExecutable string) string {
-	contents := filepath.Dir(filepath.Dir(meadExecutable))
-	return filepath.Join(contents, helperApp, "Contents", "MacOS", "mead-mon")
+func (a *Agent) plistPath(label string) string {
+	return filepath.Join(a.launchAgentsDir, label+".plist")
 }
 
-func (a *Agent) plistPath() string {
-	return filepath.Join(a.launchAgentsDir, Label+".plist")
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
-func (a *Agent) domain() string {
-	return fmt.Sprintf("gui/%d", a.uid)
-}
-
-// Status reports whether mead-mon is bundled and whether its LaunchAgent is
-// installed.
+// Status reports whether this build can have the menu bar item and whether it's on.
 func (a *Agent) Status() Status {
-	_, helperErr := os.Stat(a.helper)
-	_, plistErr := os.Stat(a.plistPath())
-	return Status{Available: helperErr == nil, Enabled: plistErr == nil}
+	if a.executable == "" {
+		return Status{}
+	}
+	return Status{Available: true, Enabled: exists(a.plistPath(Label))}
 }
 
-// Enable installs the LaunchAgent and starts mead-mon. Safe to call when
-// it's already on: it rewrites the plist (picking up a moved app) and
-// restarts mead-mon.
-func (a *Agent) Enable() error {
-	if _, err := os.Stat(a.helper); err != nil {
-		return fmt.Errorf("this build of mead doesn't include the menu bar app (%s)", a.helper)
+// SetEnabled turns starting at login on or off. Neither stops mead itself, which
+// launchd may have started. Safe to call when nothing changes.
+func (a *Agent) SetEnabled(on bool) error {
+	if a.executable == "" {
+		return errors.New("this build of mead can't show a menu bar item")
+	}
+	if !on {
+		return removeIfThere(a.plistPath(Label))
 	}
 	if err := os.MkdirAll(a.launchAgentsDir, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(a.plistPath(), Plist(a.helper), 0o644); err != nil {
-		return err
-	}
-	// Unload any previous copy first, so a re-enable picks up a new path.
-	// Failing here just means it wasn't loaded.
-	_ = a.launchctl("bootout", a.domain()+"/"+Label)
-	return a.launchctl("bootstrap", a.domain(), a.plistPath())
+	return os.WriteFile(a.plistPath(Label), Plist(a.executable), 0o644)
 }
 
-// Disable stops mead-mon and removes the LaunchAgent. Safe to call when it's
-// already off.
-func (a *Agent) Disable() error {
-	// Failing here just means it wasn't running.
-	_ = a.launchctl("bootout", a.domain()+"/"+Label)
-	if err := os.Remove(a.plistPath()); err != nil && !errors.Is(err, os.ErrNotExist) {
+// Start settles the menu bar item when mead opens. It replaces mead-mon with the
+// built-in item, keeping whether it was on, turns the item on the first time,
+// and follows mead if the app has moved.
+func (a *Agent) Start() error {
+	if a.executable == "" {
+		return nil // leave everything to the installed mead
+	}
+	hadHelper := exists(a.plistPath(oldLabel))
+	firstRun := !exists(a.defaultMarker)
+	if firstRun {
+		// Written before turning it on, so a failure isn't retried at every
+		// launch and a later "off" sticks.
+		if err := os.MkdirAll(filepath.Dir(a.defaultMarker), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(a.defaultMarker, nil, 0o644); err != nil {
+			return err
+		}
+	}
+	if hadHelper || firstRun || a.Status().Enabled {
+		if err := a.SetEnabled(true); err != nil {
+			return err
+		}
+	}
+	if !hadHelper {
+		return nil
+	}
+	// The new item is on by now, so a failure here can't leave neither. Stopping
+	// the helper fails when it isn't running, which is fine.
+	_ = a.launchctl("bootout", fmt.Sprintf("gui/%d/%s", a.uid, oldLabel))
+	return removeIfThere(a.plistPath(oldLabel))
+}
+
+func removeIfThere(path string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil
 }
 
-// SetEnabled turns the menu bar companion on or off.
-func (a *Agent) SetEnabled(on bool) error {
-	if on {
-		return a.Enable()
-	}
-	return a.Disable()
-}
-
-// RepairIfMoved re-enables the LaunchAgent when it's on but points somewhere
-// other than this mead's bundled helper, e.g. after the app was moved or
-// replaced by a copy elsewhere, or after an update moved the helper inside
-// the bundle. Called at startup.
-func (a *Agent) RepairIfMoved() error {
-	current, err := os.ReadFile(a.plistPath())
-	if err != nil {
-		return nil
-	}
-	if bytes.Equal(current, Plist(a.helper)) {
-		return nil
-	}
-	if _, err := os.Stat(a.helper); err != nil {
-		return nil
-	}
-	return a.Enable()
-}
-
-// EnableByDefaultOnce turns the menu bar companion on the first time a build
-// that bundles it starts. It records that it ran before enabling, so a
-// failed enable isn't retried on every launch and a later "off" sticks.
-// Builds without the helper (wails3 dev, Linux) leave the marker alone.
-func (a *Agent) EnableByDefaultOnce() error {
-	if _, err := os.Stat(a.defaultMarker); err == nil {
-		return nil
-	}
-	if !a.Status().Available {
-		return nil
-	}
-	if err := os.MkdirAll(filepath.Dir(a.defaultMarker), 0o755); err != nil {
-		return err
-	}
-	if err := os.WriteFile(a.defaultMarker, nil, 0o644); err != nil {
-		return err
-	}
-	if a.Status().Enabled {
-		return nil
-	}
-	return a.Enable()
-}
-
-// Plist is the LaunchAgent property list that starts helper at login.
-// ProcessType Interactive keeps macOS from throttling a menu bar app, and
-// LimitLoadToSessionType Aqua keeps it to graphical logins.
-func Plist(helper string) []byte {
+// Plist is the LaunchAgent property list that starts mead in the background at
+// login. ProcessType Interactive keeps macOS from throttling it,
+// LimitLoadToSessionType Aqua keeps it to graphical logins, and
+// AssociatedBundleIdentifiers shows it as mead in System Settings.
+func Plist(executable string) []byte {
 	var path bytes.Buffer
-	_ = xml.EscapeText(&path, []byte(helper))
+	_ = xml.EscapeText(&path, []byte(executable))
 	return []byte(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -205,7 +164,10 @@ func Plist(helper string) []byte {
 	<key>ProgramArguments</key>
 	<array>
 		<string>` + path.String() + `</string>
+		<string>` + BackgroundFlag + `</string>
 	</array>
+	<key>AssociatedBundleIdentifiers</key>
+	<string>com.wails.mead</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>ProcessType</key>

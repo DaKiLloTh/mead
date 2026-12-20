@@ -474,7 +474,7 @@
     "title": "设置",
     "subtitle": "mead 和 Homebrew 本身的偏好设置。",
     "menuBarTitle": "菜单栏",
-    "menuBarDescription": "在菜单栏中显示 mead 的啤酒杯图标，并附上可用更新的数量、“全部更新”按钮和打开 mead 的快捷方式。它会在你登录时启动。macOS 会提示你 mead 添加了一个后台项目。",
+    "menuBarDescription": "在菜单栏中显示 mead 酒杯和可用更新数量。mead 会在登录时于菜单栏启动，关闭窗口后仍会留在那里。macOS 会提示 mead 添加了后台项目。",
     "menuBarToggle": "在菜单栏中显示 mead",
     "menuBarFailedTitle": "无法更改菜单栏设置",
     "privacyTitle": "隐私",
@@ -657,6 +657,9 @@
     "website": "mead 网站",
     "report": "报告问题",
     "showDetails": "显示详细信息",
-    "openInNewWindow": "在新窗口中打开"
+    "openInNewWindow": "在新窗口中打开",
+    "openMead": "打开 mead",
+    "updatesAvailable": "可用更新：{{number}}",
+    "checkFailed": "无法检查更新"
   }
 }

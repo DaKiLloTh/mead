@@ -155,9 +155,6 @@ jobs:
         run: npm ci
 
       # Runs the Linux half of internal/platform's build-tagged tests.
-      # ./internal/... only: cmd/mead-mon's tray icon needs
-      # libayatana-appindicator and has no Linux port yet (deferred by
-      # docs/cross-platform-architecture.md).
       - name: Go test
         run: go test ./internal/...
 

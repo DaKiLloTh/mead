@@ -1,6 +1,9 @@
 package app
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestDeriveBundlePath(t *testing.T) {
 	tests := []struct {
@@ -86,7 +89,7 @@ func TestUpdateAvailable(t *testing.T) {
 }
 
 func TestRestartArgs(t *testing.T) {
-	got := restartArgs("/Applications/mead.app")
+	got := restartArgs("/Applications/mead.app", false)
 	want := []string{"-n", "/Applications/mead.app"}
 	if len(got) != len(want) {
 		t.Fatalf("restartArgs(...) = %v, want %v", got, want)
@@ -113,3 +116,10 @@ func TestRestartArgs(t *testing.T) {
 // functions behind its App methods (see mas_test.go's
 // TestBuildMasUpgradeArgs / TestBuildMasUpgradeTitle for the same split)
 // rather than the methods that perform the actual process/exec calls.
+
+func TestRestartInTheBackground(t *testing.T) {
+	want := []string{"-n", "-g", "/Applications/mead.app", "--args", "--background"}
+	if got := restartArgs("/Applications/mead.app", true); !reflect.DeepEqual(got, want) {
+		t.Errorf("restartArgs = %q, want %q", got, want)
+	}
+}

@@ -1,4 +1,5 @@
 import * as bindings from '../../bindings/mead/internal/app/app'
+import type * as app from '../../bindings/mead/internal/app/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
@@ -39,6 +40,7 @@ export type BundleEntryType =
 export type PackageSize = Plain<brew.PackageSize>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
+export type MenuBarLabels = Plain<app.MenuBarLabels>
 export type Capabilities = Plain<platform.Capabilities>
 export type MenuItem = Plain<menus.Item>
 export type ToolbarState = Plain<toolbar.State>
@@ -53,7 +55,8 @@ export type ContainerKind = 'dmg' | 'pkg' | 'zip' | 'unknown'
 export const api = {
   getSystemInfo: () => App.GetSystemInfo(),
   capabilities: () => App.Capabilities(),
-  setUpdateCount: (count: number) => App.SetUpdateCount(count),
+  setUpdates: (names: string[]) => App.SetUpdates(names),
+  setMenuBarLabels: (labels: MenuBarLabels) => App.SetMenuBarLabels(labels),
   setMenuBar: (items: MenuItem[]) => App.SetMenuBar(items),
   showContextMenu: (items: MenuItem[], x: number, y: number) => App.ShowContextMenu(items, x, y),
   notifyJobDone: (id: string, title: string, body: string) => App.NotifyJobDone(id, title, body),

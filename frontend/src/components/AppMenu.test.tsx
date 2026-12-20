@@ -8,11 +8,13 @@ import { textSizeSignal } from '../context/TextSizeSignal'
 import { languageSignal } from '../i18n'
 import type { MenuItem } from '../lib/api'
 
-const { handlers, openURL, focus, bump, setMenuBar } = vi.hoisted(() => ({
+const { handlers, openURL, focus, bump, setMenuBar, setMenuBarLabels, thisWindow } = vi.hoisted(() => ({
   handlers: new Map<string, (event: { data: string }) => void>(),
   openURL: vi.fn(),
   focus: vi.fn(),
   bump: vi.fn(),
+  setMenuBarLabels: vi.fn(async (_labels: object) => {}),
+  thisWindow: { kind: 'main', run: undefined as string | undefined },
   setMenuBar: vi.fn<(items: MenuItem[]) => Promise<void>>(),
 }))
 vi.mock('@wailsio/runtime', () => ({
@@ -30,18 +32,20 @@ let language = 'en'
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => `${language}:${key}` }),
 }))
-vi.mock('../lib/api', () => ({ api: { setMenuBar: (items: MenuItem[]) => setMenuBar(items) } }))
+vi.mock('../lib/api', () => ({ api: { setMenuBar: (items: MenuItem[]) => setMenuBar(items), setMenuBarLabels } }))
+vi.mock('../lib/thisWindow', () => ({ thisWindow }))
 
 import AppMenu from './AppMenu'
 
 const updating = signal(false)
 const onUpdate = vi.fn()
 const onNavigate = vi.fn()
+const onUpgradeAll = vi.fn()
 const sent = () => JSON.stringify(setMenuBar.mock.lastCall?.[0] ?? null)
 
 async function show(hasNativeMenus = true) {
   capabilitiesSignal.value = { caps: { ...defaultCapabilities, hasNativeMenus }, loading: false, error: null }
-  render(<AppMenu updating={updating} onUpdate={onUpdate} onNavigate={onNavigate} />)
+  render(<AppMenu updating={updating} onUpdate={onUpdate} onUpgradeAll={onUpgradeAll} onNavigate={onNavigate} />)
   await vi.waitFor(() => expect(handlers.has('menu:command')).toBe(true))
 }
 const choose = (id: string) => act(() => handlers.get('menu:command')!({ data: id }))
@@ -105,4 +109,13 @@ it('logs a failure and carries on', async () => {
   await show()
   await vi.waitFor(() => expect(log).toHaveBeenCalled())
   log.mockRestore()
+})
+
+it("runs what the menu bar item opened the window for, and gives it the user's language", async () => {
+  thisWindow.run = 'upgradeAll'
+  await show()
+  await vi.waitFor(() => expect(onUpgradeAll).toHaveBeenCalledOnce())
+  await vi.waitFor(() => expect(setMenuBarLabels).toHaveBeenCalled())
+  expect(setMenuBarLabels.mock.lastCall![0]).toMatchObject({ open: 'en:menu.openMead', quit: 'en:menu.quit' })
+  thisWindow.run = undefined
 })

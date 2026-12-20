@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 
 	"github.com/creack/pty"
@@ -39,6 +40,8 @@ type Manager struct {
 	// does, since SendInput on those wouldn't reach anything (no process is
 	// reading from a terminal it doesn't have).
 	ptyIn map[string]*os.File
+	// running counts the jobs that have started and not finished.
+	running atomic.Int32
 
 	// emit sends an event to the frontend. A field (defaulting to the Wails
 	// event bus) so tests can record events without a real Wails runtime.
@@ -64,9 +67,24 @@ func NewManager() *Manager {
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
 	}
-	jm.emit = func(name string, data ...any) { application.Get().Event.Emit(name, data...) }
+	jm.emit = func(name string, data ...any) {
+		jm.count(name)
+		application.Get().Event.Emit(name, data...)
+	}
 	return jm
 }
+
+func (jm *Manager) count(event string) {
+	switch event {
+	case eventJobStart:
+		jm.running.Add(1)
+	case eventJobDone:
+		jm.running.Add(-1)
+	}
+}
+
+// Running is how many jobs are running.
+func (jm *Manager) Running() int { return int(jm.running.Load()) }
 
 func (jm *Manager) SetContext(ctx context.Context) {
 	jm.ctx = ctx
