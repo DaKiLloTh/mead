@@ -6,6 +6,7 @@ import { useUserData } from '../context/UserDataContext'
 import { outdatedSignal, useOutdated } from '../context/OutdatedSignal'
 import { bump, refreshSignal } from '../context/RefreshSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
+import UpgradePreview from '../components/UpgradePreview'
 import TypeBadge from '../components/TypeBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
@@ -38,6 +39,7 @@ export default function Updates() {
   const greedyError = useSignal<string | null>(null)
   const rowBusy = useSignal<string | null>(null)
   const upgradingAll = useSignal(false)
+  const previewing = useSignal(false)
   const showSnoozed = useSignal(false)
   const greedy = useSignal(false)
   const detail = useSignal<DetailTarget | null>(null)
@@ -102,7 +104,7 @@ export default function Updates() {
 
   return (
     <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4">
         <div>
           <h1 className="text-2xl font-bold">{t('updates.title')}</h1>
           <p className="text-base-content/60 text-sm">
@@ -128,6 +130,11 @@ export default function Updates() {
             <button className="btn btn-sm btn-ghost" onClick={() => (showSnoozed.value = !showSnoozed.value)}>
               <ClockIcon className="size-4" />{' '}
               {showSnoozed.value ? t('updates.showActive') : t('updates.showSnoozed', { count: snoozed.length })}
+            </button>
+          )}
+          {!showSnoozed.value && visible.length > 0 && (
+            <button className="btn btn-sm" disabled={upgradingAll.value} onClick={() => (previewing.value = true)}>
+              {t('updates.preview')}
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
@@ -254,6 +261,17 @@ export default function Updates() {
             ))}
           </tbody>
         </TableShell>
+      )}
+
+      {previewing.value && (
+        <UpgradePreview
+          greedy={greedy.value}
+          onClose={() => (previewing.value = false)}
+          onUpgrade={() => {
+            previewing.value = false
+            void upgradeAll()
+          }}
+        />
       )}
 
       <PackageDetailModal

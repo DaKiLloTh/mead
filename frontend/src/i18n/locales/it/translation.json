@@ -206,7 +206,15 @@
     "snoozeTooltip": "Posticipa",
     "snoozeOneDay": "1 giorno",
     "snoozeOneWeek": "1 settimana",
-    "snoozeOneMonth": "1 mese"
+    "snoozeOneMonth": "1 mese",
+    "preview": "Anteprima",
+    "previewTitle": "Cosa cambierebbe aggiornando tutto",
+    "previewWorking": "Homebrew sta preparando il piano…",
+    "previewNeeded": "Necessari anche per questi",
+    "previewSnoozed": "Posticipato, ma necessario",
+    "previewDownload": "Almeno {{size}} da scaricare",
+    "previewRaw": "mead non è riuscito a leggere il piano di Homebrew. Ecco il testo originale.",
+    "previewError": "Impossibile preparare il piano"
   },
   "applications": {
     "title": "Applicazioni",

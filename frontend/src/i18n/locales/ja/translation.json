@@ -192,7 +192,15 @@
     "snoozeTooltip": "スヌーズ",
     "snoozeOneDay": "1日",
     "snoozeOneWeek": "1週間",
-    "snoozeOneMonth": "1か月"
+    "snoozeOneMonth": "1か月",
+    "preview": "プレビュー",
+    "previewTitle": "すべてアップグレードした場合の変更内容",
+    "previewWorking": "Homebrewが内容を確認しています…",
+    "previewNeeded": "これらに必要なもの",
+    "previewSnoozed": "スヌーズ中ですが必要です",
+    "previewDownload": "ダウンロード：{{size}}以上",
+    "previewRaw": "Homebrewの出力を読み取れなかったため、そのまま表示しています。",
+    "previewError": "内容を確認できませんでした"
   },
   "applications": {
     "title": "アプリケーション",

@@ -199,7 +199,15 @@
     "snoozeTooltip": "보류",
     "snoozeOneDay": "1일",
     "snoozeOneWeek": "1주일",
-    "snoozeOneMonth": "1개월"
+    "snoozeOneMonth": "1개월",
+    "preview": "미리보기",
+    "previewTitle": "모두 업그레이드하면 바뀌는 항목",
+    "previewWorking": "Homebrew가 계획을 세우는 중…",
+    "previewNeeded": "함께 필요한 항목",
+    "previewSnoozed": "다시 알림 설정됨, 하지만 필요함",
+    "previewDownload": "다운로드 최소 {{size}}",
+    "previewRaw": "Homebrew의 계획을 읽을 수 없어 원문을 그대로 표시합니다.",
+    "previewError": "계획을 세울 수 없습니다"
   },
   "applications": {
     "title": "응용 프로그램",

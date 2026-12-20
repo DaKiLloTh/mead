@@ -206,7 +206,15 @@
     "snoozeTooltip": "Reporter",
     "snoozeOneDay": "1 jour",
     "snoozeOneWeek": "1 semaine",
-    "snoozeOneMonth": "1 mois"
+    "snoozeOneMonth": "1 mois",
+    "preview": "Aperçu",
+    "previewTitle": "Ce que la mise à jour complète changerait",
+    "previewWorking": "Homebrew prépare le plan…",
+    "previewNeeded": "Également nécessaires",
+    "previewSnoozed": "Reporté, mais nécessaire",
+    "previewDownload": "Au moins {{size}} à télécharger",
+    "previewRaw": "mead n’a pas pu lire le plan de Homebrew. Voici son texte d’origine.",
+    "previewError": "Impossible de préparer le plan"
   },
   "applications": {
     "title": "Applications",

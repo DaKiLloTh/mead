@@ -199,7 +199,15 @@
     "snoozeTooltip": "Ertele",
     "snoozeOneDay": "1 gün",
     "snoozeOneWeek": "1 hafta",
-    "snoozeOneMonth": "1 ay"
+    "snoozeOneMonth": "1 ay",
+    "preview": "Önizle",
+    "previewTitle": "Tümünü yükseltmek neleri değiştirir",
+    "previewWorking": "Homebrew planı hazırlıyor…",
+    "previewNeeded": "Bunlar için ayrıca gerekenler",
+    "previewSnoozed": "Ertelendi ama gerekli",
+    "previewDownload": "En az {{size}} indirilecek",
+    "previewRaw": "mead, Homebrew planını okuyamadı. Özgün metin aşağıda.",
+    "previewError": "Plan hazırlanamadı"
   },
   "applications": {
     "title": "Uygulamalar",
