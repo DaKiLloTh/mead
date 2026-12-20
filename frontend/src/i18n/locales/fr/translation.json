@@ -345,7 +345,7 @@
   },
   "security": {
     "title": "Sécurité",
-    "subtitle": "Analyse des vulnérabilités et détection des doublons pour ce que vous avez installé.",
+    "subtitle": "Vérifiez ce que vous avez installé : vulnérabilités, altérations, doublons et dépendances manquantes.",
     "tabVulnerabilities": "Vulnérabilités",
     "tabDuplicates": "Doublons",
     "tabMissingDeps": "Dépendances manquantes",
@@ -385,7 +385,19 @@
     "colCaskVersion": "Version du cask",
     "missingDescription": "Vérifie, pour les formules installées, qu’aucune dépendance censée être installée ne manque. C’est généralement le signe d’une installation interrompue ou d’une dépendance supprimée manuellement.",
     "checkMissing": "Vérifier les dépendances manquantes",
-    "nothingMissing": "Rien ne manque."
+    "nothingMissing": "Rien ne manque.",
+    "tabVerify": "Vérifier",
+    "verifyDescription": "Vérifie que vos formules ont bien été compilées par Homebrew, grâce aux attestations de compilation signées que Homebrew publie pour chacune. Seules ces attestations sont téléchargées, cela ne prend que quelques secondes.",
+    "verifyButton": "Vérifier les paquets",
+    "verifyReinstallAll": "Tout réinstaller",
+    "verifyErrorTitle": "Impossible de vérifier les paquets",
+    "verifySummary": "{{verified}} sur {{total}} vérifiés",
+    "verifyAllGood": "Tout ce que Homebrew signe correspond à ses attestations de compilation.",
+    "verifyFailedHint": "Ces paquets ne correspondent pas aux attestations de Homebrew. Les réinstaller télécharge une copie neuve. Si l'un échoue encore, signalez-le à Homebrew.",
+    "verifyUnreachable": "Impossible de joindre Homebrew pour vérifier : {{names}}. Vérifiez votre connexion internet et réessayez.",
+    "colProblem": "Problème",
+    "verifyOtherTap": "Non signés par Homebrew, venant d'autres taps : {{names}}",
+    "verifyUnchecked": "Pas de compilation signée pour ce Mac, par exemple compilés depuis les sources : {{names}}"
   },
   "maintenance": {
     "title": "Maintenance",

@@ -329,7 +329,7 @@
   },
   "security": {
     "title": "安全",
-    "subtitle": "对已安装的软件进行漏洞扫描和重复安装检测。",
+    "subtitle": "检查已安装的软件是否有漏洞、被篡改、重复安装或缺少依赖。",
     "tabVulnerabilities": "漏洞",
     "tabDuplicates": "重复项",
     "tabMissingDeps": "缺失的依赖",
@@ -369,7 +369,19 @@
     "colCaskVersion": "Cask 版本",
     "missingDescription": "检查已安装的 Formula 是否缺少本应安装的依赖，这通常说明安装曾被中断，或依赖被手动移除。",
     "checkMissing": "检查缺失的依赖",
-    "nothingMissing": "没有缺失项。"
+    "nothingMissing": "没有缺失项。",
+    "tabVerify": "验证",
+    "verifyDescription": "使用 Homebrew 为每个公式发布的签名构建记录,检查你的公式是否真的由 Homebrew 构建。只下载这些记录,几秒钟就能完成。",
+    "verifyButton": "验证软件包",
+    "verifyReinstallAll": "全部重新安装",
+    "verifyErrorTitle": "无法验证软件包",
+    "verifySummary": "已验证 {{verified}} / {{total}}",
+    "verifyAllGood": "Homebrew 签名的所有软件包都与构建记录一致。",
+    "verifyFailedHint": "这些软件包与 Homebrew 的构建记录不一致。重新安装会下载一份新的副本。如果仍然失败,请报告给 Homebrew。",
+    "verifyUnreachable": "无法连接 Homebrew 进行检查:{{names}}。请检查网络连接后重试。",
+    "colProblem": "问题",
+    "verifyOtherTap": "未经 Homebrew 签名,来自其他 tap:{{names}}",
+    "verifyUnchecked": "没有适用于这台 Mac 的签名构建,例如从源代码构建:{{names}}"
   },
   "maintenance": {
     "title": "维护",

@@ -337,7 +337,7 @@
   },
   "security": {
     "title": "Sicherheit",
-    "subtitle": "Schwachstellen-Scan und Erkennung doppelt installierter Pakete für das, was du installiert hast.",
+    "subtitle": "Prüft, was du installiert hast, auf Schwachstellen, Manipulation, Duplikate und fehlende Abhängigkeiten.",
     "tabVulnerabilities": "Schwachstellen",
     "tabDuplicates": "Duplikate",
     "tabMissingDeps": "Fehlende Abhängigkeiten",
@@ -377,7 +377,19 @@
     "colCaskVersion": "Cask-Version",
     "missingDescription": "Prüft installierte Formeln auf eine Abhängigkeit, die installiert sein sollte, es aber nicht ist -- meist ein Zeichen für eine unterbrochene Installation oder eine manuell entfernte Abhängigkeit.",
     "checkMissing": "Auf fehlende Abhängigkeiten prüfen",
-    "nothingMissing": "Nichts fehlt."
+    "nothingMissing": "Nichts fehlt.",
+    "tabVerify": "Prüfen",
+    "verifyDescription": "Prüft anhand der signierten Build-Nachweise, die Homebrew zu jeder Formel veröffentlicht, ob deine Formeln wirklich von Homebrew gebaut wurden. Nur diese Nachweise werden geladen, das dauert also nur Sekunden.",
+    "verifyButton": "Pakete prüfen",
+    "verifyReinstallAll": "Alle neu installieren",
+    "verifyErrorTitle": "Pakete konnten nicht geprüft werden",
+    "verifySummary": "{{verified}} von {{total}} geprüft",
+    "verifyAllGood": "Alles, was Homebrew signiert, stimmt mit den Build-Nachweisen überein.",
+    "verifyFailedHint": "Diese stimmen nicht mit den Build-Nachweisen von Homebrew überein. Neu installieren lädt eine frische Kopie. Schlägt es danach noch fehl, melde es an Homebrew.",
+    "verifyUnreachable": "Homebrew war nicht erreichbar für: {{names}}. Prüfe deine Internetverbindung und versuch es noch einmal.",
+    "colProblem": "Problem",
+    "verifyOtherTap": "Nicht von Homebrew signiert, aus anderen Taps: {{names}}",
+    "verifyUnchecked": "Kein signierter Build für diesen Mac, etwa aus dem Quellcode gebaut: {{names}}"
   },
   "maintenance": {
     "title": "Wartung",

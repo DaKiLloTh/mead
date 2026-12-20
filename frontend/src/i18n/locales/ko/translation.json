@@ -337,7 +337,7 @@
   },
   "security": {
     "title": "보안",
-    "subtitle": "설치된 항목에 대한 취약점 검사 및 중복 설치 탐지입니다.",
+    "subtitle": "설치된 항목에 취약점, 변조, 중복, 누락된 의존성이 없는지 확인합니다.",
     "tabVulnerabilities": "취약점",
     "tabDuplicates": "중복",
     "tabMissingDeps": "누락된 종속성",
@@ -377,7 +377,19 @@
     "colCaskVersion": "캐스크 버전",
     "missingDescription": "설치되어 있어야 하지만 없는 종속성이 있는지 설치된 포뮬러를 확인합니다. 대개 설치가 중단되었거나 종속성을 수동으로 제거했을 때 발생합니다.",
     "checkMissing": "누락된 종속성 확인",
-    "nothingMissing": "누락된 항목이 없습니다."
+    "nothingMissing": "누락된 항목이 없습니다.",
+    "tabVerify": "검증",
+    "verifyDescription": "Homebrew가 각 포뮬러와 함께 공개하는 서명된 빌드 기록으로 포뮬러가 정말 Homebrew에서 빌드되었는지 확인합니다. 기록만 내려받으므로 몇 초면 끝납니다.",
+    "verifyButton": "패키지 검증",
+    "verifyReinstallAll": "모두 다시 설치",
+    "verifyErrorTitle": "패키지를 검증하지 못했습니다",
+    "verifySummary": "{{total}}개 중 {{verified}}개 검증됨",
+    "verifyAllGood": "Homebrew가 서명한 항목은 모두 빌드 기록과 일치합니다.",
+    "verifyFailedHint": "이 패키지들은 Homebrew의 빌드 기록과 일치하지 않습니다. 다시 설치하면 새 사본을 내려받습니다. 그래도 실패하면 Homebrew에 알려 주세요.",
+    "verifyUnreachable": "Homebrew에 연결하지 못해 확인하지 못했습니다: {{names}}. 인터넷 연결을 확인하고 다시 시도하세요.",
+    "colProblem": "문제",
+    "verifyOtherTap": "Homebrew 서명 없음, 다른 탭: {{names}}",
+    "verifyUnchecked": "이 Mac용 서명된 빌드 없음, 예를 들어 소스에서 빌드: {{names}}"
   },
   "maintenance": {
     "title": "유지 관리",

@@ -329,7 +329,7 @@
   },
   "security": {
     "title": "安全性",
-    "subtitle": "針對已安裝項目進行弱點掃描與重複安裝偵測。",
+    "subtitle": "檢查已安裝的項目是否有弱點、遭竄改、重複安裝或缺少相依項目。",
     "tabVulnerabilities": "弱點",
     "tabDuplicates": "重複項目",
     "tabMissingDeps": "缺少的相依項目",
@@ -369,7 +369,19 @@
     "colCaskVersion": "Cask 版本",
     "missingDescription": "檢查已安裝的 formulae 是否缺少應該安裝卻沒有安裝的相依項目，通常表示安裝曾被中斷，或相依項目被手動移除。",
     "checkMissing": "檢查缺少的相依項目",
-    "nothingMissing": "沒有缺少的項目。"
+    "nothingMissing": "沒有缺少的項目。",
+    "tabVerify": "驗證",
+    "verifyDescription": "使用 Homebrew 為每個公式發布的簽署建置紀錄,檢查你的公式是否真的由 Homebrew 建置。只下載這些紀錄,幾秒鐘就能完成。",
+    "verifyButton": "驗證套件",
+    "verifyReinstallAll": "全部重新安裝",
+    "verifyErrorTitle": "無法驗證套件",
+    "verifySummary": "已驗證 {{verified}} / {{total}}",
+    "verifyAllGood": "Homebrew 簽署的所有套件都與建置紀錄一致。",
+    "verifyFailedHint": "這些套件與 Homebrew 的建置紀錄不一致。重新安裝會下載一份新的副本。如果仍然失敗,請回報給 Homebrew。",
+    "verifyUnreachable": "無法連線到 Homebrew 進行檢查:{{names}}。請檢查網路連線後再試一次。",
+    "colProblem": "問題",
+    "verifyOtherTap": "未經 Homebrew 簽署,來自其他 tap:{{names}}",
+    "verifyUnchecked": "沒有適用於這台 Mac 的簽署建置,例如從原始碼建置:{{names}}"
   },
   "maintenance": {
     "title": "維護",

@@ -337,7 +337,7 @@
   },
   "security": {
     "title": "Security",
-    "subtitle": "Vulnerability scanning and duplicate-install detection for what you have installed.",
+    "subtitle": "Check what you have installed for vulnerabilities, tampering, duplicates and missing dependencies.",
     "tabVulnerabilities": "Vulnerabilities",
     "tabDuplicates": "Duplicates",
     "tabMissingDeps": "Missing deps",
@@ -377,7 +377,19 @@
     "colCaskVersion": "Cask version",
     "missingDescription": "Checks installed formulae for a dependency that's supposed to be installed but isn't -- usually the sign of an interrupted install or a manually removed dependency.",
     "checkMissing": "Check for missing dependencies",
-    "nothingMissing": "Nothing missing."
+    "nothingMissing": "Nothing missing.",
+    "tabVerify": "Verify",
+    "verifyDescription": "Checks that your formulae were built by Homebrew, using the signed build records Homebrew publishes with each one. Only those records are downloaded, so it takes seconds.",
+    "verifyButton": "Verify packages",
+    "verifyReinstallAll": "Reinstall them all",
+    "verifyErrorTitle": "Couldn't verify packages",
+    "verifySummary": "{{verified}} of {{total}} verified",
+    "verifyAllGood": "Everything Homebrew signs matches its build records.",
+    "verifyFailedHint": "These don't match Homebrew's build records. Reinstalling downloads a fresh copy. If one still fails, report it to Homebrew.",
+    "verifyUnreachable": "Couldn't reach Homebrew to check: {{names}}. Check your internet connection and try again.",
+    "colProblem": "Problem",
+    "verifyOtherTap": "Not signed by Homebrew, from other taps: {{names}}",
+    "verifyUnchecked": "No signed build for this Mac, for example built from source: {{names}}"
   },
   "maintenance": {
     "title": "Maintenance",

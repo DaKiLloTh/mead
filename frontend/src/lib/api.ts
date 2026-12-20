@@ -31,6 +31,7 @@ export type VulnSeverity = 'critical' | 'high' | 'medium' | 'low' | 'unknown'
 export type SecurityInfo = Plain<security.SecurityInfo>
 export type AdoptCandidate = Plain<brew.AdoptCandidate>
 export type DuplicateApp = Plain<brew.DuplicateApp>
+export type VerifyResult = Plain<brew.VerifyResult>
 export type MasApp = Plain<brew.MasApp>
 export type Collection = Plain<brew.Collection>
 export type Tap = Plain<brew.Tap>
@@ -151,6 +152,7 @@ export const api = {
   scanAdoptableApps: () => App.ScanAdoptableApps(),
   adoptCask: (name: string, force: boolean) => App.AdoptCask(name, force),
   findDuplicateApps: () => App.FindDuplicateApps(),
+  verifyPackages: () => App.VerifyPackages(),
 
   // leftover files scanner
   scanLeftovers: () => App.ScanLeftovers(),

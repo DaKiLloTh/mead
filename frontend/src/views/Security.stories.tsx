@@ -36,3 +36,13 @@ export const UpgradeVulnerable: Story = {
     await expect(await canvas.findByText('No known vulnerabilities left in: openssl@3')).toBeVisible()
   },
 }
+
+/** Checking packages against Homebrew's signed build records. */
+export const Verify: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: /verify/i }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Verify packages' }))
+    await expect(await canvas.findByText('oddtool')).toBeVisible()
+    await expect(canvas.getByText('2 of 3 verified')).toBeVisible()
+  },
+}

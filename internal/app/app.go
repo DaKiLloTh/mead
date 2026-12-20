@@ -917,6 +917,16 @@ func (a *App) ScanVulnerabilities() ([]security.VulnResult, error) {
 	return security.ScanVulnerabilities(a.ctx, pkgs)
 }
 
+// VerifyPackages checks installed formulae against Homebrew's signed build
+// records.
+func (a *App) VerifyPackages() ([]brew.VerifyResult, error) {
+	pkgs, err := brew.ListInstalled(a.ctx)
+	if err != nil {
+		return nil, err
+	}
+	return brew.Verify(a.ctx, pkgs)
+}
+
 // RescanVulnerabilities scans only the named formulae, to check them again
 // after an upgrade.
 func (a *App) RescanVulnerabilities(names []string) ([]security.VulnResult, error) {

@@ -14,7 +14,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Taps** / **Services**: add (from GitHub or any git address), remove and trust taps, start (at login, or only for now), stop and restart `brew services`, with their exit codes and logs
 - **Adopt Existing Apps**: scans `/Applications` for apps that match a cask and adopts them via `brew install --cask --adopt`
 - **App Store**: Mac App Store apps via the `mas` CLI, with a one-click `brew install mas` when it's missing
-- **Security**: CVE scanning for installed formulae via Homebrew's `brew vulns` (OSV.dev data, with severity and patch-aware results), upgrading the vulnerable ones from the results, duplicate-install detection, and per-cask Gatekeeper/code-signing inspection with quarantine-flag removal
+- **Security**: CVE scanning for installed formulae via Homebrew's `brew vulns` (OSV.dev data, with severity and patch-aware results), upgrading the vulnerable ones from the results, verifying that formulae were really built by Homebrew (`brew verify`, using its signed build attestations), duplicate-install detection, and per-cask Gatekeeper/code-signing inspection with quarantine-flag removal
 - **Maintenance**: `brew doctor`, repairs for a broken Homebrew (it checks for your own changes before a reset), cleanup (with dry-run + cache size), orphaned-dependency removal (`brew autoremove`) with a Keep button for the ones you want, Brewfile export (choose what goes in) and import (with or without upgrading), raw `brew config`
 - **History**: a local activity log of everything mead has done
 - **Homebrew settings**: keep old versions, how long downloads are kept, and whether upgrades quit running apps, saved in Homebrew's own `brew.env` so the terminal follows them too
