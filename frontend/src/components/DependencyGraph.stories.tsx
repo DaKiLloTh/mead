@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, waitFor } from 'storybook/test'
 import DependencyGraph from './DependencyGraph'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { fakePackage } from '../../.storybook/mocks/wailsApi'
@@ -36,6 +36,11 @@ const meta: Meta<StoryArgs> = {
       </div>
     ),
   ],
+  // The graph loads after the first render. Wait for it, or cytoscape can start
+  // in an element that's already been removed, and throws.
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('canvas')).not.toBeNull())
+  },
   render: (args) => {
     installedPackagesSignal.value = {
       packages: args.installedNames

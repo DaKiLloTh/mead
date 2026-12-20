@@ -468,6 +468,26 @@ func (a *App) Unpin(name string) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Unpin %s", name), a.record("unpin", name, false), "unpin", name)
 }
 
+// SetKeep marks a formula as one the user wants (keep), or as only there for
+// the packages that need it, which lets Homebrew remove it as an orphan.
+func (a *App) SetKeep(name string, keep bool) string {
+	label, action := fmt.Sprintf("Keep %s", name), "keep"
+	if !keep {
+		label, action = fmt.Sprintf("Mark %s as dependency only", name), "mark as dependency only"
+	}
+	if err := brew.ValidName(name); err != nil {
+		return a.jobs.Fail(label, err.Error())
+	}
+	return a.jobs.StartTracked(label, a.record(action, name, false), keepArgs(name, keep)...)
+}
+
+func keepArgs(name string, keep bool) []string {
+	if keep {
+		return []string{"tab", "--formula", "--installed-on-request", name}
+	}
+	return []string{"tab", "--formula", "--no-installed-on-request", name}
+}
+
 // LinkPreview lists the files that linking a formula would delete.
 func (a *App) LinkPreview(name string) ([]string, error) {
 	if err := brew.ValidName(name); err != nil {

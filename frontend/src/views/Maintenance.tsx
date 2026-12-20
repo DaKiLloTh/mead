@@ -4,6 +4,8 @@ import { api, BundleCleanupItem, BundleEntryType, CacheInfo, LeftoverItem, Lefto
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useCapabilities } from '../context/CapabilitiesSignal'
+import { bump } from '../context/RefreshSignal'
+import { orphansIn } from '../lib/orphans'
 import {
   AppWindowIcon,
   BeakerIcon,
@@ -45,6 +47,8 @@ export default function Maintenance() {
   const cleanupOutput = useSignal<string[] | null>(null)
   const cleanupRunning = useSignal<'preview' | 'real' | 'autoremove' | 'autoremove-preview' | null>(null)
   const clearingCache = useSignal(false)
+  const orphans = useSignal<string[]>([])
+  const keeping = useSignal<string | null>(null)
 
   const leftovers = useSignal<LeftoverItem[] | null>(null)
   const leftoversLoading = useSignal(false)
@@ -91,9 +95,27 @@ export default function Maintenance() {
   async function runAutoremove(dryRun: boolean) {
     cleanupRunning.value = dryRun ? 'autoremove-preview' : 'autoremove'
     cleanupOutput.value = null
+    orphans.value = []
     const job = await runAction(() => api.autoremove(dryRun))
-    cleanupOutput.value = job.lines.map((l) => l.text)
+    const lines = job.lines.map((l) => l.text)
+    cleanupOutput.value = lines
+    if (dryRun) orphans.value = orphansIn(lines)
     cleanupRunning.value = null
+  }
+
+  // Keeping a package also saves whatever it depends on, so look again.
+  async function keepOrphan(name: string) {
+    keeping.value = name
+    const job = await runAction(() => api.setKeep(name, true))
+    if (job.status === 'success') {
+      bump()
+      const preview = await runAction(() => api.autoremove(true))
+      if (preview.status === 'success') {
+        cleanupOutput.value = preview.lines.map((l) => l.text)
+        orphans.value = orphansIn(cleanupOutput.value)
+      }
+    }
+    keeping.value = null
   }
 
   async function doExport() {
@@ -192,6 +214,7 @@ export default function Maintenance() {
   async function runCleanup(dryRun: boolean) {
     cleanupRunning.value = dryRun ? 'preview' : 'real'
     cleanupOutput.value = null
+    orphans.value = []
     const job = await runAction(() => api.cleanup(dryRun))
     cleanupOutput.value = job.lines.map((l) => l.text)
     cleanupRunning.value = null
@@ -204,6 +227,7 @@ export default function Maintenance() {
   async function runClearCache() {
     clearingCache.value = true
     cleanupOutput.value = null
+    orphans.value = []
     const job = await runAction(() => api.clearCache())
     cleanupOutput.value = job.lines.map((l) => l.text)
     clearingCache.value = false
@@ -374,7 +398,7 @@ export default function Maintenance() {
           <div className="flex gap-2">
             <button
               className="btn btn-sm"
-              disabled={cleanupRunning.value !== null || clearingCache.value}
+              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
               onClick={() => runCleanup(true)}
             >
               {cleanupRunning.value === 'preview' ? <span className="loading loading-spinner loading-xs" /> : null}
@@ -382,7 +406,7 @@ export default function Maintenance() {
             </button>
             <button
               className="btn btn-sm btn-error"
-              disabled={cleanupRunning.value !== null || clearingCache.value}
+              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
               onClick={() => runCleanup(false)}
             >
               {cleanupRunning.value === 'real' ? (
@@ -441,7 +465,7 @@ export default function Maintenance() {
           <div className="flex gap-2">
             <button
               className="btn btn-sm"
-              disabled={cleanupRunning.value !== null || clearingCache.value}
+              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
               onClick={() => runAutoremove(true)}
             >
               {cleanupRunning.value === 'autoremove-preview' ? (
@@ -451,7 +475,7 @@ export default function Maintenance() {
             </button>
             <button
               className="btn btn-sm btn-warning"
-              disabled={cleanupRunning.value !== null || clearingCache.value}
+              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
               onClick={() => runAutoremove(false)}
             >
               {cleanupRunning.value === 'autoremove' ? (
@@ -462,7 +486,28 @@ export default function Maintenance() {
               {t('maintenance.removeOrphanedDeps')}
             </button>
           </div>
-          {cleanupOutput.value && (
+          {orphans.value.length > 0 && (
+            <div className="rounded-box border border-base-300 text-sm">
+              <div className="px-3 py-2 text-base-content/60">{t('maintenance.orphansTitle')}</div>
+              <ul className="max-h-96 overflow-y-auto">
+                {orphans.value.map((name) => (
+                  <li key={name} className="flex items-center gap-2 border-t border-base-300 px-3 py-1.5">
+                    <span className="flex-1 truncate font-medium">{name}</span>
+                    <button
+                      className="btn btn-xs"
+                      disabled={keeping.value !== null || cleanupRunning.value !== null}
+                      aria-label={t('maintenance.keepNamed', { name })}
+                      onClick={() => keepOrphan(name)}
+                    >
+                      {keeping.value === name && <span className="loading loading-spinner loading-xs" />}
+                      {t('maintenance.keep')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {cleanupOutput.value && orphans.value.length === 0 && (
             <pre className="mockup-code text-xs overflow-x-auto max-h-96">
               <code className="whitespace-pre px-4">
                 {cleanupOutput.value.join('\n') || t('maintenance.nothingToCleanUp')}

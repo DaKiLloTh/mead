@@ -9,7 +9,12 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
 
-const { notify, linkPreview, link } = vi.hoisted(() => ({ notify: vi.fn(), linkPreview: vi.fn(), link: vi.fn() }))
+const { notify, linkPreview, link, setKeep } = vi.hoisted(() => ({
+  notify: vi.fn(),
+  linkPreview: vi.fn(),
+  link: vi.fn(),
+  setKeep: vi.fn(),
+}))
 vi.mock('../context/JobsContext', () => ({
   useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()), notify }),
 }))
@@ -65,6 +70,7 @@ vi.mock('../lib/api', () => ({
     pin: vi.fn(async () => 'job-1'),
     unpin: vi.fn(async () => 'job-1'),
     linkPreview,
+    setKeep,
     link,
     unlink: vi.fn(async () => 'job-1'),
     createSnapshot: vi.fn(async () => {}),
@@ -302,5 +308,57 @@ describe('linking', () => {
     await clickLink()
     await waitFor(() => expect(notify).toHaveBeenCalledWith('error', 'Error: no such keg'))
     expect(link).not.toHaveBeenCalled()
+  })
+})
+
+describe('keeping a package', () => {
+  const open = async (over = {}) => {
+    getInfo.mockResolvedValue(fakePackage('jq', false, over))
+    render(<PackageDetailModal target={{ name: 'jq', isCask: false }} onClose={vi.fn()} />)
+    await screen.findByText('jq')
+  }
+  beforeEach(() => {
+    notify.mockReset()
+    setKeep.mockReset().mockResolvedValue('job-1')
+  })
+
+  it('keeps a dependency without asking', async () => {
+    await open({ installedOnRequest: false })
+    fireEvent.click(screen.getByText('packageDetail.keep'))
+    await waitFor(() => expect(setKeep).toHaveBeenCalledWith('jq', true))
+    expect(confirmMock).not.toHaveBeenCalled()
+  })
+
+  it('warns that an unused package will go', async () => {
+    await open()
+    fireEvent.click(screen.getByText('packageDetail.unkeep'))
+    await waitFor(() => expect(setKeep).toHaveBeenCalledWith('jq', false))
+    expect(confirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({ body: 'packageDetail.unkeepUnused', danger: true })
+    )
+  })
+
+  it('says a package others need will stay', async () => {
+    uses.mockResolvedValue(['ffmpeg'])
+    await open()
+    fireEvent.click(screen.getByText('packageDetail.unkeep'))
+    await waitFor(() => expect(setKeep).toHaveBeenCalledWith('jq', false))
+    expect(confirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({ body: 'packageDetail.unkeepUsed', danger: false })
+    )
+  })
+
+  it('changes nothing on cancel', async () => {
+    confirmMock.mockResolvedValue({ ok: false, checked: [] })
+    await open()
+    fireEvent.click(screen.getByText('packageDetail.unkeep'))
+    await waitFor(() => expect(confirmMock).toHaveBeenCalled())
+    await waitFor(() => expect((screen.getByText('packageDetail.unkeep') as HTMLButtonElement).disabled).toBe(false))
+    expect(setKeep).not.toHaveBeenCalled()
+  })
+
+  it('is only offered for installed formulae', async () => {
+    await open({ installed: false })
+    expect(screen.queryByText('packageDetail.unkeep')).toBeNull()
   })
 })

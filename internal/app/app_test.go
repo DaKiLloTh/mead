@@ -176,3 +176,12 @@ func TestExistingOrFolder(t *testing.T) {
 		t.Errorf("no file: got %q, want empty", got)
 	}
 }
+
+func TestKeepArgs(t *testing.T) {
+	if got, want := keepArgs("jq", true), []string{"tab", "--formula", "--installed-on-request", "jq"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got, want := keepArgs("jq", false), []string{"tab", "--formula", "--no-installed-on-request", "jq"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
