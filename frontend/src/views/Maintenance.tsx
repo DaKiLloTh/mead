@@ -6,6 +6,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import { bump } from '../context/RefreshSignal'
 import { orphansIn } from '../lib/orphans'
+import { EXPORT_GROUPS, exportSkippedSignal, skippedTypes, toggleExportGroup } from '../context/BrewfileExportSignal'
 import {
   AppWindowIcon,
   BeakerIcon,
@@ -61,6 +62,7 @@ export default function Maintenance() {
   const exporting = useSignal(false)
   const exportedPath = useSignal<string | null>(null)
   const importing = useSignal(false)
+  const importUpgrades = useSignal(true)
 
   const bundlePath = useSignal<string | null>(null)
   const bundleCheckResult = useSignal<string | null>(null)
@@ -122,8 +124,10 @@ export default function Maintenance() {
     exporting.value = true
     exportedPath.value = null
     try {
-      const path = await api.exportBrewfileToFile()
+      const path = await api.exportBrewfileToFile(skippedTypes(exportSkippedSignal.value))
       exportedPath.value = path || null
+    } catch (e) {
+      notify('error', String(e))
     } finally {
       exporting.value = false
     }
@@ -131,7 +135,7 @@ export default function Maintenance() {
 
   async function doImport() {
     importing.value = true
-    await runAction(() => api.importBrewfile())
+    await runAction(() => api.importBrewfile(importUpgrades.value))
     importing.value = false
   }
 
@@ -610,7 +614,25 @@ export default function Maintenance() {
         <div className="space-y-4">
           <div>
             <p className="text-sm text-base-content/70 mb-2">{t('maintenance.exportDescription')}</p>
-            <button className="btn btn-sm btn-primary" disabled={exporting.value} onClick={doExport}>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 mb-3">
+              {EXPORT_GROUPS.map((g) => (
+                <label key={g.key} className="label cursor-pointer gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-sm"
+                    checked={!exportSkippedSignal.value.includes(g.key)}
+                    disabled={exporting.value}
+                    onChange={(e) => toggleExportGroup(g.key, e.currentTarget.checked)}
+                  />
+                  {t(g.labelKey)}
+                </label>
+              ))}
+            </div>
+            <button
+              className="btn btn-sm btn-primary"
+              disabled={exporting.value || exportSkippedSignal.value.length === EXPORT_GROUPS.length}
+              onClick={doExport}
+            >
               {exporting.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -625,7 +647,17 @@ export default function Maintenance() {
           <div className="divider my-1" />
           <div>
             <p className="text-sm text-base-content/70 mb-2">{t('maintenance.importDescription')}</p>
-            <button className="btn btn-sm" disabled={importing.value} onClick={doImport}>
+            <label className="label cursor-pointer gap-2 text-sm mb-3 whitespace-normal">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-sm"
+                checked={importUpgrades.value}
+                disabled={importing.value}
+                onChange={(e) => (importUpgrades.value = e.currentTarget.checked)}
+              />
+              {t('maintenance.importUpgrades')}
+            </label>
+            <button className="btn btn-sm flex" disabled={importing.value} onClick={doImport}>
               {importing.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
