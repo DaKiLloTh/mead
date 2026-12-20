@@ -110,6 +110,12 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		Dependencies:  mGetStringSlice(f, "dependencies"),
 		ConflictsWith: mGetStringSlice(f, "conflicts_with"),
 	}
+	if reason := mGetMap(f, "keg_only_reason"); reason != nil {
+		switch mGetString(reason, "reason") {
+		case ":provided_by_macos", ":shadowed_by_macos":
+			p.KegOnlyByMacOS = true
+		}
+	}
 	if caveats := f["caveats"]; caveats != nil {
 		if s, ok := caveats.(string); ok {
 			p.Caveats = s

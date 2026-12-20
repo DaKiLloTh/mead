@@ -562,7 +562,11 @@
     "localSnapshotCreated": "Локальный снимок создан",
     "elevateUninstallTitle": "Требуется разрешение администратора",
     "elevateUninstallBody": "Для удаления некоторых файлов нужно разрешение администратора. Повторить с разрешением?",
-    "elevateUninstallConfirmLabel": "Повторить с разрешением"
+    "elevateUninstallConfirmLabel": "Повторить с разрешением",
+    "linkTitle": "Связать {{name}}?",
+    "linkReplaces": "Эти файлы мешают и будут удалены:",
+    "linkKegOnly": "Homebrew намеренно не связывает {{name}}: часто он конфликтует с другим пакетом или версией. После связывания другие инструменты могут начать использовать другую версию.",
+    "linkRefused": "В macOS уже есть свой {{name}}, поэтому Homebrew не связывает этот."
   },
   "jobConsole": {
     "activity": "Активность",

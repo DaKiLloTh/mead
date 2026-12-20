@@ -520,7 +520,11 @@
     "localSnapshotCreated": "ローカルスナップショットを作成しました",
     "elevateUninstallTitle": "管理者の許可が必要です",
     "elevateUninstallBody": "一部のファイルを削除するには管理者の許可が必要です。許可を得て再試行しますか?",
-    "elevateUninstallConfirmLabel": "許可を得て再試行"
+    "elevateUninstallConfirmLabel": "許可を得て再試行",
+    "linkTitle": "{{name}}をリンクしますか？",
+    "linkReplaces": "次のファイルが邪魔になっているため、削除されます:",
+    "linkKegOnly": "Homebrewは{{name}}を意図的にリンクしていません。多くの場合、別のパッケージやバージョンと競合するためです。リンクすると、他のツールが使うものが変わることがあります。",
+    "linkRefused": "macOSには独自の{{name}}があるため、Homebrewはこれをリンクしません。"
   },
   "jobConsole": {
     "activity": "アクティビティ",

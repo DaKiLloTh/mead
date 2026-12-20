@@ -135,3 +135,25 @@ func TestBuildUpgradeFormulaeArgs(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildLinkArgs(t *testing.T) {
+	for _, tc := range []struct {
+		overwrite, force bool
+		want             []string
+	}{
+		{false, false, []string{"link", "--formula", "node"}},
+		{true, false, []string{"link", "--formula", "--overwrite", "node"}},
+		{false, true, []string{"link", "--formula", "--force", "node"}},
+		{true, true, []string{"link", "--formula", "--overwrite", "--force", "node"}},
+	} {
+		if got := buildLinkArgs("node", tc.overwrite, tc.force); !slices.Equal(got, tc.want) {
+			t.Errorf("overwrite %v, force %v: got %v, want %v", tc.overwrite, tc.force, got, tc.want)
+		}
+	}
+}
+
+func TestLinkPreviewRefusesInvalidNames(t *testing.T) {
+	if _, err := (&App{}).LinkPreview("--force"); err == nil {
+		t.Error("want an error")
+	}
+}
