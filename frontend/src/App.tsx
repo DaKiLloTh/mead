@@ -1,13 +1,14 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { startJobEvents, useJobs } from './context/JobsContext'
 import { ConfirmDialog } from './context/ConfirmContext'
-import { startUserDataLoad, snoozedUntil } from './context/UserDataContext'
+import { startUserDataLoad } from './context/UserDataContext'
 import { bump } from './context/RefreshSignal'
 import { startTextSize } from './context/TextSizeSignal'
 import { startFullscreenTracking } from './context/FullscreenSignal'
 import { startInstalledPackagesPolling } from './context/InstalledPackagesSignal'
 import { startSystemInfoPolling } from './context/SystemInfoSignal'
-import { outdatedSignal, startOutdatedPolling } from './context/OutdatedSignal'
+import { startOutdatedPolling } from './context/OutdatedSignal'
+import { startDockBadge, updateCountSignal } from './context/UpdateCountSignal'
 import { useUpdateAvailable, startUpdateAvailablePolling } from './context/UpdateAvailableSignal'
 import { startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
 import { ensureServicesLoaded } from './context/ServicesSignal'
@@ -87,6 +88,7 @@ function AppShell() {
       startInstalledPackagesPolling()
       startSystemInfoPolling()
       startOutdatedPolling()
+      startDockBadge()
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
     })
@@ -166,16 +168,6 @@ function AppShell() {
     })
   }
 
-  // Derived from the shared outdated cache (see OutdatedSignal.ts),
-  // not a separate fetch -- App.tsx and Updates.tsx used to each run their
-  // own independent `api.outdated()` call, which raced on every refresh and
-  // could disagree for a moment even with nothing snoozed (issue #124).
-  // Matches Updates.tsx's own "N update(s)" headline, which is
-  // visible.length (snoozed packages excluded), not the raw outdated count.
-  const outdatedCount = useComputed(
-    () => (outdatedSignal.value.items ?? []).filter((p) => !snoozedUntil(p.name, p.isCask)).length
-  )
-
   // Periodically refresh Homebrew's own update index in the background (see
   // issue #88 and BACKGROUND_HOMEBREW_UPDATE_INTERVAL_MS above), for as long
   // as this component is mounted -- i.e. for the life of the app session.
@@ -212,7 +204,12 @@ function AppShell() {
   return (
     <div className="h-full flex flex-col bg-base-100 text-base-content">
       <div className="flex flex-1 min-h-0">
-        <Sidebar view={view.value} onSelect={changeView} onHover={handleNavHover} outdatedCount={outdatedCount.value} />
+        <Sidebar
+          view={view.value}
+          onSelect={changeView}
+          onHover={handleNavHover}
+          outdatedCount={updateCountSignal.value}
+        />
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Below the window's own toolbar on macOS, which would cover it. */}
           {!capabilities.hasNativeToolbar && restartBanner}
