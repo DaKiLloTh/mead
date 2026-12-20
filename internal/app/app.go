@@ -1181,8 +1181,14 @@ func (a *App) MasUpgradeAll() string {
 
 // ---- Brewfile import/export (native file dialogs) ----
 
-func (a *App) ExportBrewfileToFile() (string, error) {
-	content, err := brew.RunBrew(a.ctx, "bundle", "dump", "--force", "--file=-")
+// ExportBrewfileToFile saves a Brewfile of everything installed, leaving out
+// the entry types in without.
+func (a *App) ExportBrewfileToFile(without []string) (string, error) {
+	args, err := brew.BundleDumpArgs(without)
+	if err != nil {
+		return "", err
+	}
+	content, err := brew.RunBrew(a.ctx, args...)
 	if err != nil {
 		return "", err
 	}
@@ -1202,7 +1208,9 @@ func (a *App) ExportBrewfileToFile() (string, error) {
 	return path, nil
 }
 
-func (a *App) ImportBrewfile() string {
+// ImportBrewfile installs what a Brewfile lists. Without upgrade, packages that
+// are already installed stay at their version unless something new needs them.
+func (a *App) ImportBrewfile(upgrade bool) string {
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
 		Title: "Select a Brewfile",
 	})
@@ -1212,7 +1220,7 @@ func (a *App) ImportBrewfile() string {
 	if path == "" {
 		return a.jobs.Fail("Import Brewfile", "cancelled")
 	}
-	return a.jobs.Start("Import Brewfile", "bundle", "install", "--file="+path)
+	return a.jobs.Start("Import Brewfile", brew.BundleInstallArgs(path, upgrade)...)
 }
 
 // PickBrewfile opens a native file picker and returns the chosen path (empty

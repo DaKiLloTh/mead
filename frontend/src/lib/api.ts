@@ -130,8 +130,8 @@ export const api = {
   installCollection: (name: string) => App.InstallCollection(name),
 
   // brewfile
-  exportBrewfileToFile: () => App.ExportBrewfileToFile(),
-  importBrewfile: () => App.ImportBrewfile(),
+  exportBrewfileToFile: (without: BundleEntryType[]) => App.ExportBrewfileToFile(without),
+  importBrewfile: (upgrade: boolean) => App.ImportBrewfile(upgrade),
   pickBrewfile: () => App.PickBrewfile(),
   bundleCheck: (path: string) => App.BundleCheck(path),
   bundleList: (path: string) => App.BundleList(path),

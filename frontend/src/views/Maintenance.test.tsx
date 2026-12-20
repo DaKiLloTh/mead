@@ -347,11 +347,44 @@ describe('Maintenance Brewfile tab', () => {
     expect(screen.queryByText(/maintenance.savedTo/)).toBeNull()
   })
 
+  it('leaves out what is unticked, and needs something ticked', async () => {
+    m.api.exportBrewfileToFile.mockResolvedValue('')
+    render(<Maintenance />)
+    openTab('Brewfile')
+    const box = (name: string) => screen.getByLabelText(`maintenance.export${name}`) as HTMLInputElement
+    const names = ['Formulae', 'Casks', 'Taps', 'AppStore', 'Editors', 'Other']
+    expect(names.every((n) => box(n).checked)).toBe(true)
+    fireEvent.click(box('AppStore'))
+    click('maintenance.exportButton')
+    await waitFor(() => expect(m.api.exportBrewfileToFile).toHaveBeenCalledWith(['mas']))
+    await waitFor(() => expect(box('Casks').disabled).toBe(false))
+    for (const n of names) if (box(n).checked) fireEvent.click(box(n))
+    await waitFor(() => expect(button('maintenance.exportButton').disabled).toBe(true))
+    for (const n of names) fireEvent.click(box(n))
+    await waitFor(() => expect(button('maintenance.exportButton').disabled).toBe(false))
+  })
+
+  it('shows an error when the export fails', async () => {
+    m.api.exportBrewfileToFile.mockRejectedValue('disk full')
+    render(<Maintenance />)
+    openTab('Brewfile')
+    click('maintenance.exportButton')
+    await waitFor(() => expect(m.notify).toHaveBeenCalledWith('error', 'disk full'))
+  })
+
+  it('can import without upgrading', async () => {
+    render(<Maintenance />)
+    openTab('Brewfile')
+    fireEvent.click(screen.getByLabelText('maintenance.importUpgrades'))
+    click('maintenance.importButton')
+    await waitFor(() => expect(m.api.importBrewfile).toHaveBeenCalledWith(false))
+  })
+
   it('imports a Brewfile as a job', async () => {
     render(<Maintenance />)
     openTab('Brewfile')
     click('maintenance.importButton')
-    await waitFor(() => expect(m.api.importBrewfile).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(m.api.importBrewfile).toHaveBeenCalledWith(true))
   })
 
   it('offers the Brewfile checks only once a file is chosen', async () => {
