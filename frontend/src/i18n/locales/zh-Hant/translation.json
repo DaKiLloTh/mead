@@ -617,7 +617,19 @@
     "linkTitle": "要連結 {{name}} 嗎？",
     "linkReplaces": "以下檔案會造成衝突，將被刪除：",
     "linkKegOnly": "Homebrew 刻意不連結 {{name}}，通常是因為它與其他套件或版本衝突。連結後，其他工具使用的版本可能會改變。",
-    "linkRefused": "macOS 已內建 {{name}}，因此 Homebrew 不會連結此套件。"
+    "linkRefused": "macOS 已內建 {{name}}，因此 Homebrew 不會連結此套件。",
+    "appFilesTitle": "它留下的檔案",
+    "appFilesBody": "這個 App 存放在自己資料夾之外的設定、快取和支援檔案。只有打開過 App 後才會出現。",
+    "appFilesFind": "尋找",
+    "appFilesNone": "沒有找到任何檔案。",
+    "appFilesError": "無法尋找它的檔案",
+    "appFilesTrashSize": "丟到垃圾桶({{size}})",
+    "appFilesTrash": "丟到垃圾桶",
+    "appFilesConfirmTitle_other": "要將 {{count}} 個項目丟到垃圾桶嗎?",
+    "appFilesTrashed": "已丟到垃圾桶,可以從那裡放回。",
+    "appFilesAdmin": "需要管理員",
+    "appFilesAdminHint": "位於你的個人資料夾之外。請在 Finder 中刪除,它會要求輸入密碼。",
+    "appFilesConfirmTitle_one": "要將 {{count}} 個項目丟到垃圾桶嗎?"
   },
   "jobConsole": {
     "activity": "活動",

@@ -631,7 +631,19 @@
     "linkTitle": "¿Enlazar {{name}}?",
     "linkReplaces": "Estos archivos estorban y se eliminarán:",
     "linkKegOnly": "Homebrew deja {{name}} sin enlazar a propósito, a menudo porque entra en conflicto con otro paquete o versión. Enlazarlo puede cambiar cuál usan tus otras herramientas.",
-    "linkRefused": "macOS ya incluye su propio {{name}}, así que Homebrew no enlaza este."
+    "linkRefused": "macOS ya incluye su propio {{name}}, así que Homebrew no enlaza este.",
+    "appFilesTitle": "Archivos que deja atrás",
+    "appFilesBody": "Ajustes, cachés y archivos de soporte que esta app guarda fuera de su propia carpeta. Solo existen si la app se ha abierto alguna vez.",
+    "appFilesFind": "Buscarlos",
+    "appFilesNone": "No se encontró nada.",
+    "appFilesError": "No se pudieron buscar sus archivos",
+    "appFilesTrashSize": "Mover a la papelera ({{size}})",
+    "appFilesTrash": "Mover a la papelera",
+    "appFilesConfirmTitle_one": "¿Mover {{count}} elemento a la papelera?",
+    "appFilesConfirmTitle_other": "¿Mover {{count}} elementos a la papelera?",
+    "appFilesTrashed": "Movidos a la papelera. Puedes recuperarlos desde ahí.",
+    "appFilesAdmin": "Requiere admin",
+    "appFilesAdminHint": "Fuera de tu carpeta de inicio. Elimínalo en el Finder, que te pedirá la contraseña."
   },
   "jobConsole": {
     "activity": "Actividad",

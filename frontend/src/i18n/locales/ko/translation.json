@@ -631,7 +631,19 @@
     "linkTitle": "{{name}}을(를) 링크할까요?",
     "linkReplaces": "다음 파일이 방해가 되어 삭제됩니다:",
     "linkKegOnly": "Homebrew는 {{name}}을(를) 일부러 링크하지 않습니다. 대개 다른 패키지나 버전과 충돌하기 때문입니다. 링크하면 다른 도구가 사용하는 버전이 바뀔 수 있습니다.",
-    "linkRefused": "macOS에 이미 자체 {{name}}이(가) 있어 Homebrew가 이 항목을 링크하지 않습니다."
+    "linkRefused": "macOS에 이미 자체 {{name}}이(가) 있어 Homebrew가 이 항목을 링크하지 않습니다.",
+    "appFilesTitle": "남겨 두는 파일",
+    "appFilesBody": "이 앱이 자기 폴더 밖에 두는 설정, 캐시, 지원 파일입니다. 앱을 한 번이라도 열어야 생깁니다.",
+    "appFilesFind": "찾기",
+    "appFilesNone": "찾은 것이 없습니다.",
+    "appFilesError": "파일을 찾지 못했습니다",
+    "appFilesTrashSize": "휴지통으로 이동({{size}})",
+    "appFilesTrash": "휴지통으로 이동",
+    "appFilesConfirmTitle_other": "{{count}}개 항목을 휴지통으로 이동할까요?",
+    "appFilesTrashed": "휴지통으로 이동했습니다. 거기서 되돌릴 수 있습니다.",
+    "appFilesAdmin": "관리자 필요",
+    "appFilesAdminHint": "홈 폴더 밖에 있습니다. Finder에서 삭제하세요. 암호를 묻습니다.",
+    "appFilesConfirmTitle_one": "{{count}}개 항목을 휴지통으로 이동할까요?"
   },
   "jobConsole": {
     "activity": "활동",

@@ -645,7 +645,19 @@
     "linkTitle": "Lier {{name}} ?",
     "linkReplaces": "Ces fichiers gênent et seront supprimés :",
     "linkKegOnly": "Homebrew laisse volontairement {{name}} non lié, souvent parce qu’il entre en conflit avec un autre paquet ou une autre version. Le lier peut changer celui que vos autres outils utilisent.",
-    "linkRefused": "macOS possède déjà son propre {{name}}, Homebrew ne lie donc pas celui-ci."
+    "linkRefused": "macOS possède déjà son propre {{name}}, Homebrew ne lie donc pas celui-ci.",
+    "appFilesTitle": "Fichiers qu'elle laisse derrière elle",
+    "appFilesBody": "Réglages, caches et fichiers de support que cette app garde hors de son propre dossier. Ils n'existent qu'une fois l'app ouverte.",
+    "appFilesFind": "Les trouver",
+    "appFilesNone": "Rien trouvé.",
+    "appFilesError": "Impossible de chercher ses fichiers",
+    "appFilesTrashSize": "Mettre à la corbeille ({{size}})",
+    "appFilesTrash": "Mettre à la corbeille",
+    "appFilesConfirmTitle_one": "Mettre {{count}} élément à la corbeille ?",
+    "appFilesConfirmTitle_other": "Mettre {{count}} éléments à la corbeille ?",
+    "appFilesTrashed": "Mis à la corbeille. Vous pouvez les y récupérer.",
+    "appFilesAdmin": "Admin requis",
+    "appFilesAdminHint": "Hors de votre dossier personnel. Supprimez-le dans le Finder, qui demandera votre mot de passe."
   },
   "jobConsole": {
     "activity": "Activité",

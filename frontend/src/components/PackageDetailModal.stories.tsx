@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals'
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect, waitFor } from 'storybook/test'
 import PackageDetailModal from './PackageDetailModal'
 import { installBackend } from '../../.storybook/mocks/wails'
 import { fakePackage, defaultGoMocks } from '../../.storybook/mocks/wailsApi'
@@ -162,5 +163,18 @@ export const WithCaveatsAndConflicts: Story = {
     caveats:
       'This formula has an optional dependency on gnutls for TLS support.\nBash completion has been installed to...',
     conflictsWith: 'curl',
+  },
+}
+
+/** A cask's settings and caches, found and ready to move to the Trash. */
+export const CaskLeftoverFiles: Story = {
+  args: { name: 'visual-studio-code', isCask: true, homepage: 'https://code.visualstudio.com/', dependencies: '' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Find them' }))
+    const path = await canvas.findByText('~/Library/Application Support/Code')
+    // The dialog fades in.
+    await waitFor(() => expect(path).toBeVisible())
+    await expect(canvas.getByRole('button', { name: /Move to Trash \(464 MB\)/ })).toBeVisible()
+    await expect(canvas.getByLabelText('/Library/LaunchDaemons/com.microsoft.VSCode.plist')).toBeDisabled()
   },
 }

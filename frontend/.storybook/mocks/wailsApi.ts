@@ -239,6 +239,27 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.RescanVulnerabilities': () => [],
   'app.App.UpgradeFormulae': () => 'story-job',
   'app.App.FindDuplicateApps': () => [],
+  'app.App.FindAppFiles': () => [
+    {
+      path: '/Users/you/Library/Application Support/Code',
+      sizeBytes: 412000000,
+      sizeHuman: '393 MB',
+      needsAdmin: false,
+    },
+    {
+      path: '/Users/you/Library/Caches/com.microsoft.VSCode',
+      sizeBytes: 52000000,
+      sizeHuman: '50 MB',
+      needsAdmin: false,
+    },
+    {
+      path: '/Library/LaunchDaemons/com.microsoft.VSCode.plist',
+      sizeBytes: 1200,
+      sizeHuman: '1.2 KB',
+      needsAdmin: true,
+    },
+  ],
+  'app.App.TrashAppFiles': () => undefined,
   'app.App.VerifyPackages': () => [
     { name: 'jq', version: '1.8.2', status: 'verified' },
     { name: 'openssl@3', version: '3.5.0', status: 'verified' },

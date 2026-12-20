@@ -631,7 +631,19 @@
     "linkTitle": "{{name}} bağlansın mı?",
     "linkReplaces": "Bu dosyalar engel oluyor ve silinecek:",
     "linkKegOnly": "Homebrew, {{name}} paketini bilerek bağlamaz; bunun nedeni çoğunlukla başka bir paket veya sürümle çakışmasıdır. Bağlamak, diğer araçlarının hangisini kullandığını değiştirebilir.",
-    "linkRefused": "macOS'in kendi {{name}} sürümü var, bu yüzden Homebrew bunu bağlamaz."
+    "linkRefused": "macOS'in kendi {{name}} sürümü var, bu yüzden Homebrew bunu bağlamaz.",
+    "appFilesTitle": "Geride bıraktığı dosyalar",
+    "appFilesBody": "Bu uygulamanın kendi klasörü dışında tuttuğu ayarlar, önbellekler ve destek dosyaları. Ancak uygulama en az bir kez açıldıysa bulunurlar.",
+    "appFilesFind": "Bul",
+    "appFilesNone": "Bir şey bulunamadı.",
+    "appFilesError": "Dosyaları aranamadı",
+    "appFilesTrashSize": "Çöp Sepeti'ne taşı ({{size}})",
+    "appFilesTrash": "Çöp Sepeti'ne taşı",
+    "appFilesConfirmTitle_one": "{{count}} öğe Çöp Sepeti'ne taşınsın mı?",
+    "appFilesConfirmTitle_other": "{{count}} öğe Çöp Sepeti'ne taşınsın mı?",
+    "appFilesTrashed": "Çöp Sepeti'ne taşındı. Oradan geri alabilirsin.",
+    "appFilesAdmin": "Yönetici gerekir",
+    "appFilesAdminHint": "Ana klasörünün dışında. Finder'da kaldır, parolanı soracaktır."
   },
   "jobConsole": {
     "activity": "Etkinlik",

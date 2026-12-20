@@ -659,7 +659,21 @@
     "linkTitle": "Связать {{name}}?",
     "linkReplaces": "Эти файлы мешают и будут удалены:",
     "linkKegOnly": "Homebrew намеренно не связывает {{name}}: часто он конфликтует с другим пакетом или версией. После связывания другие инструменты могут начать использовать другую версию.",
-    "linkRefused": "В macOS уже есть свой {{name}}, поэтому Homebrew не связывает этот."
+    "linkRefused": "В macOS уже есть свой {{name}}, поэтому Homebrew не связывает этот.",
+    "appFilesTitle": "Файлы, которые остаются",
+    "appFilesBody": "Настройки, кэши и вспомогательные файлы, которые приложение хранит вне своей папки. Они появляются, только когда приложение уже открывали.",
+    "appFilesFind": "Найти",
+    "appFilesNone": "Ничего не найдено.",
+    "appFilesError": "Не удалось найти его файлы",
+    "appFilesTrashSize": "В Корзину ({{size}})",
+    "appFilesTrash": "Переместить в Корзину",
+    "appFilesConfirmTitle_one": "Переместить {{count}} объект в Корзину?",
+    "appFilesConfirmTitle_few": "Переместить {{count}} объекта в Корзину?",
+    "appFilesConfirmTitle_many": "Переместить {{count}} объектов в Корзину?",
+    "appFilesConfirmTitle_other": "Переместить {{count}} объекта в Корзину?",
+    "appFilesTrashed": "Перемещено в Корзину. Оттуда их можно вернуть.",
+    "appFilesAdmin": "Нужен админ",
+    "appFilesAdminHint": "Вне вашей домашней папки. Удалите это в Finder, он спросит пароль."
   },
   "jobConsole": {
     "activity": "Активность",

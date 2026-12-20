@@ -50,6 +50,7 @@ export type DependencyGraph = Plain<brew.DependencyGraph>
 export type DependencyNode = Plain<brew.DependencyNode>
 export type DependencyEdge = Plain<brew.DependencyEdge>
 export type LeftoverItem = Plain<security.LeftoverItem>
+export type AppFile = Plain<security.AppFile>
 export type LeftoverKind = 'applicationSupport' | 'caches' | 'preferences' | 'logs' | 'savedState'
 export type PreInstallSecurityInfo = Plain<security.PreInstallSecurityInfo>
 export type ContainerKind = 'dmg' | 'pkg' | 'zip' | 'unknown'
@@ -159,6 +160,8 @@ export const api = {
   // leftover files scanner
   scanLeftovers: () => App.ScanLeftovers(),
   deleteLeftovers: (paths: string[]) => App.DeleteLeftovers(paths),
+  findAppFiles: (cask: string) => App.FindAppFiles(cask),
+  trashAppFiles: (cask: string, paths: string[]) => App.TrashAppFiles(cask, paths),
 
   // Mac App Store
   masAvailable: () => App.MasAvailable(),

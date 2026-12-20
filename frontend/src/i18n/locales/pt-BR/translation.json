@@ -645,7 +645,19 @@
     "linkTitle": "Vincular {{name}}?",
     "linkReplaces": "Estes arquivos estão no caminho e serão excluídos:",
     "linkKegOnly": "O Homebrew deixa {{name}} desvinculado de propósito, muitas vezes porque entra em conflito com outro pacote ou versão. Vinculá-lo pode mudar qual deles suas outras ferramentas usam.",
-    "linkRefused": "O macOS já tem o próprio {{name}}, então o Homebrew não vincula este."
+    "linkRefused": "O macOS já tem o próprio {{name}}, então o Homebrew não vincula este.",
+    "appFilesTitle": "Arquivos que ele deixa para trás",
+    "appFilesBody": "Ajustes, caches e arquivos de suporte que este app guarda fora da própria pasta. Só existem depois que o app foi aberto.",
+    "appFilesFind": "Encontrar",
+    "appFilesNone": "Nada encontrado.",
+    "appFilesError": "Não foi possível procurar os arquivos",
+    "appFilesTrashSize": "Mover para o Lixo ({{size}})",
+    "appFilesTrash": "Mover para o Lixo",
+    "appFilesConfirmTitle_one": "Mover {{count}} item para o Lixo?",
+    "appFilesConfirmTitle_other": "Mover {{count}} itens para o Lixo?",
+    "appFilesTrashed": "Movidos para o Lixo. Você pode recuperá-los de lá.",
+    "appFilesAdmin": "Requer admin",
+    "appFilesAdminHint": "Fora da sua pasta pessoal. Remova no Finder, que pede sua senha."
   },
   "jobConsole": {
     "activity": "Atividade",
