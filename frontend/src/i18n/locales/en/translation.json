@@ -269,7 +269,22 @@
     "colActions": "Actions",
     "stopTooltip": "Stop",
     "startTooltip": "Start",
-    "restartTooltip": "Restart"
+    "restartTooltip": "Restart",
+    "exited": "Exit code {{code}}",
+    "runOnce": "Run until I stop it",
+    "startAtLogin": "Start, and at login",
+    "exitCode": "Exit code",
+    "atLogin": "Starts at login",
+    "yes": "Yes",
+    "no": "No",
+    "command": "Command",
+    "workingDir": "Working directory",
+    "log": "Log",
+    "errorLog": "Error log",
+    "noLog": "This service doesn't keep a log.",
+    "logEmpty": "Nothing has been logged yet.",
+    "logTail": "This is the end of a longer log.",
+    "logError": "Couldn't read the log"
   },
   "adopt": {
     "title": "Adopt Existing Apps",

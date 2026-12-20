@@ -269,7 +269,22 @@
     "colActions": "동작",
     "stopTooltip": "중지",
     "startTooltip": "시작",
-    "restartTooltip": "다시 시작"
+    "restartTooltip": "다시 시작",
+    "exited": "종료 코드 {{code}}",
+    "runOnce": "중지할 때까지 실행",
+    "startAtLogin": "시작하고 로그인할 때도 시작",
+    "exitCode": "종료 코드",
+    "atLogin": "로그인할 때 시작",
+    "yes": "예",
+    "no": "아니요",
+    "command": "명령",
+    "workingDir": "작업 디렉터리",
+    "log": "로그",
+    "errorLog": "오류 로그",
+    "noLog": "이 서비스는 로그를 남기지 않습니다.",
+    "logEmpty": "아직 기록된 내용이 없습니다.",
+    "logTail": "긴 로그의 마지막 부분입니다.",
+    "logError": "로그를 읽을 수 없습니다"
   },
   "adopt": {
     "title": "기존 앱 가져오기",

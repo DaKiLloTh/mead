@@ -653,6 +653,30 @@ func (a *App) ServiceStart(name string) string {
 	return a.jobs.Start(fmt.Sprintf("Start service %s", name), "services", "start", name)
 }
 
+// ServiceRun starts a service without setting it to start at login.
+func (a *App) ServiceRun(name string) string {
+	title := fmt.Sprintf("Run service %s", name)
+	if err := brew.ValidName(name); err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.Start(title, "services", "run", name)
+}
+
+// ServiceLog reads the end of a service's log, or of its error log.
+func (a *App) ServiceLog(name string, errorLog bool) (brew.ServiceLog, error) {
+	return brew.ReadServiceLog(a.ctx, name, errorLog)
+}
+
+// RevealServiceLog shows a service's log file in the file manager, or its
+// folder when nothing has been logged yet.
+func (a *App) RevealServiceLog(name string, errorLog bool) error {
+	path, err := brew.ServiceLogPath(a.ctx, name, errorLog)
+	if err != nil {
+		return err
+	}
+	return security.RevealPath(a.ctx, existingOrFolder(path))
+}
+
 func (a *App) ServiceStop(name string) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Stop service %s", name), err.Error())

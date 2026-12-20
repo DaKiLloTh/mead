@@ -269,7 +269,22 @@
     "colActions": "Acciones",
     "stopTooltip": "Detener",
     "startTooltip": "Iniciar",
-    "restartTooltip": "Reiniciar"
+    "restartTooltip": "Reiniciar",
+    "exited": "Código de salida {{code}}",
+    "runOnce": "Ejecutar hasta que lo detenga",
+    "startAtLogin": "Iniciar, y también al iniciar sesión",
+    "exitCode": "Código de salida",
+    "atLogin": "Se inicia al iniciar sesión",
+    "yes": "Sí",
+    "no": "No",
+    "command": "Comando",
+    "workingDir": "Directorio de trabajo",
+    "log": "Registro",
+    "errorLog": "Registro de errores",
+    "noLog": "Este servicio no guarda ningún registro.",
+    "logEmpty": "Todavía no se ha registrado nada.",
+    "logTail": "Este es el final de un registro más largo.",
+    "logError": "No se pudo leer el registro"
   },
   "adopt": {
     "title": "Adoptar apps existentes",

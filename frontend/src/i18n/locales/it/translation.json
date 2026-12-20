@@ -277,7 +277,22 @@
     "colActions": "Azioni",
     "stopTooltip": "Ferma",
     "startTooltip": "Avvia",
-    "restartTooltip": "Riavvia"
+    "restartTooltip": "Riavvia",
+    "exited": "Codice di uscita {{code}}",
+    "runOnce": "Esegui finché non lo fermo",
+    "startAtLogin": "Avvia, anche al login",
+    "exitCode": "Codice di uscita",
+    "atLogin": "Si avvia al login",
+    "yes": "Sì",
+    "no": "No",
+    "command": "Comando",
+    "workingDir": "Cartella di lavoro",
+    "log": "Log",
+    "errorLog": "Log degli errori",
+    "noLog": "Questo servizio non conserva un log.",
+    "logEmpty": "Non è stato ancora registrato nulla.",
+    "logTail": "Questa è la fine di un log più lungo.",
+    "logError": "Impossibile leggere il log"
   },
   "adopt": {
     "title": "Adotta app esistenti",

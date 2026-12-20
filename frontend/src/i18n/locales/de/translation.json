@@ -269,7 +269,22 @@
     "colActions": "Aktionen",
     "stopTooltip": "Stoppen",
     "startTooltip": "Starten",
-    "restartTooltip": "Neu starten"
+    "restartTooltip": "Neu starten",
+    "exited": "Exit-Code {{code}}",
+    "runOnce": "Laufen lassen, bis ich ihn stoppe",
+    "startAtLogin": "Starten, auch bei der Anmeldung",
+    "exitCode": "Exit-Code",
+    "atLogin": "Startet bei der Anmeldung",
+    "yes": "Ja",
+    "no": "Nein",
+    "command": "Befehl",
+    "workingDir": "Arbeitsverzeichnis",
+    "log": "Protokoll",
+    "errorLog": "Fehlerprotokoll",
+    "noLog": "Dieser Dienst führt kein Protokoll.",
+    "logEmpty": "Es wurde noch nichts protokolliert.",
+    "logTail": "Das ist das Ende eines längeren Protokolls.",
+    "logError": "Protokoll konnte nicht gelesen werden"
   },
   "adopt": {
     "title": "Vorhandene Apps übernehmen",

@@ -277,7 +277,22 @@
     "colActions": "Actions",
     "stopTooltip": "Arrêter",
     "startTooltip": "Démarrer",
-    "restartTooltip": "Redémarrer"
+    "restartTooltip": "Redémarrer",
+    "exited": "Code de sortie {{code}}",
+    "runOnce": "Exécuter jusqu’à ce que je l’arrête",
+    "startAtLogin": "Démarrer, et à l’ouverture de session",
+    "exitCode": "Code de sortie",
+    "atLogin": "Démarre à l’ouverture de session",
+    "yes": "Oui",
+    "no": "Non",
+    "command": "Commande",
+    "workingDir": "Répertoire de travail",
+    "log": "Journal",
+    "errorLog": "Journal des erreurs",
+    "noLog": "Ce service ne tient pas de journal.",
+    "logEmpty": "Rien n’a encore été consigné.",
+    "logTail": "Ceci est la fin d’un journal plus long.",
+    "logError": "Impossible de lire le journal"
   },
   "adopt": {
     "title": "Adopter des apps existantes",
