@@ -110,6 +110,7 @@ func (a *App) Capabilities() platform.Capabilities {
 	caps := platform.Current()
 	caps.HasNativeToolbar = toolbar.Available
 	caps.HasNativeMenus = toolbar.Available
+	caps.HasSeparateWindows = toolbar.Available
 	return caps
 }
 

@@ -8,14 +8,16 @@ import { textSizeSignal } from '../context/TextSizeSignal'
 import { languageSignal } from '../i18n'
 import type { MenuItem } from '../lib/api'
 
-const { handlers, openURL, bump, setMenuBar } = vi.hoisted(() => ({
+const { handlers, openURL, focus, bump, setMenuBar } = vi.hoisted(() => ({
   handlers: new Map<string, (event: { data: string }) => void>(),
   openURL: vi.fn(),
+  focus: vi.fn(),
   bump: vi.fn(),
   setMenuBar: vi.fn<(items: MenuItem[]) => Promise<void>>(),
 }))
 vi.mock('@wailsio/runtime', () => ({
   Browser: { OpenURL: openURL },
+  Window: { Get: (name: string) => ({ Focus: () => focus(name) }) },
   Events: {
     On: (name: string, fn: (event: { data: string }) => void) => {
       handlers.set(name, fn)
@@ -73,6 +75,10 @@ it('runs each command', async () => {
   await show()
   choose('go:taps')
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith('taps')
+  expect(focus).toHaveBeenCalledExactlyOnceWith('main')
+  choose('go:settings')
+  expect(onNavigate).toHaveBeenLastCalledWith('settings')
+  expect(focus).toHaveBeenCalledOnce() // Settings comes to the front itself
   choose('refresh')
   expect(bump).toHaveBeenCalledOnce()
   choose('update')

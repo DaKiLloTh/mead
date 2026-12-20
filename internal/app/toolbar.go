@@ -6,9 +6,6 @@ import (
 	"mead/internal/toolbar"
 )
 
-// MainWindow is the name of mead's window.
-const MainWindow = "main"
-
 // SetToolbar shows the page's title and buttons in the window's toolbar. The
 // page only calls it when Capabilities.HasNativeToolbar is true.
 func (a *App) SetToolbar(state toolbar.State) {

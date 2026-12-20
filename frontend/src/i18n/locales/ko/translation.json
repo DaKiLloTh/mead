@@ -669,6 +669,7 @@
     "find": "바로 이동…",
     "website": "mead 웹사이트",
     "report": "문제 신고",
-    "showDetails": "세부사항 보기"
+    "showDetails": "세부사항 보기",
+    "openInNewWindow": "새로운 윈도우에서 열기"
   }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { JobTracker, type JobState } from './jobTracker'
 
 function makeTracker() {
@@ -223,5 +223,20 @@ describe('naive (pre-fix) resolver registration', () => {
     }
 
     await expect(withTimeout(naiveRunAction(raceyAction), 50)).rejects.toThrow('timed out')
+  })
+})
+
+describe('a tracker for a small window', () => {
+  it('only announces the jobs it started', async () => {
+    const onNotify = vi.fn()
+    const tracker = new JobTracker({ onJobsChange: () => {}, onNotify, ownJobsOnly: true })
+    tracker.handleStart({ id: 'theirs', title: 'Upgrade jq' })
+    tracker.handleStart({ id: 'ours', title: 'Upgrade wget' })
+    const ours = tracker.runAction(async () => 'ours')
+    await Promise.resolve()
+    tracker.handleDone({ id: 'theirs', success: true, exitCode: 0 })
+    tracker.handleDone({ id: 'ours', success: true, exitCode: 0 })
+    expect((await ours).status).toBe('success')
+    expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget — done')
   })
 })

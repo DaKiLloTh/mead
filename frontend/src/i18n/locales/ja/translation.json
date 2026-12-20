@@ -654,6 +654,7 @@
     "find": "移動先を検索…",
     "website": "meadのWebサイト",
     "report": "問題を報告",
-    "showDetails": "詳細を表示"
+    "showDetails": "詳細を表示",
+    "openInNewWindow": "新規ウインドウで開く"
   }
 }

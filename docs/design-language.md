@@ -122,6 +122,10 @@ to the top. It's 52px high at every text size. A page's heading goes in
 `PageTitle`, which hides it when the toolbar is already showing it. A dialog
 needs `HoldToolbar` inside it, because it can't cover the toolbar's buttons.
 
+Settings and package windows have no toolbar. Their title bar is see-through so
+the page colour runs up to the top edge, and `SmallWindow.tsx` leaves a 32px
+strip for the title and window buttons.
+
 Linux and the browser build have no toolbar, so `Toolbar.tsx` draws a header in
 mead's own style.
 

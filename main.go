@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"mead/internal/app"
 )
@@ -18,17 +19,6 @@ var assets embed.FS
 //
 //go:embed build/appicon.png
 var appIcon []byte
-
-// startURL is the page the window opens. The language, text size and other
-// choices kept in local storage belong to the address they were saved from, and
-// mead 2.4 and earlier used wails://wails, where Wails 3 uses wails://localhost.
-// `wails3 dev` has a Vite server, and needs Wails' own address to reach it.
-func startURL(devServer string) string {
-	if devServer != "" {
-		return "/"
-	}
-	return "wails://wails/"
-}
 
 // titleBar lets the sidebar run up behind the window buttons. mead puts its own
 // items in the toolbar (see internal/toolbar), and they stay in full screen.
@@ -49,10 +39,10 @@ func main() {
 		Linux:       application.LinuxOptions{ProgramName: "mead"},
 	})
 
-	wails.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := wails.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      app.MainWindow,
 		Title:     "mead",
-		URL:       startURL(os.Getenv("FRONTEND_DEVSERVER_URL")),
+		URL:       app.PageURL(os.Getenv("FRONTEND_DEVSERVER_URL"), nil),
 		Width:     1180,
 		Height:    800,
 		MinWidth:  820,
@@ -63,6 +53,8 @@ func main() {
 			Backdrop: application.MacBackdropTranslucent,
 		},
 	})
+
+	window.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) { app.CloseOtherWindows() })
 
 	if err := wails.Run(); err != nil {
 		log.Fatal(err)

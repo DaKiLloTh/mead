@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
 import { api } from '../lib/api'
+import { thisWindow } from '../lib/thisWindow'
 import { JobTracker, type JobState, type JobLine } from './jobTracker'
 
 export type { JobState, JobLine }
@@ -34,6 +35,7 @@ function pushToast(type: Toast['type'], message: string) {
 // rendered state to avoid the job:done-vs-RPC-promise race). jobsSignal is
 // just a mirror of it, for rendering.
 const tracker = new JobTracker({
+  ownJobsOnly: thisWindow.kind !== 'main',
   onJobsChange: (next) => (jobsSignal.value = next),
   onNotify: (type, message) => pushToast(type, message),
   onJobStarted: (id) => {

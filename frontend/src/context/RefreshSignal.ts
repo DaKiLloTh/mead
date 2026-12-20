@@ -2,6 +2,8 @@ import { signal, untracked, useSignalEffect } from '@preact/signals'
 import { refreshInstalledPackages } from './InstalledPackagesSignal'
 import { refreshSystemInfo } from './SystemInfoSignal'
 import { refreshOutdated } from './OutdatedSignal'
+import { broadcast } from '../lib/broadcast'
+import { thisWindow } from '../lib/thisWindow'
 
 /**
  * The app's single "something changed, refresh now" signal. Views that
@@ -17,8 +19,16 @@ import { refreshOutdated } from './OutdatedSignal'
 export const refreshSignal = signal(0)
 
 export function bump() {
+  refreshHere()
+  broadcast({ type: 'refresh' })
+}
+
+/** bump() for this window only, when the change came from another one. */
+export function refreshHere() {
   refreshSignal.value++
+  if (thisWindow.kind === 'settings') return // it shows none of these
   refreshInstalledPackages()
+  if (thisWindow.kind === 'package') return
   refreshSystemInfo()
   refreshOutdated()
 }

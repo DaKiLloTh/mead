@@ -654,6 +654,7 @@
     "find": "跳转到…",
     "website": "mead 网站",
     "report": "报告问题",
-    "showDetails": "显示详细信息"
+    "showDetails": "显示详细信息",
+    "openInNewWindow": "在新窗口中打开"
   }
 }

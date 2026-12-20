@@ -1,8 +1,10 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useTranslation } from 'react-i18next'
 import { startJobEvents, useJobs } from './context/JobsContext'
 import { ConfirmDialog } from './context/ConfirmContext'
 import { startUserDataLoad } from './context/UserDataContext'
 import { bump } from './context/RefreshSignal'
+import { startWindowSync } from './context/windowSync'
 import { startTextSize } from './context/TextSizeSignal'
 import { startFullscreenTracking } from './context/FullscreenSignal'
 import { startInstalledPackagesPolling } from './context/InstalledPackagesSignal'
@@ -10,7 +12,7 @@ import { startSystemInfoPolling } from './context/SystemInfoSignal'
 import { startOutdatedPolling } from './context/OutdatedSignal'
 import { startDockBadge, updateCountSignal } from './context/UpdateCountSignal'
 import { useUpdateAvailable, startUpdateAvailablePolling } from './context/UpdateAvailableSignal'
-import { startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
+import { capabilitiesSignal, startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
 import { ensureServicesLoaded } from './context/ServicesSignal'
 import { ensureAppStoreLoaded } from './context/AppStoreSignal'
 import Sidebar, { type ViewKey } from './components/Sidebar'
@@ -66,6 +68,7 @@ const viewTitleKeys: Record<ViewKey, string> = {
 }
 
 function AppShell() {
+  const { t } = useTranslation()
   const { runAction } = useJobs()
   const { version: updateAvailableVersion } = useUpdateAvailable()
   const capabilities = useCapabilities()
@@ -92,6 +95,7 @@ function AppShell() {
       startDockBadge()
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
+      void startWindowSync()
     })
   )
 
@@ -107,6 +111,13 @@ function AppShell() {
   // navigate elsewhere, then open Installed again from the sidebar, and it
   // would still land pre-filtered to Deprecated instead of showing All.
   const changeView = (v: ViewKey) => {
+    // On macOS, Settings has its own window.
+    if (v === 'settings' && capabilitiesSignal.value.caps?.hasSeparateWindows) {
+      api.openSettingsWindow(t(viewTitleKeys.settings)).catch((e) => {
+        console.error('Failed to open Settings:', e)
+      })
+      return
+    }
     installedInitialFilter.value = undefined
     searchInitialQuery.value = ''
     view.value = v

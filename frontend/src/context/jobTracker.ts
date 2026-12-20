@@ -74,6 +74,11 @@ export interface JobTrackerCallbacks {
   onNotify: (type: ToastType, message: string) => void
   /** Called when a new job starts (e.g. to auto-select it / open a console). */
   onJobStarted?: (id: string) => void
+  /**
+   * Only notify about jobs started with this tracker's runAction, so a job isn't
+   * announced in every window.
+   */
+  ownJobsOnly?: boolean
   /** Injectable clock, primarily for tests. */
   now?: () => number
 }
@@ -149,6 +154,7 @@ export class JobTracker {
     // caller (App.tsx's periodic background update) is responsible for
     // logging a failure itself if it wants that visible for debugging.
     if (job.quiet) return
+    if (this.callbacks.ownJobsOnly && !resolve) return
 
     this.callbacks.onNotify(
       payload.success ? 'success' : 'error',
