@@ -1,0 +1,17 @@
+# Temporary: runs the real older-version install once on a runner. Removed before merging.
+name: Real brew test
+on:
+  push:
+    branches: [feat/install-older-version]
+jobs:
+  realbrew:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test -tags realbrew -run ForReal -timeout 60m -v ./internal/brew
+        env:
+          GOTOOLCHAIN: local
