@@ -39,20 +39,6 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
 
-      # release-please's own version-suffix mechanism for prereleases requires
-      # the manifest baseline to already carry a prerelease qualifier, which
-      # doesn't fit release-as-you-go Conventional Commits versioning. Instead,
-      # mark the release itself as a GitHub prerelease and prefix its title --
-      # every release stays labeled beta until the project is stable,
-      # independent of the numeric version.
-      - name: Mark release as beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release edit "${{ needs.release-please.outputs.tag_name }}" \
-            --prerelease \
-            --title "Beta ${{ needs.release-please.outputs.tag_name }}"
-
       # go.mod's `go` line is the source of truth, see ci.yml.
       - uses: actions/setup-go@v5
         with:
@@ -235,8 +221,7 @@ jobs:
           gh release create "${{ needs.release-please.outputs.tag_name }}" \
             assets/*.dmg assets/*.zip \
             --repo DaKiLloTh/homebrew-mead \
-            --prerelease \
-            --title "Beta ${{ needs.release-please.outputs.tag_name }}" \
+            --title "${{ needs.release-please.outputs.tag_name }}" \
             --notes "Mirrored release assets for the Homebrew tap. Full release notes: https://github.com/${{ github.repository }}/releases/tag/${{ needs.release-please.outputs.tag_name }}"
 
       - name: Update cask version and checksum
