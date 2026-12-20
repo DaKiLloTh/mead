@@ -34,6 +34,11 @@ describe('buildAppMenu', () => {
     expect(ids).not.toContain('go:appstore')
   })
 
+  it('gives quit to mead, so it can leave the menu bar item running', () => {
+    expect(build().find((i) => i.id === 'quit')).toEqual({ id: 'quit', label: 'menu.quit', shortcut: 'CmdOrCtrl+Q' })
+    expect(build().some((i) => i.role === 'quit')).toBe(false)
+  })
+
   it('never uses a shortcut twice', () => {
     const shortcuts = build().flatMap((i) => i.shortcut ?? [])
     expect(new Set(shortcuts).size).toBe(shortcuts.length)
@@ -48,7 +53,7 @@ describe('buildAppMenu', () => {
 
   it('turns off every command behind a dialog, but not copy, quit or help', () => {
     const on = build({ dialogOpen: true }).filter((i) => i.id && !i.disabled)
-    expect(on.map((i) => i.id)).toEqual(['website', 'report'])
+    expect(on.map((i) => i.id)).toEqual(['quit', 'website', 'report'])
     expect(build({ dialogOpen: true }).find((i) => i.role === 'copy')?.disabled).toBeFalsy()
   })
 })

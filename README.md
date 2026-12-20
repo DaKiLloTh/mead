@@ -24,7 +24,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Separate windows** (macOS): Settings opens in its own window, and so can any package
 - **Notifications** (macOS): tells you when an upgrade or other job finishes while you're in another app
 - **Dock icon**: shows how many updates are waiting, leaving out snoozed ones
-- **Menu bar item** (macOS): shows how many updates are waiting, with Upgrade all and Open mead. It starts when you log in and stays when you close mead's window. On by default, switchable in Settings
+- **Menu bar item** (macOS): shows how many updates are waiting, with Upgrade all and Open mead. It starts when you log in, and stays when you close mead's window or press ⌘Q. To quit it too, use Quit mead in its own menu. On by default, switchable in Settings
 - **13 languages**: English, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Japanese, Korean, Simplified and Traditional Chinese, Russian and Turkish
 
 Favorites, tags, notes, snoozes, and history are stored locally in

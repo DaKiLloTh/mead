@@ -27,7 +27,6 @@ var roles = map[string]application.Role{
 	"hide":        application.Hide,
 	"hideOthers":  application.HideOthers,
 	"showAll":     application.UnHide,
-	"quit":        application.Quit,
 	"closeWindow": application.CloseWindow,
 	"undo":        application.Undo,
 	"redo":        application.Redo,

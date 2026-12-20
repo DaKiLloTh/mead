@@ -48,7 +48,8 @@ export function buildAppMenu(t: TFunction, state: AppMenuState): MenuItem[] {
         role('hideOthers'),
         role('showAll'),
         separator,
-        role('quit'),
+        // Run by SetMenuBar in Go, so it works whatever the page is doing.
+        { id: 'quit', label: t('menu.quit'), shortcut: 'CmdOrCtrl+Q' },
       ],
     },
     { label: t('menu.file'), items: [role('closeWindow')] },
