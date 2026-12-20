@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/DaKiLloTh/mead/compare/v2.3.0...v2.4.0) (2026-12-20)
+
+
+### Features
+
+* upgrade Preact, Wails and every other dependency ([#282](https://github.com/DaKiLloTh/mead/issues/282)) ([10f9de5](https://github.com/DaKiLloTh/mead/commit/10f9de5de2a0d9168164a3d7be9dad3c4aeb0ba6))
+
 ## [2.3.0](https://github.com/DaKiLloTh/mead/compare/v2.2.0...v2.3.0) (2026-12-20)
 
 
