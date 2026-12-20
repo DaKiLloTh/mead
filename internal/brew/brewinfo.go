@@ -406,13 +406,20 @@ var tapInfoEnv = []string{"HOMEBREW_NO_GITHUB_API=1"}
 // Taps lists installed taps with their details and trust state.
 func Taps(ctx context.Context) ([]Tap, error) {
 	out, err := RunBrewWith(ctx, tapInfoEnv, "tap-info", "--json", "--installed")
+	taps, parseErr := parseTaps(out)
+	if parseErr == nil {
+		// Before 7.0.19 brew could print every tap correctly and still exit 1.
+		return taps, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	return parseTaps(out)
+	return nil, parseErr
 }
 
-// parseTaps reads `brew tap-info --json --installed`, sorted by name.
+// parseTaps reads `brew tap-info --json --installed`, sorted by name. Before
+// 7.0.19 that also listed homebrew/core and homebrew/cask when they weren't
+// tapped, marked "installed": false, so those are left out.
 func parseTaps(out string) ([]Tap, error) {
 	var raw []map[string]any
 	if err := json.Unmarshal([]byte(out), &raw); err != nil {
@@ -420,6 +427,9 @@ func parseTaps(out string) ([]Tap, error) {
 	}
 	taps := make([]Tap, 0, len(raw))
 	for _, t := range raw {
+		if installed, ok := t["installed"].(bool); ok && !installed {
+			continue
+		}
 		taps = append(taps, Tap{
 			Name:         mGetString(t, "name"),
 			Trust:        tapTrust(t),

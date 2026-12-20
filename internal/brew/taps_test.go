@@ -96,3 +96,19 @@ func TestTapsReportsBrewError(t *testing.T) {
 		t.Errorf("err = %v, want brew's message", err)
 	}
 }
+
+// Homebrew 6.0 to 7.0.18 lists the official taps even when they aren't
+// tapped, and exits 1 although the JSON is complete.
+func TestTapsOnHomebrewBefore7019(t *testing.T) {
+	fakeBrewScript(t, `echo '[{"name": "a/b", "installed": true, "trusted": false}, {"name": "homebrew/core", "installed": false, "official": true, "trusted": true}]'
+echo 'Error: No available tap homebrew/core' >&2
+exit 1
+`)
+	got, err := Taps(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Name != "a/b" || got[0].Trust != TapUntrusted {
+		t.Errorf("Taps() = %+v, want only a/b", got)
+	}
+}
