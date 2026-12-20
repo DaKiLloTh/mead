@@ -24,11 +24,11 @@ ARG TARGETARCH
 
 # go.mod's `go 1.27.0` line is this repo's source of truth for the Go
 # version; kept in sync by hand here since a Dockerfile can't read go.mod.
-ARG GO_VERSION=1.27.1
-ARG NODE_MAJOR=22
+ARG GO_VERSION=1.27.5
+ARG NODE_MAJOR=24
 # Matches .github/workflows/ci.yml's own pinned Wails CLI version exactly --
 # do not introduce a second pin that can drift from it.
-ARG WAILS_VERSION=2.15.0
+ARG WAILS_VERSION=2.17.4
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -76,7 +76,7 @@ RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" -o
 ENV PATH="/usr/local/go/bin:/root/go/bin:${PATH}"
 ENV GOPATH="/root/go"
 
-# Node 22, matching .github/workflows/ci.yml's actions/setup-node version --
+# Node 24, matching .github/workflows/ci.yml's actions/setup-node version --
 # Nodesource's setup script is the standard way to get a current Node onto
 # an LTS Ubuntu whose own apt repo only carries an old one.
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \

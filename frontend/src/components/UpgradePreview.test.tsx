@@ -54,7 +54,7 @@ describe('UpgradePreview', () => {
     fireEvent.click(screen.getByText('common.cancel'))
     expect(onClose).toHaveBeenCalledOnce()
     unmount()
-    expect(api.cancelUpgradePreview).toHaveBeenCalledOnce()
+    await waitFor(() => expect(api.cancelUpgradePreview).toHaveBeenCalledOnce())
   })
 
   it("shows Homebrew's own text when the plan can't be read", async () => {

@@ -9,7 +9,7 @@ so it has to run on Linux. It cannot be cross-compiled from macOS. This image
 provides that as a container instead of a VM.
 
 Contents: Ubuntu 22.04, `build-essential`, `pkg-config`, `libgtk-3-dev`,
-`libwebkit2gtk-4.1-dev`, Go, Node 22 and the Wails CLI (the same version
+`libwebkit2gtk-4.1-dev`, Go, Node 24 and the Wails CLI (the same version
 `.github/workflows/ci.yml` pins). `xvfb`, `fluxbox` and ImageMagick are
 included so the built binary can be started and screenshotted headlessly.
 
@@ -50,7 +50,7 @@ Use `--platform linux/amd64` and the `:amd64` tag for an x86-64 binary.
 
 ### Why `-tags webkit2_41`
 
-Wails v2.15.0 links against `webkit2gtk-4.0` unless built with the
+Wails v2.17.4 links against `webkit2gtk-4.0` unless built with the
 `webkit2_41` tag. Ubuntu 22.04's `libwebkit2gtk-4.1-dev` ships only the 4.1
 pkg-config file, so a plain `wails build` fails with `Package webkit2gtk-4.0
 was not found`. `build.sh` and the CI job both pass the tag.

@@ -21,23 +21,23 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # go.mod's `go` line is the source of truth. A hardcoded version here
       # had drifted behind it (1.25 vs 1.27), which made setup-go download a
       # second toolchain on every run.
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
 
       - name: gofmt
         run: |
@@ -131,15 +131,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -152,7 +152,7 @@ jobs:
             xvfb fluxbox imagemagick dbus-x11
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
 
       - name: Seed frontend/dist placeholder
         run: mkdir -p frontend/dist && touch frontend/dist/.gitkeep
@@ -171,7 +171,7 @@ jobs:
       - name: Go test
         run: go test -tags webkit2_41 ./internal/...
 
-      # -tags webkit2_41: Wails v2.15.0 links webkit2gtk-4.0 by default, and
+      # -tags webkit2_41: Wails v2.17.4 links webkit2gtk-4.0 by default, and
       # Ubuntu ships only the 4.1 pkg-config file.
       - name: Wails build (linux/amd64)
         run: wails build -platform linux/amd64 -tags webkit2_41
