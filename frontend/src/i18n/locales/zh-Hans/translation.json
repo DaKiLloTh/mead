@@ -542,6 +542,8 @@
     "usedByNone": "没有已安装的软件依赖它。",
     "dependsOn": "依赖于",
     "conflictsWith": "与以下项目冲突",
+    "otherVersions": "其他版本",
+    "otherVersionsHint": "这些版本可与此版本并存安装。",
     "noteLabel": "备注",
     "notePlaceholder": "私人备注（仅你可见）…",
     "loadingDepTree": "正在加载依赖树…",

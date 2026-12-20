@@ -110,6 +110,7 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		KegOnly:       mGetBool(f, "keg_only"),
 		Dependencies:  mGetStringSlice(f, "dependencies"),
 		ConflictsWith: mGetStringSlice(f, "conflicts_with"),
+		OtherVersions: mGetStringSlice(f, "versioned_formulae"),
 		HasSetup:      mGetBool(f, "post_install_defined") || len(mGetArr(f, "post_install_steps")) > 0,
 	}
 	if reason := mGetMap(f, "keg_only_reason"); reason != nil {
@@ -155,6 +156,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		AutoUpdates:   mGetBool(c, "auto_updates"),
 		Dependencies:  []string{},
 		ConflictsWith: []string{},
+		OtherVersions: []string{},
 	}
 	if names := mGetStringSlice(c, "name"); len(names) > 0 && strings.TrimSpace(names[0]) != "" {
 		p.FullName = names[0]

@@ -556,6 +556,8 @@
     "usedByNone": "Nada de lo instalado depende de esto.",
     "dependsOn": "Depende de",
     "conflictsWith": "Entra en conflicto con",
+    "otherVersions": "Otras versiones",
+    "otherVersionsHint": "Se instalan junto a esta.",
     "noteLabel": "Nota",
     "notePlaceholder": "Nota privada (solo la ves tú)…",
     "loadingDepTree": "Cargando árbol de dependencias…",

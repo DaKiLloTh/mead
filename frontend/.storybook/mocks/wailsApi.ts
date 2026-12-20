@@ -36,6 +36,7 @@ export function fakePackage(
     appPaths: [],
     linked: true,
     conflictsWith: [],
+    otherVersions: name === 'node' ? ['node@24', 'node@22'] : [],
     zapTrashPaths: [],
     ...overrides,
   } as brew.BrewPackage

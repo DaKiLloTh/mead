@@ -584,6 +584,8 @@
     "usedByNone": "Nic, co zainstalowane, od tego nie zależy.",
     "dependsOn": "Zależy od",
     "conflictsWith": "W konflikcie z",
+    "otherVersions": "Inne wersje",
+    "otherVersionsHint": "Instalują się obok tej wersji.",
     "noteLabel": "Notatka",
     "notePlaceholder": "Prywatna notatka (widzisz ją tylko ty)…",
     "loadingDepTree": "Wczytywanie drzewa zależności…",

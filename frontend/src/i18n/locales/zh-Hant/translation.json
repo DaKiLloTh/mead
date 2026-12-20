@@ -542,6 +542,8 @@
     "usedByNone": "沒有已安裝的項目依賴它。",
     "dependsOn": "依賴於",
     "conflictsWith": "與以下項目衝突",
+    "otherVersions": "其他版本",
+    "otherVersionsHint": "這些版本可與此版本並存安裝。",
     "noteLabel": "備註",
     "notePlaceholder": "私人備註（只有你看得到）…",
     "loadingDepTree": "正在載入相依關係樹…",

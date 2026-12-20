@@ -584,6 +584,8 @@
     "usedByNone": "Ни один установленный пакет от него не зависит.",
     "dependsOn": "Зависит от",
     "conflictsWith": "Конфликтует с",
+    "otherVersions": "Другие версии",
+    "otherVersionsHint": "Они устанавливаются рядом с этой.",
     "noteLabel": "Заметка",
     "notePlaceholder": "Личная заметка (видна только вам)…",
     "loadingDepTree": "Загрузка дерева зависимостей…",
