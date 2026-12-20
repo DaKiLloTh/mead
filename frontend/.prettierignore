@@ -1,5 +1,5 @@
 dist
 coverage
 node_modules
-wailsjs
+bindings
 storybook-static

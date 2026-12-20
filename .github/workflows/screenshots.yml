@@ -51,7 +51,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Install cwebp
         run: brew install webp
@@ -71,7 +71,7 @@ jobs:
       # A small, deterministic set of real formulae, installed so the
       # Installed/Search/Dashboard views are never sparse regardless of what
       # this runner image happens to ship with by default -- verified
-      # locally (see capture.mjs's doc comment) that `wails dev` reads the
+      # locally (see capture.mjs's doc comment) that it reads the
       # real, live Homebrew state, exactly as the packaged app does.
       - name: Install a few packages so the screenshots have real data to show
         run: brew install wget jq ripgrep fd bat htop
@@ -92,37 +92,28 @@ jobs:
           done
           ls /Applications
 
-      - name: Start wails dev in the background
+      # The real app served over HTTP, with no window. Building it first keeps a
+      # build failure apart from a start failure.
+      - name: Start mead
         run: |
-          nohup wails dev -browser=false > "$RUNNER_TEMP/wails-dev.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/wails-dev.pid"
-
-      # wails dev does its own `go mod tidy`, binding generation, frontend
-      # build and Go compile before the dev bridge comes up -- verified
-      # locally this needs no pre-seeded frontend/dist or wailsjs, unlike
-      # `wails generate module` in ci.yml. Empirically well under a minute;
-      # the loop is generous because a fresh runner's first Homebrew/Go
-      # module resolution can be slower than a warm local machine.
-      - name: Wait for the dev bridge on :34115
-        run: |
-          for i in $(seq 1 60); do
-            if curl -sf http://localhost:34115 >/dev/null; then
-              echo "dev bridge is up"
-              exit 0
-            fi
-            sleep 5
+          wails3 task build:server
+          nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/mead.pid"
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080 >/dev/null && exit 0
+            sleep 1
           done
-          echo "::error::wails dev never came up on :34115"
-          cat "$RUNNER_TEMP/wails-dev.log"
+          echo "::error::mead never came up on :8080"
+          cat "$RUNNER_TEMP/mead.log"
           exit 1
 
       - name: Capture screenshots
         working-directory: scripts/screenshots
-        run: node capture.mjs http://localhost:34115 "$RUNNER_TEMP/screenshots-png"
+        run: node capture.mjs http://localhost:8080 "$RUNNER_TEMP/screenshots-png"
 
-      - name: Stop wails dev
+      - name: Stop mead
         if: always()
-        run: kill "$(cat "$RUNNER_TEMP/wails-dev.pid")" 2>/dev/null || true
+        run: kill "$(cat "$RUNNER_TEMP/mead.pid")" 2>/dev/null || true
 
       - name: Convert to webp
         run: |
@@ -177,7 +168,7 @@ jobs:
           git commit -q -m "chore: refresh app screenshots for $LABEL"
           git push -q origin "$BRANCH"
           BODY="Automated screenshot refresh from [DaKiLloTh/mead@${LABEL}](https://github.com/DaKiLloTh/mead/tree/${LABEL}) (mead's \`.github/workflows/screenshots.yml\`, [issue #109](https://github.com/DaKiLloTh/mead/issues/109))."
-          BODY="$BODY"$'\n\n'"Captured against a real, running build of the app via its \`wails dev\` bridge, in both light and dark. Please look at the diff before merging -- this opens a PR for review, it does not merge itself."
+          BODY="$BODY"$'\n\n'"Captured against a real, running build of the app served over HTTP, in both light and dark. Please look at the diff before merging -- this opens a PR for review, it does not merge itself."
           gh pr create \
             --repo DaKiLloTh/mead-site \
             --title "chore: refresh app screenshots for $LABEL" \

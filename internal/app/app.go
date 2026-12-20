@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
 	"mead/internal/jobs"
@@ -65,9 +65,9 @@ func New() *App {
 	return &App{jobs: jobs.NewManager(), store: st}
 }
 
-// Startup is called when the app starts. The context is saved so we can
-// call the runtime methods.
-func (a *App) Startup(ctx context.Context) {
+// ServiceStartup is called by Wails when the app starts. The context is
+// cancelled when mead quits, which stops any command still running.
+func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	a.ctx = ctx
 	a.jobs.SetContext(ctx)
 	if agent, err := menubar.NewAgent(); err == nil {
@@ -78,6 +78,7 @@ func (a *App) Startup(ctx context.Context) {
 			log.Printf("menu bar: turning on by default: %v", err)
 		}
 	}
+	return nil
 }
 
 func (a *App) record(action, name string, isCask bool) func(success bool) {
@@ -169,10 +170,7 @@ func (a *App) ExportDependencyGraphPNG(name string, pngDataURL string) (string, 
 	if err != nil {
 		return "", err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Export dependency graph",
-		DefaultFilename: name + "-dependencies.png",
-	})
+	path, err := askSavePath("Export dependency graph", name+"-dependencies.png")
 	if err != nil {
 		return "", err
 	}
@@ -865,10 +863,7 @@ func (a *App) ExportUserDataToFile() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Export mead data",
-		DefaultFilename: "mead-data.json",
-	})
+	path, err := askSavePath("Export mead data", "mead-data.json")
 	if err != nil {
 		return "", err
 	}
@@ -886,9 +881,7 @@ func (a *App) ExportUserDataToFile() (string, error) {
 // replace *after* the user has actually picked a file, before calling
 // ImportUserDataFromFile.
 func (a *App) PickUserDataFile() (string, error) {
-	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Select a mead data export",
-	})
+	return askOpenPath("Select a mead data export")
 }
 
 // ImportUserDataFromFile reads and parses the JSON file at path and
@@ -1304,10 +1297,7 @@ func (a *App) ExportBrewfileToFile(without []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Export Brewfile",
-		DefaultFilename: "Brewfile",
-	})
+	path, err := askSavePath("Export Brewfile", "Brewfile")
 	if err != nil {
 		return "", err
 	}
@@ -1323,9 +1313,7 @@ func (a *App) ExportBrewfileToFile(without []string) (string, error) {
 // ImportBrewfile installs what a Brewfile lists. Without upgrade, packages that
 // are already installed stay at their version unless something new needs them.
 func (a *App) ImportBrewfile(upgrade bool) string {
-	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Select a Brewfile",
-	})
+	path, err := askOpenPath("Select a Brewfile")
 	if err != nil {
 		return a.jobs.Fail("Import Brewfile", err.Error())
 	}
@@ -1339,7 +1327,7 @@ func (a *App) ImportBrewfile(upgrade bool) string {
 // string if cancelled), for the Check/List/Cleanup flows below which all
 // operate against a single Brewfile the user selects once.
 func (a *App) PickBrewfile() (string, error) {
-	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "Select a Brewfile"})
+	return askOpenPath("Select a Brewfile")
 }
 
 func (a *App) BundleCheck(path string) (string, error) {

@@ -60,7 +60,7 @@ type Capabilities struct {
 	// HasFloatingTitleBar is true when the native title bar floats over the
 	// window's own content (macOS's hidden-inset title bar, see main.go's
 	// mac.Options.TitleBar) rather than the window manager drawing its own
-	// title bar above the content. Wails' Linux (GTK/webkit2gtk) backend has
+	// title bar above the content. Wails' Linux (GTK/WebKitGTK) backend has
 	// no equivalent option at all -- it always uses the window manager's
 	// native decorations, drawn above the content, not floating over it --
 	// so the frontend's drag-region strip (reserved so macOS's floating

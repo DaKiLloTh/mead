@@ -38,10 +38,10 @@ plus Homebrew.
 ```sh
 git clone https://github.com/<you>/mead.git
 cd mead
-wails dev
+wails3 dev -config build/config.yml
 ```
 
-`wails dev` opens the app with hot reload. See the [README](README.md#development)
+`wails3 dev` opens the app with hot reload. See the [README](README.md#development)
 for more.
 
 ## Before you push

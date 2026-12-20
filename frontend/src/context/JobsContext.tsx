@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals'
-import { EventsOn } from '../../wailsjs/runtime'
+import { Events } from '@wailsio/runtime'
 import { api } from '../lib/api'
 import { JobTracker, type JobState, type JobLine } from './jobTracker'
 
@@ -48,9 +48,9 @@ let eventsStarted = false
 export function startJobEvents() {
   if (eventsStarted) return
   eventsStarted = true
-  EventsOn('job:start', tracker.handleStart)
-  EventsOn('job:output', tracker.handleOutput)
-  EventsOn('job:done', tracker.handleDone)
+  Events.On('job:start', (event) => tracker.handleStart(event.data))
+  Events.On('job:output', (event) => tracker.handleOutput(event.data))
+  Events.On('job:done', (event) => tracker.handleDone(event.data))
 }
 
 function runAction(action: () => Promise<string>): Promise<JobState> {

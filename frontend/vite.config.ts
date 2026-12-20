@@ -9,8 +9,11 @@ import tailwindcss from '@tailwindcss/vite'
 // changes under this swap.
 export default defineConfig({
   plugins: [preact(), tailwindcss()],
+  // `wails3 dev` picks the port and points the window at it.
+  server: { host: '127.0.0.1', port: Number(process.env.WAILS_VITE_PORT) || 9245, strictPort: true },
   test: {
     environment: 'node',
+    setupFiles: ['src/test/setup.ts'],
     // .tsx here is for component-rendering tests (e.g. Search.test.tsx),
     // which opt into a DOM environment per-file via a
     // `// @vitest-environment happy-dom` pragma comment rather than
@@ -24,7 +27,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.stories.tsx', 'src/**/*.d.ts', 'src/main.tsx'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.stories.tsx', 'src/**/*.d.ts', 'src/main.tsx', 'src/test/**'],
       reporter: ['text', 'html'],
     },
   },

@@ -10,7 +10,6 @@ vi.mock('react-i18next', () => ({
 vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ runAction: vi.fn(), notify: vi.fn() }) }))
 vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => vi.fn() }))
 vi.mock('../components/PackageIcon', () => ({ default: () => null }))
-vi.mock('../../wailsjs/runtime', () => ({ BrowserOpenURL: vi.fn() }))
 vi.mock('../lib/api', () => ({
   api: {
     touchIDSudoStatus: vi.fn(async () => ({ available: false, enabled: false })),

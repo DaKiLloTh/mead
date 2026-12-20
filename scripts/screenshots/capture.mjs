@@ -1,20 +1,14 @@
 #!/usr/bin/env node
 // Captures the app screenshots mead-site embeds (dashboard, installed,
 // search, security, plus the EXTRA_VIEWS below), in both light and dark,
-// against a real `wails dev` instance.
+// against the real app.
 //
-// Why against `wails dev` and not a static mock: `wails.json`'s
-// `frontend:dev:serverUrl: "auto"` makes Wails also serve the exact same
-// frontend at a plain http:// URL (default http://localhost:34115) while
-// `wails dev` is running, wired to the real running Go backend over the same
-// websocket-based runtime a packaged app uses -- opening that URL in an
-// ordinary browser is, for every purpose that matters here, the real app
-// talking to the real (or CI runner's) Homebrew install. This is the same
-// technique used to capture the screenshots already in mead-site by hand
-// (see issue #109); this script only automates driving the browser.
+// `wails3 task serve` builds mead without its window and serves the same
+// frontend over plain http, with the real Go backend and the machine's real
+// Homebrew behind it. This script drives that in an ordinary browser.
 //
 // Usage: node capture.mjs <serverUrl> <outDir>
-//   serverUrl  the wails dev bridge, e.g. http://localhost:34115
+//   serverUrl  where mead is served, e.g. http://localhost:8080
 //   outDir     where to write the PNGs (converted to .webp separately --
 //              see screenshots.yml, since Playwright itself can't write webp)
 

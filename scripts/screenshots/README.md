@@ -7,12 +7,9 @@ workflow at `.github/workflows/screenshots.yml`.
 
 ## How it works
 
-1. `wails dev` is started in the background. `wails.json`'s
-   `frontend:dev:serverUrl: "auto"` makes it also serve the exact same
-   frontend at a plain `http://` URL (`http://localhost:34115`), wired to the
-   real running Go backend over the same runtime a packaged app uses --
-   opening that URL in an ordinary browser is, for every purpose that
-   matters here, the real app.
+1. `wails3 task build:server` builds mead without its window, and the result
+   serves the same frontend at `http://localhost:8080`, with the real Go
+   backend and the machine's real Homebrew behind it.
 2. `capture.mjs` drives a headless Chromium (Playwright) through that URL:
    Dashboard on load, then Installed, Search (`wget`) and Security, each in
    both light and dark (`colorScheme`), 1600x1000 -- matching the existing
@@ -44,9 +41,9 @@ npm install
 npx playwright install chromium
 
 # In another terminal, from the repo root:
-wails dev
+wails3 task serve
 
-node capture.mjs http://localhost:34115 /tmp/mead-screenshots
+node capture.mjs http://localhost:8080 /tmp/mead-screenshots
 ```
 
 PNGs land in the given output directory; convert to webp with

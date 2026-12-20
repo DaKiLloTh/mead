@@ -2,9 +2,8 @@ import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useSignalRef } from '@preact/signals/utils'
 import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
-import { api, type Service } from '../lib/api'
+import { api, type Service, type ServiceLog } from '../lib/api'
 import { useCapabilities } from '../context/CapabilitiesSignal'
-import type { brew } from '../../wailsjs/go/models'
 import ErrorAlert from './ErrorAlert'
 import { RefreshIcon } from './Icons'
 import LoadingRow from './LoadingRow'
@@ -39,7 +38,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
   const twoLogs = !!service.logPath && !!service.errorLogPath && service.logPath !== service.errorLogPath
 
   const errors = useSignal(twoLogs && showErrors)
-  const log = useSignal<brew.ServiceLog | null>(null)
+  const log = useSignal<ServiceLog | null>(null)
   const error = useSignal<string | null>(null)
   const reads = useSignal(0)
   const logEl = useSignalRef<HTMLPreElement | null>(null)

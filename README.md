@@ -51,13 +51,16 @@ Gatekeeper fix.
 
 ## Development
 
+You need Go, Node 24 and the Wails 3 command:
+
 ```sh
-wails dev
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+wails3 dev -config build/config.yml
 ```
 
-Runs a Vite dev server with hot reload. A dev bridge also runs at
-`http://localhost:34115` if you want to drive the Go bindings from a regular
-browser tab's devtools.
+Runs mead with hot reload. To use it from a regular browser tab and its
+devtools, run `wails3 task serve` and open `http://localhost:8080`: it's the
+same app and the same Homebrew, without the window.
 
 mead also runs on Linux, but only from source for now. See
 [docker/linux-build](docker/linux-build/README.md) to build and try it from a
@@ -67,10 +70,10 @@ left.
 ## Building
 
 ```sh
-wails build
+wails3 build
 ```
 
-Produces `build/bin/mead.app`. See `.github/workflows/ci.yml` for the same
+Produces `build/bin/mead.app`. The steps are in `Taskfile.yml`. See `.github/workflows/ci.yml` for the same
 build running in CI on every push.
 
 ## Releasing
