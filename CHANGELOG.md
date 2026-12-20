@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/DaKiLloTh/mead/compare/v2.0.1...v2.1.0) (2026-12-20)
+
+
+### Features
+
+* **security:** upgrade vulnerable packages from the scan results ([#261](https://github.com/DaKiLloTh/mead/issues/261)) ([50950ea](https://github.com/DaKiLloTh/mead/commit/50950ea60f8e6bc33bdf57d4d980501a1d850d2a))
+
 ## [2.0.1](https://github.com/DaKiLloTh/mead/compare/v2.0.0...v2.0.1) (2026-12-20)
 
 
