@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"mead/internal/brew"
+	"mead/internal/store"
 )
 
 // fakeWorld records what the poller asked brew, the notifier and the tray
@@ -19,9 +20,13 @@ type fakeWorld struct {
 	brewCalls      [][]string
 	notifications  []string
 	views          []view
+	data           *store.Store
 }
 
 func newTestPoller(w *fakeWorld, cfg Config) *poller {
+	if w.data == nil {
+		w.data = store.NewInMemory()
+	}
 	return &poller{
 		cfg:          cfg,
 		refreshIndex: func(context.Context) error { return errors.New("offline") },
@@ -36,7 +41,8 @@ func newTestPoller(w *fakeWorld, cfg Config) *poller {
 			w.notifications = append(w.notifications, body)
 			return nil
 		},
-		show: func(v view) { w.views = append(w.views, v) },
+		show:     func(v view) { w.views = append(w.views, v) },
+		userData: func() *store.Store { return w.data },
 	}
 }
 
@@ -115,8 +121,41 @@ func TestUpgradeAllRunsBrewNotifiesAndRechecks(t *testing.T) {
 	if got := w.last(); got.alert || got.header != "Up to date" {
 		t.Errorf("after upgrade = %+v", got)
 	}
-	if got := w.notifications[len(w.notifications)-1]; got != "All packages are up to date." {
+	if got := w.notifications[len(w.notifications)-1]; got != "Updates installed." {
 		t.Errorf("last notification = %q", got)
+	}
+}
+
+func TestSnoozedPackagesAreLeftAlone(t *testing.T) {
+	w := &fakeWorld{data: store.NewInMemory()}
+	outdated := func() []brew.OutdatedPackage {
+		return append(pkgs("git", "node"), brew.OutdatedPackage{Name: "firefox", IsCask: true})
+	}
+	_ = w.data.Snooze(store.PkgKey("git", false), time.Now().Add(time.Hour))
+	_ = w.data.SetCaskAppDir("/Apps")
+	p := newTestPoller(w, DefaultConfig())
+
+	w.outdatedResult = outdated()
+	p.checkOnce()
+	if got := w.last(); got.badge != "2" {
+		t.Errorf("badge = %q, want 2", got.badge)
+	}
+	if !reflect.DeepEqual(w.notifications, []string{"firefox, node"}) {
+		t.Errorf("notifications = %v", w.notifications)
+	}
+
+	w.outdatedResult = outdated()
+	p.upgradeAll()
+	want := [][]string{{"upgrade", "--formula", "node"}, {"upgrade", "--cask", "--appdir=/Apps", "firefox"}}
+	if !reflect.DeepEqual(w.brewCalls, want) {
+		t.Errorf("brew calls = %v, want %v", w.brewCalls, want)
+	}
+
+	// Without the list there's no telling what's snoozed, so nothing runs.
+	w.brewCalls, w.outdatedErr = nil, errors.New("brew broke")
+	p.upgradeAll()
+	if len(w.brewCalls) != 0 {
+		t.Errorf("brew calls = %v, want none", w.brewCalls)
 	}
 }
 

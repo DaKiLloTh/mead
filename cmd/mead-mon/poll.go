@@ -2,13 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os/exec"
+	"slices"
 	"time"
 
 	"fyne.io/systray"
 
 	"mead/internal/brew"
+	"mead/internal/store"
 )
 
 // checkTimeout bounds a single check -- a `brew update` refresh followed by
@@ -38,6 +41,9 @@ type poller struct {
 	runBrew      func(context.Context, ...string) (string, error)
 	notify       func(title, body string) error
 	show         func(view)
+	// userData reads what's snoozed, and the app folder, from mead's own
+	// data. Read each time, since it changes while mead-mon is running.
+	userData func() *store.Store
 }
 
 func newPoller(cfg Config, tr *tray) *poller {
@@ -48,6 +54,14 @@ func newPoller(cfg Config, tr *tray) *poller {
 		runBrew:      brew.RunBrew,
 		notify:       notify,
 		show:         tr.render,
+		userData: func() *store.Store {
+			s, err := store.NewStore()
+			if err != nil {
+				log.Printf("mead-mon: reading mead's data: %v", err)
+				return store.NewInMemory()
+			}
+			return s
+		},
 	}
 }
 
@@ -86,6 +100,8 @@ func (p *poller) checkOnce() {
 		p.st.checkFailed = true
 		return
 	}
+	data := p.userData()
+	pkgs = slices.DeleteFunc(pkgs, func(o brew.OutdatedPackage) bool { return data.IsSnoozed(o.Name, o.IsCask) })
 	p.st.checked = true
 	p.st.checkFailed = false
 	p.st.count = len(pkgs)
@@ -99,14 +115,15 @@ func (p *poller) checkOnce() {
 	p.previous = current
 }
 
-// upgradeAll runs `brew upgrade` for everything, reports the result as a
-// notification, then re-checks so the count reflects what's left.
+// upgradeAll upgrades everything that isn't snoozed, like UpgradeAll in
+// internal/app. It reports the result as a notification, then re-checks so the
+// count reflects what's left.
 func (p *poller) upgradeAll() {
 	p.st.upgrading = true
 	p.render()
 
 	ctx, cancel := context.WithTimeout(context.Background(), upgradeTimeout)
-	_, err := p.runBrew(ctx, upgradeArgs(p.cfg.Greedy)...)
+	err := p.runUpgrades(ctx)
 	cancel()
 	if err != nil {
 		log.Printf("mead-mon: update all: %v", err)
@@ -117,6 +134,23 @@ func (p *poller) upgradeAll() {
 
 	p.st.upgrading = false
 	p.checkOnce()
+}
+
+func (p *poller) runUpgrades(ctx context.Context) error {
+	data := p.userData()
+	var outdated []brew.OutdatedPackage
+	if data.HasSnoozes() {
+		var err error
+		if outdated, err = p.outdated(ctx, p.cfg.Greedy); err != nil {
+			return err
+		}
+	}
+	var errs []error
+	for _, args := range brew.UpgradeAllCommands(outdated, data.IsSnoozed, p.cfg.Greedy, data.CaskAppDir()) {
+		_, err := p.runBrew(ctx, args...)
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
 // run performs an immediate check, then checks again on every tick of the

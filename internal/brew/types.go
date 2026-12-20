@@ -58,7 +58,7 @@ type OutdatedPackage struct {
 	Pinned            bool     `json:"pinned"`
 }
 
-// Service represents an entry from `brew services list --json`.
+// Service represents an entry from `brew services info --json`.
 type Service struct {
 	Name    string `json:"name"`
 	Status  string `json:"status"`

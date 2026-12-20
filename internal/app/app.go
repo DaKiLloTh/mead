@@ -350,14 +350,24 @@ func (a *App) Upgrade(name string, isCask bool) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Upgrade %s", name), a.record("upgrade", name, isCask), args...)
 }
 
+// UpgradeAll upgrades every outdated package that isn't snoozed.
 func (a *App) UpgradeAll(greedy bool) string {
-	args := []string{"upgrade"}
 	title := "Upgrade all packages"
 	if greedy {
-		args = append(args, "--greedy")
 		title = "Upgrade all packages (including auto-updating casks)"
 	}
-	return a.jobs.StartTracked(title, a.record("upgrade", "all packages", false), args...)
+	var outdated []brew.OutdatedPackage
+	if a.store.HasSnoozes() {
+		var err error
+		if outdated, err = brew.Outdated(a.ctx, greedy); err != nil {
+			return a.jobs.Fail(title, err.Error())
+		}
+	}
+	cmds := brew.UpgradeAllCommands(outdated, a.store.IsSnoozed, greedy, a.store.CaskAppDir())
+	if len(cmds) == 0 {
+		return a.jobs.Fail(title, "Nothing to upgrade: everything outdated is snoozed or pinned")
+	}
+	return a.jobs.StartSequence(title, a.record("upgrade", "all packages", false), cmds...)
 }
 
 // Update is the one job allowed to run brew's own auto-update machinery --

@@ -211,6 +211,30 @@ func (s *Store) Unsnooze(key string) error {
 	return s.saveLocked()
 }
 
+// IsSnoozed reports whether a package's updates are snoozed right now.
+func (s *Store) IsSnoozed(name string, isCask bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return snoozeActive(s.data.Snoozed[PkgKey(name, isCask)])
+}
+
+// HasSnoozes reports whether any package is snoozed right now.
+func (s *Store) HasSnoozes() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, until := range s.data.Snoozed {
+		if snoozeActive(until) {
+			return true
+		}
+	}
+	return false
+}
+
+func snoozeActive(until string) bool {
+	t, err := time.Parse(time.RFC3339, until)
+	return err == nil && t.After(time.Now())
+}
+
 const maxHistoryEntries = 500
 
 func (s *Store) AppendHistory(entry HistoryEntry) {
