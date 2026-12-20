@@ -3,6 +3,7 @@ package jobs
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -45,6 +46,12 @@ func (r *recorder) emit(name string, data ...any) {
 	case DoneEvent:
 		r.dones = append(r.dones, v)
 	}
+}
+
+func (r *recorder) events() ([]StartEvent, []DoneEvent) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Clone(r.starts), slices.Clone(r.dones)
 }
 
 func (r *recorder) hasLine(line string) bool {

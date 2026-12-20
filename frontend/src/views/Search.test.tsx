@@ -178,3 +178,9 @@ describe('Search: out-of-order response guard', () => {
     expect(screen.getByText('arduino-ide')).toBeTruthy()
   })
 })
+
+it('starts with the search typed on the Dashboard', async () => {
+  const Search = (await import('./Search')).default
+  const view = render(<Search initialQuery="wget" />)
+  expect((view.container.querySelector('input[type=text]') as HTMLInputElement).value).toBe('wget')
+})

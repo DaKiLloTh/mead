@@ -93,14 +93,10 @@
   },
   "dashboard": {
     "title": "總覽",
-    "subtitle": "快速檢視你的 Homebrew 安裝狀況。",
     "errorTitle": "找不到 Homebrew",
     "installHint": "mead 需要先安裝 Homebrew 才能運作。如果尚未安裝，請在終端機中執行官方安裝程式：",
     "statFormulaeInstalled": "已安裝的 formulae",
     "statCasksInstalled": "已安裝的 casks",
-    "statOutdated": "已過期",
-    "statOutdatedDesc": "點一下以檢視並升級",
-    "quickActionsTitle": "快速操作",
     "runDoctor": "執行 doctor",
     "healthTitle": "健康狀態",
     "deprecatedTooltip": "上游已標示為棄用的 formulae／casks",
@@ -109,8 +105,13 @@
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 formulae",
     "pinned": "已固定",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "Prefix"
+    "searchPlaceholder": "尋找要安裝的套件",
+    "viewAll": "檢視全部",
+    "recentActivity": "最近活動",
+    "vulnerable": "有漏洞的套件",
+    "scan": "掃描",
+    "servicesRunning": "執行中的服務",
+    "servicesFailed": "發生錯誤的服務"
   },
   "installed": {
     "title": "已安裝",

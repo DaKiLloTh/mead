@@ -1,45 +1,173 @@
-import { useComputed, useSignal } from '@preact/signals'
+import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
-import { api } from '../lib/api'
+import { api, type CacheInfo, type HistoryEntry, type OutdatedPackage } from '../lib/api'
+import { dashboardUpdates, serviceCounts, vulnerableCount } from '../lib/dashboard'
+import { formatHomebrewLastUpdated } from '../lib/formatHomebrewLastUpdated'
 import { useJobs } from '../context/JobsContext'
 import { outdatedSignal } from '../context/OutdatedSignal'
+import { ensureServicesLoaded, loadServices, servicesSignal } from '../context/ServicesSignal'
 import { snoozedUntil } from '../context/UserDataContext'
 import { useSystemInfo } from '../context/SystemInfoSignal'
-import { useRefreshEffect } from '../context/RefreshSignal'
-import { ArrowUpCircleIcon, ExternalLinkIcon, RefreshIcon, WrenchIcon } from '../components/Icons'
+import { scanVulnerabilities, vulnScanSignal } from '../context/VulnScanSignal'
+import { bump, refreshSignal, useRefreshEffect } from '../context/RefreshSignal'
+import {
+  ArrowUpCircleIcon,
+  CheckIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  RefreshIcon,
+  SearchIcon,
+  WrenchIcon,
+  XIcon,
+} from '../components/Icons'
+import EmptyState from '../components/EmptyState'
+import ErrorAlert from '../components/ErrorAlert'
 import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
+import PackageDetailModal, { type DetailTarget } from '../components/PackageDetailModal'
+import PackageIcon from '../components/PackageIcon'
 import type { ViewKey } from '../components/Sidebar'
-import ErrorAlert from '../components/ErrorAlert'
 import type { Filter as InstalledFilter } from './Installed'
+
+const UPDATES_SHOWN = 6
+const ACTIVITY_SHOWN = 5
+/** With no updates to list there's room for more. */
+const ACTIVITY_SHOWN_UP_TO_DATE = 8
 
 interface Props {
   onNavigate: (v: ViewKey) => void
   onNavigateInstalled: (filter?: InstalledFilter) => void
+  onSearch: (query: string) => void
 }
 
-export default function Dashboard({ onNavigate, onNavigateInstalled }: Props) {
+/** A titled panel, with an optional link to the view it summarises. */
+interface PanelProps {
+  title: string
+  onViewAll?: () => void
+  className?: string
+  children: ComponentChildren
+}
+
+function Panel({ title, onViewAll, className = '', children }: PanelProps) {
+  const { t } = useTranslation()
+  return (
+    <section className={`rounded-box border border-base-300/60 bg-base-200 p-4 min-w-0 ${className}`}>
+      <div className="flex items-center justify-between gap-2 min-h-6 mb-2">
+        <h2 className="font-semibold">{title}</h2>
+        {onViewAll && (
+          <button className="btn btn-xs btn-ghost" onClick={onViewAll}>
+            {t('dashboard.viewAll')}
+          </button>
+        )}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Stat({ label, value, onClick }: { label: string; value: ComponentChildren; onClick: () => void }) {
+  return (
+    <button
+      className="rounded-box border border-base-300/60 bg-base-200 p-4 text-left cursor-pointer transition-colors hover:border-primary/60"
+      onClick={onClick}
+    >
+      <div className="text-2xl font-bold tabular-nums">{value}</div>
+      <div className="text-xs text-base-content/60 mt-1">{label}</div>
+    </button>
+  )
+}
+
+interface HealthRowProps {
+  label: string
+  value: number | null
+  /** Text colour for a count above zero. */
+  tone?: string
+  title?: string
+  onClick: () => void
+}
+
+function HealthRow({ label, value, tone = '', title, onClick }: HealthRowProps) {
+  return (
+    <button
+      className="w-full flex items-center justify-between gap-3 rounded-field px-2 py-1.5 -mx-2 box-content text-sm text-left cursor-pointer hover:bg-base-300/50"
+      title={title}
+      onClick={onClick}
+    >
+      {label}
+      <span className={`font-semibold tabular-nums ${value ? tone : 'text-base-content/50'}`}>{value ?? '\u2013'}</span>
+    </button>
+  )
+}
+
+export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }: Props) {
   const { t } = useTranslation()
   const { runAction } = useJobs()
   const { info, loading, error, refresh } = useSystemInfo()
+  /** What's running: 'all', 'doctor', or the key of one package. */
   const busy = useSignal<string | null>(null)
+  const query = useSignal('')
+  const detail = useSignal<DetailTarget | null>(null)
+  const cache = useSignal<CacheInfo | null>(null)
+  const history = useSignal<HistoryEntry[] | null>(null)
+  const scanError = useSignal<string | null>(null)
 
-  // Upgrade all skips snoozed packages, so with nothing else outdated it has
-  // nothing to do.
-  const allSnoozed = useComputed(() => {
-    const items = outdatedSignal.value.items ?? []
-    return items.length > 0 && items.every((p) => snoozedUntil(p.name, p.isCask))
+  const outdated = outdatedSignal.value
+  const updates = useComputed(() =>
+    dashboardUpdates(outdatedSignal.value.items ?? [], (name, isCask) => !!snoozedUntil(name, isCask))
+  )
+  const { visible, canUpgrade } = updates.value
+  const scan = vulnScanSignal.value
+  const services = servicesSignal.value
+  const { running, failed } = serviceCounts(services.services)
+
+  useRefreshEffect(() => {
+    api
+      .getUserData()
+      .then((d) => (history.value = (d.history ?? []).slice(-ACTIVITY_SHOWN_UP_TO_DATE).reverse()))
+      .catch(() => (history.value = []))
   })
 
-  // Forces the shared system info cache to re-fetch on mount and on every
-  // bump(), so Dashboard never shows a stale cached copy.
-  useRefreshEffect(refresh)
+  // mead opens on this page, so the extra brew calls wait until the outdated
+  // check is done and don't slow down the packages and updates loading first.
+  const updatesLoaded = useComputed(() => !outdatedSignal.value.loading)
+  const mountedAtRefresh = useSignal(refreshSignal.peek())
+  useSignalEffect(() => {
+    const token = refreshSignal.value
+    if (!updatesLoaded.value) return
+    untracked(() => {
+      if (token === mountedAtRefresh.peek()) ensureServicesLoaded()
+      else loadServices()
+      api
+        .cacheInfo()
+        .then((v) => (cache.value = v))
+        .catch(() => {})
+    })
+  })
 
   async function run(key: string, action: () => Promise<string>) {
     busy.value = key
-    await runAction(action)
-    busy.value = null
-    refresh()
+    try {
+      await runAction(action)
+    } finally {
+      busy.value = null
+      bump()
+    }
+  }
+
+  async function runScan() {
+    scanError.value = null
+    try {
+      await scanVulnerabilities()
+    } catch (e) {
+      scanError.value = String(e)
+    }
+  }
+
+  function submitSearch(e: Event) {
+    e.preventDefault()
+    const q = query.value.trim()
+    if (q) onSearch(q)
   }
 
   if (!loading && error) {
@@ -65,123 +193,215 @@ export default function Dashboard({ onNavigate, onNavigateInstalled }: Props) {
     )
   }
 
+  if (!info) {
+    return (
+      <div className="p-6">
+        <LoadingRow>{t('common.loading')}</LoadingRow>
+      </div>
+    )
+  }
+
+  const keyOf = (p: OutdatedPackage) => `${p.isCask ? 'c' : 'f'}:${p.name}`
+  const headline = outdated.items
+    ? visible.length > 0
+      ? t('updates.subtitleCanUpgrade', { count: visible.length })
+      : t('updates.subtitleUpToDate')
+    : outdated.loading
+      ? t('updates.checking')
+      : t('updates.subtitleError')
+  const showUpdates = !outdated.items || visible.length > 0
+  const spinner = <span className="loading loading-spinner loading-xs" />
+
   return (
-    <div className="p-6 max-w-2xl">
-      <h1 className="text-2xl font-bold mb-1">{t('dashboard.title')}</h1>
-      <p className="text-base-content/60 mb-6">{t('dashboard.subtitle')}</p>
-
-      {loading && !info && <LoadingRow>{t('common.loading')}</LoadingRow>}
-
-      {info && (
-        <>
-          <div className="stats shadow stats-vertical sm:stats-horizontal w-full bg-base-200 mb-6">
-            <div className="stat cursor-pointer" onClick={() => onNavigateInstalled('formula')}>
-              <div className="stat-title">{t('dashboard.statFormulaeInstalled')}</div>
-              <div className="stat-value text-primary">{info.installedFormulaCount}</div>
-            </div>
-            <div className="stat cursor-pointer" onClick={() => onNavigateInstalled('cask')}>
-              <div className="stat-title">{t('dashboard.statCasksInstalled')}</div>
-              <div className="stat-value text-secondary">{info.installedCaskCount}</div>
-            </div>
-            <div className="stat cursor-pointer" onClick={() => onNavigate('updates')}>
-              <div className="stat-title">{t('dashboard.statOutdated')}</div>
-              <div className="stat-value text-warning">{info.outdatedCount}</div>
-              {info.outdatedCount > 0 && <div className="stat-desc">{t('dashboard.statOutdatedDesc')}</div>}
-            </div>
+    // Sized by its own width, which the sidebar and text size both change.
+    <div className="@container p-6">
+      <div className="max-w-screen-2xl mx-auto space-y-4">
+        <div className="rounded-box border border-primary/25 bg-linear-to-br from-primary/20 via-primary/5 to-transparent p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-2xl font-bold">{headline}</h1>
+            {canUpgrade && (
+              <button
+                className="btn btn-primary"
+                disabled={busy.value !== null}
+                onClick={() => run('all', () => api.upgradeAll())}
+              >
+                {busy.value === 'all' ? spinner : <ArrowUpCircleIcon className="size-4" />}
+                {t('common.upgradeAll')}
+              </button>
+            )}
           </div>
+          <form className="mt-4" role="search" onSubmit={submitSearch}>
+            <label className="input w-full">
+              <SearchIcon className="size-4 opacity-50" />
+              <input
+                type="search"
+                placeholder={t('dashboard.searchPlaceholder')}
+                aria-label={t('dashboard.searchPlaceholder')}
+                value={query.value}
+                onInput={(e) => (query.value = e.currentTarget.value)}
+              />
+            </label>
+          </form>
+        </div>
 
-          <div className="card bg-base-200 mb-6">
-            <div className="card-body">
-              <h2 className="card-title text-base">{t('dashboard.quickActionsTitle')}</h2>
-              <div className="flex flex-wrap gap-2 mt-1">
-                <button
-                  className="btn btn-sm btn-warning"
-                  disabled={busy.value !== null || info.outdatedCount === 0 || allSnoozed.value}
-                  onClick={() => run('upgrade', () => api.upgradeAll())}
-                >
-                  {busy.value === 'upgrade' ? (
-                    <span className="loading loading-spinner loading-xs" />
-                  ) : (
-                    <ArrowUpCircleIcon className="size-4" />
-                  )}
-                  {t('common.upgradeAll')}
-                </button>
-                <button
-                  className="btn btn-sm"
-                  disabled={busy.value !== null}
-                  onClick={() => run('doctor', () => api.doctor())}
-                >
-                  {busy.value === 'doctor' ? (
-                    <span className="loading loading-spinner loading-xs" />
-                  ) : (
-                    <WrenchIcon className="size-4" />
-                  )}
-                  {t('dashboard.runDoctor')}
+        <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-4">
+          <Stat
+            label={t('dashboard.statFormulaeInstalled')}
+            value={info.installedFormulaCount}
+            onClick={() => onNavigateInstalled('formula')}
+          />
+          <Stat
+            label={t('dashboard.statCasksInstalled')}
+            value={info.installedCaskCount}
+            onClick={() => onNavigateInstalled('cask')}
+          />
+          <Stat
+            label={t('dashboard.servicesRunning')}
+            value={services.loading || services.error ? '\u2013' : running}
+            onClick={() => onNavigate('services')}
+          />
+          <Stat
+            label={t('maintenance.downloadCache')}
+            value={cache.value?.sizeHuman ?? '\u2013'}
+            onClick={() => onNavigate('maintenance')}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 @3xl:grid-cols-3 gap-4">
+          {/* Left out when there's nothing to list: the headline says so. */}
+          {showUpdates && (
+            <Panel title={t('updates.title')} onViewAll={() => onNavigate('updates')} className="@3xl:col-span-2">
+              {outdated.error ? (
+                <ErrorAlert title={t('updates.errorTitle')} message={outdated.error} className="text-sm" />
+              ) : !outdated.items ? (
+                <LoadingRow>{t('updates.checking')}</LoadingRow>
+              ) : (
+                <ul className="divide-y divide-base-300/60">
+                  {visible.slice(0, UPDATES_SHOWN).map((p) => (
+                    <li key={keyOf(p)} className="flex items-center gap-3 py-2">
+                      <button
+                        className="flex flex-1 items-center gap-3 min-w-0 text-left cursor-pointer"
+                        onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
+                      >
+                        <PackageIcon name={p.name} isCask={p.isCask} className="size-8" />
+                        <span className="min-w-0">
+                          <span className="block font-medium truncate">{p.name}</span>
+                          <span
+                            className="block font-mono text-xs text-base-content/60 truncate"
+                            title={`${p.installedVersions.join(', ')} \u2192 ${p.currentVersion}`}
+                          >
+                            {p.installedVersions.join(', ')} {'\u2192'}{' '}
+                            <span className="text-base-content">{p.currentVersion}</span>
+                          </span>
+                        </span>
+                      </button>
+                      {p.pinned ? (
+                        <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
+                      ) : (
+                        <button
+                          className="btn btn-sm"
+                          aria-label={`${t('common.upgrade')} ${p.name}`}
+                          disabled={busy.value !== null}
+                          onClick={() => run(keyOf(p), () => api.upgrade(p.name, p.isCask))}
+                        >
+                          {busy.value === keyOf(p) ? spinner : t('common.upgrade')}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          )}
+
+          <Panel title={t('dashboard.healthTitle')} className="flex flex-col">
+            {scan.results ? (
+              <HealthRow
+                label={t('dashboard.vulnerable')}
+                value={vulnerableCount(scan.results)}
+                tone="text-error"
+                onClick={() => onNavigate('security')}
+              />
+            ) : (
+              <div className="flex items-center justify-between gap-3 py-1 text-sm">
+                {t('dashboard.vulnerable')}
+                <button className="btn btn-xs" disabled={scan.busy !== null} onClick={runScan}>
+                  {scan.busy === 'scan' ? spinner : t('dashboard.scan')}
                 </button>
               </div>
+            )}
+            {scanError.value && (
+              <ErrorAlert title={t('security.scanErrorTitle')} message={scanError.value} className="text-sm my-2" />
+            )}
+            <HealthRow
+              label={t('dashboard.servicesFailed')}
+              value={services.loading || services.error ? null : failed}
+              tone="text-error"
+              onClick={() => onNavigate('services')}
+            />
+            <HealthRow
+              label={t('dashboard.deprecated')}
+              value={info.deprecatedCount}
+              tone="text-warning"
+              title={t('dashboard.deprecatedTooltip')}
+              onClick={() => onNavigateInstalled('deprecated')}
+            />
+            <HealthRow
+              label={t('dashboard.disabled')}
+              value={info.disabledCount}
+              tone="text-error"
+              title={t('dashboard.disabledTooltip')}
+              onClick={() => onNavigateInstalled('disabled')}
+            />
+            <HealthRow
+              label={t('dashboard.pinned')}
+              value={info.pinnedCount}
+              title={t('dashboard.pinnedTooltip')}
+              onClick={() => onNavigateInstalled('pinned')}
+            />
+            <div className="mt-auto pt-3">
+              <button
+                className="btn btn-sm btn-block"
+                disabled={busy.value !== null}
+                onClick={() => run('doctor', () => api.doctor())}
+              >
+                {busy.value === 'doctor' ? spinner : <WrenchIcon className="size-4" />}
+                {t('dashboard.runDoctor')}
+              </button>
             </div>
-          </div>
+          </Panel>
 
-          <div className="card bg-base-200 mb-6">
-            <div className="card-body py-3">
-              <h3 className="font-medium text-xs uppercase text-base-content/50">{t('dashboard.healthTitle')}</h3>
-              <div className="flex flex-wrap gap-2 mt-1">
-                <button
-                  className="btn btn-sm btn-ghost justify-start gap-2"
-                  onClick={() => onNavigateInstalled('deprecated')}
-                  title={t('dashboard.deprecatedTooltip')}
-                >
-                  <span
-                    className={`font-mono font-semibold ${info.deprecatedCount > 0 ? 'text-warning' : 'text-base-content/60'}`}
-                  >
-                    {info.deprecatedCount}
-                  </span>
-                  {t('dashboard.deprecated')}
-                </button>
-                <button
-                  className="btn btn-sm btn-ghost justify-start gap-2"
-                  onClick={() => onNavigateInstalled('disabled')}
-                  title={t('dashboard.disabledTooltip')}
-                >
-                  <span
-                    className={`font-mono font-semibold ${info.disabledCount > 0 ? 'text-error' : 'text-base-content/60'}`}
-                  >
-                    {info.disabledCount}
-                  </span>
-                  {t('dashboard.disabled')}
-                </button>
-                <button
-                  className="btn btn-sm btn-ghost justify-start gap-2"
-                  onClick={() => onNavigateInstalled('pinned')}
-                  title={t('dashboard.pinnedTooltip')}
-                >
-                  <span className="font-mono font-semibold text-base-content/60">{info.pinnedCount}</span>
-                  {t('dashboard.pinned')}
-                </button>
-              </div>
-            </div>
-          </div>
+          <Panel
+            title={t('dashboard.recentActivity')}
+            onViewAll={() => onNavigate('history')}
+            className={showUpdates ? '@3xl:col-span-3' : '@3xl:col-span-2 @3xl:order-first'}
+          >
+            {history.value?.length === 0 ? (
+              <EmptyState icon={ClockIcon}>{t('history.noActivity')}</EmptyState>
+            ) : (
+              <ul className="divide-y divide-base-300/60 text-sm">
+                {history.value?.slice(0, showUpdates ? ACTIVITY_SHOWN : ACTIVITY_SHOWN_UP_TO_DATE).map((e) => (
+                  <li key={`${e.time}${e.name}`} className="flex items-center gap-3 py-2.5">
+                    {e.success ? (
+                      <CheckIcon className="size-4 shrink-0 text-success" />
+                    ) : (
+                      <XIcon className="size-4 shrink-0 text-error" />
+                    )}
+                    <span className="flex-1 truncate" title={e.name}>
+                      <span className="capitalize">{e.action}</span> <span className="font-medium">{e.name}</span>
+                    </span>
+                    <span className="text-xs text-base-content/50 whitespace-nowrap">
+                      {formatHomebrewLastUpdated(t, e.time)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div className="card bg-base-200">
-              <div className="card-body py-4">
-                <h3 className="font-medium text-xs uppercase text-base-content/50">
-                  {t('dashboard.homebrewSectionTitle')}
-                </h3>
-                <div className="font-mono text-xs mt-1 break-all">{info.brewPath}</div>
-              </div>
-            </div>
-            <div className="card bg-base-200">
-              <div className="card-body py-4">
-                <h3 className="font-medium text-xs uppercase text-base-content/50">
-                  {t('dashboard.prefixSectionTitle')}
-                </h3>
-                <div className="font-mono text-xs mt-1 break-all">{info.prefix}</div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+      <PackageDetailModal target={detail.value} onClose={() => (detail.value = null)} onChanged={bump} />
     </div>
   )
 }

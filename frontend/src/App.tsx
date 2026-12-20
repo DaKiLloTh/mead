@@ -74,6 +74,7 @@ function AppShell() {
   const capabilities = useCapabilities()
   const view = useSignal<ViewKey>('dashboard')
   const installedInitialFilter = useSignal<InstalledFilter | undefined>(undefined)
+  const searchInitialQuery = useSignal('')
   const headerUpdateBusy = useSignal(false)
 
   // Starts the app's signal stores exactly once, for the life of the app.
@@ -108,12 +109,18 @@ function AppShell() {
   // would still land pre-filtered to Deprecated instead of showing All.
   const changeView = (v: ViewKey) => {
     installedInitialFilter.value = undefined
+    searchInitialQuery.value = ''
     view.value = v
   }
 
   const navigateToInstalled = (filter?: InstalledFilter) => {
     installedInitialFilter.value = filter
     view.value = 'installed'
+  }
+
+  const navigateToSearch = (query: string) => {
+    searchInitialQuery.value = query
+    view.value = 'search'
   }
 
   // Fired on hover, before the click that would actually mount the view --
@@ -210,11 +217,11 @@ function AppShell() {
           {/* Beside the sidebar rather than above it, so it's never under
               macOS's traffic lights. */}
           {updateAvailableVersion && <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />}
-          <div className="drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
+          <div className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
             <span className="text-sm font-medium text-base-content/60">{t(viewTitleKeys[view.value])}</span>
             <div className="ml-auto flex items-center gap-4">
               {systemInfo && (
-                <div className="text-xs text-base-content/50 text-right no-drag hidden sm:block leading-tight">
+                <div className="text-xs text-base-content/50 text-right no-drag hidden @lg:block whitespace-nowrap leading-tight">
                   <div className="font-mono">{systemInfo.brewVersion}</div>
                   <div>
                     {t('common.lastUpdatedLabel')} {formatHomebrewLastUpdated(t, systemInfo.homebrewLastUpdated)}
@@ -241,12 +248,16 @@ function AppShell() {
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto">
             {view.value === 'dashboard' && (
-              <Dashboard onNavigate={changeView} onNavigateInstalled={navigateToInstalled} />
+              <Dashboard
+                onNavigate={changeView}
+                onNavigateInstalled={navigateToInstalled}
+                onSearch={navigateToSearch}
+              />
             )}
             {view.value === 'installed' && (
               <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
             )}
-            {view.value === 'search' && <Search />}
+            {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
             {view.value === 'collections' && <Collections />}
             {view.value === 'updates' && <Updates />}
             {view.value === 'applications' && <Applications />}

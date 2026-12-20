@@ -99,14 +99,10 @@
   },
   "dashboard": {
     "title": "Painel",
-    "subtitle": "Uma visão rápida da sua instalação do Homebrew.",
     "errorTitle": "Não foi possível encontrar o Homebrew",
     "installHint": "O mead precisa do Homebrew instalado para funcionar. Se ele ainda não estiver instalado, execute o instalador oficial em um terminal:",
     "statFormulaeInstalled": "Fórmulas instaladas",
     "statCasksInstalled": "Casks instalados",
-    "statOutdated": "Desatualizados",
-    "statOutdatedDesc": "Clique para revisar e atualizar",
-    "quickActionsTitle": "Ações rápidas",
     "runDoctor": "Executar doctor",
     "healthTitle": "Integridade",
     "deprecatedTooltip": "Fórmulas/casks marcados como obsoletos na origem",
@@ -115,8 +111,13 @@
     "disabled": "Desativados",
     "pinnedTooltip": "Fórmulas fixadas",
     "pinned": "Fixados",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "Prefixo"
+    "searchPlaceholder": "Encontre um pacote para instalar",
+    "viewAll": "Ver tudo",
+    "recentActivity": "Atividade recente",
+    "vulnerable": "Pacotes vulneráveis",
+    "scan": "Verificar",
+    "servicesRunning": "Serviços em execução",
+    "servicesFailed": "Serviços com erros"
   },
   "installed": {
     "title": "Instalados",

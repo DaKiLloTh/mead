@@ -65,8 +65,14 @@ func TestStartSequence(t *testing.T) {
 			if got := calls(); got != tc.calls {
 				t.Errorf("brew calls = %q, want %q", got, tc.calls)
 			}
-			if len(rec.starts) != 1 || len(rec.dones) != 1 || rec.dones[0].Success != tc.wantOK {
-				t.Errorf("want one job, got starts %v, dones %v", rec.starts, rec.dones)
+			// The done event follows onDone.
+			starts, dones := rec.events()
+			for deadline := time.Now().Add(10 * time.Second); len(dones) == 0 && time.Now().Before(deadline); {
+				time.Sleep(time.Millisecond)
+				starts, dones = rec.events()
+			}
+			if len(starts) != 1 || len(dones) != 1 || dones[0].Success != tc.wantOK {
+				t.Errorf("want one job, got starts %v, dones %v", starts, dones)
 			}
 		})
 	}
@@ -99,5 +105,40 @@ func TestStartSequenceWithoutBrew(t *testing.T) {
 	jm.StartSequence("Upgrade", func(ok bool) { done <- ok }, []string{"upgrade"})
 	if waitResult(t, done) {
 		t.Error("succeeded without brew")
+	}
+}
+
+// The frontend reloads history when a job finishes, so the job's own entry has
+// to be recorded by then.
+func TestOnDoneRunsBeforeTheDoneEvent(t *testing.T) {
+	for name, start := range map[string]func(*Manager, func(bool)){
+		"success":  func(jm *Manager, f func(bool)) { jm.StartTracked("Upgrade", f, "upgrade", "a") },
+		"failure":  func(jm *Manager, f func(bool)) { jm.StartTracked("Upgrade", f, "upgrade", "bad") },
+		"sequence": func(jm *Manager, f func(bool)) { jm.StartSequence("Upgrade", f, []string{"upgrade", "a"}) },
+		"no brew": func(jm *Manager, f func(bool)) {
+			jm.brewPath = func() (string, error) { return "", errors.New("no brew") }
+			jm.StartSequence("Upgrade", f, []string{"upgrade", "a"})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			jm, _, _ := newSequenceManager(t)
+			order := make(chan string, 2)
+			jm.emit = func(event string, _ ...any) {
+				if event == eventJobDone {
+					order <- "event"
+				}
+			}
+			start(jm, func(bool) { order <- "onDone" })
+			for _, want := range []string{"onDone", "event"} {
+				select {
+				case got := <-order:
+					if got != want {
+						t.Fatalf("got %s, want %s", got, want)
+					}
+				case <-time.After(10 * time.Second):
+					t.Fatalf("no %s", want)
+				}
+			}
+		})
 	}
 }

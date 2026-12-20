@@ -103,15 +103,16 @@ func (jm *Manager) Fail(title, errMsg string) string {
 	return id
 }
 
-// failDone emits the job:done failure event for id and invokes onDone(false)
-// if provided. It's the shared tail end of every path that reports a job as
+// failDone invokes onDone(false) if provided, then emits the job:done failure
+// event for id. That order, the same for every finished job, means history is
+// recorded before the frontend hears about it and reloads. It's the shared tail end of every path that reports a job as
 // failed without it ever producing real subprocess output -- both Fail()
 // above and every early-exit branch in start() below.
 func (jm *Manager) failDone(id string, onDone func(success bool), errMsg string) {
-	jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errMsg})
 	if onDone != nil {
 		onDone(false)
 	}
+	jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errMsg})
 }
 
 // Start launches `brew <args...>` in the background, streaming its combined
@@ -378,10 +379,10 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		if err != nil && !lenient {
 			done.Error = err.Error()
 		}
-		jm.emit(eventJobDone, done)
 		if onDone != nil {
 			onDone(done.Success)
 		}
+		jm.emit(eventJobDone, done)
 	}()
 
 	return id

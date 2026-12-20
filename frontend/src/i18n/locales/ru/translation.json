@@ -102,14 +102,10 @@
   },
   "dashboard": {
     "title": "Обзор",
-    "subtitle": "Краткая сводка о вашей установке Homebrew.",
     "errorTitle": "Не удалось найти Homebrew",
     "installHint": "Для работы mead нужен установленный Homebrew. Если он ещё не установлен, запустите официальный установщик в терминале:",
     "statFormulaeInstalled": "Установлено формул",
     "statCasksInstalled": "Установлено cask",
-    "statOutdated": "Устарело",
-    "statOutdatedDesc": "Нажмите, чтобы просмотреть и обновить",
-    "quickActionsTitle": "Быстрые действия",
     "runDoctor": "Запустить doctor",
     "healthTitle": "Состояние",
     "deprecatedTooltip": "Формулы и cask, помеченные как устаревшие (deprecated) в источнике",
@@ -118,8 +114,13 @@
     "disabled": "Отключённые",
     "pinnedTooltip": "Закреплённые формулы",
     "pinned": "Закреплённые",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "Префикс"
+    "searchPlaceholder": "Найти пакет для установки",
+    "viewAll": "Показать все",
+    "recentActivity": "Недавние действия",
+    "vulnerable": "Уязвимые пакеты",
+    "scan": "Проверить",
+    "servicesRunning": "Запущенные службы",
+    "servicesFailed": "Службы с ошибками"
   },
   "installed": {
     "title": "Установлено",

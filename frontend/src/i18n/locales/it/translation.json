@@ -99,14 +99,10 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Una panoramica rapida della tua installazione di Homebrew.",
     "errorTitle": "Homebrew non trovato",
     "installHint": "mead ha bisogno di Homebrew per funzionare. Se non è ancora installato, esegui l'installer ufficiale da un terminale:",
     "statFormulaeInstalled": "Formulae installate",
     "statCasksInstalled": "Cask installati",
-    "statOutdated": "Obsoleti",
-    "statOutdatedDesc": "Fai clic per rivedere e aggiornare",
-    "quickActionsTitle": "Azioni rapide",
     "runDoctor": "Esegui doctor",
     "healthTitle": "Stato di salute",
     "deprecatedTooltip": "Formulae/cask contrassegnati come deprecati a monte",
@@ -115,8 +111,13 @@
     "disabled": "Disattivati",
     "pinnedTooltip": "Formulae fissate",
     "pinned": "Fissati",
-    "homebrewSectionTitle": "Homebrew",
-    "prefixSectionTitle": "Prefisso"
+    "searchPlaceholder": "Cerca un pacchetto da installare",
+    "viewAll": "Mostra tutto",
+    "recentActivity": "Attività recente",
+    "vulnerable": "Pacchetti vulnerabili",
+    "scan": "Analizza",
+    "servicesRunning": "Servizi in esecuzione",
+    "servicesFailed": "Servizi con errori"
   },
   "installed": {
     "title": "Installati",
