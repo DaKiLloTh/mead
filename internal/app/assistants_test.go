@@ -2,9 +2,10 @@ package app
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
+
+	"mead/internal/mcpserver"
 )
 
 func TestMCPCommand(t *testing.T) {
@@ -31,7 +32,7 @@ func TestAssistantSetup(t *testing.T) {
 	if !a.AssistantSetup().AllowChanges {
 		t.Error("allowing changes didn't stick")
 	}
-	if _, err := os.Stat(filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "mead", "assistants.json")); err != nil {
+	if _, err := os.Stat(mcpserver.PermissionsFile()); err != nil {
 		t.Error(err)
 	}
 }
