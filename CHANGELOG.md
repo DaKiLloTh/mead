@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.3.0](https://github.com/DaKiLloTh/mead/compare/v2.2.0...v2.3.0) (2026-12-20)
+
+
+### Features
+
+* add a tap from any git address ([#275](https://github.com/DaKiLloTh/mead/issues/275)) ([d56b594](https://github.com/DaKiLloTh/mead/commit/d56b594988f72081407460e0e1ffc01ec7416e71))
+* change how Homebrew cleans up and upgrades from Settings ([#271](https://github.com/DaKiLloTh/mead/issues/271)) ([927c45d](https://github.com/DaKiLloTh/mead/commit/927c45dca8df16fa765071edee5750a647e51d8f))
+* choose what a Brewfile export holds, and import without upgrading ([#273](https://github.com/DaKiLloTh/mead/issues/273)) ([1fee0b9](https://github.com/DaKiLloTh/mead/commit/1fee0b9c5f73e3caac8ca263a591a4c1313f8e7a))
+* find which package provides a command ([#272](https://github.com/DaKiLloTh/mead/issues/272)) ([65e966a](https://github.com/DaKiLloTh/mead/commit/65e966a5e39ee19b3ccea74bbd0d59b204003470))
+* **i18n:** add Polish ([#269](https://github.com/DaKiLloTh/mead/issues/269)) ([a1bb7c4](https://github.com/DaKiLloTh/mead/commit/a1bb7c4c584d2081115057aef5a61ea6f3c44bcd))
+* keep a package, or mark it as only a dependency ([#270](https://github.com/DaKiLloTh/mead/issues/270)) ([8075afa](https://github.com/DaKiLloTh/mead/commit/8075afa4c6a46186cfcf6a9b2387afdf37772f9e))
+* preview what Upgrade all would change ([#274](https://github.com/DaKiLloTh/mead/issues/274)) ([ca312a4](https://github.com/DaKiLloTh/mead/commit/ca312a4dd5e53871037163561b769b0a572c444d))
+* repair a broken Homebrew from Maintenance ([#277](https://github.com/DaKiLloTh/mead/issues/277)) ([d0635f2](https://github.com/DaKiLloTh/mead/commit/d0635f2839bcb211a947e3dcedfbf1948f6d071d))
+* service details, logs and a run that doesn't start at login ([#276](https://github.com/DaKiLloTh/mead/issues/276)) ([a4a4d12](https://github.com/DaKiLloTh/mead/commit/a4a4d12de2bbc6726ac7f3615bf2b22515b59625))
+* show the other versions Homebrew keeps of a package ([#279](https://github.com/DaKiLloTh/mead/issues/279)) ([c64924c](https://github.com/DaKiLloTh/mead/commit/c64924ced2a42c1dc90f60bc1cb74e61c2a0711d))
+* show which files linking a package would replace ([#266](https://github.com/DaKiLloTh/mead/issues/266)) ([a3e4852](https://github.com/DaKiLloTh/mead/commit/a3e4852c04b6bb66f2243583334580ecbb8cf24b))
+
+
+### Bug Fixes
+
+* DevOps collection installs again, and Reveal in Finder works on a fresh install ([#268](https://github.com/DaKiLloTh/mead/issues/268)) ([3cb6194](https://github.com/DaKiLloTh/mead/commit/3cb6194c6ac2294086c2548d17ab21aa07944c9d))
+* keep package names readable in a narrow window ([#280](https://github.com/DaKiLloTh/mead/issues/280)) ([8cacb1f](https://github.com/DaKiLloTh/mead/commit/8cacb1f71e918245c055c8d7e9b7e24189925095))
+* show whether Homebrew's analytics are really on ([#281](https://github.com/DaKiLloTh/mead/issues/281)) ([0b3b3af](https://github.com/DaKiLloTh/mead/commit/0b3b3af0f920df644cb989a8fab5c1f42ec39280))
+
 ## [2.2.0](https://github.com/DaKiLloTh/mead/compare/v2.1.0...v2.2.0) (2026-12-20)
 
 
