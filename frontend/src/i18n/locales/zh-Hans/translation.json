@@ -261,7 +261,22 @@
     "colActions": "操作",
     "stopTooltip": "停止",
     "startTooltip": "启动",
-    "restartTooltip": "重新启动"
+    "restartTooltip": "重新启动",
+    "exited": "退出代码 {{code}}",
+    "runOnce": "运行，直到我停止它",
+    "startAtLogin": "启动，并在登录时启动",
+    "exitCode": "退出代码",
+    "atLogin": "登录时启动",
+    "yes": "是",
+    "no": "否",
+    "command": "命令",
+    "workingDir": "工作目录",
+    "log": "日志",
+    "errorLog": "错误日志",
+    "noLog": "此服务不保存日志。",
+    "logEmpty": "尚无日志记录。",
+    "logTail": "这是较长日志的末尾部分。",
+    "logError": "无法读取日志"
   },
   "adopt": {
     "title": "接管现有应用",

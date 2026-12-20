@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -472,12 +473,12 @@ func Services(ctx context.Context) ([]Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parseServices(out)
+	return parseServices(out, runtime.GOOS)
 }
 
 // parseServices reads `brew services info --all --json`. `brew services list`
 // has no pid. With no services to list, brew prints nothing.
-func parseServices(out string) ([]Service, error) {
+func parseServices(out, goos string) ([]Service, error) {
 	if strings.TrimSpace(out) == "" {
 		return []Service{}, nil
 	}
@@ -488,19 +489,30 @@ func parseServices(out string) ([]Service, error) {
 	services := []Service{}
 	for _, s := range raw {
 		pid := 0
-		if v, ok := s["pid"]; ok && v != nil {
-			if f, ok := v.(float64); ok {
-				pid = int(f)
-			}
+		if v, ok := s["pid"].(float64); ok {
+			pid = int(v)
 		}
-		services = append(services, Service{
-			Name:    mGetString(s, "name"),
-			Status:  mGetString(s, "status"),
-			User:    mGetString(s, "user"),
-			File:    mGetString(s, "file"),
-			Running: mGetBool(s, "running"),
-			PID:     pid,
-		})
+		service := Service{
+			Name:         mGetString(s, "name"),
+			Status:       mGetString(s, "status"),
+			User:         mGetString(s, "user"),
+			File:         mGetString(s, "file"),
+			Running:      mGetBool(s, "running"),
+			PID:          pid,
+			Registered:   mGetBool(s, "registered"),
+			Command:      mGetString(s, "command"),
+			WorkingDir:   mGetString(s, "working_dir"),
+			LogPath:      mGetString(s, "log_path"),
+			ErrorLogPath: mGetString(s, "error_log_path"),
+		}
+		if v, ok := s["exit_code"].(float64); ok {
+			code := int(v)
+			service.ExitCode = &code
+		}
+		if goos == "linux" && service.LogPath == "" && service.ErrorLogPath == "" {
+			service.JournalUnit = mGetString(s, "service_name")
+		}
+		services = append(services, service)
 	}
 	return services, nil
 }

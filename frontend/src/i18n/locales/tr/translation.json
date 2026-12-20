@@ -269,7 +269,22 @@
     "colActions": "İşlemler",
     "stopTooltip": "Durdur",
     "startTooltip": "Başlat",
-    "restartTooltip": "Yeniden başlat"
+    "restartTooltip": "Yeniden başlat",
+    "exited": "Çıkış kodu {{code}}",
+    "runOnce": "Ben durdurana kadar çalıştır",
+    "startAtLogin": "Başlat, oturum açılışında da",
+    "exitCode": "Çıkış kodu",
+    "atLogin": "Oturum açılışında başlar",
+    "yes": "Evet",
+    "no": "Hayır",
+    "command": "Komut",
+    "workingDir": "Çalışma dizini",
+    "log": "Günlük",
+    "errorLog": "Hata günlüğü",
+    "noLog": "Bu hizmet günlük tutmuyor.",
+    "logEmpty": "Henüz hiçbir şey kaydedilmedi.",
+    "logTail": "Bu, daha uzun bir günlüğün sonudur.",
+    "logError": "Günlük okunamadı"
   },
   "adopt": {
     "title": "Mevcut uygulamaları devral",

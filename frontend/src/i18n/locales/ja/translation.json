@@ -261,7 +261,22 @@
     "colActions": "操作",
     "stopTooltip": "停止",
     "startTooltip": "開始",
-    "restartTooltip": "再起動"
+    "restartTooltip": "再起動",
+    "exited": "終了コード {{code}}",
+    "runOnce": "停止するまで実行",
+    "startAtLogin": "開始し、ログイン時にも起動",
+    "exitCode": "終了コード",
+    "atLogin": "ログイン時に起動",
+    "yes": "はい",
+    "no": "いいえ",
+    "command": "コマンド",
+    "workingDir": "作業ディレクトリ",
+    "log": "ログ",
+    "errorLog": "エラーログ",
+    "noLog": "このサービスはログを保存しません。",
+    "logEmpty": "まだ何も記録されていません。",
+    "logTail": "長いログの末尾だけを表示しています。",
+    "logError": "ログを読み込めませんでした"
   },
   "adopt": {
     "title": "既存のアプリを取り込む",

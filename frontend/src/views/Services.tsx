@@ -1,10 +1,12 @@
+import { Fragment } from 'preact'
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { servicesSignal, ensureServicesLoaded, loadServices } from '../context/ServicesSignal'
 import { bump, refreshSignal } from '../context/RefreshSignal'
-import { PlayIcon, RefreshIcon, SquareIcon } from '../components/Icons'
+import ServiceDetails from '../components/ServiceDetails'
+import { ChevronDownIcon, PlayIcon, RefreshIcon, SquareIcon } from '../components/Icons'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
@@ -23,6 +25,7 @@ export default function Services() {
   const { services, loading, error } = servicesSignal.value
   const rowBusy = useSignal<string | null>(null)
   const cleaningUp = useSignal(false)
+  const open = useSignal<{ name: string; errors: boolean } | null>(null)
 
   // ensureServicesLoaded() is idempotent: if Sidebar's onMouseEnter already
   // kicked off a fetch before this view even mounted, this is a no-op and
@@ -42,6 +45,11 @@ export default function Services() {
     rowBusy.value = null
     loadServices()
     bump()
+  }
+
+  function toggle(name: string, errors = false) {
+    const now = open.peek()
+    open.value = now?.name === name && now.errors === errors ? null : { name, errors }
   }
 
   async function cleanup() {
@@ -81,9 +89,9 @@ export default function Services() {
           colgroup={[
             <col />,
             <col className="w-28" />,
-            <col className="w-32" />,
-            <col className="w-20" />,
-            <col className="w-28" />,
+            <col className="w-24" />,
+            <col className="w-18" />,
+            <col className="w-24" />,
           ]}
         >
           <thead>
@@ -97,47 +105,84 @@ export default function Services() {
           </thead>
           <tbody>
             {services.map((s) => (
-              <tr key={s.name} className="hover:bg-base-200">
-                <td className="font-medium truncate">{s.name}</td>
-                <td>
-                  <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
-                </td>
-                <td className="text-xs text-base-content/60 truncate" title={s.user}>
-                  {s.user}
-                </td>
-                <td className="font-mono text-xs truncate">{s.pid || '-'}</td>
-                <td>
-                  <div className="flex justify-end gap-1">
-                    {s.running ? (
+              <Fragment key={s.name}>
+                <tr className="hover:bg-base-200">
+                  <td className="font-medium">
+                    <button
+                      className="flex items-center gap-1.5 max-w-full cursor-pointer"
+                      aria-expanded={open.value?.name === s.name}
+                      onClick={() => toggle(s.name, open.peek()?.name === s.name && open.peek()?.errors)}
+                    >
+                      <ChevronDownIcon
+                        className={`size-3.5 shrink-0 transition-transform ${open.value?.name === s.name ? '' : '-rotate-90'}`}
+                      />
+                      <span className="truncate" title={s.name}>
+                        {s.name}
+                      </span>
+                    </button>
+                  </td>
+                  <td>
+                    <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
+                    {!s.running && !!s.exitCode && (
+                      <button
+                        className="link link-error block text-xs mt-1"
+                        onClick={() => (open.value = { name: s.name, errors: true })}
+                      >
+                        {t('services.exited', { code: s.exitCode })}
+                      </button>
+                    )}
+                  </td>
+                  <td className="text-xs text-base-content/60 truncate" title={s.user}>
+                    {s.user}
+                  </td>
+                  <td className="font-mono text-xs truncate">{s.pid || '-'}</td>
+                  <td>
+                    <div className="flex justify-end gap-1">
+                      {s.running ? (
+                        <button
+                          className="btn btn-xs btn-ghost"
+                          disabled={rowBusy.value === s.name}
+                          onClick={() => act(s.name, () => api.serviceStop(s.name))}
+                          title={t('services.stopTooltip')}
+                        >
+                          <SquareIcon className="size-4" />
+                        </button>
+                      ) : (
+                        <button
+                          className="btn btn-xs btn-ghost text-success"
+                          disabled={rowBusy.value === s.name}
+                          onClick={() => (open.value = { name: s.name, errors: false })}
+                          title={t('services.startTooltip')}
+                        >
+                          <PlayIcon className="size-4" />
+                        </button>
+                      )}
                       <button
                         className="btn btn-xs btn-ghost"
                         disabled={rowBusy.value === s.name}
-                        onClick={() => act(s.name, () => api.serviceStop(s.name))}
-                        title={t('services.stopTooltip')}
+                        onClick={() => act(s.name, () => api.serviceRestart(s.name))}
+                        title={t('services.restartTooltip')}
                       >
-                        <SquareIcon className="size-4" />
+                        <RefreshIcon className="size-4" />
                       </button>
-                    ) : (
-                      <button
-                        className="btn btn-xs btn-ghost text-success"
-                        disabled={rowBusy.value === s.name}
-                        onClick={() => act(s.name, () => api.serviceStart(s.name))}
-                        title={t('services.startTooltip')}
-                      >
-                        <PlayIcon className="size-4" />
-                      </button>
-                    )}
-                    <button
-                      className="btn btn-xs btn-ghost"
-                      disabled={rowBusy.value === s.name}
-                      onClick={() => act(s.name, () => api.serviceRestart(s.name))}
-                      title={t('services.restartTooltip')}
-                    >
-                      <RefreshIcon className="size-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+                    </div>
+                  </td>
+                </tr>
+                {open.value?.name === s.name && (
+                  <tr>
+                    <td colSpan={5}>
+                      <ServiceDetails
+                        key={`${s.name} ${s.pid} ${open.value.errors}`}
+                        service={s}
+                        showErrors={open.value.errors}
+                        busy={rowBusy.value === s.name}
+                        onRun={() => act(s.name, () => api.serviceRun(s.name))}
+                        onStart={() => act(s.name, () => api.serviceStart(s.name))}
+                      />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </TableShell>

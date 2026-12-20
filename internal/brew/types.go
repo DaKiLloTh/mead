@@ -69,6 +69,16 @@ type Service struct {
 	File    string `json:"file"`
 	Running bool   `json:"running"`
 	PID     int    `json:"pid"`
+	// ExitCode is how it last ended, nil when Homebrew doesn't know.
+	ExitCode     *int   `json:"exitCode,omitempty"`
+	Registered   bool   `json:"registered"` // starts at login
+	Command      string `json:"command"`
+	WorkingDir   string `json:"workingDir"`
+	LogPath      string `json:"logPath"`
+	ErrorLogPath string `json:"errorLogPath"`
+	// JournalUnit is the systemd unit whose journal holds the log, set on
+	// Linux for a service that doesn't write a log file.
+	JournalUnit string `json:"journalUnit"`
 }
 
 // TapTrust says whether Homebrew will load packages from a tap. Since

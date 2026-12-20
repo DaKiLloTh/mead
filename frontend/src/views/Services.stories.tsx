@@ -27,3 +27,18 @@ export const LoadError: Story = {
     await expect(await canvas.findByText(/brew services failed/)).toBeVisible()
   },
 }
+
+export const FailedService: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText('Exit code 1'))
+    await expect(await canvas.findByText(/already exists/)).toBeVisible()
+    await expect(canvas.getByText('Run until I stop it')).toBeVisible()
+  },
+}
+
+export const NoLog: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText('nginx'))
+    await expect(await canvas.findByText("This service doesn't keep a log.")).toBeVisible()
+  },
+}

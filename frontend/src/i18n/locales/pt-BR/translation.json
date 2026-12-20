@@ -277,7 +277,22 @@
     "colActions": "Ações",
     "stopTooltip": "Parar",
     "startTooltip": "Iniciar",
-    "restartTooltip": "Reiniciar"
+    "restartTooltip": "Reiniciar",
+    "exited": "Código de saída {{code}}",
+    "runOnce": "Executar até eu parar",
+    "startAtLogin": "Iniciar, e também no login",
+    "exitCode": "Código de saída",
+    "atLogin": "Inicia no login",
+    "yes": "Sim",
+    "no": "Não",
+    "command": "Comando",
+    "workingDir": "Diretório de trabalho",
+    "log": "Log",
+    "errorLog": "Log de erros",
+    "noLog": "Este serviço não mantém um log.",
+    "logEmpty": "Nada foi registrado ainda.",
+    "logTail": "Este é o fim de um log mais longo.",
+    "logError": "Não foi possível ler o log"
   },
   "adopt": {
     "title": "Adotar apps existentes",

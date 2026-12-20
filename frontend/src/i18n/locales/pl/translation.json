@@ -285,7 +285,22 @@
     "colActions": "Działania",
     "stopTooltip": "Zatrzymaj",
     "startTooltip": "Uruchom",
-    "restartTooltip": "Uruchom ponownie"
+    "restartTooltip": "Uruchom ponownie",
+    "exited": "Kod wyjścia {{code}}",
+    "runOnce": "Uruchom, dopóki nie zatrzymam",
+    "startAtLogin": "Uruchom, także przy logowaniu",
+    "exitCode": "Kod wyjścia",
+    "atLogin": "Uruchamia się przy logowaniu",
+    "yes": "Tak",
+    "no": "Nie",
+    "command": "Polecenie",
+    "workingDir": "Katalog roboczy",
+    "log": "Dziennik",
+    "errorLog": "Dziennik błędów",
+    "noLog": "Ta usługa nie prowadzi dziennika.",
+    "logEmpty": "Nic jeszcze nie zapisano.",
+    "logTail": "To końcówka dłuższego dziennika.",
+    "logError": "Nie udało się odczytać dziennika"
   },
   "adopt": {
     "title": "Przejmij istniejące aplikacje",

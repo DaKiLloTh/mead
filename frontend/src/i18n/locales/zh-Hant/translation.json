@@ -261,7 +261,22 @@
     "colActions": "動作",
     "stopTooltip": "停止",
     "startTooltip": "啟動",
-    "restartTooltip": "重新啟動"
+    "restartTooltip": "重新啟動",
+    "exited": "結束代碼 {{code}}",
+    "runOnce": "執行，直到我停止它",
+    "startAtLogin": "啟動，並在登入時啟動",
+    "exitCode": "結束代碼",
+    "atLogin": "登入時啟動",
+    "yes": "是",
+    "no": "否",
+    "command": "指令",
+    "workingDir": "工作目錄",
+    "log": "記錄",
+    "errorLog": "錯誤記錄",
+    "noLog": "此服務不保存記錄。",
+    "logEmpty": "尚無記錄。",
+    "logTail": "這是較長記錄的結尾部分。",
+    "logError": "無法讀取記錄"
   },
   "adopt": {
     "title": "接管現有 App",

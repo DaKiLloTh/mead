@@ -10,7 +10,7 @@ func TestParseServices(t *testing.T) {
   {"name": "nginx", "running": false, "pid": null, "user": null, "status": "none", "file": "/opt/homebrew/opt/nginx/sh.brew.nginx.plist"},
   {"name": "postgresql@16", "running": false, "pid": null, "exit_code": 1, "user": "dev", "status": "error", "file": "x"}
 ]`
-	got, err := parseServices(out)
+	got, err := parseServices(out, "darwin")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,10 +26,10 @@ func TestParseServices(t *testing.T) {
 	if got[0].User != "dev" || got[0].PID != 4242 || got[1].PID != 0 {
 		t.Errorf("user/pid not read: %+v", got)
 	}
-	if got, err := parseServices("\n"); err != nil || got == nil || len(got) != 0 {
+	if got, err := parseServices("\n", "darwin"); err != nil || got == nil || len(got) != 0 {
 		t.Errorf("with no services got %v, %v; want an empty list", got, err)
 	}
-	if _, err := parseServices("not json"); err == nil {
+	if _, err := parseServices("not json", "darwin"); err == nil {
 		t.Error("want an error for bad output")
 	}
 }
