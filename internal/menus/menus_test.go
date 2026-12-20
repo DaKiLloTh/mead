@@ -51,7 +51,7 @@ func TestEveryRoleIsSupported(t *testing.T) {
 		switch name {
 		case "window": // only used on a submenu
 			continue
-		case "hide", "quit", "about": // Wails needs a running app for these
+		case "hide", "about": // Wails needs a running app for these
 			continue
 		}
 		menu := application.NewMenu()

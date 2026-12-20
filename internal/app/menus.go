@@ -25,8 +25,24 @@ func (a *App) SetMenuBar(items []menus.Item) {
 	if a.menus.bar == nil {
 		a.menus.bar = application.NewMenu()
 	}
-	menus.Fill(a.menus.bar, items, func(id string) { wails.Event.Emit("menu:command", id) })
+	menus.Fill(a.menus.bar, items, func(id string) {
+		if id == menuQuit {
+			quitFromMenuBar()
+			return
+		}
+		wails.Event.Emit("menu:command", id)
+	})
 	application.InvokeSync(func() { wails.Menu.SetApplicationMenu(a.menus.bar) })
+}
+
+// quitFromMenuBar does what closing the main window does (see mainClosing), so
+// Command-Q leaves the menu bar item running too. That item has its own Quit.
+func quitFromMenuBar() {
+	if window := mainWindow(); window != nil {
+		window.Close()
+		return
+	}
+	application.Get().Quit()
 }
 
 // ShowContextMenu opens a menu at a point on the page. Choosing an item sends
