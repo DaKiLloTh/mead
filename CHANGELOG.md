@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/DaKiLloTh/mead/compare/v2.4.0...v2.5.0) (2026-12-20)
+
+
+### Features
+
+* upgrade to Wails 3 ([#284](https://github.com/DaKiLloTh/mead/issues/284)) ([2221b9b](https://github.com/DaKiLloTh/mead/commit/2221b9b7ebdab432eb6227a90d8e50a3c4ed54a0))
+
 ## [2.4.0](https://github.com/DaKiLloTh/mead/compare/v2.3.0...v2.4.0) (2026-12-20)
 
 
