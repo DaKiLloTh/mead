@@ -654,6 +654,7 @@
     "find": "跳至…",
     "website": "mead 網站",
     "report": "回報問題",
-    "showDetails": "顯示詳細資訊"
+    "showDetails": "顯示詳細資訊",
+    "openInNewWindow": "在新視窗中打開"
   }
 }

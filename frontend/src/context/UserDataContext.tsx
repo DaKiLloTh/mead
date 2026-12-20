@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals'
 import { api, pkgKey, UserData } from '../lib/api'
+import { broadcast } from '../lib/broadcast'
 
 // Module-level signal store for favorites, tags, notes and snoozes. The
 // read helpers below all read `userDataSignal.value`, so calling one inside
@@ -11,7 +12,13 @@ import { api, pkgKey, UserData } from '../lib/api'
 // the inert mock in .storybook/mocks/UserDataContext.tsx.
 export const userDataSignal = signal<UserData | null>(null)
 
+/** Reloads user data after a change, here and in mead's other windows. */
 export function refreshUserData() {
+  loadUserData()
+  broadcast({ type: 'userData' })
+}
+
+export function loadUserData() {
   api
     .getUserData()
     .then((v) => (userDataSignal.value = v))
@@ -24,7 +31,7 @@ let loadStarted = false
 export function startUserDataLoad() {
   if (loadStarted) return
   loadStarted = true
-  refreshUserData()
+  loadUserData()
 }
 
 export function isFavorite(name: string, isCask: boolean) {

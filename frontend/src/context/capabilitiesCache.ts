@@ -36,6 +36,7 @@ export const defaultCapabilities: Capabilities = {
   hasFloatingTitleBar: true,
   hasNativeToolbar: true,
   hasNativeMenus: true,
+  hasSeparateWindows: true,
   hasCmdModifierKey: true,
 }
 

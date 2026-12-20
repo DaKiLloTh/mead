@@ -20,6 +20,7 @@ function linuxCaps(): Capabilities {
     hasFloatingTitleBar: false,
     hasNativeToolbar: false,
     hasNativeMenus: false,
+    hasSeparateWindows: false,
     hasCmdModifierKey: false,
   }
 }

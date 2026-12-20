@@ -669,6 +669,7 @@
     "find": "Springen zu …",
     "website": "mead-Website",
     "report": "Problem melden",
-    "showDetails": "Details anzeigen"
+    "showDetails": "Details anzeigen",
+    "openInNewWindow": "In neuem Fenster öffnen"
   }
 }

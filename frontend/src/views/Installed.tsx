@@ -143,6 +143,7 @@ export default function Installed({ initialFilter }: Props) {
     const disabled = rowBusy.value === p.name
     showContextMenu(e, [
       { label: t('menu.showDetails'), run: () => (detail.value = { name: p.name, isCask: p.isCask }) },
+      { label: t('menu.openInNewWindow'), run: () => void api.openPackageWindow(p.name, p.isCask) },
       ...(p.outdated ? [{ label: t('common.upgrade'), disabled, run: () => void quickUpgrade(p) }] : []),
       ...(p.isCask
         ? []

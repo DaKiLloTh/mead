@@ -5,6 +5,11 @@ import { vi } from 'vitest'
 vi.mock('@wailsio/runtime', () => ({
   Browser: { OpenURL: vi.fn() },
   Call: { ByID: () => new Promise(() => {}) },
-  Events: { On: () => () => {} },
-  Window: { IsFullscreen: async () => false },
+  Events: { On: () => () => {}, Emit: async () => false },
+  Window: {
+    IsFullscreen: async () => false,
+    Name: async () => 'main',
+    SetTitle: async () => {},
+    Close: async () => {},
+  },
 }))

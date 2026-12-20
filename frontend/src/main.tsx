@@ -1,7 +1,9 @@
 import { render } from 'preact'
 import './style.css'
 import App from './App'
+import SmallWindow from './components/SmallWindow'
 import { initI18n } from './i18n'
+import { thisWindow } from './lib/thisWindow'
 
 const container = document.getElementById('root')!
 
@@ -10,5 +12,5 @@ const container = document.getElementById('root')!
 // happens even in the unexpected case that initialization itself rejects,
 // rather than leaving the window blank.
 void initI18n().finally(() => {
-  render(<App />, container)
+  render(thisWindow.kind === 'main' ? <App /> : <SmallWindow view={thisWindow} />, container)
 })

@@ -669,6 +669,7 @@
     "find": "Ir a…",
     "website": "Sitio web de mead",
     "report": "Informar de un problema",
-    "showDetails": "Mostrar detalles"
+    "showDetails": "Mostrar detalles",
+    "openInNewWindow": "Abrir en una ventana nueva"
   }
 }

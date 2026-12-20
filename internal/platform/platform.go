@@ -79,6 +79,10 @@ type Capabilities struct {
 	// right-click menus. Filled in with HasNativeToolbar, for the same reason.
 	HasNativeMenus bool `json:"hasNativeMenus"`
 
+	// HasSeparateWindows is true when Settings and package details can open in
+	// windows of their own. Filled in with HasNativeToolbar too.
+	HasSeparateWindows bool `json:"hasSeparateWindows"`
+
 	// HasCmdModifierKey is true when the platform's primary keyboard
 	// shortcut modifier is Cmd (macOS). Where it's false, the convention is
 	// Ctrl instead (Linux, matching GTK/most window managers' own

@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
     upgrade: vi.fn(),
     pin: vi.fn(),
     unpin: vi.fn(),
+    openPackageWindow: vi.fn(),
   },
 }))
 
@@ -465,17 +466,25 @@ describe('Installed right-click menu', () => {
   it("offers what the row's buttons do", () => {
     show(pkg('wget', { outdated: true }), pkg('jq', { pinned: true }), pkg('iterm2', { isCask: true }))
     renderInstalled()
-    expect(labels('wget')).toEqual(['menu.showDetails', 'common.upgrade', 'common.pin', 'common.uninstall'])
-    expect(labels('jq')).toEqual(['menu.showDetails', 'common.unpin', 'common.uninstall'])
-    expect(labels('iterm2')).toEqual(['menu.showDetails', 'common.uninstall'])
+    expect(labels('wget')).toEqual([
+      'menu.showDetails',
+      'menu.openInNewWindow',
+      'common.upgrade',
+      'common.pin',
+      'common.uninstall',
+    ])
+    expect(labels('jq')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.unpin', 'common.uninstall'])
+    expect(labels('iterm2')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.uninstall'])
   })
 
   it('runs them', async () => {
     show(pkg('wget', { outdated: true }))
     renderInstalled()
-    const [details, upgrade, pin, uninstall] = rightClick('wget')
+    const [details, openWindow, upgrade, pin, uninstall] = rightClick('wget')
     details.run()
     expect(await screen.findByText('modal:wget')).toBeTruthy()
+    openWindow.run()
+    expect(m.api.openPackageWindow).toHaveBeenCalledWith('wget', false)
     upgrade.run()
     await waitFor(() => expect(m.api.upgrade).toHaveBeenCalledWith('wget', false))
     pin.run()
@@ -489,7 +498,7 @@ describe('Installed right-click menu', () => {
     show(pkg('wget', { outdated: true }))
     m.runAction.mockReturnValue(new Promise(() => {}))
     renderInstalled()
-    rightClick('wget')[1].run()
-    await waitFor(() => expect(rightClick('wget').map((a) => !!a.disabled)).toEqual([false, true, true, true]))
+    rightClick('wget')[2].run()
+    await waitFor(() => expect(rightClick('wget').map((a) => !!a.disabled)).toEqual([false, false, true, true, true]))
   })
 })

@@ -1,5 +1,5 @@
 import { untracked, useSignalEffect, type ReadonlySignal } from '@preact/signals'
-import { Browser, Events } from '@wailsio/runtime'
+import { Browser, Events, Window } from '@wailsio/runtime'
 import { useTranslation } from 'react-i18next'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
 import { bump } from '../context/RefreshSignal'
@@ -42,6 +42,8 @@ export default function AppMenu({ updating, onUpdate, onNavigate }: Props) {
   // The palette listens for 'find' itself.
   function run(id: string) {
     const view = viewForCommand(id)
+    // The menu bar also works from mead's other windows.
+    if (id === 'find' || (view && view !== 'settings')) void Window.Get('main').Focus()
     if (view) onNavigate(view)
     else if (id === 'refresh') bump()
     else if (id === 'update') onUpdate()

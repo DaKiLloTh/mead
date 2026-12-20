@@ -16,6 +16,7 @@ func TestCapabilitiesMatchesPlatform(t *testing.T) {
 	want := platform.Current()
 	want.HasNativeToolbar = toolbar.Available
 	want.HasNativeMenus = toolbar.Available
+	want.HasSeparateWindows = toolbar.Available
 	if got := a.Capabilities(); got != want {
 		t.Errorf("Capabilities() = %+v, want %+v", got, want)
 	}
@@ -34,7 +35,7 @@ func TestCapabilitiesJSONKeys(t *testing.T) {
 	}
 	keys := []string{
 		"hasGatekeeper", "hasAppStore", "hasTimeMachine", "hasTouchID",
-		"hasAppAdoption", "hasFloatingTitleBar", "hasNativeToolbar", "hasNativeMenus", "hasCmdModifierKey",
+		"hasAppAdoption", "hasFloatingTitleBar", "hasNativeToolbar", "hasNativeMenus", "hasSeparateWindows", "hasCmdModifierKey",
 	}
 	for _, k := range keys {
 		if _, ok := m[k]; !ok {

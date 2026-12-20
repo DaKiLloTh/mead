@@ -18,6 +18,7 @@ const macCaps: Capabilities = {
   hasFloatingTitleBar: true,
   hasNativeToolbar: true,
   hasNativeMenus: true,
+  hasSeparateWindows: true,
   hasCmdModifierKey: true,
 }
 
@@ -32,6 +33,7 @@ const linuxCaps: Capabilities = {
   hasFloatingTitleBar: false,
   hasNativeToolbar: false,
   hasNativeMenus: false,
+  hasSeparateWindows: false,
   hasCmdModifierKey: false,
 }
 
