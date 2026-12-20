@@ -1,6 +1,9 @@
 package security
 
 import (
+	"context"
+	"errors"
+	"strings"
 	"testing"
 
 	"mead/internal/brew"
@@ -293,72 +296,6 @@ func TestVulnScanTargets(t *testing.T) {
 	}
 }
 
-func TestHasCommand(t *testing.T) {
-	names := []string{"install", "vulns", "uninstall", "bundle"}
-	if !hasCommand(names, "vulns") {
-		t.Error("hasCommand(names, \"vulns\") = false, want true")
-	}
-	if hasCommand(names, "nonexistent-command") {
-		t.Error("hasCommand(names, \"nonexistent-command\") = true, want false")
-	}
-	if hasCommand(nil, "vulns") {
-		t.Error("hasCommand(nil, ...) = true, want false")
-	}
-}
-
-func TestBuildOSVResults(t *testing.T) {
-	targets := []brew.BrewPackage{
-		{Name: "vulnerable-one", InstalledVersion: "1.0"},
-		{Name: "clean-one", InstalledVersion: "2.0"},
-	}
-	batch := osvBatchResponse{
-		Results: []osvResult{
-			{Vulns: []osvVulnRef{{ID: "OSV-1"}, {ID: "OSV-2"}}},
-			{Vulns: []osvVulnRef{}},
-		},
-	}
-
-	results := buildOSVResults(targets, batch)
-	if len(results) != 2 {
-		t.Fatalf("len(results) = %d, want 2", len(results))
-	}
-	if len(results[0].Open) != 2 || results[0].Open[0].ID != "OSV-1" {
-		t.Fatalf("results[0] = %+v", results[0])
-	}
-	if results[0].Open[0].Severity != VulnSeverityUnknown {
-		t.Fatalf("OSV.dev fallback should never claim a real severity, got %q", results[0].Open[0].Severity)
-	}
-	if len(results[1].Open) != 0 {
-		t.Fatalf("results[1] = %+v, want no open vulns", results[1])
-	}
-	if results[0].Patched == nil || len(results[0].Patched) != 0 {
-		t.Fatalf("OSV.dev fallback has no concept of patched-vs-open; Patched should be a non-nil empty slice, got %+v", results[0].Patched)
-	}
-}
-
-// TestBuildOSVResultsShorterBatchThanTargets guards the same
-// index-alignment assumption the original OSV.dev code depended on: if
-// OSV.dev's response array is ever shorter than the request's query
-// array (which shouldn't happen per its API contract, but this is an
-// external service mead doesn't control), targets past the end of the
-// batch response get "no open vulnerabilities" rather than a panic or a
-// silently misaligned result.
-func TestBuildOSVResultsShorterBatchThanTargets(t *testing.T) {
-	targets := []brew.BrewPackage{
-		{Name: "a", InstalledVersion: "1.0"},
-		{Name: "b", InstalledVersion: "2.0"},
-	}
-	batch := osvBatchResponse{Results: []osvResult{{Vulns: []osvVulnRef{{ID: "OSV-1"}}}}}
-
-	results := buildOSVResults(targets, batch)
-	if len(results) != 2 {
-		t.Fatalf("len(results) = %d, want 2", len(results))
-	}
-	if len(results[1].Open) != 0 {
-		t.Fatalf("results[1].Open = %+v, want empty (no corresponding batch entry)", results[1].Open)
-	}
-}
-
 // TestBuildVulnResultsMatchesTapFormulaeByFullName covers a real quirk seen
 // on Homebrew 7.0.6: brew vulns lists a tap formula in skipped_formulae (and
 // would in findings) by its full name, "hashicorp/tap/terraform", while
@@ -385,5 +322,40 @@ func TestBuildVulnResultsMatchesTapFormulaeByFullName(t *testing.T) {
 	}
 	if len(results[1].Open) != 1 || results[1].Open[0].Severity != VulnSeverityHigh {
 		t.Errorf("vault should match its finding via its full name: %+v", results[1])
+	}
+}
+
+// A scan that can't run has to say so on every package: results with no
+// vulnerabilities and no error read as an all-clear.
+func TestScanVulnerabilitiesWithoutBrewVulns(t *testing.T) {
+	orig := commandNames
+	t.Cleanup(func() { commandNames = orig })
+	pkgs := []brew.BrewPackage{
+		{Name: "openssl@1.1", Installed: true, InstalledVersion: "1.1.1"},
+		{Name: "firefox", IsCask: true, Installed: true, InstalledVersion: "141"},
+	}
+
+	for name, tc := range map[string]struct {
+		names []string
+		err   error
+		want  string
+	}{
+		"Homebrew 6":          {names: []string{"install", "upgrade"}, want: "Homebrew 7 or newer"},
+		"brew doesn't answer": {err: errors.New("brew is broken"), want: "brew is broken"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			commandNames = func(context.Context) ([]string, error) { return tc.names, tc.err }
+			got, err := ScanVulnerabilities(context.Background(), pkgs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != 1 || !strings.Contains(got[0].Error, tc.want) {
+				t.Errorf("got %+v, want one result with error %q", got, tc.want)
+			}
+		})
+	}
+
+	if got, err := ScanVulnerabilities(context.Background(), nil); err != nil || got == nil || len(got) != 0 {
+		t.Errorf("with nothing installed got %v, %v; want an empty list", got, err)
 	}
 }

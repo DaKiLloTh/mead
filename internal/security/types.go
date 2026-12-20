@@ -16,13 +16,7 @@ const (
 	VulnSeverityUnknown  VulnSeverity = "unknown"
 )
 
-// Vulnerability is one advisory affecting a package. When scanned via
-// `brew vulns` (see security.ScanVulnerabilities), every field is
-// populated from its JSON output. On the OSV.dev direct-API fallback used
-// when `brew vulns` isn't available (Homebrew < 7), only ID is known --
-// OSV.dev's querybatch endpoint returns bare vulnerability IDs with no
-// severity/summary/fixed-version detail, so the rest are left at their
-// zero value rather than fabricated.
+// Vulnerability is one advisory affecting a package, from `brew vulns`.
 type Vulnerability struct {
 	ID       string       `json:"id"`
 	Severity VulnSeverity `json:"severity"`
@@ -35,8 +29,7 @@ type Vulnerability struct {
 	FixedVersions []string `json:"fixedVersions"`
 }
 
-// VulnResult is one package's outcome from a vulnerability scan --
-// `brew vulns` when available, OSV.dev's direct API otherwise. See
+// VulnResult is one package's outcome from a vulnerability scan. See
 // security.ScanVulnerabilities.
 type VulnResult struct {
 	Name    string `json:"name"`
@@ -52,9 +45,7 @@ type VulnResult struct {
 	// text output likewise reports them as "resolved by formula patches
 	// (not counted)"); surfaced here so the UI can show an "already
 	// patched" note rather than either treating them as open or hiding
-	// them entirely. Always empty on the OSV.dev fallback, which has no
-	// concept of this distinction. Always a non-nil (possibly empty)
-	// slice.
+	// them entirely. Always a non-nil (possibly empty) slice.
 	Patched []Vulnerability `json:"patched"`
 	// Skipped is true when `brew vulns` itself excluded this package
 	// (its own `skipped_formulae` list) rather than checking it -- in
