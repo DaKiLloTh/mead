@@ -301,7 +301,7 @@ func splitPTYChunk(chunk []byte) []string {
 		return nil
 	}
 	var lines []string
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.Trim(line, "\r")
 		if line != "" {
 			lines = append(lines, line)

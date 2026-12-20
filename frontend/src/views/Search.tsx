@@ -164,7 +164,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
             placeholder={t('search.placeholder')}
             value={query.value}
             autoFocus
-            onChange={(e) => (query.value = e.currentTarget.value)}
+            onInput={(e) => (query.value = e.currentTarget.value)}
           />
           {loading.value && <span className="loading loading-spinner loading-xs" />}
         </label>
@@ -176,7 +176,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
             checked={searchDesc.value}
             onChange={(e) => (searchDesc.value = e.currentTarget.checked)}
           />
-          <span className="label-text">{t('search.searchDescLabel')}</span>
+          <span className="text-base-content">{t('search.searchDescLabel')}</span>
         </label>
       </div>
 

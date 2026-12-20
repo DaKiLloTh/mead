@@ -124,7 +124,7 @@ export default function Updates() {
               checked={greedy.value}
               onChange={(e) => (greedy.value = e.currentTarget.checked)}
             />
-            <span className="label-text">{t('updates.includeAutoUpdatingCasks')}</span>
+            <span className="text-base-content">{t('updates.includeAutoUpdatingCasks')}</span>
           </label>
           {snoozed.length > 0 && (
             <button className="btn btn-sm btn-ghost" onClick={() => (showSnoozed.value = !showSnoozed.value)}>

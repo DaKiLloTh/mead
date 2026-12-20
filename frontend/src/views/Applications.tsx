@@ -55,7 +55,7 @@ export default function Applications() {
             type="text"
             placeholder={t('applications.filterPlaceholder')}
             value={query.value}
-            onChange={(e) => (query.value = e.currentTarget.value)}
+            onInput={(e) => (query.value = e.currentTarget.value)}
           />
         </label>
       </div>

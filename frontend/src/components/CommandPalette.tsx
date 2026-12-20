@@ -146,14 +146,14 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     <>
       <dialog className={`modal ${open.value ? 'modal-open' : ''}`}>
         <div className="modal-box max-w-lg p-0 overflow-hidden">
-          <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-none">
+          <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">
             <SearchIcon className="size-4 opacity-50" />
             <input
               ref={inputEl}
               type="text"
               placeholder={t('commandPalette.placeholder')}
               value={query.value}
-              onChange={(e) => {
+              onInput={(e) => {
                 query.value = e.currentTarget.value
                 activeIndex.value = 0
               }}

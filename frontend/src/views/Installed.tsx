@@ -199,7 +199,7 @@ export default function Installed({ initialFilter }: Props) {
             type="text"
             placeholder={t('installed.filterPlaceholder')}
             value={query.value}
-            onChange={(e) => (query.value = e.currentTarget.value)}
+            onInput={(e) => (query.value = e.currentTarget.value)}
           />
         </label>
       </div>

@@ -99,7 +99,7 @@ func TestTopNBySize(t *testing.T) {
 
 func TestTopNBySize_CapAtDefaultLimit(t *testing.T) {
 	sizes := make([]PackageSize, 0, 30)
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		sizes = append(sizes, PackageSize{Name: "pkg", SizeBytes: int64(i)})
 	}
 

@@ -337,10 +337,7 @@ func batchSlugs(slugs []string, size int) [][]string {
 	}
 	batches := make([][]string, 0, (len(slugs)+size-1)/size)
 	for len(slugs) > 0 {
-		n := size
-		if n > len(slugs) {
-			n = len(slugs)
-		}
+		n := min(size, len(slugs))
 		batches = append(batches, slugs[:n])
 		slugs = slugs[n:]
 	}

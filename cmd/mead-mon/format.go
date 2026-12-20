@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // status is everything the tray shows, gathered in one place so menuView
@@ -101,19 +102,8 @@ func notificationBody(names []string) string {
 		return "No outdated packages."
 	}
 	if len(names) <= maxListed {
-		return joinWithCommas(names)
+		return strings.Join(names, ", ")
 	}
-	shown := joinWithCommas(names[:maxListed])
+	shown := strings.Join(names[:maxListed], ", ")
 	return fmt.Sprintf("%s, and %d more", shown, len(names)-maxListed)
-}
-
-func joinWithCommas(names []string) string {
-	out := ""
-	for i, n := range names {
-		if i > 0 {
-			out += ", "
-		}
-		out += n
-	}
-	return out
 }
