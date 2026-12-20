@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/DaKiLloTh/mead/compare/v2.1.0...v2.2.0) (2026-12-20)
+
+
+### Features
+
+* **dashboard:** show what needs doing on the first screen ([#263](https://github.com/DaKiLloTh/mead/issues/263)) ([240a79c](https://github.com/DaKiLloTh/mead/commit/240a79cab9de9fa26616dc07d0fb6ff838e8bc25))
+
 ## [2.1.0](https://github.com/DaKiLloTh/mead/compare/v2.0.1...v2.1.0) (2026-12-20)
 
 
