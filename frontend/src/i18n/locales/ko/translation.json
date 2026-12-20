@@ -165,6 +165,7 @@
     "tabCasks": "캐스크 ({{count}})",
     "emptyPrompt": "입력하여 Homebrew를 검색하십시오.",
     "noResults": "결과 없음.",
+    "providesCommand": "{{command}} 명령을 제공하는 패키지",
     "homepageLink": "홈페이지",
     "formulaeBrewShLink": "formulae.brew.sh에서 보기",
     "nonStandardTapTooltip": "Homebrew 공식 homebrew/core 및 homebrew/cask 외부의 서드파티 탭에서 제공"

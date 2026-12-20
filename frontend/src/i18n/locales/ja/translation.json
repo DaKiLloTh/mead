@@ -160,6 +160,7 @@
     "tabCasks": "Cask({{count}})",
     "emptyPrompt": "入力してHomebrewを検索します。",
     "noResults": "結果がありません。",
+    "providesCommand": "コマンド {{command}} を含むパッケージ",
     "homepageLink": "ホームページ",
     "formulaeBrewShLink": "formulae.brew.shで見る",
     "nonStandardTapTooltip": "Homebrew公式のhomebrew/coreおよびhomebrew/cask以外のサードパーティのタップからです"

@@ -17,6 +17,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   const query = useSignal(initialQuery)
   const results = useSignal<SearchResult[] | null>(null)
   const loading = useSignal(false)
+  const providers = useSignal<{ command: string; results: SearchResult[] } | null>(null)
   const filter = useSignal<Filter>('all')
   const detail = useSignal<DetailTarget | null>(null)
   const installedKeys = useSignal<Set<string>>(new Set())
@@ -97,6 +98,27 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
     })
   })
 
+  // Which packages provide a command with this name. Separate from the search
+  // above, so neither waits for the other.
+  useSignalEffect(() => {
+    const command = query.value.trim()
+    if (!command) return
+    const handle = setTimeout(() => {
+      api
+        .providers(command)
+        .then((r) => {
+          if (untracked(() => query.value.trim()) === command) providers.value = { command, results: r }
+        })
+        .catch(() => {})
+    }, 300)
+    return () => clearTimeout(handle)
+  })
+
+  const provided = useComputed(() => {
+    const p = providers.value
+    return p && p.command === query.value.trim() && filter.value !== 'cask' ? p.results : []
+  })
+
   const filtered = useComputed(() => {
     if (!results.value) return []
     return results.value.filter((r) => {
@@ -113,6 +135,20 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
     rowBusy.value = null
     if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()
+  }
+
+  const card = (r: SearchResult) => {
+    const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
+    return (
+      <SearchResultCard
+        key={key}
+        result={r}
+        installed={installedKeys.value.has(key)}
+        busy={rowBusy.value === key}
+        onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
+        onInstall={() => void quickInstall(r)}
+      />
+    )
   }
 
   return (
@@ -180,6 +216,15 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         </div>
       )}
 
+      {provided.value.length > 0 && (
+        <section className="mb-6">
+          <h2 className="text-sm font-medium text-base-content/60 mb-2">
+            {t('search.providesCommand', { command: query.value.trim() })}
+          </h2>
+          <div className="flex flex-col gap-3">{provided.value.map(card)}</div>
+        </section>
+      )}
+
       {results.value && (
         // Dimmed rather than cleared while a newer query is in flight --
         // these results are about to be superseded by whatever's loading
@@ -187,19 +232,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         // of letting a stale, possibly-irrelevant list sit there looking
         // current until the new one lands.
         <div className={`flex flex-col gap-3 transition-opacity ${loading.value ? 'opacity-50' : ''}`}>
-          {filtered.value.map((r) => {
-            const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
-            return (
-              <SearchResultCard
-                key={key}
-                result={r}
-                installed={installedKeys.value.has(key)}
-                busy={rowBusy.value === key}
-                onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
-                onInstall={() => void quickInstall(r)}
-              />
-            )
-          })}
+          {filtered.value.map(card)}
           {filtered.value.length === 0 && !loading.value && (
             <div className="text-base-content/50 text-sm py-8 text-center">{t('search.noResults')}</div>
           )}

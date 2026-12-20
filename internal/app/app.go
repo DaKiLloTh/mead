@@ -117,6 +117,11 @@ func (a *App) Search(query string, desc bool) ([]brew.SearchResult, error) {
 	return brew.Search(a.ctx, query, desc)
 }
 
+// Providers finds the formulae that provide a command.
+func (a *App) Providers(command string) ([]brew.SearchResult, error) {
+	return brew.Providers(a.ctx, command)
+}
+
 func (a *App) Outdated(greedy bool) ([]brew.OutdatedPackage, error) {
 	return brew.Outdated(a.ctx, greedy)
 }

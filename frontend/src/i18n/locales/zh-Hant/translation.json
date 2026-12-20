@@ -160,6 +160,7 @@
     "tabCasks": "Casks（{{count}}）",
     "emptyPrompt": "開始輸入以搜尋 Homebrew。",
     "noResults": "沒有結果。",
+    "providesCommand": "提供指令 {{command}}",
     "homepageLink": "首頁",
     "formulaeBrewShLink": "在 formulae.brew.sh 上檢視",
     "nonStandardTapTooltip": "來自第三方 tap，不屬於 Homebrew 官方的 homebrew/core 和 homebrew/cask"

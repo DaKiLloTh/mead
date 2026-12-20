@@ -34,3 +34,11 @@ export const NoUntrustedTaps: Story = {
     await expect(canvas.queryByText(/Trust /)).toBeNull()
   },
 }
+
+export const ProvidesCommand: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('textbox'), 'convert')
+    await expect(await canvas.findByText('imagemagick')).toBeVisible()
+    await expect(canvas.getByText('Provides the command convert')).toBeVisible()
+  },
+}

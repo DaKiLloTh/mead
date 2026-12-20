@@ -39,6 +39,7 @@ export const api = {
   listInstalled: () => App.ListInstalled(),
   getInfo: (name: string, isCask: boolean) => App.GetInfo(name, isCask),
   search: (query: string, desc = false) => App.Search(query, desc),
+  providers: (command: string) => App.Providers(command),
   outdated: (greedy = false) => App.Outdated(greedy),
   missing: () => App.Missing(),
   taps: () => App.Taps(),

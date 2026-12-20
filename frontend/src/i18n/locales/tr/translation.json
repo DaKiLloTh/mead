@@ -165,6 +165,7 @@
     "tabCasks": "Cask ({{count}})",
     "emptyPrompt": "Homebrew'da aramak için yazmaya başlayın.",
     "noResults": "Sonuç yok.",
+    "providesCommand": "{{command}} komutunu içerir",
     "homepageLink": "Ana sayfa",
     "formulaeBrewShLink": "formulae.brew.sh'de görüntüle",
     "nonStandardTapTooltip": "Homebrew'un resmi homebrew/core ve homebrew/cask depoları dışında, üçüncü taraf bir tap'ten"
