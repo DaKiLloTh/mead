@@ -353,7 +353,7 @@
   },
   "security": {
     "title": "Bezpieczeństwo",
-    "subtitle": "Skanowanie zainstalowanych pakietów pod kątem luk w zabezpieczeniach i duplikatów.",
+    "subtitle": "Sprawdź zainstalowane pakiety pod kątem luk, manipulacji, duplikatów i brakujących zależności.",
     "tabVulnerabilities": "Luki",
     "tabDuplicates": "Duplikaty",
     "tabMissingDeps": "Brakujące zależności",
@@ -393,7 +393,19 @@
     "colCaskVersion": "Wersja caska",
     "missingDescription": "Sprawdza, czy zainstalowanym formułom nie brakuje potrzebnych zależności. Zwykle to skutek przerwanej instalacji albo ręcznego usunięcia zależności.",
     "checkMissing": "Sprawdź brakujące zależności",
-    "nothingMissing": "Niczego nie brakuje."
+    "nothingMissing": "Niczego nie brakuje.",
+    "tabVerify": "Weryfikacja",
+    "verifyDescription": "Sprawdza, czy formuły zostały zbudowane przez Homebrew, na podstawie podpisanych zapisów kompilacji, które Homebrew publikuje dla każdej z nich. Pobierane są tylko te zapisy, więc trwa to kilka sekund.",
+    "verifyButton": "Zweryfikuj pakiety",
+    "verifyReinstallAll": "Zainstaluj wszystkie ponownie",
+    "verifyErrorTitle": "Nie udało się zweryfikować pakietów",
+    "verifySummary": "Zweryfikowano {{verified}} z {{total}}",
+    "verifyAllGood": "Wszystko, co podpisuje Homebrew, zgadza się z zapisami kompilacji.",
+    "verifyFailedHint": "Te pakiety nie zgadzają się z zapisami Homebrew. Ponowna instalacja pobiera świeżą kopię. Jeśli nadal się nie zgadza, zgłoś to Homebrew.",
+    "verifyUnreachable": "Nie udało się połączyć z Homebrew, by sprawdzić: {{names}}. Sprawdź połączenie z internetem i spróbuj ponownie.",
+    "colProblem": "Problem",
+    "verifyOtherTap": "Niepodpisane przez Homebrew, z innych tapów: {{names}}",
+    "verifyUnchecked": "Brak podpisanej kompilacji dla tego Maca, np. zbudowane ze źródeł: {{names}}"
   },
   "maintenance": {
     "title": "Porządki",

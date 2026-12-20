@@ -238,6 +238,17 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.RescanVulnerabilities': () => [],
   'app.App.UpgradeFormulae': () => 'story-job',
   'app.App.FindDuplicateApps': () => [],
+  'app.App.VerifyPackages': () => [
+    { name: 'jq', version: '1.8.2', status: 'verified' },
+    { name: 'openssl@3', version: '3.5.0', status: 'verified' },
+    {
+      name: 'oddtool',
+      version: '2.1',
+      status: 'failed',
+      reason: "The attestation's subject does not match the bottle's checksum.",
+    },
+    { name: 'terraform', version: '1.9.0', status: 'otherTap' },
+  ],
   'app.App.Missing': () => [],
   'app.App.GetCacheInfo': () => ({ path: '~/Library/Caches/Homebrew', sizeBytes: 1200000000, sizeHuman: '1.2 GB' }),
   'app.App.LargestInstalledPackages': () => [{ name: 'node', isCask: false, sizeBytes: 90000000, sizeHuman: '90 MB' }],

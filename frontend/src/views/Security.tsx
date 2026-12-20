@@ -7,7 +7,16 @@ import { useJobs } from '../context/JobsContext'
 import { outdatedSignal } from '../context/OutdatedSignal'
 import { snoozedUntil } from '../context/UserDataContext'
 import { scanVulnerabilities, upgradeVulnerable, vulnScanSignal } from '../context/VulnScanSignal'
-import { AlertIcon, ArrowUpCircleIcon, CopyIcon, ExternalLinkIcon, ShieldIcon, WrenchIcon } from '../components/Icons'
+import {
+  AlertIcon,
+  ArrowUpCircleIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  FingerprintIcon,
+  ShieldIcon,
+  WrenchIcon,
+} from '../components/Icons'
+import VerifyTab from '../components/VerifyTab'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingRow from '../components/LoadingRow'
 import ExternalLink from '../components/ExternalLink'
@@ -15,7 +24,7 @@ import SeverityBadge from '../components/SeverityBadge'
 import PatchedBadge from '../components/PatchedBadge'
 import PageTitle from '../components/PageTitle'
 
-type Tab = 'vulns' | 'duplicates' | 'missing'
+type Tab = 'vulns' | 'verify' | 'duplicates' | 'missing'
 
 const ADVISORIES_SHOWN = 3
 
@@ -157,6 +166,13 @@ export default function Security() {
           onClick={() => (tab.value = 'vulns')}
         >
           <ShieldIcon className="size-3.5 mr-1" /> {t('security.tabVulnerabilities')}
+        </button>
+        <button
+          role="tab"
+          className={`tab ${tab.value === 'verify' ? 'tab-active' : ''}`}
+          onClick={() => (tab.value = 'verify')}
+        >
+          <FingerprintIcon className="size-3.5 mr-1" /> {t('security.tabVerify')}
         </button>
         <button
           role="tab"
@@ -316,6 +332,8 @@ export default function Security() {
           )}
         </div>
       )}
+
+      {tab.value === 'verify' && <VerifyTab />}
 
       {tab.value === 'duplicates' && (
         <div className="space-y-3">

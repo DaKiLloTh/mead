@@ -345,7 +345,7 @@
   },
   "security": {
     "title": "Segurança",
-    "subtitle": "Verificação de vulnerabilidades e detecção de instalações duplicadas no que você instalou.",
+    "subtitle": "Confira o que você instalou em busca de vulnerabilidades, adulterações, duplicatas e dependências faltando.",
     "tabVulnerabilities": "Vulnerabilidades",
     "tabDuplicates": "Duplicatas",
     "tabMissingDeps": "Dependências ausentes",
@@ -385,7 +385,19 @@
     "colCaskVersion": "Versão do cask",
     "missingDescription": "Verifica nas fórmulas instaladas se há alguma dependência que deveria estar instalada, mas não está. Normalmente indica uma instalação interrompida ou uma dependência removida manualmente.",
     "checkMissing": "Verificar dependências ausentes",
-    "nothingMissing": "Nada ausente."
+    "nothingMissing": "Nada ausente.",
+    "tabVerify": "Verificar",
+    "verifyDescription": "Confere se suas fórmulas foram compiladas pelo Homebrew, usando os registros de compilação assinados que o Homebrew publica com cada uma. Só esses registros são baixados, então leva segundos.",
+    "verifyButton": "Verificar pacotes",
+    "verifyReinstallAll": "Reinstalar todos",
+    "verifyErrorTitle": "Não foi possível verificar os pacotes",
+    "verifySummary": "{{verified}} de {{total}} verificados",
+    "verifyAllGood": "Tudo o que o Homebrew assina confere com os registros de compilação.",
+    "verifyFailedHint": "Estes não conferem com os registros do Homebrew. Reinstalar baixa uma cópia nova. Se algum ainda falhar, avise o Homebrew.",
+    "verifyUnreachable": "Não foi possível acessar o Homebrew para conferir: {{names}}. Verifique sua conexão com a internet e tente de novo.",
+    "colProblem": "Problema",
+    "verifyOtherTap": "Não assinados pelo Homebrew, de outros taps: {{names}}",
+    "verifyUnchecked": "Sem compilação assinada para este Mac, por exemplo compilados do código-fonte: {{names}}"
   },
   "maintenance": {
     "title": "Manutenção",

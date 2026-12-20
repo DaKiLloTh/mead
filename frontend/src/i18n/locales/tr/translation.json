@@ -337,7 +337,7 @@
   },
   "security": {
     "title": "Güvenlik",
-    "subtitle": "Yüklü paketleriniz için güvenlik açığı taraması ve yinelenen yükleme tespiti.",
+    "subtitle": "Yüklü paketlerini güvenlik açıkları, kurcalama, yinelenenler ve eksik bağımlılıklar için denetle.",
     "tabVulnerabilities": "Güvenlik açıkları",
     "tabDuplicates": "Yinelenenler",
     "tabMissingDeps": "Eksik bağımlılıklar",
@@ -377,7 +377,19 @@
     "colCaskVersion": "Cask sürümü",
     "missingDescription": "Yüklü formula'larda yüklü olması gerektiği hâlde olmayan bağımlılıkları denetler. Bu genellikle yarım kalmış bir yüklemenin ya da elle kaldırılmış bir bağımlılığın işaretidir.",
     "checkMissing": "Eksik bağımlılıkları denetle",
-    "nothingMissing": "Eksik bir şey yok."
+    "nothingMissing": "Eksik bir şey yok.",
+    "tabVerify": "Doğrula",
+    "verifyDescription": "Formüllerinin gerçekten Homebrew tarafından derlendiğini, Homebrew'un her biri için yayımladığı imzalı derleme kayıtlarıyla denetler. Yalnızca bu kayıtlar indirilir, birkaç saniye sürer.",
+    "verifyButton": "Paketleri doğrula",
+    "verifyReinstallAll": "Hepsini yeniden yükle",
+    "verifyErrorTitle": "Paketler doğrulanamadı",
+    "verifySummary": "{{total}} paketten {{verified}} tanesi doğrulandı",
+    "verifyAllGood": "Homebrew'un imzaladığı her şey derleme kayıtlarıyla eşleşiyor.",
+    "verifyFailedHint": "Bunlar Homebrew'un kayıtlarıyla eşleşmiyor. Yeniden yüklemek temiz bir kopya indirir. Hâlâ başarısız olursa Homebrew'a bildir.",
+    "verifyUnreachable": "Denetlemek için Homebrew'a ulaşılamadı: {{names}}. İnternet bağlantını kontrol edip yeniden dene.",
+    "colProblem": "Sorun",
+    "verifyOtherTap": "Homebrew tarafından imzalanmamış, başka tap'lerden: {{names}}",
+    "verifyUnchecked": "Bu Mac için imzalı derleme yok, örneğin kaynaktan derlenmiş: {{names}}"
   },
   "maintenance": {
     "title": "Bakım",

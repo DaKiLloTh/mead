@@ -329,7 +329,7 @@
   },
   "security": {
     "title": "セキュリティ",
-    "subtitle": "インストール済みパッケージの脆弱性スキャンと、重複インストールの検出を行います。",
+    "subtitle": "インストール済みのものに脆弱性、改ざん、重複、不足している依存関係がないか確認します。",
     "tabVulnerabilities": "脆弱性",
     "tabDuplicates": "重複",
     "tabMissingDeps": "不足している依存関係",
@@ -369,7 +369,19 @@
     "colCaskVersion": "Caskのバージョン",
     "missingDescription": "インストール済みのフォーミュラについて、インストールされているはずなのに存在しない依存関係を確認します。多くの場合、インストールが中断されたか、依存関係を手動で削除したことが原因です。",
     "checkMissing": "不足している依存関係を確認",
-    "nothingMissing": "不足しているものはありません。"
+    "nothingMissing": "不足しているものはありません。",
+    "tabVerify": "検証",
+    "verifyDescription": "Homebrew が各フォーミュラに公開している署名付きのビルド記録を使って、フォーミュラが本当に Homebrew でビルドされたものか確認します。ダウンロードするのは記録だけなので、数秒で終わります。",
+    "verifyButton": "パッケージを検証",
+    "verifyReinstallAll": "すべて再インストール",
+    "verifyErrorTitle": "パッケージを検証できませんでした",
+    "verifySummary": "{{total}} 件中 {{verified}} 件を検証済み",
+    "verifyAllGood": "Homebrew が署名しているものはすべてビルド記録と一致しました。",
+    "verifyFailedHint": "これらは Homebrew のビルド記録と一致しません。再インストールすると新しいコピーをダウンロードします。それでも失敗する場合は Homebrew に報告してください。",
+    "verifyUnreachable": "Homebrew に接続できず確認できませんでした: {{names}}。インターネット接続を確認して、もう一度お試しください。",
+    "colProblem": "問題",
+    "verifyOtherTap": "Homebrew の署名なし(ほかの Tap): {{names}}",
+    "verifyUnchecked": "この Mac 用の署名付きビルドなし(ソースからビルドしたものなど): {{names}}"
   },
   "maintenance": {
     "title": "メンテナンス",

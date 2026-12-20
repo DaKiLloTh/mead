@@ -345,7 +345,7 @@
   },
   "security": {
     "title": "Sicurezza",
-    "subtitle": "Analisi delle vulnerabilità e rilevamento delle installazioni duplicate per ciò che hai installato.",
+    "subtitle": "Controlla ciò che hai installato per vulnerabilità, manomissioni, duplicati e dipendenze mancanti.",
     "tabVulnerabilities": "Vulnerabilità",
     "tabDuplicates": "Duplicati",
     "tabMissingDeps": "Dipendenze mancanti",
@@ -385,7 +385,19 @@
     "colCaskVersion": "Versione cask",
     "missingDescription": "Controlla nelle formulae installate la presenza di una dipendenza che dovrebbe essere installata ma non lo è, di solito segno di un'installazione interrotta o di una dipendenza rimossa a mano.",
     "checkMissing": "Cerca dipendenze mancanti",
-    "nothingMissing": "Non manca nulla."
+    "nothingMissing": "Non manca nulla.",
+    "tabVerify": "Verifica",
+    "verifyDescription": "Controlla che le tue formule siano state compilate da Homebrew, usando le attestazioni di compilazione firmate che Homebrew pubblica per ognuna. Vengono scaricate solo queste attestazioni, quindi bastano pochi secondi.",
+    "verifyButton": "Verifica i pacchetti",
+    "verifyReinstallAll": "Reinstalla tutti",
+    "verifyErrorTitle": "Impossibile verificare i pacchetti",
+    "verifySummary": "{{verified}} su {{total}} verificati",
+    "verifyAllGood": "Tutto ciò che Homebrew firma corrisponde alle sue attestazioni di compilazione.",
+    "verifyFailedHint": "Questi non corrispondono alle attestazioni di Homebrew. Reinstallarli scarica una copia nuova. Se uno fallisce ancora, segnalalo a Homebrew.",
+    "verifyUnreachable": "Impossibile raggiungere Homebrew per controllare: {{names}}. Controlla la connessione a internet e riprova.",
+    "colProblem": "Problema",
+    "verifyOtherTap": "Non firmati da Homebrew, da altri tap: {{names}}",
+    "verifyUnchecked": "Nessuna compilazione firmata per questo Mac, ad esempio compilati dal sorgente: {{names}}"
   },
   "maintenance": {
     "title": "Manutenzione",
