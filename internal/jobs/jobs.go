@@ -143,6 +143,11 @@ func (jm *Manager) StartWithEnv(title string, env []string, args ...string) stri
 	return jm.start(brewTarget, title, false, false, env, nil, args...)
 }
 
+// StartTrackedWithEnv is StartTracked with env in place of brew.Env().
+func (jm *Manager) StartTrackedWithEnv(title string, env []string, onDone func(success bool), args ...string) string {
+	return jm.start(brewTarget, title, false, false, env, onDone, args...)
+}
+
 // StartQuietWithEnv behaves like StartWithEnv, but marks the job "quiet" in
 // its job:start event (see StartEvent.Quiet), telling the frontend not to
 // auto-open the job console or pop a completion toast for it -- used by the

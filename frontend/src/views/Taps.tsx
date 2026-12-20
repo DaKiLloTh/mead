@@ -2,6 +2,7 @@ import { useSignal } from '@preact/signals'
 import type { TargetedSubmitEvent } from 'preact'
 import { useTranslation } from 'react-i18next'
 import { api, Tap } from '../lib/api'
+import { gitCouldNotSignIn, tapNameFor } from '../lib/tapAddress'
 import { useTapTrust } from '../lib/tapTrust'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
@@ -32,6 +33,9 @@ export default function Taps() {
   const { taps, loading, error } = tapsSignal.value
   const newTap = useSignal('')
   const adding = useSignal(false)
+  const withAddress = useSignal(false)
+  const address = useSignal('')
+  const addError = useSignal<string | null>(null)
   const rowBusy = useSignal<string | null>(null)
   const expanded = useSignal<string | null>(null)
   const removeError = useSignal<Record<string, string>>({})
@@ -41,18 +45,50 @@ export default function Taps() {
   async function addTap(e: TargetedSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const name = newTap.value.trim()
-    if (!name) return
-    const before = new Set(tapsSignal.peek().taps.map((tap) => tap.name))
+    const url = withAddress.value ? address.value.trim() : ''
+    if (!name || adding.value) return
+    addError.value = null
     adding.value = true
-    const job = await runAction(() => api.tapAdd(name))
+    try {
+      await (url ? addFrom(name, url) : add(() => api.tapAdd(name)))
+    } finally {
+      adding.value = false
+    }
+  }
+
+  async function addFrom(name: string, url: string) {
+    const problem = await api.checkTapUrl(url)
+    if (problem) {
+      addError.value = t(problem === 'password' ? 'taps.addressPassword' : 'taps.addressInvalid')
+      return
+    }
+    const existing = tapsSignal.peek().taps.find((tap) => tap.name === tapNameFor(name))
+    const change = !!existing && existing.remote !== url
+    if (change) {
+      const { ok } = await confirm({
+        title: t('taps.confirmAddressTitle', { name: existing.name }),
+        body: t('taps.confirmAddressBody', { from: existing.remote, to: url }),
+        confirmLabel: t('taps.confirmAddressLabel'),
+      })
+      if (!ok) return
+    }
+    const output = await add(() => api.tapAddFrom(name, url, change), change ? existing.name : undefined)
+    if (output && gitCouldNotSignIn(output)) addError.value = t('taps.addressSignIn')
+  }
+
+  /** Adds a tap and offers to trust it. Resolves to what brew printed if that failed. */
+  async function add(action: () => Promise<string>, changed?: string): Promise<string | void> {
+    const before = new Set(tapsSignal.peek().taps.map((tap) => tap.name))
+    const job = await runAction(action)
     await loadTaps()
-    adding.value = false
-    if (job.status !== 'success') return
+    if (job.status !== 'success') return job.lines.map((l) => l.text).join('\n')
     newTap.value = ''
+    address.value = ''
+    withAddress.value = false
     bump()
     // Found by comparing lists, since Homebrew tidies the name that was typed
     // ("HashiCorp/homebrew-tap" becomes "hashicorp/tap").
-    const added = untrustedTaps.peek().find((n) => !before.has(n))
+    const added = untrustedTaps.peek().find((n) => n === changed || !before.has(n))
     if (added) await trust(added)
   }
 
@@ -100,19 +136,61 @@ export default function Taps() {
       <h1 className="text-2xl font-bold mb-1">{t('taps.title')}</h1>
       <p className="text-base-content/60 text-sm mb-4">{t('taps.subtitle')}</p>
 
-      <form onSubmit={addTap} className="flex gap-2 mb-6">
-        <label className="input input-sm flex-1">
-          <TapIcon className="size-4 opacity-50" />
+      <form onSubmit={addTap} className="mb-6 space-y-2">
+        <div className="flex gap-2">
+          <label className="input input-sm flex-1">
+            <TapIcon className="size-4 opacity-50" />
+            <input
+              type="text"
+              placeholder={t('taps.addPlaceholder')}
+              value={newTap.value}
+              onInput={(e) => (newTap.value = e.currentTarget.value)}
+            />
+          </label>
+          <button
+            className="btn btn-sm btn-primary"
+            type="submit"
+            disabled={adding.value || !newTap.value.trim() || (withAddress.value && !address.value.trim())}
+          >
+            {adding.value ? <span className="loading loading-spinner loading-xs" /> : t('taps.addButton')}
+          </button>
+        </div>
+        <label className="label cursor-pointer gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-sm"
+            checked={withAddress.value}
+            onChange={(e) => {
+              withAddress.value = e.currentTarget.checked
+              addError.value = null
+            }}
+          />
+          {t('taps.addressToggle')}
+        </label>
+        {withAddress.value && (
           <input
             type="text"
-            placeholder={t('taps.addPlaceholder')}
-            value={newTap.value}
-            onChange={(e) => (newTap.value = e.currentTarget.value)}
+            className="input input-sm w-full font-mono"
+            aria-label={t('taps.addressLabel')}
+            placeholder="https://gitlab.com/team/homebrew-tap.git"
+            spellcheck={false}
+            autocapitalize="off"
+            autocomplete="off"
+            value={address.value}
+            onInput={(e) => {
+              address.value = e.currentTarget.value
+              addError.value = null
+            }}
           />
-        </label>
-        <button className="btn btn-sm btn-primary" type="submit" disabled={adding.value || !newTap.value.trim()}>
-          {adding.value ? <span className="loading loading-spinner loading-xs" /> : t('taps.addButton')}
-        </button>
+        )}
+        {withAddress.value && /^\s*http:\/\//i.test(address.value) && (
+          <p className="alert alert-warning alert-soft text-sm">{t('taps.addressHttp')}</p>
+        )}
+        {addError.value && (
+          <p role="alert" className="alert alert-error alert-soft text-sm">
+            {addError.value}
+          </p>
+        )}
       </form>
 
       {loading && taps.length === 0 ? (
@@ -157,10 +235,12 @@ export default function Taps() {
                 </div>
                 {expanded.value === tap.name && (
                   <div className="px-3 pb-3 text-xs text-base-content/60 space-y-0.5">
-                    {tap.remote && (
-                      <ExternalLink className="link inline-flex items-center gap-1" href={tap.remote}>
-                        {tap.remote} <ExternalLinkIcon className="size-3" />
+                    {/^https?:/.test(tap.remote) ? (
+                      <ExternalLink className="link inline-flex items-center gap-1 break-all" href={tap.remote}>
+                        {tap.remote} <ExternalLinkIcon className="size-3 shrink-0" />
                       </ExternalLink>
+                    ) : (
+                      tap.remote && <div className="break-all">{tap.remote}</div>
                     )}
                     <div>
                       {t('taps.formulaCaskCounts', { formulaCount: tap.formulaCount, caskCount: tap.caskCount })}

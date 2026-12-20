@@ -54,7 +54,7 @@ export function ConfirmDialog() {
       <div className="modal-box">
         <h3 className="font-bold text-lg">{pending.value?.title}</h3>
         {pending.value?.body && (
-          <p className="py-3 text-sm text-base-content/70 whitespace-pre-line max-h-80 overflow-y-auto">
+          <p className="py-3 text-sm text-base-content/70 whitespace-pre-line wrap-anywhere max-h-80 overflow-y-auto">
             {pending.value.body}
           </p>
         )}
