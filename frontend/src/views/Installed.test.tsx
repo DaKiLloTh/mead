@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   current: '',
   jobs: {} as Record<string, unknown>,
   runAction: vi.fn(),
+  showContextMenu: vi.fn(),
   api: {
     leaves: vi.fn(),
     uninstall: vi.fn(),
@@ -57,6 +58,7 @@ vi.mock('../context/InstalledPackagesSignal', () => ({
   }),
 }))
 vi.mock('../lib/api', () => ({ api: m.api }))
+vi.mock('../lib/contextMenu', () => ({ showContextMenu: m.showContextMenu }))
 vi.mock('../components/PackageIcon', () => ({ default: () => null }))
 vi.mock('../components/PackageDetailModal', () => ({
   default: ({ target, onChanged }: { target: { name: string } | null; onClose: () => void; onChanged: () => void }) =>
@@ -449,5 +451,45 @@ describe('Installed selection and bulk actions', () => {
     await waitFor(() => expect(m.confirm).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(m.bump).toHaveBeenCalled())
     expect(m.api.uninstallElevated).not.toHaveBeenCalled()
+  })
+})
+
+describe('Installed right-click menu', () => {
+  type Action = { label: string; run: () => void; disabled: boolean }
+  const rightClick = (name: string) => {
+    fireEvent.contextMenu(row(name))
+    return m.showContextMenu.mock.lastCall![1] as Action[]
+  }
+  const labels = (name: string) => rightClick(name).map((a) => a.label)
+
+  it("offers what the row's buttons do", () => {
+    show(pkg('wget', { outdated: true }), pkg('jq', { pinned: true }), pkg('iterm2', { isCask: true }))
+    renderInstalled()
+    expect(labels('wget')).toEqual(['menu.showDetails', 'common.upgrade', 'common.pin', 'common.uninstall'])
+    expect(labels('jq')).toEqual(['menu.showDetails', 'common.unpin', 'common.uninstall'])
+    expect(labels('iterm2')).toEqual(['menu.showDetails', 'common.uninstall'])
+  })
+
+  it('runs them', async () => {
+    show(pkg('wget', { outdated: true }))
+    renderInstalled()
+    const [details, upgrade, pin, uninstall] = rightClick('wget')
+    details.run()
+    expect(await screen.findByText('modal:wget')).toBeTruthy()
+    upgrade.run()
+    await waitFor(() => expect(m.api.upgrade).toHaveBeenCalledWith('wget', false))
+    pin.run()
+    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget'))
+    uninstall.run()
+    await waitFor(() => expect(m.api.uninstall).toHaveBeenCalled())
+    expect(m.confirm).toHaveBeenCalledOnce()
+  })
+
+  it('is off while the package is busy', async () => {
+    show(pkg('wget', { outdated: true }))
+    m.runAction.mockReturnValue(new Promise(() => {}))
+    renderInstalled()
+    rightClick('wget')[1].run()
+    await waitFor(() => expect(rightClick('wget').map((a) => !!a.disabled)).toEqual([false, true, true, true]))
   })
 })

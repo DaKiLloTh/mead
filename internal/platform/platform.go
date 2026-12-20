@@ -75,6 +75,10 @@ type Capabilities struct {
 	// fills it in. See internal/toolbar.
 	HasNativeToolbar bool `json:"hasNativeToolbar"`
 
+	// HasNativeMenus is true when mead has a Mac menu bar and opens native
+	// right-click menus. Filled in with HasNativeToolbar, for the same reason.
+	HasNativeMenus bool `json:"hasNativeMenus"`
+
 	// HasCmdModifierKey is true when the platform's primary keyboard
 	// shortcut modifier is Cmd (macOS). Where it's false, the convention is
 	// Ctrl instead (Linux, matching GTK/most window managers' own

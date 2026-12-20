@@ -52,6 +52,7 @@ type App struct {
 	iconsMu sync.Mutex
 	icons   map[string]string
 
+	menus   appMenus
 	preview onlyLatest // the upgrade preview that's being worked out
 }
 
@@ -108,6 +109,7 @@ func (a *App) GetSystemInfo() (*brew.SystemInfo, error) {
 func (a *App) Capabilities() platform.Capabilities {
 	caps := platform.Current()
 	caps.HasNativeToolbar = toolbar.Available
+	caps.HasNativeMenus = toolbar.Available
 	return caps
 }
 

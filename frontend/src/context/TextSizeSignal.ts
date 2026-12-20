@@ -16,6 +16,11 @@ export function parseTextSize(stored: string | null): SizeKey {
   return SIZES.find((s) => s.key === stored)?.key ?? 'md'
 }
 
+/** The next size up (1) or down (-1), or the same one at either end. */
+export function stepTextSize(size: SizeKey, step: 1 | -1): SizeKey {
+  return SIZES[SIZES.findIndex((s) => s.key === size) + step]?.key ?? size
+}
+
 export function scaleFor(size: SizeKey): string {
   return (SIZES.find((s) => s.key === size) ?? SIZES[1]).scale
 }

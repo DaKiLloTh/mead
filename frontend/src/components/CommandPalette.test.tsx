@@ -32,6 +32,7 @@ const macCaps = {
   hasFinder: true,
   hasFloatingTitleBar: true,
   hasNativeToolbar: true,
+  hasNativeMenus: true,
   hasCmdModifierKey: true,
 }
 const linuxCaps = {
@@ -42,6 +43,7 @@ const linuxCaps = {
   hasFinder: false,
   hasFloatingTitleBar: false,
   hasNativeToolbar: false,
+  hasNativeMenus: false,
   hasCmdModifierKey: false,
 }
 

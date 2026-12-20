@@ -14,6 +14,7 @@ import { startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSi
 import { ensureServicesLoaded } from './context/ServicesSignal'
 import { ensureAppStoreLoaded } from './context/AppStoreSignal'
 import Sidebar, { type ViewKey } from './components/Sidebar'
+import AppMenu from './components/AppMenu'
 import Toolbar from './components/Toolbar'
 import JobConsole from './components/JobConsole'
 import Toasts from './components/Toasts'
@@ -244,6 +245,7 @@ function AppShell() {
       <JobConsole />
       <Toasts />
       <CommandPalette onNavigate={changeView} />
+      <AppMenu updating={updating} onUpdate={runHeaderUpdate} onNavigate={changeView} />
     </div>
   )
 }

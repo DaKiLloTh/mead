@@ -15,6 +15,7 @@ import { ArrowUpCircleIcon, BadgeOutdatedIcon, PinIcon, SearchIcon, StarIcon, Tr
 import ErrorAlert from '../components/ErrorAlert'
 import { useUninstall, useUninstallMany } from '../lib/useUninstall'
 import { rankBySearch } from '../lib/searchRelevance'
+import { showContextMenu } from '../lib/contextMenu'
 import PageTitle from '../components/PageTitle'
 
 export type Filter = 'all' | 'formula' | 'cask' | 'outdated' | 'favorites' | 'deprecated' | 'disabled' | 'pinned'
@@ -128,6 +129,26 @@ export default function Installed({ initialFilter }: Props) {
     rowBusy.value = null
     loadLeaves()
     bump()
+  }
+
+  async function togglePin(p: BrewPackage) {
+    rowBusy.value = p.name
+    await runAction(() => (p.pinned ? api.unpin(p.name) : api.pin(p.name)))
+    rowBusy.value = null
+    load()
+  }
+
+  // The same actions as the row's own buttons.
+  function openRowMenu(e: MouseEvent, p: BrewPackage) {
+    const disabled = rowBusy.value === p.name
+    showContextMenu(e, [
+      { label: t('menu.showDetails'), run: () => (detail.value = { name: p.name, isCask: p.isCask }) },
+      ...(p.outdated ? [{ label: t('common.upgrade'), disabled, run: () => void quickUpgrade(p) }] : []),
+      ...(p.isCask
+        ? []
+        : [{ label: p.pinned ? t('common.unpin') : t('common.pin'), disabled, run: () => void togglePin(p) }]),
+      { label: t('common.uninstall'), disabled, run: () => void quickUninstall(p) },
+    ])
   }
 
   async function bulkUninstall() {
@@ -318,7 +339,7 @@ export default function Installed({ initialFilter }: Props) {
               const key = rowKey(p)
               const favorite = userData.isFavorite(p.name, p.isCask)
               return (
-                <tr key={key} className="hover:bg-base-200">
+                <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
                   <td>
                     <input
                       type="checkbox"
@@ -379,12 +400,7 @@ export default function Installed({ initialFilter }: Props) {
                         <button
                           className="btn btn-xs btn-ghost"
                           disabled={rowBusy.value === p.name}
-                          onClick={async () => {
-                            rowBusy.value = p.name
-                            await runAction(() => (p.pinned ? api.unpin(p.name) : api.pin(p.name)))
-                            rowBusy.value = null
-                            load()
-                          }}
+                          onClick={() => togglePin(p)}
                           title={p.pinned ? t('installed.unpinTooltip') : t('installed.pinTooltip')}
                         >
                           <PinIcon className="size-4" />
