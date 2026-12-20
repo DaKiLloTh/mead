@@ -5,6 +5,7 @@ import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/a
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import AppFilesPanel from './AppFilesPanel'
+import OlderVersionPanel from './OlderVersionPanel'
 import { useUserData } from '../context/UserDataContext'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import {
@@ -590,6 +591,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                 </div>
               )}
               {pkg.isCask && capabilities.hasGatekeeper && <AppFilesPanel key={pkg.name} cask={pkg.name} />}
+              {!pkg.isCask && !pkg.name.includes('@') && (
+                <OlderVersionPanel key={pkg.name} name={pkg.name} current={pkg.version} />
+              )}
               {(pkg.otherVersions?.length ?? 0) > 0 && (
                 <div>
                   <div className="font-medium text-xs uppercase text-base-content/50 mb-1">

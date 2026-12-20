@@ -629,7 +629,15 @@
     "appFilesTrashed": "已丟到垃圾桶,可以從那裡放回。",
     "appFilesAdmin": "需要管理員",
     "appFilesAdminHint": "位於你的個人資料夾之外。請在 Finder 中刪除,它會要求輸入密碼。",
-    "appFilesConfirmTitle_one": "要將 {{count}} 個項目丟到垃圾桶嗎?"
+    "appFilesConfirmTitle_one": "要將 {{count}} 個項目丟到垃圾桶嗎?",
+    "olderTitle": "安裝舊版本",
+    "olderVersionLabel": "版本",
+    "olderInstall": "安裝",
+    "olderHint": "作為獨立的套件與目前版本並存安裝,例如 jq@1.7。它從原始碼建置,不會收到更新。",
+    "olderConfirmTitle": "要安裝 {{name}} {{version}} 嗎?",
+    "olderConfirmBody": "Homebrew 會在歷史紀錄中找到這個版本並從原始碼建置,可能需要一段時間。它作為獨立的套件安裝,不會收到錯誤或安全性修正。",
+    "olderConfirmHistory": "為了找到它,Homebrew 會先下載完整的公式歷史,約 1 GB。完成後 mead 會將其刪除。",
+    "olderInstalled": "已安裝 {{name}}。"
   },
   "jobConsole": {
     "activity": "活動",

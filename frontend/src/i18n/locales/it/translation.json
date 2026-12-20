@@ -657,7 +657,15 @@
     "appFilesConfirmTitle_other": "Spostare {{count}} elementi nel Cestino?",
     "appFilesTrashed": "Spostati nel Cestino. Puoi ripristinarli da lì.",
     "appFilesAdmin": "Serve admin",
-    "appFilesAdminHint": "Fuori dalla tua cartella Inizio. Rimuovilo nel Finder, che ti chiederà la password."
+    "appFilesAdminHint": "Fuori dalla tua cartella Inizio. Rimuovilo nel Finder, che ti chiederà la password.",
+    "olderTitle": "Installa una versione precedente",
+    "olderVersionLabel": "Versione",
+    "olderInstall": "Installa",
+    "olderHint": "Si installa accanto a questa come pacchetto a sé, ad esempio jq@1.7. Viene compilata dal sorgente e non riceve aggiornamenti.",
+    "olderConfirmTitle": "Installare {{name}} {{version}}?",
+    "olderConfirmBody": "Homebrew trova questa versione nella sua cronologia e la compila dal sorgente, il che può richiedere tempo. Si installa come pacchetto a sé e non riceverà correzioni di bug o di sicurezza.",
+    "olderConfirmHistory": "Per trovarla, Homebrew scarica prima l'intera cronologia delle formule, circa 1 GB. mead la rimuove subito dopo.",
+    "olderInstalled": "{{name}} installato."
   },
   "jobConsole": {
     "activity": "Attività",

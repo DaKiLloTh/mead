@@ -643,7 +643,15 @@
     "appFilesConfirmTitle_other": "{{count}} öğe Çöp Sepeti'ne taşınsın mı?",
     "appFilesTrashed": "Çöp Sepeti'ne taşındı. Oradan geri alabilirsin.",
     "appFilesAdmin": "Yönetici gerekir",
-    "appFilesAdminHint": "Ana klasörünün dışında. Finder'da kaldır, parolanı soracaktır."
+    "appFilesAdminHint": "Ana klasörünün dışında. Finder'da kaldır, parolanı soracaktır.",
+    "olderTitle": "Eski bir sürüm yükle",
+    "olderVersionLabel": "Sürüm",
+    "olderInstall": "Yükle",
+    "olderHint": "Bunun yanına ayrı bir paket olarak yüklenir, örneğin jq@1.7. Kaynaktan derlenir ve güncelleme almaz.",
+    "olderConfirmTitle": "{{name}} {{version}} yüklensin mi?",
+    "olderConfirmBody": "Homebrew bu sürümü geçmişinde bulur ve kaynaktan derler, bu biraz sürebilir. Ayrı bir paket olarak yüklenir ve hata ya da güvenlik düzeltmesi almaz.",
+    "olderConfirmHistory": "Bulmak için Homebrew önce tüm formül geçmişini indirir, yaklaşık 1 GB. mead ardından bunu kaldırır.",
+    "olderInstalled": "{{name}} yüklendi."
   },
   "jobConsole": {
     "activity": "Etkinlik",

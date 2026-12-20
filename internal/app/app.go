@@ -281,6 +281,33 @@ func (a *App) Install(name string, isCask bool) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Install %s", name), a.record("install", name, isCask), args...)
 }
 
+// CoreTapped reports whether homebrew/core's history is on this Mac, which
+// installing an older version needs.
+func (a *App) CoreTapped() (bool, error) {
+	return brew.CoreTapped(a.ctx)
+}
+
+// TapCore fetches homebrew/core's history, about 1 GB.
+func (a *App) TapCore() string {
+	return a.jobs.Start("Download Homebrew's formula history", brew.CoreTapArgs...)
+}
+
+// UntapCore removes homebrew/core's history again. Nothing is uninstalled.
+func (a *App) UntapCore() string {
+	return a.jobs.Start("Remove Homebrew's formula history", brew.CoreUntapArgs...)
+}
+
+// InstallVersion builds an older version of a formula from source, as
+// name@version in the user's own tap.
+func (a *App) InstallVersion(name, version string) string {
+	title := fmt.Sprintf("Install %s %s", name, version)
+	args, err := brew.VersionInstallArgs(name, version)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.StartTracked(title, a.record("install", name+"@"+version, false), args...)
+}
+
 // buildUninstallArgsAndTitle builds the `brew uninstall ...` argument list
 // and a human-readable job title for the given options. Shared by Uninstall
 // and UninstallElevated, which run identically apart from how the resulting

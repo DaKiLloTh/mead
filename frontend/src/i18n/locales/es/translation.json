@@ -643,7 +643,15 @@
     "appFilesConfirmTitle_other": "¿Mover {{count}} elementos a la papelera?",
     "appFilesTrashed": "Movidos a la papelera. Puedes recuperarlos desde ahí.",
     "appFilesAdmin": "Requiere admin",
-    "appFilesAdminHint": "Fuera de tu carpeta de inicio. Elimínalo en el Finder, que te pedirá la contraseña."
+    "appFilesAdminHint": "Fuera de tu carpeta de inicio. Elimínalo en el Finder, que te pedirá la contraseña.",
+    "olderTitle": "Instalar una versión anterior",
+    "olderVersionLabel": "Versión",
+    "olderInstall": "Instalar",
+    "olderHint": "Se instala junto a esta como paquete aparte, por ejemplo jq@1.7. Se compila desde el código fuente y no recibe actualizaciones.",
+    "olderConfirmTitle": "¿Instalar {{name}} {{version}}?",
+    "olderConfirmBody": "Homebrew busca esta versión en su historial y la compila desde el código fuente, lo que puede tardar. Se instala como paquete aparte y no recibirá correcciones de errores ni de seguridad.",
+    "olderConfirmHistory": "Para encontrarla, Homebrew descarga primero todo el historial de fórmulas, unos 1 GB. mead lo elimina después.",
+    "olderInstalled": "{{name}} instalado."
   },
   "jobConsole": {
     "activity": "Actividad",

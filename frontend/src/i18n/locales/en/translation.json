@@ -643,7 +643,15 @@
     "appFilesConfirmTitle_other": "Move {{count}} items to the Trash?",
     "appFilesTrashed": "Moved to the Trash. You can put them back from there.",
     "appFilesAdmin": "Needs admin",
-    "appFilesAdminHint": "Outside your home folder. Remove it in Finder, which asks for your password."
+    "appFilesAdminHint": "Outside your home folder. Remove it in Finder, which asks for your password.",
+    "olderTitle": "Install an older version",
+    "olderVersionLabel": "Version",
+    "olderInstall": "Install",
+    "olderHint": "Installs alongside this one as its own package, such as jq@1.7. It's built from source and doesn't get updates.",
+    "olderConfirmTitle": "Install {{name}} {{version}}?",
+    "olderConfirmBody": "Homebrew finds this version in its history and builds it from source, which can take a while. It installs as its own package and won't get bug or security fixes.",
+    "olderConfirmHistory": "To find it, Homebrew first downloads its full formula history, about 1 GB. mead removes that again afterwards.",
+    "olderInstalled": "Installed {{name}}."
   },
   "jobConsole": {
     "activity": "Activity",

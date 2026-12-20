@@ -629,7 +629,15 @@
     "appFilesTrashed": "ゴミ箱に入れました。ゴミ箱から戻せます。",
     "appFilesAdmin": "管理者が必要",
     "appFilesAdminHint": "ホームフォルダの外にあります。Finder で削除してください。パスワードを求められます。",
-    "appFilesConfirmTitle_one": "{{count}} 項目をゴミ箱に入れますか?"
+    "appFilesConfirmTitle_one": "{{count}} 項目をゴミ箱に入れますか?",
+    "olderTitle": "古いバージョンをインストール",
+    "olderVersionLabel": "バージョン",
+    "olderInstall": "インストール",
+    "olderHint": "jq@1.7 のように、これとは別のパッケージとして並べてインストールします。ソースからビルドされ、アップデートは届きません。",
+    "olderConfirmTitle": "{{name}} {{version}} をインストールしますか?",
+    "olderConfirmBody": "Homebrew が履歴からこのバージョンを探し、ソースからビルドします。時間がかかることがあります。別のパッケージとしてインストールされ、バグやセキュリティの修正は届きません。",
+    "olderConfirmHistory": "探すために、Homebrew はまずフォーミュラの全履歴(約 1 GB)をダウンロードします。終わったら mead が削除します。",
+    "olderInstalled": "{{name}} をインストールしました。"
   },
   "jobConsole": {
     "activity": "アクティビティ",

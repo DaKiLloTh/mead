@@ -178,3 +178,15 @@ export const CaskLeftoverFiles: Story = {
     await expect(canvas.getByLabelText('/Library/LaunchDaemons/com.microsoft.VSCode.plist')).toBeDisabled()
   },
 }
+
+/** Installing an older version. Storybook confirms by itself, so it goes straight through. */
+export const InstallOlderVersion: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const version = await canvas.findByLabelText('Version')
+    await expect(canvas.getByRole('button', { name: 'Install' })).toBeDisabled()
+    await userEvent.type(version, '1.24.5')
+    await userEvent.click(canvas.getByRole('button', { name: 'Install' }))
+    // The box clears once it's installed.
+    await waitFor(() => expect(version).toHaveValue(''))
+  },
+}
