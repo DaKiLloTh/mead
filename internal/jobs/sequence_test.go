@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"mead/internal/brew"
 )
 
 // A fake brew that logs its arguments, fails for "bad", and hangs for "slow".
@@ -105,6 +107,36 @@ func TestStartSequenceWithoutBrew(t *testing.T) {
 	jm.StartSequence("Upgrade", func(ok bool) { done <- ok }, []string{"upgrade"})
 	if waitResult(t, done) {
 		t.Error("succeeded without brew")
+	}
+}
+
+// Every way of starting a brew job has to go through brewPath, or a test would
+// run the real brew.
+func TestJobsUseTheGivenBrew(t *testing.T) {
+	for name, start := range map[string]func(*Manager) string{
+		"Start":               func(jm *Manager) string { return jm.Start("x", "upgrade", "a") },
+		"StartLenient":        func(jm *Manager) string { return jm.StartLenient("x", "upgrade", "a") },
+		"StartTracked":        func(jm *Manager) string { return jm.StartTracked("x", nil, "upgrade", "a") },
+		"StartWithEnv":        func(jm *Manager) string { return jm.StartWithEnv("x", brew.Env(), "upgrade", "a") },
+		"StartTrackedWithEnv": func(jm *Manager) string { return jm.StartTrackedWithEnv("x", brew.Env(), nil, "upgrade", "a") },
+		"StartQuietWithEnv":   func(jm *Manager) string { return jm.StartQuietWithEnv("x", brew.Env(), "upgrade", "a") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			jm, _, calls := newSequenceManager(t)
+			done := make(chan bool, 1)
+			jm.emit = func(event string, data ...any) {
+				if event == eventJobDone {
+					done <- data[0].(DoneEvent).Success
+				}
+			}
+			start(jm)
+			if !waitResult(t, done) {
+				t.Error("the job failed")
+			}
+			if got := calls(); got != "upgrade a" {
+				t.Errorf("the fake brew was called with %q", got)
+			}
+		})
 	}
 }
 
