@@ -14,6 +14,9 @@ const mocks = vi.hoisted(() => ({
   bump: vi.fn(),
   jobs: [] as unknown[],
   status: 'success',
+  output: '',
+  checkTapUrl: vi.fn(),
+  tapAddFrom: vi.fn(),
   taps: vi.fn(),
   tapAdd: vi.fn(),
   tapRemove: vi.fn(),
@@ -34,7 +37,7 @@ vi.mock('../context/JobsContext', async () => {
       consoleOpen: true,
       runAction: async (action: () => Promise<string>) => {
         await action()
-        return { status: mocks.status, error: 'exit status 1' }
+        return { status: mocks.status, error: 'exit status 1', lines: [{ stream: 'stderr', text: mocks.output }] }
       },
     }),
   }
@@ -68,6 +71,8 @@ const untrusted = tap('hashicorp/tap', 'untrusted')
 
 beforeEach(() => {
   mocks.status = 'success'
+  mocks.output = ''
+  mocks.checkTapUrl.mockResolvedValue('')
   mocks.confirm.mockResolvedValue({ ok: true, checked: [] })
   mocks.taps.mockResolvedValue([official, trusted, untrusted])
   tapsSignal.value = { taps: [], loading: true, error: null }
@@ -100,7 +105,7 @@ describe('Taps', () => {
     render(<Taps />)
     fireEvent.click(await screen.findByText('taps.trustButton'))
     await waitFor(() => expect(mocks.tapTrust).toHaveBeenCalledWith('hashicorp/tap'))
-    expect(mocks.confirm.mock.calls[0][0].body).toBe('taps.confirmTrustBody')
+    expect(mocks.confirm.mock.calls[0][0].body).toBe('https://github.com/hashicorp/tap\n\ntaps.confirmTrustBody')
     await waitFor(() => expect(mocks.bump).toHaveBeenCalled())
   })
 
@@ -122,7 +127,7 @@ describe('Taps', () => {
     mocks.taps.mockResolvedValue([trusted])
     render(<Taps />)
     await screen.findByText('dakilloth/mead')
-    fireEvent.change(screen.getByPlaceholderText('taps.addPlaceholder'), {
+    fireEvent.input(screen.getByPlaceholderText('taps.addPlaceholder'), {
       target: { value: 'HashiCorp/homebrew-tap' },
     })
     mocks.taps.mockResolvedValue([trusted, untrusted])
@@ -136,7 +141,7 @@ describe('Taps', () => {
     render(<Taps />)
     await screen.findByText('hashicorp/tap')
     const input = screen.getByPlaceholderText<HTMLInputElement>('taps.addPlaceholder')
-    fireEvent.change(input, { target: { value: 'no/such' } })
+    fireEvent.input(input, { target: { value: 'no/such' } })
     fireEvent.click(screen.getByText('taps.addButton'))
     await waitFor(() => expect(mocks.taps).toHaveBeenCalledTimes(2))
     expect(input.value).toBe('no/such')
@@ -166,6 +171,77 @@ describe('Taps', () => {
     await screen.findByText(/brew broke/)
     fireEvent.click(screen.getByText('common.tryAgain'))
     await screen.findByText('hashicorp/tap')
+  })
+})
+
+describe('adding a tap from an address', () => {
+  const gitlab = 'https://gitlab.com/acme/tools.git'
+
+  async function add(name: string, address: string) {
+    render(<Taps />)
+    await screen.findByText('hashicorp/tap')
+    fireEvent.input(screen.getByPlaceholderText('taps.addPlaceholder'), { target: { value: name } })
+    fireEvent.click(screen.getByLabelText('taps.addressToggle'))
+    fireEvent.input(await screen.findByLabelText('taps.addressLabel'), { target: { value: address } })
+    const button = screen.getByText<HTMLButtonElement>('taps.addButton')
+    await waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+  }
+
+  it('adds it, and shows the address when asking about trust', async () => {
+    const added = { ...tap('acme/tools', 'untrusted'), remote: gitlab }
+    mocks.tapAddFrom.mockImplementation(() => mocks.taps.mockResolvedValue([untrusted, added]))
+    await add('acme/tools', ` ${gitlab} `)
+    await waitFor(() => expect(mocks.tapTrust).toHaveBeenCalledWith('acme/tools'))
+    expect(mocks.tapAddFrom).toHaveBeenCalledExactlyOnceWith('acme/tools', gitlab, false)
+    expect(mocks.confirm).toHaveBeenCalledOnce()
+    expect(mocks.confirm.mock.calls[0][0].body).toContain(gitlab)
+    expect(screen.queryByLabelText('taps.addressLabel')).toBeNull()
+  })
+
+  it.each([
+    ['invalid', 'taps.addressInvalid'],
+    ['password', 'taps.addressPassword'],
+  ])('says why an address is refused (%s) without running brew', async (reason, message) => {
+    mocks.checkTapUrl.mockResolvedValue(reason)
+    await add('acme/tools', 'nope')
+    await screen.findByText(message)
+    expect(mocks.tapAddFrom).not.toHaveBeenCalled()
+  })
+
+  it('warns about http', async () => {
+    await add('acme/tools', 'http://example.com/tools.git')
+    expect(screen.getByText('taps.addressHttp')).toBeTruthy()
+  })
+
+  it('asks before changing the address of a tap, then asks about trust again', async () => {
+    mocks.tapAddFrom.mockImplementation(() => mocks.taps.mockResolvedValue([{ ...untrusted, remote: gitlab }]))
+    await add('HashiCorp/homebrew-tap', gitlab)
+    await waitFor(() => expect(mocks.tapTrust).toHaveBeenCalledWith('hashicorp/tap'))
+    expect(mocks.tapAddFrom).toHaveBeenCalledWith('HashiCorp/homebrew-tap', gitlab, true)
+    expect(mocks.confirm.mock.calls[0][0].title).toBe('taps.confirmAddressTitle:hashicorp/tap')
+  })
+
+  it('leaves the address alone when the answer is no', async () => {
+    mocks.confirm.mockResolvedValue({ ok: false, checked: [] })
+    await add('hashicorp/tap', gitlab)
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalled())
+    expect(mocks.tapAddFrom).not.toHaveBeenCalled()
+  })
+
+  it('explains a failed sign in and keeps what was typed', async () => {
+    mocks.status = 'error'
+    mocks.output = 'git@gitlab.com: Permission denied (publickey).'
+    await add('acme/tools', 'git@gitlab.com:acme/tools.git')
+    await screen.findByText('taps.addressSignIn')
+    expect(screen.getByLabelText<HTMLInputElement>('taps.addressLabel').value).toBe('git@gitlab.com:acme/tools.git')
+  })
+
+  it('shows an ssh address as plain text', async () => {
+    mocks.taps.mockResolvedValue([{ ...untrusted, remote: 'git@gitlab.com:acme/tools.git' }])
+    render(<Taps />)
+    fireEvent.click(await screen.findByText('hashicorp/tap'))
+    expect((await screen.findByText('git@gitlab.com:acme/tools.git')).closest('a')).toBeNull()
   })
 })
 

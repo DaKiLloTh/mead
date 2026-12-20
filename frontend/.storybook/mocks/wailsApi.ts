@@ -147,6 +147,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       : [],
   'app.App.Taps': () => fakeTaps,
   'app.App.TapAdd': jobId,
+  'app.App.TapAddFrom': jobId,
+  'app.App.CheckTapURL': () => 'password',
   'app.App.TapTrust': jobId,
   'app.App.TapUntrust': jobId,
   'app.App.Services': () => [

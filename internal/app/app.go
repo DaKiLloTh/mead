@@ -579,6 +579,38 @@ func (a *App) TapAdd(name string) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Tap %s", name), a.record("tap", name, false), "tap", name)
 }
 
+// CheckTapURL says what's wrong with a tap's address: "invalid", "password",
+// or "" when it's fine.
+func (a *App) CheckTapURL(address string) string {
+	switch err := brew.CheckTapURL(address); {
+	case err == nil:
+		return ""
+	case errors.Is(err, brew.ErrTapURLPassword):
+		return "password"
+	default:
+		return "invalid"
+	}
+}
+
+// TapAddFrom adds a tap kept somewhere other than GitHub, or with change set,
+// moves a tap that's already added to that address.
+func (a *App) TapAddFrom(name, address string, change bool) string {
+	title := fmt.Sprintf("Tap %s", name)
+	args, err := brew.TapAddArgs(name, address, change)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	env, cleanup, err := brew.TapURLEnv()
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	record := a.record("tap", name, false)
+	return a.jobs.StartTrackedWithEnv(title, env, func(success bool) {
+		cleanup()
+		record(success)
+	}, args...)
+}
+
 func (a *App) TapRemove(name string) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Untap %s", name), err.Error())

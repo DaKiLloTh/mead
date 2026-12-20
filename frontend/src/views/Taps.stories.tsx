@@ -57,3 +57,14 @@ export const LoadError: Story = {
     await expect(await canvas.findByText(/brew tap-info failed/)).toBeVisible()
   },
 }
+
+export const FromAnAddress: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(await canvas.findByPlaceholderText(/user\/repo/), 'acme/tools')
+    await userEvent.click(canvas.getByLabelText("It isn't on GitHub"))
+    await userEvent.type(canvas.getByLabelText('Address'), 'http://me:secret@example.com/tools.git')
+    await expect(canvas.getByText(/same network/)).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Add tap' }))
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(/password/)
+  },
+}

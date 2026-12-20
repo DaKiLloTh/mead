@@ -3,7 +3,7 @@ import { api } from './api'
 import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
-import { loadTaps } from '../context/TapsSignal'
+import { loadTaps, tapsSignal } from '../context/TapsSignal'
 
 const untrustedTapRe = /from untrusted tap ([\w.-]+\/[\w-]+(?:\.[\w-]+)*)/
 
@@ -30,9 +30,10 @@ export function useTapTrust() {
   }
 
   async function trust(name: string): Promise<boolean> {
+    const remote = tapsSignal.peek().taps.find((tap) => tap.name === name)?.remote
     const { ok } = await confirm({
       title: t('taps.confirmTrustTitle', { name }),
-      body: t('taps.confirmTrustBody'),
+      body: [remote, t('taps.confirmTrustBody')].filter(Boolean).join('\n\n'),
       confirmLabel: t('taps.trustButton'),
       cancelLabel: t('taps.notNow'),
     })
