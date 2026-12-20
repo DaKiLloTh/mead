@@ -548,7 +548,11 @@
     "localSnapshotCreated": "Instantâneo local criado",
     "elevateUninstallTitle": "Permissão de administrador necessária",
     "elevateUninstallBody": "É preciso permissão de administrador para remover alguns arquivos. Tentar novamente com permissão?",
-    "elevateUninstallConfirmLabel": "Tentar com permissão"
+    "elevateUninstallConfirmLabel": "Tentar com permissão",
+    "linkTitle": "Vincular {{name}}?",
+    "linkReplaces": "Estes arquivos estão no caminho e serão excluídos:",
+    "linkKegOnly": "O Homebrew deixa {{name}} desvinculado de propósito, muitas vezes porque entra em conflito com outro pacote ou versão. Vinculá-lo pode mudar qual deles suas outras ferramentas usam.",
+    "linkRefused": "O macOS já tem o próprio {{name}}, então o Homebrew não vincula este."
   },
   "jobConsole": {
     "activity": "Atividade",

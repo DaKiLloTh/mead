@@ -548,7 +548,11 @@
     "localSnapshotCreated": "Instantané local créé",
     "elevateUninstallTitle": "Autorisation administrateur requise",
     "elevateUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers. Réessayer avec l’autorisation ?",
-    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation"
+    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation",
+    "linkTitle": "Lier {{name}} ?",
+    "linkReplaces": "Ces fichiers gênent et seront supprimés :",
+    "linkKegOnly": "Homebrew laisse volontairement {{name}} non lié, souvent parce qu’il entre en conflit avec un autre paquet ou une autre version. Le lier peut changer celui que vos autres outils utilisent.",
+    "linkRefused": "macOS possède déjà son propre {{name}}, Homebrew ne lie donc pas celui-ci."
   },
   "jobConsole": {
     "activity": "Activité",

@@ -534,7 +534,11 @@
     "localSnapshotCreated": "Lokaler Snapshot erstellt",
     "elevateUninstallTitle": "Administratorrechte erforderlich",
     "elevateUninstallBody": "Zum Entfernen einiger Dateien sind Administratorrechte erforderlich. Mit Berechtigung erneut versuchen?",
-    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen"
+    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen",
+    "linkTitle": "{{name}} verknüpfen?",
+    "linkReplaces": "Diese Dateien sind im Weg und werden gelöscht:",
+    "linkKegOnly": "Homebrew verknüpft {{name}} absichtlich nicht, oft weil es mit einem anderen Paket oder einer anderen Version kollidiert. Durch das Verknüpfen kann sich ändern, welche Version deine anderen Tools verwenden.",
+    "linkRefused": "macOS bringt bereits ein eigenes {{name}} mit, deshalb verknüpft Homebrew dieses nicht."
   },
   "jobConsole": {
     "activity": "Aktivität",

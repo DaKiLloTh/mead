@@ -9,8 +9,9 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
 
+const { notify, linkPreview, link } = vi.hoisted(() => ({ notify: vi.fn(), linkPreview: vi.fn(), link: vi.fn() }))
 vi.mock('../context/JobsContext', () => ({
-  useJobs: () => ({ runAction: vi.fn(), notify: vi.fn() }),
+  useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()), notify }),
 }))
 
 const confirmMock = vi.fn(async () => ({ ok: true, checked: [] }))
@@ -63,7 +64,8 @@ vi.mock('../lib/api', () => ({
     uninstallElevated: vi.fn(async () => 'job-1'),
     pin: vi.fn(async () => 'job-1'),
     unpin: vi.fn(async () => 'job-1'),
-    link: vi.fn(async () => 'job-1'),
+    linkPreview,
+    link,
     unlink: vi.fn(async () => 'job-1'),
     createSnapshot: vi.fn(async () => {}),
   },
@@ -239,5 +241,66 @@ describe('PackageDetailModal loading', () => {
 
     expect(screen.getByText('packageDetail.loading')).toBeTruthy()
     expect(screen.queryByText('First desc')).toBeNull()
+  })
+})
+
+describe('linking', () => {
+  const clickLink = async (over = {}) => {
+    getInfo.mockResolvedValue(fakePackage('node', false, { linked: false, ...over }))
+    render(<PackageDetailModal target={{ name: 'node', isCask: false }} onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByText('common.link'))
+  }
+  beforeEach(() => {
+    notify.mockReset()
+    link.mockReset().mockResolvedValue('job-1')
+    linkPreview.mockReset().mockResolvedValue([])
+  })
+
+  it('links without asking when nothing is in the way', async () => {
+    await clickLink()
+    await waitFor(() => expect(link).toHaveBeenCalledWith('node', false, false))
+    expect(confirmMock).not.toHaveBeenCalled()
+  })
+
+  it('lists the files it would delete first', async () => {
+    linkPreview.mockResolvedValue(['/opt/homebrew/bin/node', '/opt/homebrew/bin/npm'])
+    await clickLink()
+    await waitFor(() => expect(link).toHaveBeenCalledWith('node', true, false))
+    expect(confirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        danger: true,
+        body: 'packageDetail.linkReplaces\n/opt/homebrew/bin/node\n/opt/homebrew/bin/npm',
+      })
+    )
+  })
+
+  it('does nothing when cancelled', async () => {
+    linkPreview.mockResolvedValue(['/opt/homebrew/bin/node'])
+    confirmMock.mockResolvedValue({ ok: false, checked: [] })
+    await clickLink()
+    await waitFor(() => expect((screen.getByText('common.link') as HTMLButtonElement).disabled).toBe(false))
+    expect(confirmMock).toHaveBeenCalled()
+    expect(link).not.toHaveBeenCalled()
+  })
+
+  it('explains keg-only formulae, and forces those only', async () => {
+    await clickLink({ kegOnly: true })
+    await waitFor(() => expect(link).toHaveBeenCalledWith('node', false, true))
+    expect(confirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({ danger: false, body: 'packageDetail.linkKegOnly' })
+    )
+  })
+
+  it("says so when Homebrew won't link it at all", async () => {
+    await clickLink({ kegOnly: true, kegOnlyByMacos: true })
+    expect(notify).toHaveBeenCalledWith('error', 'packageDetail.linkRefused')
+    expect(linkPreview).not.toHaveBeenCalled()
+  })
+
+  it('shows the error and links nothing when the preview fails', async () => {
+    linkPreview.mockRejectedValue(new Error('no such keg'))
+    await clickLink()
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('error', 'Error: no such keg'))
+    expect(link).not.toHaveBeenCalled()
   })
 })

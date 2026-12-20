@@ -26,6 +26,7 @@ export function fakePackage(
     deprecated: false,
     disabled: false,
     kegOnly: false,
+    kegOnlyByMacos: false,
     caveats: '',
     dependencies: isCask ? [] : ['openssl@3', 'readline'],
     installedOnRequest: true,
@@ -71,6 +72,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     return fakePackage(name, isCask)
   },
   'app.App.Uses': () => [],
+  'app.App.LinkPreview': () => [],
+  'app.App.Link': () => 'story-job',
   'app.App.DepsGraph': (...args: unknown[]) => {
     const [name] = args as [string]
     return {

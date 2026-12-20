@@ -534,7 +534,11 @@
     "localSnapshotCreated": "Yerel anlık görüntü oluşturuldu",
     "elevateUninstallTitle": "Yönetici izni gerekli",
     "elevateUninstallBody": "Bazı dosyaları kaldırmak için yönetici izni gerekiyor. İzinle yeniden denensin mi?",
-    "elevateUninstallConfirmLabel": "İzinle yeniden dene"
+    "elevateUninstallConfirmLabel": "İzinle yeniden dene",
+    "linkTitle": "{{name}} bağlansın mı?",
+    "linkReplaces": "Bu dosyalar engel oluyor ve silinecek:",
+    "linkKegOnly": "Homebrew, {{name}} paketini bilerek bağlamaz; bunun nedeni çoğunlukla başka bir paket veya sürümle çakışmasıdır. Bağlamak, diğer araçlarının hangisini kullandığını değiştirebilir.",
+    "linkRefused": "macOS'in kendi {{name}} sürümü var, bu yüzden Homebrew bunu bağlamaz."
   },
   "jobConsole": {
     "activity": "Etkinlik",

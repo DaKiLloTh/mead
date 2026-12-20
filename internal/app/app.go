@@ -468,16 +468,32 @@ func (a *App) Unpin(name string) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Unpin %s", name), a.record("unpin", name, false), "unpin", name)
 }
 
-func (a *App) Link(name string, overwrite bool) string {
+// LinkPreview lists the files that linking a formula would delete.
+func (a *App) LinkPreview(name string) ([]string, error) {
+	if err := brew.ValidName(name); err != nil {
+		return nil, err
+	}
+	return brew.LinkPreview(a.ctx, name)
+}
+
+// Link links a formula. overwrite deletes files that are in the way (see
+// LinkPreview), and force is needed for keg-only formulae.
+func (a *App) Link(name string, overwrite, force bool) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Link %s", name), err.Error())
 	}
-	args := []string{"link"}
+	return a.jobs.StartTracked(fmt.Sprintf("Link %s", name), a.record("link", name, false), buildLinkArgs(name, overwrite, force)...)
+}
+
+func buildLinkArgs(name string, overwrite, force bool) []string {
+	args := []string{"link", "--formula"}
 	if overwrite {
-		args = append(args, "--overwrite", "--force")
+		args = append(args, "--overwrite")
 	}
-	args = append(args, name)
-	return a.jobs.StartTracked(fmt.Sprintf("Link %s", name), a.record("link", name, false), args...)
+	if force {
+		args = append(args, "--force")
+	}
+	return append(args, name)
 }
 
 func (a *App) Unlink(name string) string {

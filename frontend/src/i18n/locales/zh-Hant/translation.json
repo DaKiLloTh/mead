@@ -520,7 +520,11 @@
     "localSnapshotCreated": "已建立本機快照",
     "elevateUninstallTitle": "需要管理者權限",
     "elevateUninstallBody": "移除部分檔案需要管理者權限。要以權限重試嗎？",
-    "elevateUninstallConfirmLabel": "以權限重試"
+    "elevateUninstallConfirmLabel": "以權限重試",
+    "linkTitle": "要連結 {{name}} 嗎？",
+    "linkReplaces": "以下檔案會造成衝突，將被刪除：",
+    "linkKegOnly": "Homebrew 刻意不連結 {{name}}，通常是因為它與其他套件或版本衝突。連結後，其他工具使用的版本可能會改變。",
+    "linkRefused": "macOS 已內建 {{name}}，因此 Homebrew 不會連結此套件。"
   },
   "jobConsole": {
     "activity": "活動",

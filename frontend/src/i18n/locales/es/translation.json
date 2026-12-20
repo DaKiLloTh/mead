@@ -534,7 +534,11 @@
     "localSnapshotCreated": "Instantánea local creada",
     "elevateUninstallTitle": "Se necesita permiso de administrador",
     "elevateUninstallBody": "Se necesita permiso de administrador para eliminar algunos archivos. ¿Reintentar con permiso?",
-    "elevateUninstallConfirmLabel": "Reintentar con permiso"
+    "elevateUninstallConfirmLabel": "Reintentar con permiso",
+    "linkTitle": "¿Enlazar {{name}}?",
+    "linkReplaces": "Estos archivos estorban y se eliminarán:",
+    "linkKegOnly": "Homebrew deja {{name}} sin enlazar a propósito, a menudo porque entra en conflicto con otro paquete o versión. Enlazarlo puede cambiar cuál usan tus otras herramientas.",
+    "linkRefused": "macOS ya incluye su propio {{name}}, así que Homebrew no enlaza este."
   },
   "jobConsole": {
     "activity": "Actividad",

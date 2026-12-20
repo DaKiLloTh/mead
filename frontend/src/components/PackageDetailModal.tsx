@@ -262,10 +262,38 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
 
   async function doLinkToggle() {
     if (!pkg) return
+    const { name } = viewTarget.value
+    if (!pkg.linked && pkg.kegOnlyByMacos) {
+      notify('error', t('packageDetail.linkRefused', { name }))
+      return
+    }
     busy.value = true
-    await runAction(() => (pkg.linked ? api.unlink(viewTarget.value.name) : api.link(viewTarget.value.name, true)))
-    busy.value = false
-    refresh()
+    try {
+      if (pkg.linked) {
+        await runAction(() => api.unlink(name))
+      } else {
+        const replaced = await api.linkPreview(name)
+        const body = [
+          pkg.kegOnly && t('packageDetail.linkKegOnly', { name }),
+          replaced.length > 0 && [t('packageDetail.linkReplaces'), ...replaced].join('\n'),
+        ].filter(Boolean)
+        if (body.length > 0) {
+          const { ok } = await confirm({
+            title: t('packageDetail.linkTitle', { name }),
+            body: body.join('\n\n'),
+            confirmLabel: t('common.link'),
+            danger: replaced.length > 0,
+          })
+          if (!ok) return
+        }
+        await runAction(() => api.link(name, replaced.length > 0, pkg.kegOnly))
+      }
+      refresh()
+    } catch (e) {
+      notify('error', String(e))
+    } finally {
+      busy.value = false
+    }
   }
 
   async function doReveal() {

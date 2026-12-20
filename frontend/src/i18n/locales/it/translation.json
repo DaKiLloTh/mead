@@ -548,7 +548,11 @@
     "localSnapshotCreated": "Istantanea locale creata",
     "elevateUninstallTitle": "Serve il permesso di amministratore",
     "elevateUninstallBody": "Per rimuovere alcuni file serve il permesso di amministratore. Riprovare con il permesso?",
-    "elevateUninstallConfirmLabel": "Riprova con il permesso"
+    "elevateUninstallConfirmLabel": "Riprova con il permesso",
+    "linkTitle": "Collegare {{name}}?",
+    "linkReplaces": "Questi file sono d'intralcio e verranno eliminati:",
+    "linkKegOnly": "Homebrew lascia {{name}} scollegato di proposito, spesso perché è in conflitto con un altro pacchetto o un'altra versione. Collegarlo può cambiare quale viene usato dagli altri strumenti.",
+    "linkRefused": "macOS ha già il proprio {{name}}, quindi Homebrew non collega questo."
   },
   "jobConsole": {
     "activity": "Attività",

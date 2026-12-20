@@ -2,21 +2,24 @@ package brew
 
 // BrewPackage represents a Homebrew formula or cask, normalized for the frontend.
 type BrewPackage struct {
-	Name                  string   `json:"name"`
-	FullName              string   `json:"fullName"`
-	IsCask                bool     `json:"isCask"`
-	Tap                   string   `json:"tap"`
-	Desc                  string   `json:"desc"`
-	Homepage              string   `json:"homepage"`
-	License               string   `json:"license"`
-	Version               string   `json:"version"`
-	InstalledVersion      string   `json:"installedVersion"`
-	Installed             bool     `json:"installed"`
-	Outdated              bool     `json:"outdated"`
-	Pinned                bool     `json:"pinned"`
-	Deprecated            bool     `json:"deprecated"`
-	Disabled              bool     `json:"disabled"`
-	KegOnly               bool     `json:"kegOnly"`
+	Name             string `json:"name"`
+	FullName         string `json:"fullName"`
+	IsCask           bool   `json:"isCask"`
+	Tap              string `json:"tap"`
+	Desc             string `json:"desc"`
+	Homepage         string `json:"homepage"`
+	License          string `json:"license"`
+	Version          string `json:"version"`
+	InstalledVersion string `json:"installedVersion"`
+	Installed        bool   `json:"installed"`
+	Outdated         bool   `json:"outdated"`
+	Pinned           bool   `json:"pinned"`
+	Deprecated       bool   `json:"deprecated"`
+	Disabled         bool   `json:"disabled"`
+	KegOnly          bool   `json:"kegOnly"`
+	// KegOnlyByMacOS is set when it's keg-only because macOS has its own copy.
+	// Homebrew won't link those, even with --force.
+	KegOnlyByMacOS        bool     `json:"kegOnlyByMacos"`
 	Caveats               string   `json:"caveats"`
 	Dependencies          []string `json:"dependencies"`
 	InstalledOnRequest    bool     `json:"installedOnRequest"`

@@ -534,7 +534,11 @@
     "localSnapshotCreated": "Local snapshot created",
     "elevateUninstallTitle": "Administrator permission needed",
     "elevateUninstallBody": "This needs administrator permission to remove some files. Retry with permission?",
-    "elevateUninstallConfirmLabel": "Retry with permission"
+    "elevateUninstallConfirmLabel": "Retry with permission",
+    "linkTitle": "Link {{name}}?",
+    "linkReplaces": "These files are in the way and will be deleted:",
+    "linkKegOnly": "Homebrew leaves {{name}} unlinked on purpose, often because it clashes with another package or version. Linking it can change which one your other tools use.",
+    "linkRefused": "macOS already has its own {{name}}, so Homebrew won't link this one."
   },
   "jobConsole": {
     "activity": "Activity",
