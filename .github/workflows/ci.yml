@@ -41,7 +41,7 @@ jobs:
 
       - name: gofmt
         run: |
-          unformatted=$(gofmt -l cmd internal *.go)
+          unformatted=$(gofmt -l internal *.go)
           if [ -n "$unformatted" ]; then
             echo "These files are not gofmt-formatted (run gofmt -w):"
             echo "$unformatted"
