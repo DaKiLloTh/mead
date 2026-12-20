@@ -59,6 +59,16 @@ CI runs the same, and both have to pass.
 Every change needs tests. Keep logic that decides things separate from code
 that runs `brew` or touches the disk, so it can be tested on its own.
 
+Each page and shared component has Storybook stories, which also run as tests
+in headless Chromium. Add or update one when you change what something shows:
+
+```sh
+cd frontend
+npx playwright install chromium   # once
+npm run storybook:test
+npm run storybook                 # to look at them
+```
+
 ### Frontend
 
 The frontend is Preact with signals. React hooks like `useState` and

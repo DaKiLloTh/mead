@@ -11,7 +11,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Search**: live `brew search` across formulae and casks, install inline
 - **Collections**: curated package bundles (Web Dev, DevOps, Data Science, …) installable in one click
 - **Updates**: per-item or bulk upgrade, snooze updates for a day/week/month
-- **Taps** / **Services**: add/remove taps, start/stop/restart `brew services`
+- **Taps** / **Services**: add, remove and trust taps, start/stop/restart `brew services`
 - **Adopt Existing Apps**: scans `/Applications` for apps that match a cask and adopts them via `brew install --cask --adopt`
 - **App Store**: Mac App Store apps via the `mas` CLI, with a one-click `brew install mas` when it's missing
 - **Security**: CVE scanning for installed formulae via Homebrew's `brew vulns` (OSV.dev data, with severity and patch-aware results; falls back to a direct OSV.dev lookup on Homebrew older than 7), duplicate-install detection, and per-cask Gatekeeper/code-signing inspection with quarantine-flag removal

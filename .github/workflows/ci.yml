@@ -91,8 +91,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Stories are the component tests' visual counterpart; a story that no
-      # longer compiles or renders should fail the PR that broke it.
+      # Renders every story in headless Chromium and runs its play function.
+      - name: Storybook tests
+        working-directory: frontend
+        run: |
+          npx playwright install --only-shell chromium
+          npm run storybook:test
+
       - name: Storybook build
         working-directory: frontend
         run: npm run storybook:build
