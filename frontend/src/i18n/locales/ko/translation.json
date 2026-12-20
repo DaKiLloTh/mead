@@ -556,6 +556,8 @@
     "usedByNone": "이 패키지에 의존하는 설치 항목이 없습니다.",
     "dependsOn": "의존하는 항목",
     "conflictsWith": "충돌하는 항목",
+    "otherVersions": "다른 버전",
+    "otherVersionsHint": "이 버전과 함께 설치됩니다.",
     "noteLabel": "메모",
     "notePlaceholder": "개인 메모(나에게만 표시됨)…",
     "loadingDepTree": "종속성 트리 로드 중…",

@@ -556,6 +556,8 @@
     "usedByNone": "Nichts Installiertes hängt hiervon ab.",
     "dependsOn": "Hängt ab von",
     "conflictsWith": "Steht im Konflikt mit",
+    "otherVersions": "Andere Versionen",
+    "otherVersionsHint": "Diese werden neben dieser Version installiert.",
     "noteLabel": "Notiz",
     "notePlaceholder": "Private Notiz (nur du siehst diese)…",
     "loadingDepTree": "Abhängigkeitsbaum wird geladen…",

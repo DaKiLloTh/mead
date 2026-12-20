@@ -570,6 +570,8 @@
     "usedByNone": "Aucun élément installé n’en dépend.",
     "dependsOn": "Dépend de",
     "conflictsWith": "En conflit avec",
+    "otherVersions": "Autres versions",
+    "otherVersionsHint": "Elles s’installent à côté de celle-ci.",
     "noteLabel": "Note",
     "notePlaceholder": "Note privée (vous seul la voyez)…",
     "loadingDepTree": "Chargement de l’arbre des dépendances…",

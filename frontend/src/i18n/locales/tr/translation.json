@@ -556,6 +556,8 @@
     "usedByNone": "Yüklü hiçbir şey buna bağımlı değil.",
     "dependsOn": "Bağımlılıkları",
     "conflictsWith": "Çakıştığı paketler",
+    "otherVersions": "Diğer sürümler",
+    "otherVersionsHint": "Bunlar, bu sürümün yanına yüklenir.",
     "noteLabel": "Not",
     "notePlaceholder": "Özel not (yalnızca siz görürsünüz)…",
     "loadingDepTree": "Bağımlılık ağacı yükleniyor…",

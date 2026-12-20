@@ -538,6 +538,25 @@ function PackageDetail({ target, onClose, onChanged }: Props & { target: DetailT
                     </ul>
                   </div>
                 )}
+                {(pkg.otherVersions?.length ?? 0) > 0 && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.otherVersions')}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {pkg.otherVersions.map((name) => (
+                        <button
+                          key={name}
+                          className="btn btn-xs"
+                          onClick={() => (viewTarget.value = { name, isCask: false })}
+                        >
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-base-content/50 text-xs mt-1">{t('packageDetail.otherVersionsHint')}</p>
+                  </div>
+                )}
                 {!pkg.isCask && (
                   <div>
                     <div className="font-medium text-xs uppercase text-base-content/50 mb-1">

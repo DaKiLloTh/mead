@@ -30,6 +30,9 @@ type BrewPackage struct {
 	Linked                bool     `json:"linked"`
 	ConflictsWith         []string `json:"conflictsWith"`
 	ZapTrashPaths         []string `json:"zapTrashPaths"`
+	// OtherVersions are the separate formulae Homebrew keeps for other versions
+	// of this one, such as node@22 for node.
+	OtherVersions []string `json:"otherVersions"`
 	// HasSetup is set for a formula with a step Homebrew runs after installing
 	// it, which `brew postinstall` can run again.
 	HasSetup bool `json:"hasSetup"`

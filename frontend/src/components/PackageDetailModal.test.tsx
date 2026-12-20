@@ -362,3 +362,24 @@ describe('keeping a package', () => {
     expect(screen.queryByText('packageDetail.unkeep')).toBeNull()
   })
 })
+
+describe('other versions', () => {
+  it('opens the details of another version', async () => {
+    getInfo.mockImplementation(async (name: string) =>
+      fakePackage(name, false, { otherVersions: name === 'node' ? ['node@24', 'node@22'] : [] })
+    )
+    render(<PackageDetailModal target={{ name: 'node', isCask: false }} onClose={() => {}} />)
+    await screen.findByText('packageDetail.otherVersions')
+    fireEvent.click(screen.getByText('node@22'))
+    await waitFor(() => expect(getInfo).toHaveBeenLastCalledWith('node@22', false))
+    await waitFor(() => expect(screen.queryByText('packageDetail.otherVersions')).toBeNull())
+  })
+
+  it('offers none for a cask', async () => {
+    getInfo.mockResolvedValue(fakePackage('firefox', true))
+    render(<PackageDetailModal target={{ name: 'firefox', isCask: true }} onClose={() => {}} />)
+    await waitFor(() => expect(getInfo).toHaveBeenCalled())
+    await screen.findAllByText('firefox')
+    expect(screen.queryByText('packageDetail.otherVersions')).toBeNull()
+  })
+})
