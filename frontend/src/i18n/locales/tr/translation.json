@@ -581,7 +581,9 @@
       "check_tools": "Bir projenin ihtiyaç duyduğu araçlar",
       "list_recent_changes": "Son değişiklikler",
       "list_services": "Servisler",
-      "run_doctor": "Homebrew uyarıları (brew doctor)"
+      "run_doctor": "Homebrew uyarıları (brew doctor)",
+      "reinstall": "Yeniden yükle",
+      "restart_service": "Servisleri yeniden başlat"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler."
   },

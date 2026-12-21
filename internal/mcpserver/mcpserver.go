@@ -134,11 +134,15 @@ type nameArgs struct {
 	Cask bool   `json:"cask,omitempty" jsonschema:"true for a cask (an app), false for a formula"`
 }
 
-// installArgs is one package, or a list to approve together.
-type installArgs struct {
+// listArgs is one package, or a list to approve together.
+type listArgs struct {
 	Name     string       `json:"name,omitempty" jsonschema:"one formula or cask name, such as wget or firefox"`
 	Cask     bool         `json:"cask,omitempty" jsonschema:"true if name is a cask (an app), false for a formula"`
-	Packages []PackageRef `json:"packages,omitempty" jsonschema:"several packages to install with one approval, in place of name, up to 10"`
+	Packages []PackageRef `json:"packages,omitempty" jsonschema:"several packages to change with one approval, in place of name, up to 10"`
+}
+
+type serviceArgs struct {
+	Name string `json:"name" jsonschema:"the service's name from list_services, such as redis or postgresql@17"`
 }
 
 type toolsArgs struct {
@@ -244,12 +248,21 @@ func New(b Backend, version string) *mcp.Server {
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Doctor(ctx))
 		})
-	addTool(g, changeTool("install", "Install a formula or cask with Homebrew, or several at once with packages."),
-		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a installArgs) (*mcp.CallToolResult, any, error) {
-			if a.Name != "" && len(a.Packages) > 0 {
-				return nil, nil, errors.New("give either name or packages")
-			}
-			return change(ctx, b, p, ChangeRequest{Action: "install", Name: a.Name, Cask: a.Cask, Packages: a.Packages, Client: reportedName(req)})
+	for action, description := range map[string]string{
+		"install":   "Install a formula or cask with Homebrew, or several at once with packages.",
+		"reinstall": "Reinstall a formula or cask at its current version, or several at once with packages. It fixes packages from find_broken_packages, and damaged ones.",
+	} {
+		addTool(g, changeTool(action, description),
+			func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a listArgs) (*mcp.CallToolResult, any, error) {
+				if a.Name != "" && len(a.Packages) > 0 {
+					return nil, nil, errors.New("give either name or packages")
+				}
+				return change(ctx, b, p, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Packages: a.Packages, Client: reportedName(req)})
+			})
+	}
+	addTool(g, changeTool(RestartService, "Restart one of Homebrew's background services, or start it if it isn't running. Homebrew also makes it start at login from then on. Use list_services afterwards to see whether it stayed up."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a serviceArgs) (*mcp.CallToolResult, any, error) {
+			return change(ctx, b, p, ChangeRequest{Action: RestartService, Name: a.Name, Client: reportedName(req)})
 		})
 	for action, description := range map[string]string{
 		"upgrade": "Upgrade a formula or cask with Homebrew.", "uninstall": "Uninstall a formula or cask with Homebrew.",

@@ -28,7 +28,7 @@ func TestAssistantSetup(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "")
 	a := &App{}
 	s := a.AssistantSetup()
-	if !strings.HasSuffix(s.Command, " --mcp") || s.Permissions.Allows("install") || !s.Permissions.Allows("search") || len(s.ReadTools) == 0 || len(s.ChangeTools) != 3 {
+	if !strings.HasSuffix(s.Command, " --mcp") || s.Permissions.Allows("install") || !s.Permissions.Allows("search") || len(s.ReadTools) == 0 || len(s.ChangeTools) != 5 {
 		t.Errorf("AssistantSetup = %+v", s)
 	}
 	if err := a.SetAssistantPermissions(mcpserver.Permissions{Enabled: true, Tools: map[string]bool{"install": true}}); err != nil {
@@ -181,6 +181,9 @@ func TestAssistantChangeArgs(t *testing.T) {
 		{"install", "firefox", true, "~/Applications", "install --cask --appdir=~/Applications firefox"},
 		{"upgrade", "firefox", true, "", "upgrade --cask firefox"},
 		{"uninstall", "firefox", true, "~/Applications", "uninstall --cask firefox"},
+		{"reinstall", "firefox", true, "~/Applications", "reinstall --cask --appdir=~/Applications firefox"},
+		{"reinstall", "jq", false, "", "reinstall jq"},
+		{"restart_service", "redis", false, "~/Applications", "services restart redis"},
 	} {
 		got, err := assistantChangeArgs(tc.action, tc.name, tc.cask, tc.dir)
 		if err != nil || strings.Join(got, " ") != tc.want {
@@ -267,6 +270,35 @@ func TestAssistantListIsCheckedBeforeAsking(t *testing.T) {
 		res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Client: "Claude", Packages: pkgs})
 		if res.Done || len(e.reasons) != 0 || len(e.ran) != 0 {
 			t.Errorf("%s: %+v, asked %v, ran %v", name, res, e.reasons, e.ran)
+		}
+	}
+}
+
+func TestAssistantRestartsAService(t *testing.T) {
+	p := mcpserver.DefaultPermissions()
+	p.Tools[mcpserver.RestartService] = true
+	e := newAssistantEnv(t, p)
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.RestartService, Name: "redis", Client: "Claude"})
+	if !res.Done || !strings.Contains(res.Message, "mead did restart redis") {
+		t.Errorf("result = %+v", res)
+	}
+	// Homebrew also registers it to start at login, so the prompt says so.
+	if len(e.reasons) != 1 || e.reasons[0] != "restart the service redis and have it start at login, because Claude asked" {
+		t.Errorf("prompt = %v", e.reasons)
+	}
+	if strings.Join(e.ran[0], " ") != "services restart redis" || e.titles[0] != "Restart redis (asked by Claude)" {
+		t.Errorf("ran %v as %v", e.ran, e.titles)
+	}
+	if h := e.app.store.Snapshot().History; len(h) != 1 || h[0].Action != "restart" || h[0].Via != "Claude" {
+		t.Errorf("history = %+v", h)
+	}
+	for name, req := range map[string]mcpserver.ChangeRequest{
+		"two at once":   {Action: mcpserver.RestartService, Packages: []mcpserver.PackageRef{{Name: "redis"}, {Name: "nginx"}}},
+		"a flag":        {Action: mcpserver.RestartService, Name: "--all"},
+		"not turned on": {Action: "reinstall", Name: "jq"},
+	} {
+		if res := e.app.assistantChange(context.Background(), req); res.Done || len(e.reasons) != 1 || len(e.ran) != 1 {
+			t.Errorf("%s: %+v, asked %v", name, res, e.reasons)
 		}
 	}
 }

@@ -567,7 +567,9 @@
       "check_tools": "專案所需的工具",
       "list_recent_changes": "最近的變更",
       "list_services": "服務",
-      "run_doctor": "Homebrew 的警告（brew doctor）"
+      "run_doctor": "Homebrew 的警告（brew doctor）",
+      "reinstall": "重新安裝",
+      "restart_service": "重新啟動服務"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。"
   },

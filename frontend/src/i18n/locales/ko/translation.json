@@ -581,7 +581,9 @@
       "check_tools": "프로젝트에 필요한 도구",
       "list_recent_changes": "최근 변경 사항",
       "list_services": "서비스",
-      "run_doctor": "Homebrew 경고(brew doctor)"
+      "run_doctor": "Homebrew 경고(brew doctor)",
+      "reinstall": "재설치",
+      "restart_service": "서비스 재시작"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다."
   },

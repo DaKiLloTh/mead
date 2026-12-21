@@ -595,7 +595,9 @@
       "check_tools": "Strumenti necessari a un progetto",
       "list_recent_changes": "Modifiche recenti",
       "list_services": "Servizi",
-      "run_doctor": "Avvisi di Homebrew (brew doctor)"
+      "run_doctor": "Avvisi di Homebrew (brew doctor)",
+      "reinstall": "Reinstallare",
+      "restart_service": "Riavviare i servizi"
     },
     "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta."
   },

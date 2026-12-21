@@ -581,7 +581,9 @@
       "check_tools": "Tools a project needs",
       "list_recent_changes": "Recent changes",
       "list_services": "Services",
-      "run_doctor": "Homebrew's warnings (brew doctor)"
+      "run_doctor": "Homebrew's warnings (brew doctor)",
+      "reinstall": "Reinstall",
+      "restart_service": "Restart services"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked."
   },
