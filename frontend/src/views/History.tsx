@@ -65,6 +65,11 @@ export default function History() {
                 {e.isCask && (
                   <span className="badge badge-xs badge-secondary badge-outline ml-2">{t('history.caskBadge')}</span>
                 )}
+                {e.via && (
+                  <span className="badge badge-xs badge-outline ml-2">
+                    {t('history.viaAssistant', { name: e.via })}
+                  </span>
+                )}
               </div>
               {i < sorted.length - 1 && <hr />}
             </li>

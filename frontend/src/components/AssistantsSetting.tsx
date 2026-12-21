@@ -145,6 +145,7 @@ export default function AssistantsSetting() {
                 (on) => void save({ otherTaps: on }),
                 t('settings.assistantsOtherTapsHint')
               )}
+              <p className="text-xs text-base-content/50 mt-1">{t('settings.assistantsApproveHint')}</p>
             </fieldset>
             <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
           </div>

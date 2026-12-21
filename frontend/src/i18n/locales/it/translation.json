@@ -515,7 +515,8 @@
     "noActivity": "Ancora nessuna attività.",
     "confirmClearTitle": "Cancellare la cronologia delle attività?",
     "confirmClearLabel": "Cancella",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "chiesto da {{name}}"
   },
   "settings": {
     "title": "Impostazioni",
@@ -591,7 +592,8 @@
       "install": "Installa",
       "upgrade": "Aggiorna",
       "uninstall": "Disinstalla"
-    }
+    },
+    "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta."
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",

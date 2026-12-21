@@ -143,3 +143,8 @@ it('says when it could not load', async () => {
   await view.findByText('settings.assistantsFailed')
   expect(view.queryByRole('checkbox')).toBeNull()
 })
+
+it('says every change needs approving', async () => {
+  const view = render(<AssistantsSetting />)
+  await view.findByText('settings.assistantsApproveHint')
+})

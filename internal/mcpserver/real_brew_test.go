@@ -11,8 +11,7 @@ import (
 	"mead/internal/store"
 )
 
-// TestRealReadsHomebrew asks this machine's Homebrew, read-only. The only
-// change it asks for is uninstalling a formula that doesn't exist.
+// TestRealReadsHomebrew asks this machine's Homebrew, read-only.
 func TestRealReadsHomebrew(t *testing.T) {
 	if _, err := brew.ResolveBrewPath(); err != nil {
 		t.Skip("Homebrew isn't installed")
@@ -57,12 +56,6 @@ func TestRealReadsHomebrew(t *testing.T) {
 	}
 	if r.Permissions().Allows("install") {
 		t.Error("changes were allowed without the file")
-	}
-	if _, err := r.Change(ctx, "uninstall", "mead-not-a-real-formula", false); err == nil {
-		t.Error("uninstalling a formula that doesn't exist worked")
-	}
-	if _, err := r.Change(ctx, "untap", "x", false); err == nil {
-		t.Error("untap was allowed")
 	}
 }
 

@@ -2,8 +2,12 @@ package mcpserver
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"slices"
+	"os"
+	"os/exec"
+	"strings"
+	"time"
 
 	"mead/internal/brew"
 	"mead/internal/security"
@@ -12,6 +16,8 @@ import (
 
 // Real answers from this Mac's Homebrew and mead's own data.
 type Real struct {
+	// Launch opens mead when a change needs it and it isn't running.
+	Launch func() error
 	// UserData reads mead's data afresh, so the answers follow what the user
 	// has done in the app since the assistant started this server.
 	UserData func() store.UserData
@@ -30,6 +36,7 @@ func NewReal() *Real {
 			return s.Snapshot()
 		},
 		PermissionsPath: PermissionsFile(),
+		Launch:          launchMead,
 	}
 }
 
@@ -129,31 +136,44 @@ func (r *Real) data() store.UserData {
 	return d
 }
 
-func (r *Real) Change(ctx context.Context, action, name string, cask bool) (string, error) {
-	args, err := changeArgs(action, name, cask, r.UserData().Settings.CaskAppDir)
-	if err != nil {
-		return "", err
+// Change asks the running mead app, starting it if it isn't open. The app
+// asks the person to approve, so this can take a while.
+func (r *Real) Change(ctx context.Context, req ChangeRequest) (ChangeResult, error) {
+	req.Client = CallerName(req.Client)
+	path := SocketPath()
+	res, err := SendChange(ctx, path, req)
+	if !errors.Is(err, errNotRunning) {
+		return res, err
 	}
-	return brew.RunBrew(ctx, args...)
-}
-
-// changeArgs is the brew command for a change, with the cask folder the user
-// chose in mead.
-func changeArgs(action, name string, cask bool, caskAppDir string) ([]string, error) {
-	if !slices.Contains([]string{"install", "upgrade", "uninstall"}, action) {
-		return nil, fmt.Errorf("mead can't %s", action)
+	if err := r.Launch(); err != nil {
+		return ChangeResult{}, errors.New("mead isn't open, and couldn't be started. Ask the user to open mead and try again")
 	}
-	if err := brew.ValidName(name); err != nil {
-		return nil, err
-	}
-	args := []string{action}
-	if cask {
-		args = append(args, "--cask")
-		if caskAppDir != "" && action != "uninstall" {
-			args = append(args, "--appdir="+caskAppDir)
+	deadline := time.Now().Add(20 * time.Second)
+	for {
+		res, err = SendChange(ctx, path, req)
+		if !errors.Is(err, errNotRunning) || time.Now().After(deadline) {
+			return res, err
+		}
+		select {
+		case <-ctx.Done():
+			return ChangeResult{}, ctx.Err()
+		case <-time.After(300 * time.Millisecond):
 		}
 	}
-	return append(args, name), nil
+}
+
+// launchMead opens the mead.app this program is in, with only its menu bar
+// item, so it can ask the person to approve.
+func launchMead() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	bundle, _, ok := strings.Cut(exe, ".app/")
+	if !ok {
+		return errors.New("not inside mead.app")
+	}
+	return exec.Command("/usr/bin/open", "-g", "-a", bundle+".app", "--args", "--background").Run()
 }
 
 func withUserData(p Package, data store.UserData) Package {
