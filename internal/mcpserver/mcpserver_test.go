@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,6 +18,7 @@ type fake struct {
 	refuse  string
 	changes []string
 	clients []string
+	last    ChangeRequest
 }
 
 // newFake allows everything, so a test can turn things off.
@@ -51,7 +53,15 @@ func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
 }
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
+func (f *fake) Tools(_ context.Context, commands []string) ([]Tool, error) {
+	out := []Tool{}
+	for _, c := range commands {
+		out = append(out, Tool{Command: c, Status: ToolMissing})
+	}
+	return out, f.err
+}
 func (f *fake) Change(_ context.Context, req ChangeRequest) (ChangeResult, error) {
+	f.last = req
 	f.changes = append(f.changes, req.Action+" "+req.Name)
 	f.clients = append(f.clients, req.Client)
 	if f.refuse != "" {
@@ -96,8 +106,8 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health install upgrade uninstall"
-	if strings.Join(names, " ") != want && len(names) != 11 {
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools install upgrade uninstall"
+	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
 	for _, tc := range []struct {

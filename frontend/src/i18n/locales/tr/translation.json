@@ -577,7 +577,8 @@
       "homebrew_health": "Homebrew'un durumu",
       "install": "Yükleme",
       "upgrade": "Güncelleme",
-      "uninstall": "Kaldırma"
+      "uninstall": "Kaldırma",
+      "check_tools": "Bir projenin ihtiyaç duyduğu araçlar"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler."
   },

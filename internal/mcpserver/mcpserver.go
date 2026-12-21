@@ -32,6 +32,8 @@ type Backend interface {
 	Verify(ctx context.Context) (*Verification, error)
 	Broken(ctx context.Context) ([]Broken, error)
 	Health(ctx context.Context) (*Health, error)
+	// Tools says whether this Mac has each command, and where it's from.
+	Tools(ctx context.Context, commands []string) ([]Tool, error)
 	// Change asks mead to install, upgrade or uninstall. mead asks the person
 	// to approve first.
 	Change(ctx context.Context, req ChangeRequest) (ChangeResult, error)
@@ -126,6 +128,17 @@ type nameArgs struct {
 	Cask bool   `json:"cask,omitempty" jsonschema:"true for a cask (an app), false for a formula"`
 }
 
+// installArgs is one package, or a list to approve together.
+type installArgs struct {
+	Name     string       `json:"name,omitempty" jsonschema:"one formula or cask name, such as wget or firefox"`
+	Cask     bool         `json:"cask,omitempty" jsonschema:"true if name is a cask (an app), false for a formula"`
+	Packages []PackageRef `json:"packages,omitempty" jsonschema:"several packages to install with one approval, in place of name, up to 10"`
+}
+
+type toolsArgs struct {
+	Commands []string `json:"commands" jsonschema:"the commands to look for, such as node, psql and ffmpeg, up to 50"`
+}
+
 type queryArgs struct {
 	Query string `json:"query" jsonschema:"words to search package names for"`
 }
@@ -149,7 +162,8 @@ func readOnly(name, description string) *mcp.Tool {
 func New(b Backend, version string) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "mead", Title: "mead", Version: version}, &mcp.ServerOptions{
 		Instructions: "mead manages Homebrew on this Mac. Use it to see what's installed, what needs updating (leaving out what the user snoozed), " +
-			"security problems, and to read the user's own notes and tags. Changes only work if the user has allowed them in mead.",
+			"security problems, and to read the user's own notes and tags. When a command isn't found, or a project needs tools, use check_tools to see what's missing and which package provides it. " +
+			"To install several packages, call install once with all of them, so the user approves once. Changes only work if the user has allowed them in mead.",
 	})
 	g := guard{s: s, b: b, p: b.Permissions()}
 	addTool(g, readOnly("list_installed", "Every installed formula and cask, with version, whether it's outdated or pinned, and the user's favorites and tags if they share them."),
@@ -191,26 +205,64 @@ func New(b Backend, version string) *mcp.Server {
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Health(ctx))
 		})
-	for _, action := range ChangeTools {
-		addTool(g, &mcp.Tool{
-			Name:        action,
-			Description: fmt.Sprintf("%s a formula or cask with Homebrew. mead asks the user to approve it with Touch ID or their password first, so this waits for them.", strings.ToUpper(action[:1])+action[1:]),
-			Annotations: &mcp.ToolAnnotations{DestructiveHint: ptr(action == "uninstall")},
-		}, func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
-			if err := checkName(p, a.Name); err != nil {
-				return nil, nil, err
-			}
-			res, err := b.Change(ctx, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Client: reportedName(req)})
+	addTool(g, readOnly("check_tools", "Whether this Mac has the commands a project needs (such as node, psql or ffmpeg), which Homebrew package and version each is from, and which package provides a missing one. "+
+		"Use it before setting up a project, or when a command isn't found. It looks and never runs them, so it gives no version for a tool that isn't from Homebrew. If one that's not from Homebrew also names a package, that package is installed too but isn't the one that runs. macOS keeps a placeholder at /usr/bin/java even when Java isn't installed."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a toolsArgs) (*mcp.CallToolResult, any, error) {
+			commands, err := cleanCommands(a.Commands)
 			if err != nil {
 				return nil, nil, err
 			}
-			if !res.Done {
-				return nil, nil, errors.New(res.Message)
-			}
-			return asJSON(map[string]string{"done": action + " " + a.Name, "mead": res.Message})
+			return answer(b.Tools(ctx, commands))
 		})
+	addTool(g, changeTool("install", "Install a formula or cask with Homebrew, or several at once with packages."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a installArgs) (*mcp.CallToolResult, any, error) {
+			if a.Name != "" && len(a.Packages) > 0 {
+				return nil, nil, errors.New("give either name or packages")
+			}
+			return change(ctx, b, p, ChangeRequest{Action: "install", Name: a.Name, Cask: a.Cask, Packages: a.Packages, Client: reportedName(req)})
+		})
+	for action, description := range map[string]string{
+		"upgrade": "Upgrade a formula or cask with Homebrew.", "uninstall": "Uninstall a formula or cask with Homebrew.",
+	} {
+		addTool(g, changeTool(action, description),
+			func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
+				return change(ctx, b, p, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Client: reportedName(req)})
+			})
+	}
+	if g.p.Allows("check_tools") {
+		s.AddPrompt(&mcp.Prompt{Name: "set_up_project", Title: "Set up this project", Description: "Find the tools this project needs, and install the missing ones with one approval."},
+			func(context.Context, *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
+				return &mcp.GetPromptResult{Messages: []*mcp.PromptMessage{{Role: "user", Content: &mcp.TextContent{Text: setupPrompt}}}}, nil
+			})
 	}
 	return s
+}
+
+func changeTool(name, description string) *mcp.Tool {
+	return &mcp.Tool{
+		Name:        name,
+		Description: description + " mead asks the user to approve it with Touch ID or their password first, so this waits for them.",
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: ptr(name == "uninstall")},
+	}
+}
+
+// change asks mead to make a change, once every name in it is allowed.
+func change(ctx context.Context, b Backend, p Permissions, req ChangeRequest) (*mcp.CallToolResult, any, error) {
+	names := []string{}
+	for _, pkg := range req.List() {
+		if err := checkName(p, pkg.Name); err != nil {
+			return nil, nil, err
+		}
+		names = append(names, pkg.Name)
+	}
+	res, err := b.Change(ctx, req)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !res.Done {
+		return nil, nil, errors.New(res.Message)
+	}
+	return asJSON(map[string]string{"done": req.Action + " " + strings.Join(names, ", "), "mead": res.Message})
 }
 
 // guard offers tools only if the user allows them.

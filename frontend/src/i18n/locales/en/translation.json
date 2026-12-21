@@ -577,7 +577,8 @@
       "homebrew_health": "Homebrew's health",
       "install": "Install",
       "upgrade": "Upgrade",
-      "uninstall": "Uninstall"
+      "uninstall": "Uninstall",
+      "check_tools": "Tools a project needs"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked."
   },

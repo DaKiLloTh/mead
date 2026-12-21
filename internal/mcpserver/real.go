@@ -122,6 +122,25 @@ func (r *Real) Health(ctx context.Context) (*Health, error) {
 	}, nil
 }
 
+// Tools says whether this Mac has each command, without running any.
+func (r *Real) Tools(ctx context.Context, commands []string) ([]Tool, error) {
+	prefix, err := brew.RunBrew(ctx, "--prefix")
+	if err != nil {
+		return nil, err
+	}
+	prefix = strings.TrimSpace(prefix)
+	providers, err := brew.CommandProviders(ctx, commands)
+	if err != nil {
+		return nil, err
+	}
+	pkgs, err := brew.ListInstalled(ctx)
+	if err != nil {
+		return nil, err
+	}
+	home, _ := os.UserHomeDir()
+	return checkTools(prefix, commands, providers, pkgs, commandFinder(prefix, home)), nil
+}
+
 // Permissions reads the user's choices afresh.
 func (r *Real) Permissions() Permissions {
 	return LoadPermissions(r.PermissionsPath)

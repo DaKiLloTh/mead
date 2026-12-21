@@ -605,7 +605,8 @@
       "homebrew_health": "Stan Homebrew",
       "install": "Instalowanie",
       "upgrade": "Aktualizowanie",
-      "uninstall": "Odinstalowywanie"
+      "uninstall": "Odinstalowywanie",
+      "check_tools": "Narzędzia potrzebne w projekcie"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił."
   },

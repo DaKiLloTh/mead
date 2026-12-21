@@ -563,7 +563,8 @@
       "homebrew_health": "Homebrew の状態",
       "install": "インストール",
       "upgrade": "アップグレード",
-      "uninstall": "アンインストール"
+      "uninstall": "アンインストール",
+      "check_tools": "プロジェクトに必要なツール"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。"
   },

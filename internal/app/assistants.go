@@ -123,13 +123,38 @@ func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]s
 	return append(args, name), nil
 }
 
-// approvalReason finishes the prompt's "mead is trying to …".
+// maxReason keeps the prompt short enough for macOS to show all of it. Ten
+// packages in about 225 characters were checked in the real prompt.
+const maxReason = 240
+
+// approvalReason finishes the prompt's "mead is trying to …". It names every
+// package, so nothing is approved unseen.
 func approvalReason(req mcpserver.ChangeRequest) string {
-	kind := "formula"
-	if req.Cask {
-		kind = "app"
+	pkgs := req.List()
+	if len(pkgs) == 1 {
+		kind := "formula"
+		if pkgs[0].Cask {
+			kind = "app"
+		}
+		return fmt.Sprintf("%s the %s %s, because %s asked", req.Action, kind, pkgs[0].Name, req.Client)
 	}
-	return fmt.Sprintf("%s the %s %s, because %s asked", req.Action, kind, req.Name, req.Client)
+	names := []string{}
+	for _, p := range pkgs {
+		if p.Cask {
+			names = append(names, p.Name+" (app)")
+		} else {
+			names = append(names, p.Name)
+		}
+	}
+	return fmt.Sprintf("%s %d packages, because %s asked: %s", req.Action, len(pkgs), req.Client, joinAnd(names))
+}
+
+// joinAnd writes "a, b and c".
+func joinAnd(names []string) string {
+	if len(names) < 2 {
+		return strings.Join(names, "")
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 }
 
 // assistantChange checks a request against the user's settings, asks them to
@@ -140,43 +165,77 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	if !p.Allows(req.Action) {
 		return refuse(fmt.Sprintf("The user hasn't allowed assistants to %s. They can turn it on in mead's Settings, under AI assistants.", req.Action))
 	}
-	if strings.Contains(req.Name, "/") && !p.OtherTaps {
-		return refuse("The user hasn't allowed packages from other taps.")
+	pkgs := req.List()
+	if len(pkgs) > mcpserver.MaxPackages {
+		return refuse(fmt.Sprintf("That's %d packages. Ask for up to %d at a time, so the user can see them all.", len(pkgs), mcpserver.MaxPackages))
 	}
-	args, err := assistantChangeArgs(req.Action, req.Name, req.Cask, a.store.CaskAppDir())
-	if err != nil {
-		return refuse(err.Error())
+	commands := make([][]string, len(pkgs))
+	names := make([]string, len(pkgs))
+	for i, pkg := range pkgs {
+		if strings.Contains(pkg.Name, "/") && !p.OtherTaps {
+			return refuse("The user hasn't allowed packages from other taps.")
+		}
+		args, err := assistantChangeArgs(req.Action, pkg.Name, pkg.Cask, a.store.CaskAppDir())
+		if err != nil {
+			return refuse(err.Error())
+		}
+		commands[i], names[i] = args, pkg.Name
 	}
 	if req.Client == "" {
 		req.Client = "an AI assistant"
 	}
+	reason := approvalReason(req)
+	if len(reason) > maxReason {
+		return refuse("That's too much to show the user at once. Ask for fewer packages at a time.")
+	}
 
 	approving.Lock()
-	ok, err := approve.Ask(approvalReason(req))
+	ok, err := approve.Ask(reason)
 	approving.Unlock()
 	switch {
 	case err != nil:
 		return refuse(err.Error())
 	case !ok:
-		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't %s %s.", req.Action, req.Name))
+		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't %s %s.", req.Action, joinAnd(names)))
 	}
 
+	// One at a time, so each has its own output and History entry. A failure
+	// or a cancelled job stops the rest.
+	for i, pkg := range pkgs {
+		success, finished := a.runAssistantJob(ctx, req, pkg, commands[i])
+		if !finished {
+			return refuse("mead quit before it finished.")
+		}
+		if !success {
+			msg := fmt.Sprintf("The user approved it, but Homebrew couldn't %s %s, or the user cancelled it. The output is in mead.", req.Action, pkg.Name)
+			if i > 0 {
+				msg += fmt.Sprintf(" Done before that: %s.", joinAnd(names[:i]))
+			}
+			if i+1 < len(names) {
+				msg += fmt.Sprintf(" Not tried: %s.", joinAnd(names[i+1:]))
+			}
+			return refuse(msg)
+		}
+	}
+	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead did %s %s.", req.Action, joinAnd(names))}
+}
+
+// runAssistantJob runs one approved change and records it in History.
+// finished is false if mead quits first.
+func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, pkg mcpserver.PackageRef, args []string) (success, finished bool) {
 	done := make(chan bool, 1)
-	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(req.Action[:1])+req.Action[1:], req.Name, req.Client)
+	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(req.Action[:1])+req.Action[1:], pkg.Name, req.Client)
 	startAssistantJob(a, title, func(success bool) {
 		a.store.AppendHistory(store.HistoryEntry{
-			Time: time.Now().Format(time.RFC3339), Action: req.Action, Name: req.Name,
-			IsCask: req.Cask, Success: success, Via: req.Client,
+			Time: time.Now().Format(time.RFC3339), Action: req.Action, Name: pkg.Name,
+			IsCask: pkg.Cask, Success: success, Via: req.Client,
 		})
 		done <- success
 	}, args...)
 	select {
 	case success := <-done:
-		if success {
-			return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead did %s %s.", req.Action, req.Name)}
-		}
-		return refuse(fmt.Sprintf("The user approved it, but Homebrew couldn't %s %s. The output is in mead.", req.Action, req.Name))
+		return success, true
 	case <-ctx.Done():
-		return refuse("mead quit before it finished.")
+		return false, false
 	}
 }

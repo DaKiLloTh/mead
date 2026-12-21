@@ -10,7 +10,7 @@ import (
 
 // ReadTools only look. They're on unless the user turns them off.
 var ReadTools = []string{
-	"list_installed", "list_updates", "search", "package_info",
+	"list_installed", "list_updates", "search", "package_info", "check_tools",
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 }
 

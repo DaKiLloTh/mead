@@ -217,3 +217,56 @@ func TestAssistantBridgeEndToEnd(t *testing.T) {
 	// A second app can't take over the socket.
 	e.app.startAssistantBridge(ctx)
 }
+
+func TestAssistantInstallsAListWithOneApproval(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	req := mcpserver.ChangeRequest{Action: "install", Client: "Claude", Packages: []mcpserver.PackageRef{{Name: "node"}, {Name: "docker-desktop", Cask: true}, {Name: "jq"}, {Name: "jq"}}}
+	res := e.app.assistantChange(context.Background(), req)
+	if !res.Done || !strings.Contains(res.Message, "node, docker-desktop and jq") {
+		t.Errorf("result = %+v", res)
+	}
+	if len(e.reasons) != 1 || e.reasons[0] != "install 3 packages, because Claude asked: node, docker-desktop (app) and jq" {
+		t.Errorf("prompt = %v", e.reasons)
+	}
+	if len(e.ran) != 3 || strings.Join(e.ran[0], " ") != "install node" || e.ran[1][1] != "--cask" {
+		t.Errorf("ran %v", e.ran)
+	}
+	if h := e.app.store.Snapshot().History; len(h) != 3 {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestAssistantListStopsAtAFailure(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	startAssistantJob = func(_ *App, title string, onDone func(bool), args ...string) {
+		e.ran = append(e.ran, args)
+		go onDone(args[len(args)-1] != "bad")
+	}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Client: "Claude", Packages: []mcpserver.PackageRef{{Name: "a"}, {Name: "bad"}, {Name: "c"}}})
+	if res.Done || len(e.ran) != 2 || !strings.Contains(res.Message, "couldn't install bad") || !strings.Contains(res.Message, "Done before that: a.") || !strings.Contains(res.Message, "Not tried: c.") {
+		t.Errorf("result = %+v, ran %v", res, e.ran)
+	}
+}
+
+func TestAssistantListIsCheckedBeforeAsking(t *testing.T) {
+	list := func(names ...string) []mcpserver.PackageRef {
+		out := []mcpserver.PackageRef{}
+		for _, n := range names {
+			out = append(out, mcpserver.PackageRef{Name: n})
+		}
+		return out
+	}
+	for name, pkgs := range map[string][]mcpserver.PackageRef{
+		"too many":    list("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"),
+		"other taps":  list("jq", "evil/tap/x"),
+		"a flag":      list("jq", "--force"),
+		"a new line":  list("jq", "x\nnothing"),
+		"long to see": list(strings.Repeat("a", 200), strings.Repeat("b", 200)),
+	} {
+		e := newAssistantEnv(t, allowInstall())
+		res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Client: "Claude", Packages: pkgs})
+		if res.Done || len(e.reasons) != 0 || len(e.ran) != 0 {
+			t.Errorf("%s: %+v, asked %v, ran %v", name, res, e.reasons, e.ran)
+		}
+	}
+}
