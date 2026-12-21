@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -34,6 +35,11 @@ type Backend interface {
 	Health(ctx context.Context) (*Health, error)
 	// Tools says whether this Mac has each command, and where it's from.
 	Tools(ctx context.Context, commands []string) ([]Tool, error)
+	// Changes is what was installed, upgraded or removed since a time.
+	Changes(ctx context.Context, since time.Time) ([]Change, error)
+	Services(ctx context.Context) ([]ServiceState, error)
+	// Doctor is Homebrew's own warnings.
+	Doctor(ctx context.Context) ([]string, error)
 	// Change asks mead to install, upgrade or uninstall. mead asks the person
 	// to approve first.
 	Change(ctx context.Context, req ChangeRequest) (ChangeResult, error)
@@ -139,6 +145,10 @@ type toolsArgs struct {
 	Commands []string `json:"commands" jsonschema:"the commands to look for, such as node, psql and ffmpeg, up to 50"`
 }
 
+type daysArgs struct {
+	Days int `json:"days,omitempty" jsonschema:"how many days back to look, from 1 to 90. 7 if left out"`
+}
+
 type queryArgs struct {
 	Query string `json:"query" jsonschema:"words to search package names for"`
 }
@@ -163,6 +173,7 @@ func New(b Backend, version string) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "mead", Title: "mead", Version: version}, &mcp.ServerOptions{
 		Instructions: "mead manages Homebrew on this Mac. Use it to see what's installed, what needs updating (leaving out what the user snoozed), " +
 			"security problems, and to read the user's own notes and tags. When a command isn't found, or a project needs tools, use check_tools to see what's missing and which package provides it. " +
+			"When something stopped working, list_recent_changes, find_broken_packages and list_services show whether Homebrew is the cause. " +
 			"To install several packages, call install once with all of them, so the user approves once. Changes only work if the user has allowed them in mead.",
 	})
 	g := guard{s: s, b: b, p: b.Permissions()}
@@ -214,6 +225,25 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Tools(ctx, commands))
 		})
+	addTool(g, readOnly("list_recent_changes", "What was installed, upgraded or removed lately, newest first, with times and versions. Use it when something that used to work has stopped, such as a command that worked yesterday. "+
+		"It includes packages installed or upgraded in Terminal, and dependencies that came with another package. Each installed package shows only its latest change, and removals made outside mead aren't recorded."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a daysArgs) (*mcp.CallToolResult, any, error) {
+			since, err := sinceDays(a.Days, time.Now())
+			if err != nil {
+				return nil, nil, err
+			}
+			return answer(b.Changes(ctx, since))
+		})
+	addTool(g, readOnly("list_services", "Homebrew's background services, such as postgresql, redis and nginx: whether each is running, its last exit code, and whether it starts at login. "+
+		"Use it when something can't connect, such as \"connection refused\" from a local database. Status none means it isn't started, which is normal for a service nobody turned on. Its logs are in mead, under Services."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Services(ctx))
+		})
+	addTool(g, readOnly("run_doctor", "Homebrew's own warnings about its setup, from brew doctor, such as unlinked packages or a wrong PATH. Use it when Homebrew itself misbehaves, or a package is installed but doesn't work. "+
+		"Many warnings are harmless, so only raise one that fits the problem. An empty list means no warnings. Takes a little while."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Doctor(ctx))
+		})
 	addTool(g, changeTool("install", "Install a formula or cask with Homebrew, or several at once with packages."),
 		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a installArgs) (*mcp.CallToolResult, any, error) {
 			if a.Name != "" && len(a.Packages) > 0 {
@@ -230,12 +260,20 @@ func New(b Backend, version string) *mcp.Server {
 			})
 	}
 	if g.p.Allows("check_tools") {
-		s.AddPrompt(&mcp.Prompt{Name: "set_up_project", Title: "Set up this project", Description: "Find the tools this project needs, and install the missing ones with one approval."},
-			func(context.Context, *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
-				return &mcp.GetPromptResult{Messages: []*mcp.PromptMessage{{Role: "user", Content: &mcp.TextContent{Text: setupPrompt}}}}, nil
-			})
+		addPrompt(s, "set_up_project", "Set up this project", "Find the tools this project needs, and install the missing ones with one approval.", setupPrompt)
+	}
+	if g.p.Allows("list_recent_changes") {
+		addPrompt(s, "what_broke", "What broke?", "Find out whether a recent Homebrew change stopped something working.", brokePrompt)
 	}
 	return s
+}
+
+// addPrompt offers a ready-made prompt, which people pick from a menu.
+func addPrompt(s *mcp.Server, name, title, description, text string) {
+	s.AddPrompt(&mcp.Prompt{Name: name, Title: title, Description: description},
+		func(context.Context, *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
+			return &mcp.GetPromptResult{Messages: []*mcp.PromptMessage{{Role: "user", Content: &mcp.TextContent{Text: text}}}}, nil
+		})
 }
 
 func changeTool(name, description string) *mcp.Tool {

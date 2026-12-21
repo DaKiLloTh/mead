@@ -131,6 +131,7 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		p.Installed = true
 		if last, ok := installedArr[len(installedArr)-1].(map[string]any); ok {
 			p.InstalledVersion = mGetString(last, "version")
+			p.InstalledAt = mGetUnix(last, "time")
 			p.InstalledOnRequest = mGetBool(last, "installed_on_request")
 			p.InstalledAsDependency = mGetBool(last, "installed_as_dependency")
 		}
@@ -139,6 +140,12 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		p.Linked = linkedKeg == p.InstalledVersion
 	}
 	return p
+}
+
+// mGetUnix reads a Unix time, or 0.
+func mGetUnix(m map[string]any, key string) int64 {
+	n, _ := m[key].(float64)
+	return int64(n)
 }
 
 func caskToPackage(c map[string]any) BrewPackage {
@@ -170,6 +177,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		if s, ok := installed.(string); ok && s != "" {
 			p.Installed = true
 			p.InstalledVersion = s
+			p.InstalledAt = mGetUnix(c, "installed_time")
 		}
 	}
 	if dependsOn := mGetMap(c, "depends_on"); dependsOn != nil {

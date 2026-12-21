@@ -17,6 +17,8 @@ func TestRealReadsHomebrew(t *testing.T) {
 		t.Skip("Homebrew isn't installed")
 	}
 	t.Setenv("HOMEBREW_NO_AUTO_UPDATE", "1")
+	// Homebrew writes warnings in GitHub's format when this is set.
+	t.Setenv("GITHUB_ACTIONS", "")
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: filepath.Join(t.TempDir(), "a.json")}
@@ -46,6 +48,15 @@ func TestRealReadsHomebrew(t *testing.T) {
 	tools, err := r.Tools(ctx, []string{"sh", "mead-no-such-command"})
 	if err != nil || len(tools) != 2 || tools[0].Path == "" || tools[1].Status != ToolUnknown {
 		t.Errorf("Tools = %+v, %v", tools, err)
+	}
+	if _, err := r.Changes(ctx, time.Now().AddDate(0, 0, -30)); err != nil {
+		t.Error(err)
+	}
+	if _, err := r.Services(ctx); err != nil {
+		t.Error(err)
+	}
+	if _, err := r.Doctor(ctx); err != nil {
+		t.Error(err)
 	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
