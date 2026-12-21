@@ -583,7 +583,12 @@
       "list_services": "Servisler",
       "run_doctor": "Homebrew uyarıları (brew doctor)",
       "reinstall": "Yeniden yükle",
-      "restart_service": "Servisleri yeniden başlat"
+      "restart_service": "Servisleri yeniden başlat",
+      "plan_upgrade": "Yükseltme planı",
+      "check_app_signature": "Uygulama imzası denetimi (uygulamayı indirebilir)",
+      "why_installed": "Bir paketin neden yüklü olduğu",
+      "disk_usage": "Disk alanı",
+      "list_leftovers": "Kalan uygulama dosyaları"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler."
   },

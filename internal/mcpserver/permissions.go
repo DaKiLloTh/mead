@@ -13,6 +13,7 @@ var ReadTools = []string{
 	"list_installed", "list_updates", "search", "package_info", "check_tools",
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
+	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
 }
 
 // ChangeTools change the Mac. They're off unless the user turns them on.

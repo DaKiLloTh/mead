@@ -21,6 +21,7 @@ type fake struct {
 	clients []string
 	last    ChangeRequest
 	since   time.Time
+	until   time.Time
 }
 
 // newFake allows everything, so a test can turn things off.
@@ -55,14 +56,29 @@ func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
 }
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
-func (f *fake) Changes(_ context.Context, since time.Time) ([]Change, error) {
-	f.since = since
+func (f *fake) Changes(_ context.Context, since, until time.Time) ([]Change, error) {
+	f.since, f.until = since, until
 	return []Change{{Name: "node", Action: "upgrade"}}, f.err
 }
 func (f *fake) Services(context.Context) ([]ServiceState, error) {
 	return []ServiceState{{Name: "redis", Status: "error"}}, f.err
 }
 func (f *fake) Doctor(context.Context) ([]string, error) { return []string{"Unlinked kegs"}, f.err }
+func (f *fake) Plan(context.Context) (*Plan, error) {
+	return &Plan{Upgrades: []PlanItem{{Name: "curl", To: "8.1", Advisories: []string{"CVE-2"}}}}, f.err
+}
+func (f *fake) CheckApp(_ context.Context, name string) (*AppCheck, error) {
+	return &AppCheck{Name: name, Signed: true, Notarized: true}, f.err
+}
+func (f *fake) WhyInstalled(_ context.Context, name string, cask bool) (*WhyInstalled, error) {
+	return &WhyInstalled{Name: name, Cask: cask, NeededBy: []string{"ffmpeg"}}, f.err
+}
+func (f *fake) DiskUsage(context.Context) (*DiskUsage, error) {
+	return &DiskUsage{DownloadCache: "1.2GB"}, f.err
+}
+func (f *fake) Leftovers(context.Context) ([]Leftover, error) {
+	return []Leftover{{Name: "OldApp", Kind: "caches"}}, f.err
+}
 func (f *fake) Tools(_ context.Context, commands []string) ([]Tool, error) {
 	out := []Tool{}
 	for _, c := range commands {
@@ -116,7 +132,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor install upgrade uninstall reinstall restart_service"
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

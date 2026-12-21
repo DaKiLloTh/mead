@@ -569,7 +569,12 @@
       "list_services": "サービス",
       "run_doctor": "Homebrewの警告（brew doctor）",
       "reinstall": "再インストール",
-      "restart_service": "サービスの再起動"
+      "restart_service": "サービスの再起動",
+      "plan_upgrade": "アップグレードの計画",
+      "check_app_signature": "アプリの署名の確認（アプリをダウンロードする場合あり）",
+      "why_installed": "パッケージがインストールされている理由",
+      "disk_usage": "ディスク容量",
+      "list_leftovers": "アプリの残りファイル"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。"
   },

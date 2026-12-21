@@ -36,10 +36,17 @@ type Backend interface {
 	// Tools says whether this Mac has each command, and where it's from.
 	Tools(ctx context.Context, commands []string) ([]Tool, error)
 	// Changes is what was installed, upgraded or removed since a time.
-	Changes(ctx context.Context, since time.Time) ([]Change, error)
+	Changes(ctx context.Context, since, until time.Time) ([]Change, error)
 	Services(ctx context.Context) ([]ServiceState, error)
 	// Doctor is Homebrew's own warnings.
 	Doctor(ctx context.Context) ([]string, error)
+	// Plan is what upgrading everything would do.
+	Plan(ctx context.Context) (*Plan, error)
+	// CheckApp is who signed a cask's app, downloading it if it isn't installed.
+	CheckApp(ctx context.Context, name string) (*AppCheck, error)
+	WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error)
+	DiskUsage(ctx context.Context) (*DiskUsage, error)
+	Leftovers(ctx context.Context) ([]Leftover, error)
 	// Change asks mead to install, upgrade or uninstall. mead asks the person
 	// to approve first.
 	Change(ctx context.Context, req ChangeRequest) (ChangeResult, error)
@@ -141,6 +148,10 @@ type listArgs struct {
 	Packages []PackageRef `json:"packages,omitempty" jsonschema:"several packages to change with one approval, in place of name, up to 10"`
 }
 
+type caskArgs struct {
+	Name string `json:"name" jsonschema:"the cask's name, such as firefox"`
+}
+
 type serviceArgs struct {
 	Name string `json:"name" jsonschema:"the service's name from list_services, such as redis or postgresql@17"`
 }
@@ -150,7 +161,8 @@ type toolsArgs struct {
 }
 
 type daysArgs struct {
-	Days int `json:"days,omitempty" jsonschema:"how many days back to look, from 1 to 90. 7 if left out"`
+	Days   int    `json:"days,omitempty" jsonschema:"how many days back to look, from 1 to 90. 7 if left out"`
+	Before string `json:"before,omitempty" jsonschema:"look at the days before this date, such as 2026-12-15, to see what changed before something broke. Now if left out"`
 }
 
 type queryArgs struct {
@@ -229,14 +241,15 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Tools(ctx, commands))
 		})
-	addTool(g, readOnly("list_recent_changes", "What was installed, upgraded or removed lately, newest first, with times and versions. Use it when something that used to work has stopped, such as a command that worked yesterday. "+
-		"It includes packages installed or upgraded in Terminal, and dependencies that came with another package. Each installed package shows only its latest change, and removals made outside mead aren't recorded."),
+	addTool(g, readOnly("list_recent_changes", "What was installed, upgraded or removed, newest first, with times, versions and whether it worked. It reads mead's History and Homebrew's install dates. "+
+		"Use it when something that used to work has stopped: give before as the day it broke to see what changed in the days before it. "+
+		"It includes packages installed or upgraded in Terminal, and dependencies that came with another package. For a package installed in Terminal only its latest change is known, and removals made outside mead aren't recorded."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a daysArgs) (*mcp.CallToolResult, any, error) {
-			since, err := sinceDays(a.Days, time.Now())
+			since, until, err := window(a.Days, a.Before, time.Now())
 			if err != nil {
 				return nil, nil, err
 			}
-			return answer(b.Changes(ctx, since))
+			return answer(b.Changes(ctx, since, until))
 		})
 	addTool(g, readOnly("list_services", "Homebrew's background services, such as postgresql, redis and nginx: whether each is running, its last exit code, and whether it starts at login. "+
 		"Use it when something can't connect, such as \"connection refused\" from a local database. Status none means it isn't started, which is normal for a service nobody turned on. Its logs are in mead, under Services."),
@@ -248,7 +261,39 @@ func New(b Backend, version string) *mcp.Server {
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Doctor(ctx))
 		})
+	addTool(g, readOnly("plan_upgrade", "What upgrading everything would do, without doing it: each package and version, what comes along with them, the download size, and known vulnerabilities, which are listed first. "+
+		"It leaves out what the user snoozed or pinned, and says why. Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Plan(ctx))
+		})
+	addTool(g, &mcp.Tool{Name: "check_app_signature", Description: "Who signed a cask's app, whether Apple notarized it, and whether macOS would open it. Use it before installing an app, or when macOS says an app is damaged or from an unidentified developer. " +
+		"An installed app is checked where it is. Otherwise mead downloads it to Homebrew's cache to check it, which can be hundreds of megabytes, but doesn't install or open it. If couldntCheck is set, that's not a finding that the app is unsigned.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: ptr(false)}},
+		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a caskArgs) (*mcp.CallToolResult, any, error) {
+			if err := checkName(p, a.Name); err != nil {
+				return nil, nil, err
+			}
+			return answer(b.CheckApp(ctx, a.Name))
+		})
+	addTool(g, readOnly("why_installed", "Why a package is installed: whether the user asked for it or it came as a dependency, which installed formulae need it, and the user's note about it if they share notes. "+
+		"Use it before suggesting an uninstall, or when the user asks what something is for."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
+			if err := checkName(p, a.Name); err != nil {
+				return nil, nil, err
+			}
+			return answer(b.WhyInstalled(ctx, a.Name, a.Cask))
+		})
+	addTool(g, readOnly("disk_usage", "What Homebrew uses on disk: the 15 largest packages, the download cache, and what brew cleanup would free (old versions and downloads). Use it when the user is short of space."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.DiskUsage(ctx))
+		})
+	addTool(g, readOnly("list_leftovers", "Folders in the user's Library (Application Support, Caches, Preferences, Logs and saved state) that look left behind by apps that are gone. It's a best guess, so a folder may still be in use. "+
+		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Leftovers(ctx))
+		})
 	for action, description := range map[string]string{
+		"upgrade":   "Upgrade a formula or cask with Homebrew, or several at once with packages, such as the upgrades from plan_upgrade.",
 		"install":   "Install a formula or cask with Homebrew, or several at once with packages.",
 		"reinstall": "Reinstall a formula or cask at its current version, or several at once with packages. It fixes packages from find_broken_packages, and damaged ones.",
 	} {
@@ -265,7 +310,7 @@ func New(b Backend, version string) *mcp.Server {
 			return change(ctx, b, p, ChangeRequest{Action: RestartService, Name: a.Name, Client: reportedName(req)})
 		})
 	for action, description := range map[string]string{
-		"upgrade": "Upgrade a formula or cask with Homebrew.", "uninstall": "Uninstall a formula or cask with Homebrew.",
+		"uninstall": "Uninstall a formula or cask with Homebrew.",
 	} {
 		addTool(g, changeTool(action, description),
 			func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {

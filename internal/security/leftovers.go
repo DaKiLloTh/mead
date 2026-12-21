@@ -46,22 +46,6 @@ func parseCFBundleIdentifier(plistXML string) string {
 	return strings.TrimSpace(m[1])
 }
 
-// readCFBundleIdentifier reads an app bundle's Info.plist and returns its
-// CFBundleIdentifier (e.g. "com.company.AppName") -- the value macOS itself
-// uses to name that app's entries in Preferences and Saved Application
-// State.
-func readCFBundleIdentifier(ctx context.Context, plistPath string) (string, error) {
-	xmlOut, err := readPlistXML(ctx, plistPath)
-	if err != nil {
-		return "", err
-	}
-	id := parseCFBundleIdentifier(xmlOut)
-	if id == "" {
-		return "", fmt.Errorf("no CFBundleIdentifier in %s", plistPath)
-	}
-	return id, nil
-}
-
 // buildLegitimateSet gathers every name/identifier that ScanLeftovers must
 // never flag: every installed cask's token, full (display) name, resolved
 // .app bundle name, and (when the bundle's Info.plist is still readable)
@@ -85,14 +69,87 @@ func buildLegitimateSet(ctx context.Context) (map[string]bool, error) {
 		if appPath == "" {
 			continue
 		}
-		addLegitimateName(set, strings.TrimSuffix(filepath.Base(appPath), ".app"))
-
-		plistPath := filepath.Join(appPath, "Contents", "Info.plist")
-		if bundleID, err := readCFBundleIdentifier(ctx, plistPath); err == nil {
-			addLegitimateName(set, bundleID)
-		}
+		addApp(ctx, set, appPath)
+	}
+	// Apps installed some other way still own their files.
+	home, _ := os.UserHomeDir()
+	for _, appPath := range listApps(appDirs(home)) {
+		addApp(ctx, set, appPath)
 	}
 	return set, nil
+}
+
+var cfBundleNameRe = regexp.MustCompile(`(?s)<key>CFBundleName</key>\s*<string>([^<]*)</string>`)
+
+// addApp adds the names an app's files can go by: its file name, its bundle
+// identifier and company, and its own name, such as Code for Visual Studio
+// Code.
+func addApp(ctx context.Context, set map[string]bool, appPath string) {
+	addLegitimateName(set, strings.TrimSuffix(filepath.Base(appPath), ".app"))
+	plistXML, err := readPlistXML(ctx, filepath.Join(appPath, "Contents", "Info.plist"))
+	if err != nil {
+		return
+	}
+	addPlistNames(set, plistXML)
+}
+
+func addPlistNames(set map[string]bool, plistXML string) {
+	if id := parseCFBundleIdentifier(plistXML); id != "" {
+		addLegitimateName(set, id)
+		addVendor(set, id)
+	}
+	if m := cfBundleNameRe.FindStringSubmatch(plistXML); m != nil {
+		addLegitimateName(set, m[1])
+	}
+}
+
+// appDirs is where apps are installed.
+func appDirs(home string) []string {
+	dirs := []string{"/Applications", "/Applications/Utilities"}
+	if home != "" {
+		dirs = append(dirs, filepath.Join(home, "Applications"))
+	}
+	return dirs
+}
+
+// listApps is the .app bundles directly in dirs.
+func listApps(dirs []string) []string {
+	var apps []string
+	for _, dir := range dirs {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if strings.HasSuffix(e.Name(), ".app") {
+				apps = append(apps, filepath.Join(dir, e.Name()))
+			}
+		}
+	}
+	return apps
+}
+
+// vendorPrefix marks a company in the legitimate set, such as
+// "vendor:com.autodesk", so its other files aren't flagged.
+const vendorPrefix = "vendor:"
+
+// addVendor adds the company from a bundle identifier, such as autodesk from
+// com.autodesk.fusion360. Apps often keep their files in a folder named after
+// the company, such as Application Support/Autodesk.
+func addVendor(set map[string]bool, bundleID string) {
+	parts := strings.Split(strings.ToLower(bundleID), ".")
+	if len(parts) < 3 || len(parts[1]) < 3 || parts[1] == "apple" {
+		return
+	}
+	set[parts[1]] = true
+	set[vendorPrefix+parts[0]+"."+parts[1]] = true
+}
+
+// fromInstalledVendor reports whether a bundle identifier comes from a
+// company with an app still installed.
+func fromInstalledVendor(key string, legitimate map[string]bool) bool {
+	parts := strings.Split(key, ".")
+	return len(parts) >= 3 && legitimate[vendorPrefix+parts[0]+"."+parts[1]]
 }
 
 func addLegitimateName(set map[string]bool, name string) {
@@ -160,7 +217,7 @@ func filterOrphanEntries(entries []leftoverCandidate, legitimate map[string]bool
 	out := make([]leftoverCandidate, 0, len(entries))
 	for _, e := range entries {
 		key := compareKey(e.Kind, e.Name)
-		if key == "" || strings.HasPrefix(key, ".") || legitimate[key] || strings.HasPrefix(key, "com.apple.") {
+		if key == "" || strings.HasPrefix(key, ".") || legitimate[key] || fromInstalledVendor(key, legitimate) || strings.HasPrefix(key, "com.apple.") {
 			continue
 		}
 		out = append(out, e)
@@ -286,9 +343,8 @@ func scanLeftovers(libraryDir string, legitimate map[string]bool) []LeftoverItem
 // leave traces in (~/Library/Application Support, ~/Library/Caches,
 // ~/Library/Preferences, ~/Library/Logs, and
 // ~/Library/Saved Application State) for entries that don't correspond to
-// any app currently installed via Homebrew -- orphaned config/cache/support
-// files left behind by apps that were uninstalled outside brew, or that
-// were never brew-managed to begin with.
+// any installed app, from Homebrew or not: config, cache and support files
+// left behind by apps that are gone.
 //
 // This is inherently best-effort (a leftover folder named "MyApp" might or
 // might not correspond to some app that used to exist -- there's no perfect

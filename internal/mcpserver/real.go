@@ -123,12 +123,12 @@ func (r *Real) Health(ctx context.Context) (*Health, error) {
 }
 
 // Changes is what happened to packages since a time.
-func (r *Real) Changes(ctx context.Context, since time.Time) ([]Change, error) {
+func (r *Real) Changes(ctx context.Context, since, until time.Time) ([]Change, error) {
 	pkgs, err := brew.ListInstalled(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return recentChanges(pkgs, r.data().History, since), nil
+	return recentChanges(pkgs, r.data().History, since, until), nil
 }
 
 func (r *Real) Services(ctx context.Context) ([]ServiceState, error) {
@@ -141,6 +141,131 @@ func (r *Real) Services(ctx context.Context) ([]ServiceState, error) {
 
 func (r *Real) Doctor(ctx context.Context) ([]string, error) {
 	return brew.Doctor(ctx)
+}
+
+// Plan is what upgrading everything would do. It changes nothing.
+func (r *Real) Plan(ctx context.Context) (*Plan, error) {
+	outdated, err := brew.Outdated(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	data := r.data()
+	snoozed := func(name string, cask bool) bool { return store.SnoozeActive(data.Snoozed[store.PkgKey(name, cask)]) }
+	skipped := leftOut(outdated, data)
+	cmds := brew.UpgradeAllCommands(outdated, snoozed, false, data.Settings.CaskAppDir)
+	if len(cmds) == 0 {
+		return &Plan{Upgrades: []PlanItem{}, LeftOut: skipped}, nil
+	}
+	p, err := brew.PlanUpgrade(ctx, cmds, outdated, snoozed)
+	if err != nil {
+		return nil, err
+	}
+	advisories, vulnErr := r.advisories(ctx, outdated)
+	plan := planFrom(p, skipped, advisories)
+	if vulnErr != nil {
+		plan.VulnerabilitiesUnknown = vulnErr.Error()
+	}
+	return &plan, nil
+}
+
+// advisories is the open vulnerabilities in the outdated formulae.
+func (r *Real) advisories(ctx context.Context, outdated []brew.OutdatedPackage) (map[string][]string, error) {
+	pkgs, err := brew.ListInstalled(ctx)
+	if err != nil {
+		return nil, err
+	}
+	names := map[string]bool{}
+	for _, p := range outdated {
+		names[p.Name] = !p.IsCask
+	}
+	targets := []brew.BrewPackage{}
+	for _, p := range pkgs {
+		if !p.IsCask && names[p.Name] {
+			targets = append(targets, p)
+		}
+	}
+	found := map[string][]string{}
+	if len(targets) == 0 {
+		return found, nil
+	}
+	results, err := security.ScanVulnerabilities(ctx, targets)
+	if err != nil {
+		return found, err
+	}
+	for _, v := range vulnerable(results) {
+		found[v.Name] = v.Advisory
+	}
+	return found, nil
+}
+
+// CheckApp checks an installed app, or downloads one to check it.
+func (r *Real) CheckApp(ctx context.Context, name string) (*AppCheck, error) {
+	if err := brew.ValidName(name); err != nil {
+		return nil, err
+	}
+	pkg, err := brew.GetInfo(ctx, name, true)
+	if err != nil {
+		return nil, err
+	}
+	if pkg.Installed {
+		if path := security.ResolveCaskAppPath(pkg); path != "" {
+			s, err := security.InspectAppSecurity(ctx, path)
+			if err != nil {
+				return nil, err
+			}
+			c := installedAppCheck(pkg.Name, s)
+			return &c, nil
+		}
+	}
+	s, err := security.InspectCaskBeforeInstall(ctx, pkg)
+	if err != nil {
+		return nil, err
+	}
+	c := downloadedAppCheck(pkg.Name, s)
+	return &c, nil
+}
+
+func (r *Real) WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error) {
+	if err := brew.ValidName(name); err != nil {
+		return nil, err
+	}
+	p, err := brew.GetInfo(ctx, name, cask)
+	if err != nil {
+		return nil, err
+	}
+	neededBy := []string{}
+	if !p.IsCask && p.Installed {
+		if neededBy, err = brew.Uses(ctx, p.Name); err != nil {
+			return nil, err
+		}
+	}
+	w := whyInstalled(p, neededBy, r.data())
+	return &w, nil
+}
+
+func (r *Real) DiskUsage(ctx context.Context) (*DiskUsage, error) {
+	largest, err := brew.LargestInstalled(ctx, 15)
+	if err != nil {
+		return nil, err
+	}
+	cache, err := brew.GetCacheInfo(ctx)
+	if err != nil {
+		return nil, err
+	}
+	freed, err := brew.CleanupWouldFree(ctx)
+	if err != nil {
+		return nil, err
+	}
+	d := diskUsage(largest, cache, freed)
+	return &d, nil
+}
+
+func (r *Real) Leftovers(ctx context.Context) ([]Leftover, error) {
+	items, err := security.ScanLeftovers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return leftovers(items), nil
 }
 
 // Tools says whether this Mac has each command, without running any.
