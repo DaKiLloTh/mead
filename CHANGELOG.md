@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.8.0](https://github.com/DaKiLloTh/mead/compare/v2.7.0...v2.8.0) (2026-12-21)
+
+
+### Features
+
+* approve every assistant change with Touch ID or your password ([#327](https://github.com/DaKiLloTh/mead/issues/327)) ([2ed3645](https://github.com/DaKiLloTh/mead/commit/2ed36456e9dcb300b9c68366eb70d06bb63f0b0f))
+* choose what AI assistants can do, tool by tool ([#325](https://github.com/DaKiLloTh/mead/issues/325)) ([846fb56](https://github.com/DaKiLloTh/mead/commit/846fb562ce668f43f80d84d6b2f9f88177d1f254))
+
 ## [2.7.0](https://github.com/DaKiLloTh/mead/compare/v2.6.1...v2.7.0) (2026-12-20)
 
 
