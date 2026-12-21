@@ -5,15 +5,52 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 )
 
-// Permissions is the assistants file. Only mead's Settings writes it, and the
-// server reads it for each change, so switching it off takes effect at once.
-type Permissions struct {
-	AllowChanges bool `json:"allowChanges"`
+// ReadTools only look. They're on unless the user turns them off.
+var ReadTools = []string{
+	"list_installed", "list_updates", "search", "package_info",
+	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 }
 
-// PermissionsFile is where it's kept, next to mead's other data.
+// ChangeTools change the Mac. They're off unless the user turns them on.
+var ChangeTools = []string{"install", "upgrade", "uninstall"}
+
+// Permissions is what the user lets assistants do, from Settings. Only mead's
+// Settings writes the file, and the server reads it for every call, so
+// turning something off takes effect at once.
+type Permissions struct {
+	// Enabled is the master switch. Off, mead answers nothing.
+	Enabled bool `json:"enabled"`
+	// Tools turns each tool on or off. A tool that isn't listed gets its
+	// default: read tools on, change tools off.
+	Tools map[string]bool `json:"tools"`
+	// ShareNotes lets assistants read the user's notes, tags and favorites.
+	ShareNotes bool `json:"shareNotes"`
+	// OtherTaps lets assistants name a package from a tap, such as
+	// someone/tools/thing. Homebrew adds a tap it doesn't have yet, so this
+	// is off by default.
+	OtherTaps bool `json:"otherTaps"`
+}
+
+// DefaultPermissions is what a new install allows: looking, not changing.
+func DefaultPermissions() Permissions {
+	return Permissions{Enabled: true, ShareNotes: true, Tools: map[string]bool{}}
+}
+
+// Allows reports whether an assistant may use a tool.
+func (p Permissions) Allows(tool string) bool {
+	if !p.Enabled {
+		return false
+	}
+	if on, ok := p.Tools[tool]; ok {
+		return on
+	}
+	return !slices.Contains(ChangeTools, tool)
+}
+
+// PermissionsFile is where they're kept, next to mead's other data.
 func PermissionsFile() string {
 	dir, err := os.UserConfigDir()
 	if err != nil {
@@ -22,25 +59,48 @@ func PermissionsFile() string {
 	return filepath.Join(dir, "mead", "assistants.json")
 }
 
-// LoadPermissions reads the file. A missing or unreadable one allows nothing.
+// LoadPermissions reads the file. A missing one gives the defaults. One that
+// can't be read allows nothing, so a damaged file never opens anything up.
 func LoadPermissions(path string) Permissions {
-	var p Permissions
-	if raw, err := os.ReadFile(path); err == nil {
-		_ = json.Unmarshal(raw, &p)
+	p := DefaultPermissions()
+	raw, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return p
+	}
+	var legacy struct {
+		AllowChanges *bool `json:"allowChanges"`
+	}
+	if err != nil || json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &legacy) != nil {
+		return Permissions{Tools: map[string]bool{}}
+	}
+	if p.Tools == nil {
+		p.Tools = map[string]bool{}
+	}
+	// 2.7.0 had one switch for all changes.
+	if legacy.AllowChanges != nil {
+		for _, tool := range ChangeTools {
+			if _, set := p.Tools[tool]; !set {
+				p.Tools[tool] = *legacy.AllowChanges
+			}
+		}
 	}
 	return p
 }
 
-// SavePermissions writes the file.
+// SavePermissions writes the file, readable only by the user.
 func SavePermissions(path string, p Permissions) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	raw, err := json.Marshal(p)
+	raw, err := json.MarshalIndent(p, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, raw, 0o644)
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		return err
+	}
+	// WriteFile keeps an existing file's mode.
+	return os.Chmod(path, 0o600)
 }
 
 // AppVersion is the version of the mead.app this is running from, or "dev".

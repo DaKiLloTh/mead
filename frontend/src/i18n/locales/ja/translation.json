@@ -542,9 +542,28 @@
     "assistantsOtherApps": "Claude Desktop、Cursor、VS Code など",
     "assistantsCopy": "コピー",
     "assistantsCopied": "コピーしました",
-    "assistantsAllowChanges": "アシスタントによる変更を許可",
-    "assistantsAllowChangesHint": "オンにすると、アシスタントがパッケージをインストール、アップグレード、アンインストールできます。ほとんどのアシスタントは毎回確認します。",
-    "assistantsFailed": "保存できませんでした"
+    "assistantsFailed": "保存できませんでした",
+    "assistantsEnabled": "アシスタントに mead の利用を許可",
+    "assistantsSeeTitle": "見られるもの",
+    "assistantsChangeTitle": "変更できるもの",
+    "assistantsShareNotes": "メモ、タグ、お気に入り",
+    "assistantsShareNotesHint": "アシスタントは読んだ内容を、その AI モデルの運営者に送ります。",
+    "assistantsOtherTaps": "ほかの tap のパッケージ",
+    "assistantsOtherTapsHint": "someone/tools/thing のような名前です。tap がなければ Homebrew が追加します。",
+    "assistantsReconnectHint": "オフにするとすぐに反映されます。オンにしたものは、アシスタントが次に接続したときに現れます。",
+    "assistantsTool": {
+      "list_installed": "インストール済みパッケージ",
+      "list_updates": "アップデート",
+      "search": "検索",
+      "package_info": "パッケージの詳細",
+      "check_vulnerabilities": "脆弱性スキャン",
+      "verify_packages": "パッケージの検証",
+      "find_broken_packages": "壊れたパッケージ",
+      "homebrew_health": "Homebrew の状態",
+      "install": "インストール",
+      "upgrade": "アップグレード",
+      "uninstall": "アンインストール"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

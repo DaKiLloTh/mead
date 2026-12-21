@@ -542,9 +542,28 @@
     "assistantsOtherApps": "Claude Desktop、Cursor、VS Code 等",
     "assistantsCopy": "复制",
     "assistantsCopied": "已复制",
-    "assistantsAllowChanges": "允许助手进行更改",
-    "assistantsAllowChangesHint": "开启后,助手可以安装、升级和卸载软件包。大多数助手每次都会先询问你。",
-    "assistantsFailed": "无法保存"
+    "assistantsFailed": "无法保存",
+    "assistantsEnabled": "允许助手使用 mead",
+    "assistantsSeeTitle": "可以查看的内容",
+    "assistantsChangeTitle": "可以更改的内容",
+    "assistantsShareNotes": "你的备注、标签和收藏",
+    "assistantsShareNotesHint": "助手会把读到的内容发送给运行其 AI 模型的一方。",
+    "assistantsOtherTaps": "来自其他 tap 的软件包",
+    "assistantsOtherTapsHint": "形如 someone/tools/thing 的名称。如果你没有这个 tap,Homebrew 会添加它。",
+    "assistantsReconnectHint": "关闭会立即生效。开启的项目会在助手下次连接时出现。",
+    "assistantsTool": {
+      "list_installed": "已安装的软件包",
+      "list_updates": "更新",
+      "search": "搜索",
+      "package_info": "软件包详情",
+      "check_vulnerabilities": "漏洞扫描",
+      "verify_packages": "验证软件包",
+      "find_broken_packages": "损坏的软件包",
+      "homebrew_health": "Homebrew 状态",
+      "install": "安装",
+      "upgrade": "升级",
+      "uninstall": "卸载"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

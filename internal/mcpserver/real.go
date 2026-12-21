@@ -15,8 +15,8 @@ type Real struct {
 	// UserData reads mead's data afresh, so the answers follow what the user
 	// has done in the app since the assistant started this server.
 	UserData func() store.UserData
-	// Permissions is the assistants file's path.
-	Permissions string
+	// PermissionsPath is the assistants file.
+	PermissionsPath string
 }
 
 // NewReal reads mead's data from where the app keeps it.
@@ -29,7 +29,7 @@ func NewReal() *Real {
 			}
 			return s.Snapshot()
 		},
-		Permissions: PermissionsFile(),
+		PermissionsPath: PermissionsFile(),
 	}
 }
 
@@ -38,7 +38,7 @@ func (r *Real) Installed(ctx context.Context) ([]Package, error) {
 	if err != nil {
 		return nil, err
 	}
-	return installed(pkgs, r.UserData()), nil
+	return installed(pkgs, r.data()), nil
 }
 
 func (r *Real) Outdated(ctx context.Context) ([]Update, error) {
@@ -46,7 +46,7 @@ func (r *Real) Outdated(ctx context.Context) ([]Update, error) {
 	if err != nil {
 		return nil, err
 	}
-	return updates(pkgs, r.UserData()), nil
+	return updates(pkgs, r.data()), nil
 }
 
 func (r *Real) Search(ctx context.Context, query string) ([]Package, error) {
@@ -65,7 +65,7 @@ func (r *Real) Info(ctx context.Context, name string, cask bool) (*Details, erro
 	if err != nil {
 		return nil, err
 	}
-	return details(p, r.UserData()), nil
+	return details(p, r.data()), nil
 }
 
 func (r *Real) Vulnerable(ctx context.Context) ([]Vulnerable, error) {
@@ -115,8 +115,18 @@ func (r *Real) Health(ctx context.Context) (*Health, error) {
 	}, nil
 }
 
-func (r *Real) ChangesAllowed() bool {
-	return LoadPermissions(r.Permissions).AllowChanges
+// Permissions reads the user's choices afresh.
+func (r *Real) Permissions() Permissions {
+	return LoadPermissions(r.PermissionsPath)
+}
+
+// data is mead's data, without notes, tags and favorites unless the user shares them.
+func (r *Real) data() store.UserData {
+	d := r.UserData()
+	if !r.Permissions().ShareNotes {
+		d.Notes, d.Tags, d.Favorites = nil, nil, nil
+	}
+	return d
 }
 
 func (r *Real) Change(ctx context.Context, action, name string, cask bool) (string, error) {

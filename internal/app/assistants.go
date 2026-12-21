@@ -16,8 +16,11 @@ type AssistantSetup struct {
 	Path string `json:"path"`
 	// Command starts mead as an MCP server, for a terminal.
 	Command string `json:"command"`
-	// AllowChanges lets assistants install, upgrade and uninstall.
-	AllowChanges bool `json:"allowChanges"`
+	// Permissions is what the user lets assistants do.
+	Permissions mcpserver.Permissions `json:"permissions"`
+	// ReadTools and ChangeTools are the tools, for the switches.
+	ReadTools   []string `json:"readTools"`
+	ChangeTools []string `json:"changeTools"`
 }
 
 // mcpCommand is how an assistant starts this copy of mead, quoted for a shell
@@ -39,15 +42,20 @@ func (a *App) AssistantSetup() AssistantSetup {
 		exe = resolved
 	}
 	return AssistantSetup{
-		Path:         exe,
-		Command:      mcpCommand(exe),
-		AllowChanges: mcpserver.LoadPermissions(mcpserver.PermissionsFile()).AllowChanges,
+		Path:        exe,
+		Command:     mcpCommand(exe),
+		Permissions: mcpserver.LoadPermissions(mcpserver.PermissionsFile()),
+		ReadTools:   mcpserver.ReadTools,
+		ChangeTools: mcpserver.ChangeTools,
 	}
 }
 
-// SetAssistantChanges turns on or off letting assistants make changes.
-func (a *App) SetAssistantChanges(allow bool) error {
-	return mcpserver.SavePermissions(mcpserver.PermissionsFile(), mcpserver.Permissions{AllowChanges: allow})
+// SetAssistantPermissions saves what assistants may do.
+func (a *App) SetAssistantPermissions(p mcpserver.Permissions) error {
+	if p.Tools == nil {
+		p.Tools = map[string]bool{}
+	}
+	return mcpserver.SavePermissions(mcpserver.PermissionsFile(), p)
 }
 
 // CopyText puts text on the clipboard.

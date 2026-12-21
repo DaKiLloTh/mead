@@ -12,9 +12,19 @@ import (
 )
 
 type fake struct {
-	allowed bool
+	perms   Permissions
 	err     error
 	changes []string
+}
+
+// newFake allows everything, so a test can turn things off.
+func newFake() *fake {
+	p := DefaultPermissions()
+	for _, tool := range ChangeTools {
+		p.Tools[tool] = true
+	}
+	p.OtherTaps = true
+	return &fake{perms: p}
 }
 
 func (f *fake) Installed(context.Context) ([]Package, error) {
@@ -43,7 +53,7 @@ func (f *fake) Change(_ context.Context, action, name string, cask bool) (string
 	f.changes = append(f.changes, action+" "+name)
 	return "==> Pouring\n🍺 done", f.err
 }
-func (f *fake) ChangesAllowed() bool { return f.allowed }
+func (f *fake) Permissions() Permissions { return f.perms }
 
 // connect starts the server and an MCP client talking to it.
 func connect(t *testing.T, b Backend) *mcp.ClientSession {
@@ -71,7 +81,7 @@ func call(t *testing.T, c *mcp.ClientSession, name string, args map[string]any) 
 }
 
 func TestTools(t *testing.T) {
-	c := connect(t, &fake{})
+	c := connect(t, newFake())
 	tools, err := c.ListTools(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -106,29 +116,79 @@ func TestTools(t *testing.T) {
 }
 
 func TestSearchNeedsWords(t *testing.T) {
-	got, isErr := call(t, connect(t, &fake{}), "search", map[string]any{"query": "  "})
+	got, isErr := call(t, connect(t, newFake()), "search", map[string]any{"query": "  "})
 	if !isErr || !strings.Contains(got, "words") {
 		t.Errorf("empty search = %s, %v", got, isErr)
 	}
 }
 
 func TestErrorsReachTheAssistant(t *testing.T) {
-	got, isErr := call(t, connect(t, &fake{err: errors.New("brew is busy")}), "list_installed", nil)
+	got, isErr := call(t, connect(t, &fake{perms: DefaultPermissions(), err: errors.New("brew is busy")}), "list_installed", nil)
 	if !isErr || !strings.Contains(got, "brew is busy") {
 		t.Errorf("got %s, %v", got, isErr)
 	}
 }
 
-func TestChangesNeedPermission(t *testing.T) {
-	f := &fake{}
-	c := connect(t, f)
-	got, isErr := call(t, c, "install", map[string]any{"name": "jq"})
-	if !isErr || !strings.Contains(got, "Let assistants make changes") || len(f.changes) != 0 {
-		t.Errorf("without permission: %s, %v, %v", got, isErr, f.changes)
+func toolNames(t *testing.T, c *mcp.ClientSession) string {
+	t.Helper()
+	tools, err := c.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
 	}
-	f.allowed = true
-	for _, action := range []string{"install", "upgrade", "uninstall"} {
-		got, isErr = call(t, c, action, map[string]any{"name": "jq"})
+	var names []string
+	for _, tool := range tools.Tools {
+		names = append(names, tool.Name)
+	}
+	return strings.Join(names, " ")
+}
+
+func TestDefaultsOnlyLook(t *testing.T) {
+	f := &fake{perms: DefaultPermissions()}
+	names := toolNames(t, connect(t, f))
+	for _, tool := range ReadTools {
+		if !strings.Contains(names, tool) {
+			t.Errorf("%s isn't offered by default", tool)
+		}
+	}
+	for _, tool := range ChangeTools {
+		if strings.Contains(" "+names+" ", " "+tool+" ") {
+			t.Errorf("%s is offered by default", tool)
+		}
+	}
+}
+
+func TestMasterSwitch(t *testing.T) {
+	f := newFake()
+	f.perms.Enabled = false
+	if names := toolNames(t, connect(t, f)); names != "" {
+		t.Errorf("with assistants off, tools = %q", names)
+	}
+}
+
+func TestTurningAToolOff(t *testing.T) {
+	f := newFake()
+	f.perms.Tools["check_vulnerabilities"] = false
+	c := connect(t, f)
+	if strings.Contains(toolNames(t, c), "check_vulnerabilities") {
+		t.Error("a tool that's off was offered")
+	}
+	// Turned off while the assistant is connected.
+	f.perms.Tools["install"] = false
+	got, isErr := call(t, c, "install", map[string]any{"name": "jq"})
+	if !isErr || !strings.Contains(got, "hasn't allowed assistants to use install") || len(f.changes) != 0 {
+		t.Errorf("install after turning it off: %s, %v, %v", got, isErr, f.changes)
+	}
+	f.perms.Enabled = false
+	if got, isErr = call(t, c, "list_installed", nil); !isErr {
+		t.Errorf("list_installed with assistants off: %s", got)
+	}
+}
+
+func TestChanges(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	for _, action := range ChangeTools {
+		got, isErr := call(t, c, action, map[string]any{"name": "jq"})
 		if isErr || !strings.Contains(got, "done") {
 			t.Errorf("%s: %s, %v", action, got, isErr)
 		}
@@ -137,8 +197,34 @@ func TestChangesNeedPermission(t *testing.T) {
 		t.Errorf("changes = %v", f.changes)
 	}
 	f.err = errors.New("no such formula")
-	if got, isErr = call(t, c, "install", map[string]any{"name": "nope"}); !isErr || !strings.Contains(got, "no such formula") {
+	if got, isErr := call(t, c, "install", map[string]any{"name": "nope"}); !isErr || !strings.Contains(got, "no such formula") {
 		t.Errorf("failed change = %s, %v", got, isErr)
+	}
+}
+
+func TestOtherTaps(t *testing.T) {
+	f := newFake()
+	f.perms.OtherTaps = false
+	c := connect(t, f)
+	for _, tool := range []string{"install", "package_info"} {
+		got, isErr := call(t, c, tool, map[string]any{"name": "someone/tools/thing"})
+		if !isErr || !strings.Contains(got, "Packages from other taps") {
+			t.Errorf("%s from another tap: %s, %v", tool, got, isErr)
+		}
+	}
+	if len(f.changes) != 0 {
+		t.Errorf("changes = %v", f.changes)
+	}
+	f.perms.OtherTaps = true
+	if got, isErr := call(t, c, "install", map[string]any{"name": "someone/tools/thing"}); isErr {
+		t.Errorf("allowed tap: %s", got)
+	}
+}
+
+func TestSearchRefusesFlags(t *testing.T) {
+	got, isErr := call(t, connect(t, newFake()), "search", map[string]any{"query": "--eval-all"})
+	if !isErr || !strings.Contains(got, "words") {
+		t.Errorf("flag search = %s, %v", got, isErr)
 	}
 }
 
@@ -152,21 +238,55 @@ func TestLastLines(t *testing.T) {
 }
 
 func TestPermissions(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "mead", "assistants.json")
-	if LoadPermissions(path).AllowChanges {
-		t.Error("a missing file allowed changes")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "mead", "assistants.json")
+	p := LoadPermissions(path)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
+	if !p.Enabled || !p.ShareNotes || p.OtherTaps || !p.Allows("search") || p.Allows("install") {
+		t.Errorf("defaults = %+v", p)
 	}
-	if err := SavePermissions(path, Permissions{AllowChanges: true}); err != nil {
+	p.Tools["install"] = true
+	p.Tools["search"] = false
+	_ = os.WriteFile(path, []byte("{}"), 0o644)
+	if err := SavePermissions(path, p); err != nil {
 		t.Fatal(err)
 	}
-	if !LoadPermissions(path).AllowChanges {
-		t.Error("saved permission wasn't read back")
+	if info, _ := os.Stat(path); info.Mode().Perm() != 0o600 {
+		t.Errorf("file mode = %v", info.Mode().Perm())
+	}
+	if got := LoadPermissions(path); !got.Allows("install") || got.Allows("search") || got.Allows("upgrade") {
+		t.Errorf("read back = %+v", got)
 	}
 	if !strings.HasSuffix(PermissionsFile(), filepath.Join("mead", "assistants.json")) {
 		t.Errorf("PermissionsFile = %q", PermissionsFile())
 	}
-	if (&Real{Permissions: path}).ChangesAllowed() != true {
+	if (&Real{PermissionsPath: path}).Permissions().Allows("search") {
 		t.Error("Real didn't read the file")
+	}
+}
+
+func TestDamagedPermissionsAllowNothing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "assistants.json")
+	_ = os.WriteFile(path, []byte("{not json"), 0o600)
+	if p := LoadPermissions(path); p.Allows("search") || p.Allows("install") {
+		t.Errorf("damaged file allowed %+v", p)
+	}
+	_ = os.Mkdir(path+".dir", 0o700)
+	if p := LoadPermissions(path + ".dir"); p.Allows("search") {
+		t.Error("an unreadable file allowed search")
+	}
+}
+
+func TestOldSwitchCarriesOver(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "assistants.json")
+	_ = os.WriteFile(path, []byte(`{"allowChanges":true}`), 0o600)
+	p := LoadPermissions(path)
+	if !p.Enabled || !p.Allows("install") || !p.Allows("uninstall") || !p.Allows("search") || p.OtherTaps {
+		t.Errorf("2.7.0 file = %+v", p)
+	}
+	_ = os.WriteFile(path, []byte(`{"allowChanges":true,"tools":{"uninstall":false}}`), 0o600)
+	if p := LoadPermissions(path); !p.Allows("install") || p.Allows("uninstall") {
+		t.Errorf("a newer choice lost to the old switch: %+v", p)
 	}
 }
 

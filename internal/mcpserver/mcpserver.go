@@ -34,7 +34,8 @@ type Backend interface {
 	Health(ctx context.Context) (*Health, error)
 	// Change runs install, upgrade or uninstall, and returns what Homebrew said.
 	Change(ctx context.Context, action, name string, cask bool) (string, error)
-	ChangesAllowed() bool
+	// Permissions is what the user allows now.
+	Permissions() Permissions
 }
 
 // Package is an installed or found package.
@@ -103,8 +104,21 @@ type Health struct {
 	Pinned     int    `json:"pinned"`
 }
 
-// ErrChangesOff is the answer to a change while the user hasn't allowed them.
-var ErrChangesOff = errors.New(`mead only lets assistants install, upgrade or uninstall when "Let assistants make changes" is on in mead's Settings, under AI assistants. Ask the user to turn it on, or to make this change in mead`)
+// errOff is the answer when the user hasn't allowed a tool.
+func errOff(tool string) error {
+	return fmt.Errorf(`the user hasn't allowed assistants to use %s. They can turn it on in mead's Settings, under AI assistants, or do this in mead`, tool)
+}
+
+// errOtherTap is the answer to a name from another tap while those aren't allowed.
+var errOtherTap = errors.New(`that names a package from a tap (user/tap/name), and Homebrew would add the tap if it's missing. The user hasn't allowed that: they can turn on "Packages from other taps" in mead's Settings, under AI assistants`)
+
+// checkName refuses a package from another tap unless the user allows them.
+func checkName(p Permissions, name string) error {
+	if strings.Contains(name, "/") && !p.OtherTaps {
+		return errOtherTap
+	}
+	return nil
+}
 
 type nameArgs struct {
 	Name string `json:"name" jsonschema:"the formula or cask name, such as wget or firefox"`
@@ -136,49 +150,54 @@ func New(b Backend, version string) *mcp.Server {
 		Instructions: "mead manages Homebrew on this Mac. Use it to see what's installed, what needs updating (leaving out what the user snoozed), " +
 			"security problems, and to read the user's own notes and tags. Changes only work if the user has allowed them in mead.",
 	})
-	mcp.AddTool(s, readOnly("list_installed", "Every installed formula and cask, with version, whether it's outdated or pinned, and the user's favorites and tags."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	g := guard{s: s, b: b, p: b.Permissions()}
+	addTool(g, readOnly("list_installed", "Every installed formula and cask, with version, whether it's outdated or pinned, and the user's favorites and tags if they share them."),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Installed(ctx))
 		})
-	mcp.AddTool(s, readOnly("list_updates", "Outdated packages. Snoozed ones are marked: the user chose to wait for those, so don't suggest upgrading them unless asked."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("list_updates", "Outdated packages. Snoozed ones are marked: the user chose to wait for those, so don't suggest upgrading them unless asked."),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Outdated(ctx))
 		})
-	mcp.AddTool(s, readOnly("search", "Search Homebrew's formulae and casks by name."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, a queryArgs) (*mcp.CallToolResult, any, error) {
-			if strings.TrimSpace(a.Query) == "" {
+	addTool(g, readOnly("search", "Search Homebrew's formulae and casks by name."),
+		func(ctx context.Context, _ Permissions, a queryArgs) (*mcp.CallToolResult, any, error) {
+			q := strings.TrimSpace(a.Query)
+			if q == "" || strings.HasPrefix(q, "-") {
 				return nil, nil, errors.New("give some words to search for")
 			}
-			return answer(b.Search(ctx, a.Query))
+			return answer(b.Search(ctx, q))
 		})
-	mcp.AddTool(s, readOnly("package_info", "One package's details: description, version, homepage, license, dependencies, caveats, and the user's note, tags and favorite."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, a nameArgs) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("package_info", "One package's details: description, version, homepage, license, dependencies, caveats, and the user's note, tags and favorite if they share them."),
+		func(ctx context.Context, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
+			if err := checkName(p, a.Name); err != nil {
+				return nil, nil, err
+			}
 			return answer(b.Info(ctx, a.Name, a.Cask))
 		})
-	mcp.AddTool(s, readOnly("check_vulnerabilities", "Installed formulae with known, unfixed vulnerabilities, from OSV.dev through Homebrew's brew vulns. Takes a little while."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("check_vulnerabilities", "Installed formulae with known, unfixed vulnerabilities, from OSV.dev through Homebrew's brew vulns. Takes a little while."),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Vulnerable(ctx))
 		})
-	mcp.AddTool(s, readOnly("verify_packages", "Checks installed formulae against Homebrew's signed build records (brew verify), to show nothing was tampered with."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("verify_packages", "Checks installed formulae against Homebrew's signed build records (brew verify), to show nothing was tampered with."),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Verify(ctx))
 		})
-	mcp.AddTool(s, readOnly("find_broken_packages", `Formulae missing a library they need, the usual cause of "Library not loaded" after an upgrade. Reinstalling fixes them.`),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("find_broken_packages", `Formulae missing a library they need, the usual cause of "Library not loaded" after an upgrade. Reinstalling fixes them.`),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Broken(ctx))
 		})
-	mcp.AddTool(s, readOnly("homebrew_health", "A summary: Homebrew's version, how many formulae and casks are installed, outdated, deprecated, disabled and pinned."),
-		func(ctx context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	addTool(g, readOnly("homebrew_health", "A summary: Homebrew's version, how many formulae and casks are installed, outdated, deprecated, disabled and pinned."),
+		func(ctx context.Context, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Health(ctx))
 		})
-	for _, action := range []string{"install", "upgrade", "uninstall"} {
-		mcp.AddTool(s, &mcp.Tool{
+	for _, action := range ChangeTools {
+		addTool(g, &mcp.Tool{
 			Name:        action,
-			Description: fmt.Sprintf("%s a formula or cask with Homebrew. Only works if the user has allowed changes in mead's Settings.", strings.ToUpper(action[:1])+action[1:]),
+			Description: fmt.Sprintf("%s a formula or cask with Homebrew.", strings.ToUpper(action[:1])+action[1:]),
 			Annotations: &mcp.ToolAnnotations{DestructiveHint: ptr(action == "uninstall")},
-		}, func(ctx context.Context, _ *mcp.CallToolRequest, a nameArgs) (*mcp.CallToolResult, any, error) {
-			if !b.ChangesAllowed() {
-				return nil, nil, ErrChangesOff
+		}, func(ctx context.Context, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
+			if err := checkName(p, a.Name); err != nil {
+				return nil, nil, err
 			}
 			out, err := b.Change(ctx, action, a.Name, a.Cask)
 			if err != nil {
@@ -188,6 +207,28 @@ func New(b Backend, version string) *mcp.Server {
 		})
 	}
 	return s
+}
+
+// guard offers tools only if the user allows them.
+type guard struct {
+	s *mcp.Server
+	b Backend
+	p Permissions
+}
+
+// addTool offers a tool if it's allowed when the assistant connects, and
+// checks again on every call, so turning it off works at once.
+func addTool[In any](g guard, tool *mcp.Tool, h func(context.Context, Permissions, In) (*mcp.CallToolResult, any, error)) {
+	if !g.p.Allows(tool.Name) {
+		return
+	}
+	mcp.AddTool(g.s, tool, func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
+		now := g.b.Permissions()
+		if !now.Allows(tool.Name) {
+			return nil, nil, errOff(tool.Name)
+		}
+		return h(ctx, now, in)
+	})
 }
 
 func answer[T any](v T, err error) (*mcp.CallToolResult, any, error) {

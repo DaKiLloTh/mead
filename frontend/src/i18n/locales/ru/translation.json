@@ -584,9 +584,28 @@
     "assistantsOtherApps": "Claude Desktop, Cursor, VS Code и другие",
     "assistantsCopy": "Копировать",
     "assistantsCopied": "Скопировано",
-    "assistantsAllowChanges": "Разрешить ассистентам вносить изменения",
-    "assistantsAllowChangesHint": "Когда это включено, ассистент может устанавливать, обновлять и удалять пакеты. Большинство ассистентов спрашивают вас перед каждым действием.",
-    "assistantsFailed": "Не удалось сохранить"
+    "assistantsFailed": "Не удалось сохранить",
+    "assistantsEnabled": "Разрешить ассистентам пользоваться mead",
+    "assistantsSeeTitle": "Что они видят",
+    "assistantsChangeTitle": "Что они могут менять",
+    "assistantsShareNotes": "Ваши заметки, теги и избранное",
+    "assistantsShareNotesHint": "Ассистенты отправляют прочитанное тому, кто запускает их ИИ-модель.",
+    "assistantsOtherTaps": "Пакеты из других тапов",
+    "assistantsOtherTapsHint": "Имена вида someone/tools/thing. Homebrew добавит тап, если его нет.",
+    "assistantsReconnectHint": "Выключение действует сразу. Включённое появится при следующем подключении ассистента.",
+    "assistantsTool": {
+      "list_installed": "Установленные пакеты",
+      "list_updates": "Обновления",
+      "search": "Поиск",
+      "package_info": "Сведения о пакете",
+      "check_vulnerabilities": "Проверка уязвимостей",
+      "verify_packages": "Проверка пакетов",
+      "find_broken_packages": "Сломанные пакеты",
+      "homebrew_health": "Состояние Homebrew",
+      "install": "Установка",
+      "upgrade": "Обновление",
+      "uninstall": "Удаление"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
