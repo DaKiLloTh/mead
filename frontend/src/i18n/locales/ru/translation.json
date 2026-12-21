@@ -611,7 +611,12 @@
       "list_services": "Службы",
       "run_doctor": "Предупреждения Homebrew (brew doctor)",
       "reinstall": "Переустановка",
-      "restart_service": "Перезапуск служб"
+      "restart_service": "Перезапуск служб",
+      "plan_upgrade": "План обновления",
+      "check_app_signature": "Проверка подписи приложений (может скачать приложение)",
+      "why_installed": "Почему установлен пакет",
+      "disk_usage": "Место на диске",
+      "list_leftovers": "Оставшиеся файлы приложений"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил."
   },

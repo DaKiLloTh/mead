@@ -583,7 +583,12 @@
       "list_services": "Services",
       "run_doctor": "Homebrew's warnings (brew doctor)",
       "reinstall": "Reinstall",
-      "restart_service": "Restart services"
+      "restart_service": "Restart services",
+      "plan_upgrade": "Upgrade plan",
+      "check_app_signature": "App signature check (may download the app)",
+      "why_installed": "Why a package is installed",
+      "disk_usage": "Disk space",
+      "list_leftovers": "Leftover app files"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked."
   },

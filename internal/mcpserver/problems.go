@@ -45,15 +45,22 @@ const (
 	maxDays     = 90
 )
 
-// sinceDays turns the days an assistant asked for into a start time.
-func sinceDays(days int, now time.Time) (time.Time, error) {
+// window turns the days an assistant asked for, ending at the start of the
+// day before (a date such as 2026-12-15) or now, into a time range.
+func window(days int, before string, now time.Time) (since, until time.Time, err error) {
 	if days == 0 {
 		days = defaultDays
 	}
 	if days < 0 || days > maxDays {
-		return time.Time{}, fmt.Errorf("give days from 1 to %d", maxDays)
+		return since, until, fmt.Errorf("give days from 1 to %d", maxDays)
 	}
-	return now.AddDate(0, 0, -days), nil
+	until = now
+	if before != "" {
+		if until, err = time.ParseInLocation(time.DateOnly, before, now.Location()); err != nil {
+			return since, until, fmt.Errorf("give before as a date such as %s", now.Format(time.DateOnly))
+		}
+	}
+	return until.AddDate(0, 0, -days), until, nil
 }
 
 // sameInstall is how long after Homebrew's install date mead's record of the
@@ -63,7 +70,7 @@ const sameInstall = time.Hour
 // recentChanges joins Homebrew's install dates, which include what was done in
 // Terminal, with mead's History, which includes removals and failures.
 // Newest first.
-func recentChanges(pkgs []brew.BrewPackage, history []store.HistoryEntry, since time.Time) []Change {
+func recentChanges(pkgs []brew.BrewPackage, history []store.HistoryEntry, since, until time.Time) []Change {
 	type record struct {
 		at    time.Time
 		entry store.HistoryEntry
@@ -71,7 +78,7 @@ func recentChanges(pkgs []brew.BrewPackage, history []store.HistoryEntry, since 
 	}
 	records := []*record{}
 	for _, h := range history {
-		if at, err := time.Parse(time.RFC3339, h.Time); err == nil && !at.Before(since) {
+		if at, err := time.Parse(time.RFC3339, h.Time); err == nil && !at.Before(since) && at.Before(until) {
 			records = append(records, &record{at: at, entry: h})
 		}
 	}
@@ -82,7 +89,7 @@ func recentChanges(pkgs []brew.BrewPackage, history []store.HistoryEntry, since 
 	all := []dated{}
 	for _, p := range pkgs {
 		at := time.Unix(p.InstalledAt, 0)
-		if p.InstalledAt == 0 || at.Before(since) {
+		if p.InstalledAt == 0 || at.Before(since) || !at.Before(until) {
 			continue
 		}
 		c := Change{Action: installedOrUpgraded, Name: p.Name, Cask: p.IsCask, Version: p.InstalledVersion, Dependency: !p.IsCask && !p.InstalledOnRequest}

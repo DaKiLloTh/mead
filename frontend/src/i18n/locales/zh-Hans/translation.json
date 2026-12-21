@@ -569,7 +569,12 @@
       "list_services": "服务",
       "run_doctor": "Homebrew 的警告（brew doctor）",
       "reinstall": "重新安装",
-      "restart_service": "重启服务"
+      "restart_service": "重启服务",
+      "plan_upgrade": "升级计划",
+      "check_app_signature": "应用签名检查（可能会下载应用）",
+      "why_installed": "软件包为何被安装",
+      "disk_usage": "磁盘空间",
+      "list_leftovers": "应用残留文件"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。"
   },

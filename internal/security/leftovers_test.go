@@ -1,6 +1,7 @@
 package security
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -384,5 +385,58 @@ func TestDeleteLeftovers(t *testing.T) {
 	}
 	if _, statErr := os.Stat(outsideFile); statErr != nil {
 		t.Errorf("expected %s to still exist (outside well-known locations), got stat err = %v", outsideFile, statErr)
+	}
+}
+
+func TestInstalledAppsAndVendors(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"Autodesk Fusion.app", "Steam.app", "notes.txt"} {
+		if err := os.Mkdir(filepath.Join(dir, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	apps := listApps([]string{dir, filepath.Join(dir, "missing")})
+	if len(apps) != 2 || filepath.Base(apps[0]) != "Autodesk Fusion.app" {
+		t.Errorf("listApps = %v", apps)
+	}
+	if got := appDirs("/Users/x"); len(got) != 3 || got[2] != "/Users/x/Applications" {
+		t.Errorf("appDirs = %v", got)
+	}
+	if got := appDirs(""); len(got) != 2 {
+		t.Errorf("appDirs without a home = %v", got)
+	}
+
+	set := map[string]bool{}
+	addVendor(set, "com.autodesk.fusion360")
+	for _, id := range []string{"com.apple.Safari", "io.ab.thing", "steam"} {
+		addVendor(set, id)
+	}
+	if len(set) != 2 {
+		t.Errorf("set = %v", set)
+	}
+	entries := []leftoverCandidate{
+		{Name: "Autodesk", Kind: LeftoverApplicationSupport},
+		{Name: "com.autodesk.webdeploy.plist", Kind: LeftoverPreferences},
+		{Name: "com.gone.app.plist", Kind: LeftoverPreferences},
+	}
+	got := filterOrphanEntries(entries, set)
+	if len(got) != 1 || got[0].Name != "com.gone.app.plist" {
+		t.Errorf("orphans = %+v", got)
+	}
+}
+
+func TestAddPlistNames(t *testing.T) {
+	set := map[string]bool{}
+	addPlistNames(set, "<dict><key>CFBundleIdentifier</key><string>com.microsoft.VSCode</string><key>CFBundleName</key><string>Code</string></dict>")
+	for _, name := range []string{"com.microsoft.vscode", "microsoft", "code"} {
+		if !set[name] {
+			t.Errorf("%s missing from %v", name, set)
+		}
+	}
+	empty := map[string]bool{}
+	addPlistNames(empty, "<dict></dict>")
+	addApp(context.Background(), empty, filepath.Join(t.TempDir(), "Gone.app"))
+	if len(empty) != 1 || !empty["gone"] {
+		t.Errorf("an app without a plist gave %v", empty)
 	}
 }
