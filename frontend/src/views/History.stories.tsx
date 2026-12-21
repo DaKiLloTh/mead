@@ -23,3 +23,26 @@ export const Empty: Story = {
     await expect(await canvas.findByText('No activity yet.')).toBeVisible()
   },
 }
+
+/** A change an AI assistant asked for, after the person approved it. */
+export const AskedByAnAssistant: Story = {
+  parameters: {
+    backend: {
+      'app.App.GetUserData': () => ({
+        history: [
+          {
+            time: '2026-12-21T10:00:00Z',
+            action: 'install',
+            name: 'wget',
+            isCask: false,
+            success: true,
+            via: 'Claude',
+          },
+        ],
+      }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('asked by Claude')).toBeVisible()
+  },
+}

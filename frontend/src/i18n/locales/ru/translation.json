@@ -529,7 +529,8 @@
     "noActivity": "Действий пока нет.",
     "confirmClearTitle": "Очистить историю действий?",
     "confirmClearLabel": "Очистить",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "по запросу: {{name}}"
   },
   "settings": {
     "title": "Настройки",
@@ -605,7 +606,8 @@
       "install": "Установка",
       "upgrade": "Обновление",
       "uninstall": "Удаление"
-    }
+    },
+    "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил."
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

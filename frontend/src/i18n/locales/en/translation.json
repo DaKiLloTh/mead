@@ -501,7 +501,8 @@
     "noActivity": "No activity yet.",
     "confirmClearTitle": "Clear activity history?",
     "confirmClearLabel": "Clear",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "asked by {{name}}"
   },
   "settings": {
     "title": "Settings",
@@ -577,7 +578,8 @@
       "install": "Install",
       "upgrade": "Upgrade",
       "uninstall": "Uninstall"
-    }
+    },
+    "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked."
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

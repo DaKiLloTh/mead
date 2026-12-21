@@ -14,7 +14,9 @@ import (
 type fake struct {
 	perms   Permissions
 	err     error
+	refuse  string
 	changes []string
+	clients []string
 }
 
 // newFake allows everything, so a test can turn things off.
@@ -49,9 +51,13 @@ func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
 }
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
-func (f *fake) Change(_ context.Context, action, name string, cask bool) (string, error) {
-	f.changes = append(f.changes, action+" "+name)
-	return "==> Pouring\n🍺 done", f.err
+func (f *fake) Change(_ context.Context, req ChangeRequest) (ChangeResult, error) {
+	f.changes = append(f.changes, req.Action+" "+req.Name)
+	f.clients = append(f.clients, req.Client)
+	if f.refuse != "" {
+		return ChangeResult{Message: f.refuse}, f.err
+	}
+	return ChangeResult{Done: true, Message: "approved and done"}, f.err
 }
 func (f *fake) Permissions() Permissions { return f.perms }
 
@@ -196,6 +202,14 @@ func TestChanges(t *testing.T) {
 	if strings.Join(f.changes, ",") != "install jq,upgrade jq,uninstall jq" {
 		t.Errorf("changes = %v", f.changes)
 	}
+	if f.clients[0] != "test" {
+		t.Errorf("the assistant's own name wasn't passed on: %v", f.clients)
+	}
+	f.refuse = "The user said no."
+	if got, isErr := call(t, c, "install", map[string]any{"name": "jq"}); !isErr || !strings.Contains(got, "said no") {
+		t.Errorf("refused change = %s, %v", got, isErr)
+	}
+	f.refuse = ""
 	f.err = errors.New("no such formula")
 	if got, isErr := call(t, c, "install", map[string]any{"name": "nope"}); !isErr || !strings.Contains(got, "no such formula") {
 		t.Errorf("failed change = %s, %v", got, isErr)

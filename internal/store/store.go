@@ -21,6 +21,8 @@ type HistoryEntry struct {
 	Name    string `json:"name"`
 	IsCask  bool   `json:"isCask"`
 	Success bool   `json:"success"`
+	// Via names the AI assistant that asked for it, if one did.
+	Via string `json:"via,omitempty"`
 }
 
 // Settings holds mead's own app-level preferences (as opposed to Homebrew's,

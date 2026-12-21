@@ -501,7 +501,8 @@
     "noActivity": "Aún no hay actividad.",
     "confirmClearTitle": "¿Borrar el historial de actividad?",
     "confirmClearLabel": "Borrar",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "pedido por {{name}}"
   },
   "settings": {
     "title": "Ajustes",
@@ -577,7 +578,8 @@
       "install": "Instalar",
       "upgrade": "Actualizar",
       "uninstall": "Desinstalar"
-    }
+    },
+    "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió."
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",

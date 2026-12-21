@@ -487,7 +487,8 @@
     "noActivity": "暂无活动。",
     "confirmClearTitle": "要清除活动历史记录吗？",
     "confirmClearLabel": "清除",
-    "caskBadge": "Cask"
+    "caskBadge": "Cask",
+    "viaAssistant": "由 {{name}} 请求"
   },
   "settings": {
     "title": "设置",
@@ -563,7 +564,8 @@
       "install": "安装",
       "upgrade": "升级",
       "uninstall": "卸载"
-    }
+    },
+    "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

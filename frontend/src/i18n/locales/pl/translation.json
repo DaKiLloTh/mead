@@ -529,7 +529,8 @@
     "noActivity": "Brak aktywności.",
     "confirmClearTitle": "Wyczyścić historię aktywności?",
     "confirmClearLabel": "Wyczyść",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "na prośbę: {{name}}"
   },
   "settings": {
     "title": "Ustawienia",
@@ -605,7 +606,8 @@
       "install": "Instalowanie",
       "upgrade": "Aktualizowanie",
       "uninstall": "Odinstalowywanie"
-    }
+    },
+    "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił."
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",

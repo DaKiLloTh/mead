@@ -501,7 +501,8 @@
     "noActivity": "Noch keine Aktivität.",
     "confirmClearTitle": "Aktivitätsverlauf löschen?",
     "confirmClearLabel": "Löschen",
-    "caskBadge": "Cask"
+    "caskBadge": "Cask",
+    "viaAssistant": "angefragt von {{name}}"
   },
   "settings": {
     "title": "Einstellungen",
@@ -577,7 +578,8 @@
       "install": "Installieren",
       "upgrade": "Aktualisieren",
       "uninstall": "Deinstallieren"
-    }
+    },
+    "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat."
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",

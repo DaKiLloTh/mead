@@ -83,31 +83,6 @@ func TestVerification(t *testing.T) {
 	}
 }
 
-func TestChangeArgs(t *testing.T) {
-	for _, tc := range []struct {
-		action, name string
-		cask         bool
-		dir          string
-		want         []string
-	}{
-		{"install", "jq", false, "~/Applications", []string{"install", "jq"}},
-		{"install", "firefox", true, "~/Applications", []string{"install", "--cask", "--appdir=~/Applications", "firefox"}},
-		{"upgrade", "firefox", true, "", []string{"upgrade", "--cask", "firefox"}},
-		{"uninstall", "firefox", true, "~/Applications", []string{"uninstall", "--cask", "firefox"}},
-	} {
-		got, err := changeArgs(tc.action, tc.name, tc.cask, tc.dir)
-		if err != nil || !reflect.DeepEqual(got, tc.want) {
-			t.Errorf("changeArgs(%s %s) = %v, %v", tc.action, tc.name, got, err)
-		}
-	}
-	if _, err := changeArgs("untap", "jq", false, ""); err == nil {
-		t.Error("untap was allowed")
-	}
-	if _, err := changeArgs("install", "--force", false, ""); err == nil {
-		t.Error("a flag was allowed as a name")
-	}
-}
-
 func TestNotesStayPrivateWhenNotShared(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "assistants.json")
 	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: path}

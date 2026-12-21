@@ -487,7 +487,8 @@
     "noActivity": "尚無活動。",
     "confirmClearTitle": "要清除活動記錄嗎？",
     "confirmClearLabel": "清除",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "由 {{name}} 請求"
   },
   "settings": {
     "title": "設定",
@@ -563,7 +564,8 @@
       "install": "安裝",
       "upgrade": "升級",
       "uninstall": "解除安裝"
-    }
+    },
+    "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

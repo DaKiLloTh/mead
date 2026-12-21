@@ -515,7 +515,8 @@
     "noActivity": "Nenhuma atividade ainda.",
     "confirmClearTitle": "Limpar o histórico de atividades?",
     "confirmClearLabel": "Limpar",
-    "caskBadge": "cask"
+    "caskBadge": "cask",
+    "viaAssistant": "pedido por {{name}}"
   },
   "settings": {
     "title": "Ajustes",
@@ -591,7 +592,8 @@
       "install": "Instalar",
       "upgrade": "Atualizar",
       "uninstall": "Desinstalar"
-    }
+    },
+    "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu."
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",

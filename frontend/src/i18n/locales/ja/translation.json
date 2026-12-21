@@ -487,7 +487,8 @@
     "noActivity": "アクティビティはまだありません。",
     "confirmClearTitle": "アクティビティ履歴を消去しますか?",
     "confirmClearLabel": "消去",
-    "caskBadge": "Cask"
+    "caskBadge": "Cask",
+    "viaAssistant": "{{name}} の依頼"
   },
   "settings": {
     "title": "設定",
@@ -563,7 +564,8 @@
       "install": "インストール",
       "upgrade": "アップグレード",
       "uninstall": "アンインストール"
-    }
+    },
+    "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

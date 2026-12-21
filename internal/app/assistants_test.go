@@ -1,11 +1,14 @@
 package app
 
 import (
+	"context"
 	"os"
 	"strings"
 	"testing"
 
+	"mead/internal/approve"
 	"mead/internal/mcpserver"
+	"mead/internal/store"
 )
 
 func TestMCPCommand(t *testing.T) {
@@ -43,4 +46,174 @@ func TestAssistantSetup(t *testing.T) {
 	if _, err := os.Stat(mcpserver.PermissionsFile()); err != nil {
 		t.Error(err)
 	}
+}
+
+// assistantEnv gives a test a throwaway home, a fake person and a fake brew.
+type assistantEnv struct {
+	app      *App
+	approve  bool
+	reasons  []string
+	ran      [][]string
+	titles   []string
+	succeeds bool
+}
+
+func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", "")
+	if err := mcpserver.SavePermissions(mcpserver.PermissionsFile(), perms); err != nil {
+		t.Fatal(err)
+	}
+	e := &assistantEnv{app: &App{store: store.NewInMemory()}, approve: true, succeeds: true}
+	realAsk, realStart := approve.Ask, startAssistantJob
+	t.Cleanup(func() { approve.Ask, startAssistantJob = realAsk, realStart })
+	approve.Ask = func(reason string) (bool, error) {
+		e.reasons = append(e.reasons, reason)
+		return e.approve, nil
+	}
+	startAssistantJob = func(_ *App, title string, onDone func(bool), args ...string) {
+		e.titles = append(e.titles, title)
+		e.ran = append(e.ran, args)
+		go onDone(e.succeeds)
+	}
+	return e
+}
+
+func allowInstall() mcpserver.Permissions {
+	p := mcpserver.DefaultPermissions()
+	p.Tools["install"] = true
+	return p
+}
+
+func TestAssistantChangeApproved(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "Claude"})
+	if !res.Done || !strings.Contains(res.Message, "approved") {
+		t.Errorf("result = %+v", res)
+	}
+	if len(e.reasons) != 1 || e.reasons[0] != "install the formula wget, because Claude asked" {
+		t.Errorf("prompt = %v", e.reasons)
+	}
+	if len(e.ran) != 1 || strings.Join(e.ran[0], " ") != "install wget" || e.titles[0] != "Install wget (asked by Claude)" {
+		t.Errorf("ran %v as %v", e.ran, e.titles)
+	}
+	h := e.app.store.Snapshot().History
+	if len(h) != 1 || h[0].Via != "Claude" || !h[0].Success || h[0].Name != "wget" {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestAssistantChangeDeclined(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	e.approve = false
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: ""})
+	if res.Done || !strings.Contains(res.Message, "didn't approve") || len(e.ran) != 0 {
+		t.Errorf("declined = %+v, ran %v", res, e.ran)
+	}
+	if !strings.Contains(e.reasons[0], "an AI assistant asked") {
+		t.Errorf("prompt = %v", e.reasons)
+	}
+}
+
+func TestAssistantChangeChecksSettingsBeforeAsking(t *testing.T) {
+	e := newAssistantEnv(t, mcpserver.DefaultPermissions())
+	for _, req := range []mcpserver.ChangeRequest{
+		{Action: "install", Name: "wget"}, // install is off
+		{Action: "untap", Name: "x"},      // not a change mead offers
+	} {
+		if res := e.app.assistantChange(context.Background(), req); res.Done {
+			t.Errorf("%+v went through", req)
+		}
+	}
+	e2 := newAssistantEnv(t, allowInstall())
+	for _, req := range []mcpserver.ChangeRequest{
+		{Action: "install", Name: "someone/tools/thing"}, // other taps are off
+		{Action: "install", Name: "--force"},
+	} {
+		if res := e2.app.assistantChange(context.Background(), req); res.Done {
+			t.Errorf("%+v went through", req)
+		}
+	}
+	if len(e.reasons)+len(e2.reasons) != 0 {
+		t.Errorf("asked the person about requests that weren't allowed: %v %v", e.reasons, e2.reasons)
+	}
+}
+
+func TestAssistantChangeFails(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	e.succeeds = false
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "Claude"})
+	if res.Done || !strings.Contains(res.Message, "couldn't install") {
+		t.Errorf("failed = %+v", res)
+	}
+	if h := e.app.store.Snapshot().History; len(h) != 1 || h[0].Success {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestAssistantChangeWhenThePromptCantShow(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	approve.Ask = func(string) (bool, error) { return false, approve.ErrUnavailable }
+	if res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget"}); res.Done || len(e.ran) != 0 {
+		t.Errorf("no prompt = %+v", res)
+	}
+}
+
+func TestAssistantChangeWhenMeadQuits(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	startAssistantJob = func(*App, string, func(bool), ...string) {} // never finishes
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: "install", Name: "wget"}); res.Done || !strings.Contains(res.Message, "quit") {
+		t.Errorf("quit = %+v", res)
+	}
+}
+
+func TestAssistantChangeArgs(t *testing.T) {
+	for _, tc := range []struct {
+		action, name string
+		cask         bool
+		dir          string
+		want         string
+	}{
+		{"install", "jq", false, "~/Applications", "install jq"},
+		{"install", "firefox", true, "~/Applications", "install --cask --appdir=~/Applications firefox"},
+		{"upgrade", "firefox", true, "", "upgrade --cask firefox"},
+		{"uninstall", "firefox", true, "~/Applications", "uninstall --cask firefox"},
+	} {
+		got, err := assistantChangeArgs(tc.action, tc.name, tc.cask, tc.dir)
+		if err != nil || strings.Join(got, " ") != tc.want {
+			t.Errorf("assistantChangeArgs(%s %s) = %v, %v", tc.action, tc.name, got, err)
+		}
+	}
+	if approvalReason(mcpserver.ChangeRequest{Action: "uninstall", Name: "firefox", Cask: true, Client: "Cursor"}) != "uninstall the app firefox, because Cursor asked" {
+		t.Error("approvalReason for a cask")
+	}
+}
+
+func TestSameProgram(t *testing.T) {
+	self, _ := os.Executable()
+	if !sameProgram(self, self) || sameProgram(self, "/bin/ls") || sameProgram("", self) || sameProgram("/nope", "/nope") {
+		t.Error("sameProgram")
+	}
+}
+
+// The whole path: mead --mcp's socket client, the app's server, the peer
+// check against this program, the settings, the prompt and the job.
+func TestAssistantBridgeEndToEnd(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	dir, _ := os.MkdirTemp("/tmp", "mead")
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	t.Setenv("HOME", dir)
+	_ = mcpserver.SavePermissions(mcpserver.PermissionsFile(), allowInstall())
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	e.app.startAssistantBridge(ctx)
+	res, err := mcpserver.SendChange(ctx, mcpserver.SocketPath(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "Claude"})
+	if err != nil || !res.Done || len(e.ran) != 1 {
+		t.Errorf("end to end = %+v, %v, ran %v", res, err, e.ran)
+	}
+	// A second app can't take over the socket.
+	e.app.startAssistantBridge(ctx)
 }
