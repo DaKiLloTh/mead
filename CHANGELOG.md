@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://github.com/DaKiLloTh/mead/compare/v2.8.0...v2.9.0) (2026-12-21)
+
+
+### Features
+
+* let assistants set up a project's tools with one approval ([#329](https://github.com/DaKiLloTh/mead/issues/329)) ([a6b5640](https://github.com/DaKiLloTh/mead/commit/a6b5640cd9b5de26be2fbf71065edb29cb82fc94))
+
 ## [2.8.0](https://github.com/DaKiLloTh/mead/compare/v2.7.0...v2.8.0) (2026-12-21)
 
 
