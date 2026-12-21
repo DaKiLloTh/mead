@@ -129,4 +129,4 @@ const brokePrompt = `Something on this Mac stopped working. Find out whether a H
 2. Use mead's list_recent_changes, find_broken_packages and list_services. Use run_doctor as well if Homebrew itself is misbehaving. If one isn't available, carry on without it.
 3. Compare them with the problem. A change is only a suspect if it came before the problem started and has something to do with it, directly or as a dependency (package_info lists those).
 4. Tell me the likely cause and what points to it. If nothing fits, say so, and don't blame the latest upgrade by default.
-5. Suggest the smallest fix and wait for my answer. mead asks me to approve installs, upgrades and uninstalls. Reinstalling a package and restarting a service aren't tools, so tell me to do those in mead.`
+5. Suggest the smallest fix and wait for my answer. mead asks me to approve every change. For packages missing a library, that's one reinstall with all of them in "packages". For a service that stopped, it's restart_service. If I haven't allowed the tool, tell me what to turn on in mead's Settings, under AI assistants.`

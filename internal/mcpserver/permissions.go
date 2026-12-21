@@ -16,7 +16,10 @@ var ReadTools = []string{
 }
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
-var ChangeTools = []string{"install", "upgrade", "uninstall"}
+var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService}
+
+// RestartService is the one change tool that takes a service.
+const RestartService = "restart_service"
 
 // Permissions is what the user lets assistants do, from Settings. Only mead's
 // Settings writes the file, and the server reads it for every call, so
@@ -77,9 +80,10 @@ func LoadPermissions(path string) Permissions {
 	if p.Tools == nil {
 		p.Tools = map[string]bool{}
 	}
-	// 2.7.0 had one switch for all changes.
+	// 2.7.0 had one switch for all the changes there were then. It doesn't
+	// allow any added since.
 	if legacy.AllowChanges != nil {
-		for _, tool := range ChangeTools {
+		for _, tool := range []string{"install", "upgrade", "uninstall"} {
 			if _, set := p.Tools[tool]; !set {
 				p.Tools[tool] = *legacy.AllowChanges
 			}

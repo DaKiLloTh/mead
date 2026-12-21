@@ -3,6 +3,8 @@ package mcpserver
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -122,5 +124,25 @@ func TestWhatBrokePrompt(t *testing.T) {
 	f.perms.Tools["list_recent_changes"] = false
 	if _, err := connect(t, f).GetPrompt(ctx, &mcp.GetPromptParams{Name: "what_broke"}); err == nil {
 		t.Error("offered with list_recent_changes off")
+	}
+}
+
+func TestReinstallSeveral(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	got, isErr := call(t, c, "reinstall", map[string]any{"packages": []map[string]any{{"name": "ffmpeg"}, {"name": "x265"}}})
+	if isErr || f.last.Action != "reinstall" || len(f.last.List()) != 2 {
+		t.Errorf("got %s, %v, sent %+v", got, isErr, f.last)
+	}
+}
+
+func TestOldSwitchDoesntAllowNewChanges(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.json")
+	if err := os.WriteFile(path, []byte(`{"allowChanges":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	p := LoadPermissions(path)
+	if !p.Allows("install") || p.Allows("reinstall") || p.Allows(RestartService) {
+		t.Errorf("got %+v", p)
 	}
 }

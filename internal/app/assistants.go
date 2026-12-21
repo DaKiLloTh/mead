@@ -113,6 +113,9 @@ func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]s
 	if err := brew.ValidName(name); err != nil {
 		return nil, err
 	}
+	if action == mcpserver.RestartService {
+		return []string{"services", "restart", name}, nil
+	}
 	args := []string{action}
 	if cask {
 		args = append(args, "--cask")
@@ -127,10 +130,21 @@ func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]s
 // packages in about 225 characters were checked in the real prompt.
 const maxReason = 240
 
+// changeVerb is an action in words.
+func changeVerb(action string) string {
+	if action == mcpserver.RestartService {
+		return "restart"
+	}
+	return action
+}
+
 // approvalReason finishes the prompt's "mead is trying to …". It names every
 // package, so nothing is approved unseen.
 func approvalReason(req mcpserver.ChangeRequest) string {
 	pkgs := req.List()
+	if req.Action == mcpserver.RestartService {
+		return fmt.Sprintf("restart the service %s and have it start at login, because %s asked", pkgs[0].Name, req.Client)
+	}
 	if len(pkgs) == 1 {
 		kind := "formula"
 		if pkgs[0].Cask {
@@ -169,6 +183,10 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	if len(pkgs) > mcpserver.MaxPackages {
 		return refuse(fmt.Sprintf("That's %d packages. Ask for up to %d at a time, so the user can see them all.", len(pkgs), mcpserver.MaxPackages))
 	}
+	if req.Action == mcpserver.RestartService && len(pkgs) > 1 {
+		return refuse("Restart one service at a time.")
+	}
+	verb := changeVerb(req.Action)
 	commands := make([][]string, len(pkgs))
 	names := make([]string, len(pkgs))
 	for i, pkg := range pkgs {
@@ -196,7 +214,7 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	case err != nil:
 		return refuse(err.Error())
 	case !ok:
-		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't %s %s.", req.Action, joinAnd(names)))
+		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't %s %s.", verb, joinAnd(names)))
 	}
 
 	// One at a time, so each has its own output and History entry. A failure
@@ -207,7 +225,7 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 			return refuse("mead quit before it finished.")
 		}
 		if !success {
-			msg := fmt.Sprintf("The user approved it, but Homebrew couldn't %s %s, or the user cancelled it. The output is in mead.", req.Action, pkg.Name)
+			msg := fmt.Sprintf("The user approved it, but Homebrew couldn't %s %s, or the user cancelled it. The output is in mead.", verb, pkg.Name)
 			if i > 0 {
 				msg += fmt.Sprintf(" Done before that: %s.", joinAnd(names[:i]))
 			}
@@ -217,17 +235,18 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 			return refuse(msg)
 		}
 	}
-	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead did %s %s.", req.Action, joinAnd(names))}
+	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead did %s %s.", verb, joinAnd(names))}
 }
 
 // runAssistantJob runs one approved change and records it in History.
 // finished is false if mead quits first.
 func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, pkg mcpserver.PackageRef, args []string) (success, finished bool) {
 	done := make(chan bool, 1)
-	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(req.Action[:1])+req.Action[1:], pkg.Name, req.Client)
+	verb := changeVerb(req.Action)
+	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(verb[:1])+verb[1:], pkg.Name, req.Client)
 	startAssistantJob(a, title, func(success bool) {
 		a.store.AppendHistory(store.HistoryEntry{
-			Time: time.Now().Format(time.RFC3339), Action: req.Action, Name: pkg.Name,
+			Time: time.Now().Format(time.RFC3339), Action: verb, Name: pkg.Name,
 			IsCask: pkg.Cask, Success: success, Via: req.Client,
 		})
 		done <- success

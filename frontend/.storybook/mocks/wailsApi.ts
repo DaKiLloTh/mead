@@ -166,7 +166,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'run_doctor',
       'homebrew_health',
     ],
-    changeTools: ['install', 'upgrade', 'uninstall'],
+    changeTools: ['install', 'upgrade', 'uninstall', 'reinstall', 'restart_service'],
   }),
   'app.App.SetAssistantPermissions': () => undefined,
   'app.App.CopyText': () => true,

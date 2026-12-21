@@ -116,7 +116,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor install upgrade uninstall"
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor install upgrade uninstall reinstall restart_service"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -219,7 +219,7 @@ func TestChanges(t *testing.T) {
 			t.Errorf("%s: %s, %v", action, got, isErr)
 		}
 	}
-	if strings.Join(f.changes, ",") != "install jq,upgrade jq,uninstall jq" {
+	if strings.Join(f.changes, ",") != "install jq,upgrade jq,uninstall jq,reinstall jq,restart_service jq" {
 		t.Errorf("changes = %v", f.changes)
 	}
 	if f.clients[0] != "test" {
