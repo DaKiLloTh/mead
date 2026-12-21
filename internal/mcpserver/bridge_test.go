@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -161,5 +162,18 @@ func TestRealChangeWhenMeadCantStart(t *testing.T) {
 	}
 	if err := launchMead(); err == nil {
 		t.Error("a test program isn't inside mead.app, so launching should fail")
+	}
+}
+
+func TestBridgeCarriesAList(t *testing.T) {
+	path := filepath.Join(shortDir(t), "run", "a.sock")
+	var got []PackageRef
+	serve(t, path, func(string) bool { return true }, func(_ context.Context, r ChangeRequest) ChangeResult {
+		got = r.List()
+		return ChangeResult{Done: true}
+	})
+	want := []PackageRef{{Name: "node"}, {Name: "docker-desktop", Cask: true}}
+	if _, err := SendChange(context.Background(), path, ChangeRequest{Action: "install", Packages: want}); err != nil || !slices.Equal(got, want) {
+		t.Errorf("the app got %+v, %v", got, err)
 	}
 }

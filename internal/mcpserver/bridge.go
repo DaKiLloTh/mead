@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 )
 
@@ -21,8 +22,35 @@ type ChangeRequest struct {
 	Action string `json:"action"`
 	Name   string `json:"name"`
 	Cask   bool   `json:"cask"`
+	// Packages is a list to change with one approval, in place of Name and Cask.
+	Packages []PackageRef `json:"packages,omitempty"`
 	// Client is who asked, for the approval prompt and History.
 	Client string `json:"client"`
+}
+
+// PackageRef names a formula or cask.
+type PackageRef struct {
+	Name string `json:"name" jsonschema:"the formula or cask name, such as wget or firefox"`
+	Cask bool   `json:"cask,omitempty" jsonschema:"true for a cask (an app), false for a formula"`
+}
+
+// MaxPackages is how many packages one approval covers, so the prompt can name
+// every one.
+const MaxPackages = 10
+
+// List is every package in the request, without repeats.
+func (r ChangeRequest) List() []PackageRef {
+	all := r.Packages
+	if len(all) == 0 {
+		all = []PackageRef{{Name: r.Name, Cask: r.Cask}}
+	}
+	out := []PackageRef{}
+	for _, p := range all {
+		if !slices.Contains(out, p) {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // ChangeResult is mead's answer.

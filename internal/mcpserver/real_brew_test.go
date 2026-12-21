@@ -43,6 +43,10 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if _, err := r.Info(ctx, "--force", false); err == nil {
 		t.Error("Info took a flag as a name")
 	}
+	tools, err := r.Tools(ctx, []string{"sh", "mead-no-such-command"})
+	if err != nil || len(tools) != 2 || tools[0].Path == "" || tools[1].Status != ToolUnknown {
+		t.Errorf("Tools = %+v, %v", tools, err)
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

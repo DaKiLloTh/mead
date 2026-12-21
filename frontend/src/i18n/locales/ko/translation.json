@@ -577,7 +577,8 @@
       "homebrew_health": "Homebrew 상태",
       "install": "설치",
       "upgrade": "업그레이드",
-      "uninstall": "제거"
+      "uninstall": "제거",
+      "check_tools": "프로젝트에 필요한 도구"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다."
   },

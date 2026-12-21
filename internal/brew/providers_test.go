@@ -3,6 +3,7 @@ package brew
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -41,6 +42,16 @@ func TestProvidersSkipsWhatCannotBeACommand(t *testing.T) {
 		got, err := Providers(context.Background(), q)
 		if err != nil || len(got) != 0 {
 			t.Errorf("%q: got %v, %v", q, got, err)
+		}
+	}
+}
+
+func TestCommandProviders(t *testing.T) {
+	list := "ffmpeg@7:ffmpeg ffprobe\nffmpeg:ffmpeg ffprobe\nlibpq(17):psql pg_dump\npostgresql@17:psql\nr:R Rscript\nbroken line\nzz-node:node\nnode:node npm\n"
+	got := commandProviders(list, []string{"ffmpeg", "psql", "node", "r", "nope"})
+	for command, want := range map[string]string{"ffmpeg": "ffmpeg ffmpeg@7", "psql": "libpq postgresql@17", "node": "node zz-node", "r": "", "nope": ""} {
+		if strings.Join(got[command], " ") != want {
+			t.Errorf("%s: %v, want %q", command, got[command], want)
 		}
 	}
 }

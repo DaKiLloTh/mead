@@ -577,7 +577,8 @@
       "homebrew_health": "Estado de Homebrew",
       "install": "Instalar",
       "upgrade": "Actualizar",
-      "uninstall": "Desinstalar"
+      "uninstall": "Desinstalar",
+      "check_tools": "Herramientas que necesita un proyecto"
     },
     "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió."
   },

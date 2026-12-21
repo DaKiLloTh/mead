@@ -160,6 +160,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'check_vulnerabilities',
       'verify_packages',
       'find_broken_packages',
+      'check_tools',
       'homebrew_health',
     ],
     changeTools: ['install', 'upgrade', 'uninstall'],
