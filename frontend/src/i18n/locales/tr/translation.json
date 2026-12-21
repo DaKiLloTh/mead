@@ -578,7 +578,10 @@
       "install": "Yükleme",
       "upgrade": "Güncelleme",
       "uninstall": "Kaldırma",
-      "check_tools": "Bir projenin ihtiyaç duyduğu araçlar"
+      "check_tools": "Bir projenin ihtiyaç duyduğu araçlar",
+      "list_recent_changes": "Son değişiklikler",
+      "list_services": "Servisler",
+      "run_doctor": "Homebrew uyarıları (brew doctor)"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler."
   },

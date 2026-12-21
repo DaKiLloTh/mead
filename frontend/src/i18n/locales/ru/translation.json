@@ -606,7 +606,10 @@
       "install": "Установка",
       "upgrade": "Обновление",
       "uninstall": "Удаление",
-      "check_tools": "Инструменты, нужные проекту"
+      "check_tools": "Инструменты, нужные проекту",
+      "list_recent_changes": "Недавние изменения",
+      "list_services": "Службы",
+      "run_doctor": "Предупреждения Homebrew (brew doctor)"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил."
   },

@@ -36,6 +36,9 @@ type BrewPackage struct {
 	// HasSetup is set for a formula with a step Homebrew runs after installing
 	// it, which `brew postinstall` can run again.
 	HasSetup bool `json:"hasSetup"`
+	// InstalledAt is when this version was installed, as a Unix time, or 0.
+	// Only assistants are told it (see internal/mcpserver).
+	InstalledAt int64 `json:"-"`
 }
 
 // SearchResult is an entry returned by `brew search`, enriched with a

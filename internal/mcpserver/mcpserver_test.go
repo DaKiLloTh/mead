@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -19,6 +20,7 @@ type fake struct {
 	changes []string
 	clients []string
 	last    ChangeRequest
+	since   time.Time
 }
 
 // newFake allows everything, so a test can turn things off.
@@ -53,6 +55,14 @@ func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
 }
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
+func (f *fake) Changes(_ context.Context, since time.Time) ([]Change, error) {
+	f.since = since
+	return []Change{{Name: "node", Action: "upgrade"}}, f.err
+}
+func (f *fake) Services(context.Context) ([]ServiceState, error) {
+	return []ServiceState{{Name: "redis", Status: "error"}}, f.err
+}
+func (f *fake) Doctor(context.Context) ([]string, error) { return []string{"Unlinked kegs"}, f.err }
 func (f *fake) Tools(_ context.Context, commands []string) ([]Tool, error) {
 	out := []Tool{}
 	for _, c := range commands {
@@ -106,7 +116,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools install upgrade uninstall"
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor install upgrade uninstall"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

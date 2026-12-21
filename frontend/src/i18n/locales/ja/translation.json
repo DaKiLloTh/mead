@@ -564,7 +564,10 @@
       "install": "インストール",
       "upgrade": "アップグレード",
       "uninstall": "アンインストール",
-      "check_tools": "プロジェクトに必要なツール"
+      "check_tools": "プロジェクトに必要なツール",
+      "list_recent_changes": "最近の変更",
+      "list_services": "サービス",
+      "run_doctor": "Homebrewの警告（brew doctor）"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。"
   },

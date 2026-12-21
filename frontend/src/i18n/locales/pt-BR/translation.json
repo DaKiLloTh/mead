@@ -592,7 +592,10 @@
       "install": "Instalar",
       "upgrade": "Atualizar",
       "uninstall": "Desinstalar",
-      "check_tools": "Ferramentas de que um projeto precisa"
+      "check_tools": "Ferramentas de que um projeto precisa",
+      "list_recent_changes": "Alterações recentes",
+      "list_services": "Serviços",
+      "run_doctor": "Avisos do Homebrew (brew doctor)"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu."
   },

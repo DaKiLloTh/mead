@@ -1,0 +1,126 @@
+package mcpserver
+
+import (
+	"context"
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"mead/internal/brew"
+	"mead/internal/store"
+)
+
+func TestSinceDays(t *testing.T) {
+	now := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
+	for days, want := range map[int]int{0: 14, 1: 20, 20: 1} {
+		if got, err := sinceDays(days, now); err != nil || got.Day() != want {
+			t.Errorf("%d days: %v, %v", days, got, err)
+		}
+	}
+	for _, days := range []int{-1, 91} {
+		if _, err := sinceDays(days, now); err == nil {
+			t.Errorf("%d days was accepted", days)
+		}
+	}
+}
+
+func TestRecentChanges(t *testing.T) {
+	base := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
+	at := func(minutes int) time.Time { return base.Add(time.Duration(minutes) * time.Minute) }
+	unix := func(minutes int) int64 { return at(minutes).Unix() }
+	when := func(minutes int) string { return at(minutes).Local().Format(time.RFC3339) }
+	hist := func(minutes int, action, name string, ok bool, via string) store.HistoryEntry {
+		return store.HistoryEntry{Time: at(minutes).Format(time.RFC3339), Action: action, Name: name, Success: ok, Via: via}
+	}
+	got := recentChanges([]brew.BrewPackage{
+		{Name: "node", InstalledVersion: "24", InstalledAt: unix(10), InstalledOnRequest: true},
+		{Name: "openssl@3", InstalledVersion: "3.6", InstalledAt: unix(9)},
+		{Name: "firefox", IsCask: true, InstalledVersion: "140", InstalledAt: unix(30)},
+		{Name: "wget", InstalledVersion: "1.25", InstalledAt: unix(50), InstalledOnRequest: true},
+		{Name: "tapped", InstalledVersion: "2", InstalledAt: unix(60), InstalledOnRequest: true},
+		{Name: "old", InstalledVersion: "1", InstalledAt: unix(-100)},
+		{Name: "undated", InstalledVersion: "1"},
+	}, []store.HistoryEntry{
+		hist(-100, "install", "ancient", true, ""),
+		hist(12, "upgrade", "node", true, "Claude"),
+		hist(31, "install", "firefox", true, ""), // the formula, not the app
+		hist(61, "install", "someone/tools/tapped", true, ""),
+		hist(40, "uninstall", "jq", true, ""),
+		hist(45, "install", "wget", true, ""), // before this version was installed
+		hist(55, "upgrade", "wget", false, ""),
+		{Time: "rubbish", Name: "x"},
+	}, at(0))
+	want := []Change{
+		{Time: when(60), Action: "install", Name: "tapped", Version: "2"},
+		{Time: when(55), Action: "upgrade", Name: "wget", Failed: true},
+		{Time: when(50), Action: installedOrUpgraded, Name: "wget", Version: "1.25"},
+		{Time: when(45), Action: "install", Name: "wget"},
+		{Time: when(40), Action: "uninstall", Name: "jq"},
+		{Time: when(31), Action: "install", Name: "firefox"},
+		{Time: when(30), Action: installedOrUpgraded, Name: "firefox", Cask: true, Version: "140"},
+		{Time: when(10), Action: "upgrade", Name: "node", Version: "24", AskedBy: "Claude"},
+		{Time: when(9), Action: installedOrUpgraded, Name: "openssl@3", Version: "3.6", Dependency: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		for _, c := range got {
+			t.Logf("%+v", c)
+		}
+		t.Error("wrong changes")
+	}
+}
+
+func TestServiceStatesLeaveOutTheCommand(t *testing.T) {
+	code := 1
+	got := serviceStates([]brew.Service{{Name: "pg", Status: "error", ExitCode: &code, Registered: true, Command: "pg --password=hunter2", LogPath: "/x"}})
+	raw, _ := json.Marshal(got)
+	if string(raw) != `[{"name":"pg","status":"error","running":false,"exitCode":1,"startsAtLogin":true}]` {
+		t.Errorf("got %s", raw)
+	}
+}
+
+func TestProblemTools(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	for _, tc := range []struct {
+		tool, want string
+		args       map[string]any
+	}{
+		{"list_recent_changes", `"name": "node"`, nil},
+		{"list_services", `"status": "error"`, nil},
+		{"run_doctor", "Unlinked kegs", nil},
+	} {
+		if got, isErr := call(t, c, tc.tool, tc.args); isErr || !strings.Contains(got, tc.want) {
+			t.Errorf("%s = %s, %v", tc.tool, got, isErr)
+		}
+	}
+	if age := time.Since(f.since); age < 6*24*time.Hour || age > 8*24*time.Hour {
+		t.Errorf("looked back %v by default", age)
+	}
+	if got, isErr := call(t, c, "list_recent_changes", map[string]any{"days": 1000}); !isErr || !strings.Contains(got, "1 to 90") {
+		t.Errorf("1000 days: %s, %v", got, isErr)
+	}
+}
+
+func TestWhatBrokePrompt(t *testing.T) {
+	ctx := context.Background()
+	f := newFake()
+	res, err := connect(t, f).GetPrompt(ctx, &mcp.GetPromptParams{Name: "what_broke"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Every tool it names has to exist.
+	text := res.Messages[0].Content.(*mcp.TextContent).Text
+	for _, tool := range []string{"list_recent_changes", "find_broken_packages", "list_services", "run_doctor", "package_info"} {
+		if !strings.Contains(text, tool) || !f.perms.Allows(tool) || !strings.Contains(toolNames(t, connect(t, f)), tool) {
+			t.Errorf("the prompt and the tools disagree on %s", tool)
+		}
+	}
+	f.perms.Tools["list_recent_changes"] = false
+	if _, err := connect(t, f).GetPrompt(ctx, &mcp.GetPromptParams{Name: "what_broke"}); err == nil {
+		t.Error("offered with list_recent_changes off")
+	}
+}

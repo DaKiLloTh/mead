@@ -47,6 +47,15 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if err != nil || len(tools) != 2 || tools[0].Path == "" || tools[1].Status != ToolUnknown {
 		t.Errorf("Tools = %+v, %v", tools, err)
 	}
+	if _, err := r.Changes(ctx, time.Now().AddDate(0, 0, -30)); err != nil {
+		t.Error(err)
+	}
+	if _, err := r.Services(ctx); err != nil {
+		t.Error(err)
+	}
+	if _, err := r.Doctor(ctx); err != nil {
+		t.Error(err)
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

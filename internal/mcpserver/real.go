@@ -122,6 +122,27 @@ func (r *Real) Health(ctx context.Context) (*Health, error) {
 	}, nil
 }
 
+// Changes is what happened to packages since a time.
+func (r *Real) Changes(ctx context.Context, since time.Time) ([]Change, error) {
+	pkgs, err := brew.ListInstalled(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return recentChanges(pkgs, r.data().History, since), nil
+}
+
+func (r *Real) Services(ctx context.Context) ([]ServiceState, error) {
+	services, err := brew.Services(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return serviceStates(services), nil
+}
+
+func (r *Real) Doctor(ctx context.Context) ([]string, error) {
+	return brew.Doctor(ctx)
+}
+
 // Tools says whether this Mac has each command, without running any.
 func (r *Real) Tools(ctx context.Context, commands []string) ([]Tool, error) {
 	prefix, err := brew.RunBrew(ctx, "--prefix")
