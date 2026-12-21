@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.7.0](https://github.com/DaKiLloTh/mead/compare/v2.6.1...v2.7.0) (2026-12-20)
+
+
+### Features
+
+* find an app's leftover files and move them to the Trash ([#315](https://github.com/DaKiLloTh/mead/issues/315)) ([6216b12](https://github.com/DaKiLloTh/mead/commit/6216b12e253295ef1c7bc54d8fc4c2c3518152cc))
+* find and fix packages broken by a missing library ([#314](https://github.com/DaKiLloTh/mead/issues/314)) ([28431b0](https://github.com/DaKiLloTh/mead/commit/28431b0e9a594ce01c9bfa97d17c78ff394d8e69))
+* install an older version of a formula ([#316](https://github.com/DaKiLloTh/mead/issues/316)) ([4802735](https://github.com/DaKiLloTh/mead/commit/4802735e88a1a9efe48a3849df93d913a0d302c6))
+* let AI assistants use mead over MCP ([#317](https://github.com/DaKiLloTh/mead/issues/317)) ([db74541](https://github.com/DaKiLloTh/mead/commit/db74541abbe5abc76433b6af5af4535757a40fb9))
+* verify that packages were built by Homebrew ([#312](https://github.com/DaKiLloTh/mead/issues/312)) ([0b7367c](https://github.com/DaKiLloTh/mead/commit/0b7367c56ea8729e1144d097a56dfc7c43f18bac))
+
 ## [2.6.1](https://github.com/DaKiLloTh/mead/compare/v2.6.0...v2.6.1) (2026-12-20)
 
 
