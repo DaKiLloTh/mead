@@ -570,9 +570,28 @@
     "assistantsOtherApps": "Claude Desktop, Cursor, VS Code e outros",
     "assistantsCopy": "Copiar",
     "assistantsCopied": "Copiado",
-    "assistantsAllowChanges": "Permitir que assistentes façam alterações",
-    "assistantsAllowChangesHint": "Com isto ativado, um assistente pode instalar, atualizar e desinstalar pacotes. A maioria dos assistentes pergunta antes de cada um.",
-    "assistantsFailed": "Não foi possível salvar"
+    "assistantsFailed": "Não foi possível salvar",
+    "assistantsEnabled": "Deixar assistentes usarem o mead",
+    "assistantsSeeTitle": "O que podem ver",
+    "assistantsChangeTitle": "O que podem mudar",
+    "assistantsShareNotes": "Suas notas, tags e favoritos",
+    "assistantsShareNotesHint": "Os assistentes enviam o que leem para quem roda o modelo de IA deles.",
+    "assistantsOtherTaps": "Pacotes de outros taps",
+    "assistantsOtherTapsHint": "Nomes como alguem/ferramentas/coisa. O Homebrew adiciona o tap se você não tiver.",
+    "assistantsReconnectHint": "Desligar algo vale na hora. O que você ligar aparece quando o assistente se conectar de novo.",
+    "assistantsTool": {
+      "list_installed": "Pacotes instalados",
+      "list_updates": "Atualizações",
+      "search": "Busca",
+      "package_info": "Detalhes do pacote",
+      "check_vulnerabilities": "Verificação de vulnerabilidades",
+      "verify_packages": "Verificar pacotes",
+      "find_broken_packages": "Pacotes quebrados",
+      "homebrew_health": "Saúde do Homebrew",
+      "install": "Instalar",
+      "upgrade": "Atualizar",
+      "uninstall": "Desinstalar"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",

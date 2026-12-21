@@ -22,15 +22,23 @@ func TestMCPCommand(t *testing.T) {
 
 func TestAssistantSetup(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", "")
 	a := &App{}
-	if s := a.AssistantSetup(); s.AllowChanges || !strings.HasSuffix(s.Command, " --mcp") {
+	s := a.AssistantSetup()
+	if !strings.HasSuffix(s.Command, " --mcp") || s.Permissions.Allows("install") || !s.Permissions.Allows("search") || len(s.ReadTools) == 0 || len(s.ChangeTools) != 3 {
 		t.Errorf("AssistantSetup = %+v", s)
 	}
-	if err := a.SetAssistantChanges(true); err != nil {
+	if err := a.SetAssistantPermissions(mcpserver.Permissions{Enabled: true, Tools: map[string]bool{"install": true}}); err != nil {
 		t.Fatal(err)
 	}
-	if !a.AssistantSetup().AllowChanges {
-		t.Error("allowing changes didn't stick")
+	if p := a.AssistantSetup().Permissions; !p.Allows("install") || p.ShareNotes {
+		t.Errorf("saved = %+v", p)
+	}
+	if err := a.SetAssistantPermissions(mcpserver.Permissions{}); err != nil {
+		t.Fatal(err)
+	}
+	if p := a.AssistantSetup().Permissions; p.Allows("search") || p.Tools == nil {
+		t.Errorf("all off = %+v", p)
 	}
 	if _, err := os.Stat(mcpserver.PermissionsFile()); err != nil {
 		t.Error(err)

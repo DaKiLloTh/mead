@@ -3,9 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { api, type AssistantSetup } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 
+type Permissions = AssistantSetup['permissions']
+
 /** The JSON most assistant apps take, such as Claude Desktop, Cursor and VS Code. */
 export function assistantConfig(path: string) {
   return JSON.stringify({ mcpServers: { mead: { command: path, args: ['--mcp'] } } }, null, 2)
+}
+
+/** Whether a tool is on: read tools default on, change tools off (same rule as the Go side). */
+export function toolOn(p: Permissions, tool: string, isChange: boolean) {
+  return p.tools?.[tool] ?? !isChange
 }
 
 /** Settings card for connecting AI assistants to mead over MCP (see internal/mcpserver). */
@@ -51,12 +58,14 @@ export default function AssistantsSetting() {
     }
   }
 
-  async function toggle(allow: boolean) {
+  async function save(change: Partial<Permissions>) {
+    if (!setup.value) return
+    const permissions = { ...setup.value.permissions, ...change }
+    setup.value = { ...setup.value, permissions }
     busy.value = true
     error.value = null
-    if (setup.value) setup.value = { ...setup.value, allowChanges: allow }
     try {
-      await api.setAssistantChanges(allow)
+      await api.setAssistantPermissions(permissions)
     } catch (e) {
       error.value = String(e)
     } finally {
@@ -64,6 +73,27 @@ export default function AssistantsSetting() {
       load()
     }
   }
+
+  function setTool(tool: string, on: boolean) {
+    void save({ tools: { ...setup.value!.permissions.tools, [tool]: on } })
+  }
+
+  const p = setup.value?.permissions
+  const toggle = (id: string, label: string, checked: boolean, onChange: (on: boolean) => void, hint?: string) => (
+    <div key={id}>
+      <label className="label cursor-pointer w-fit gap-3">
+        <input
+          type="checkbox"
+          className="toggle toggle-primary toggle-sm"
+          checked={checked}
+          disabled={busy.value || (id !== 'enabled' && !p?.enabled)}
+          onChange={(e) => onChange(e.currentTarget.checked)}
+        />
+        <span className="text-sm">{label}</span>
+      </label>
+      {hint && <p className="text-xs text-base-content/50 ml-12">{hint}</p>}
+    </div>
+  )
 
   return (
     <div className="card bg-base-200">
@@ -83,20 +113,41 @@ export default function AssistantsSetting() {
             </pre>
           </div>
         ))}
-        {setup.value && (
-          <>
-            <label className="label cursor-pointer w-fit gap-3 mt-1">
-              <input
-                type="checkbox"
-                className="toggle toggle-primary toggle-sm"
-                checked={setup.value.allowChanges}
-                disabled={busy.value}
-                onChange={(e) => toggle(e.currentTarget.checked)}
-              />
-              <span className="text-sm">{t('settings.assistantsAllowChanges')}</span>
-            </label>
-            <p className="text-xs text-base-content/50">{t('settings.assistantsAllowChangesHint')}</p>
-          </>
+        {setup.value && p && (
+          <div className="space-y-3 mt-1">
+            {toggle('enabled', t('settings.assistantsEnabled'), p.enabled, (on) => void save({ enabled: on }))}
+            <fieldset className={p.enabled ? '' : 'opacity-50'}>
+              <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
+                {t('settings.assistantsSeeTitle')}
+              </legend>
+              {setup.value.readTools.map((tool) =>
+                toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, false), (on) => setTool(tool, on))
+              )}
+              {toggle(
+                'shareNotes',
+                t('settings.assistantsShareNotes'),
+                p.shareNotes,
+                (on) => void save({ shareNotes: on }),
+                t('settings.assistantsShareNotesHint')
+              )}
+            </fieldset>
+            <fieldset className={p.enabled ? '' : 'opacity-50'}>
+              <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
+                {t('settings.assistantsChangeTitle')}
+              </legend>
+              {setup.value.changeTools.map((tool) =>
+                toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, true), (on) => setTool(tool, on))
+              )}
+              {toggle(
+                'otherTaps',
+                t('settings.assistantsOtherTaps'),
+                p.otherTaps,
+                (on) => void save({ otherTaps: on }),
+                t('settings.assistantsOtherTapsHint')
+              )}
+            </fieldset>
+            <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
+          </div>
         )}
         {error.value && <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" />}
       </div>

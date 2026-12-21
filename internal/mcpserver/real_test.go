@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
@@ -106,3 +107,23 @@ func TestChangeArgs(t *testing.T) {
 		t.Error("a flag was allowed as a name")
 	}
 }
+
+func TestNotesStayPrivateWhenNotShared(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "assistants.json")
+	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: path}
+	if d := r.data(); d.Notes["formula:wget"] == "" {
+		t.Error("notes are hidden by default")
+	}
+	p := DefaultPermissions()
+	p.ShareNotes = false
+	_ = SavePermissions(path, p)
+	d := r.data()
+	if d.Notes != nil || d.Tags != nil || d.Favorites != nil {
+		t.Errorf("unshared data = %+v", d)
+	}
+	if !snoozeActiveIn(d, "formula:node") {
+		t.Error("snoozes should still be there")
+	}
+}
+
+func snoozeActiveIn(d store.UserData, key string) bool { return store.SnoozeActive(d.Snoozed[key]) }

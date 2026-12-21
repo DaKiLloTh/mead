@@ -556,9 +556,28 @@
     "assistantsOtherApps": "Claude Desktop, Cursor, VS Code and others",
     "assistantsCopy": "Copy",
     "assistantsCopied": "Copied",
-    "assistantsAllowChanges": "Let assistants make changes",
-    "assistantsAllowChangesHint": "When this is on, an assistant can install, upgrade and uninstall packages. Most assistants ask you before each one.",
-    "assistantsFailed": "Couldn't save that"
+    "assistantsFailed": "Couldn't save that",
+    "assistantsEnabled": "Let assistants use mead",
+    "assistantsSeeTitle": "What they can see",
+    "assistantsChangeTitle": "What they can change",
+    "assistantsShareNotes": "Your notes, tags and favorites",
+    "assistantsShareNotesHint": "Assistants send what they read to whoever runs their AI model.",
+    "assistantsOtherTaps": "Packages from other taps",
+    "assistantsOtherTapsHint": "Names like someone/tools/thing. Homebrew adds the tap if you don't have it.",
+    "assistantsReconnectHint": "Turning something off works at once. Something you turn on shows up when the assistant next connects.",
+    "assistantsTool": {
+      "list_installed": "Installed packages",
+      "list_updates": "Updates",
+      "search": "Search",
+      "package_info": "Package details",
+      "check_vulnerabilities": "Vulnerability scan",
+      "verify_packages": "Verify packages",
+      "find_broken_packages": "Broken packages",
+      "homebrew_health": "Homebrew's health",
+      "install": "Install",
+      "upgrade": "Upgrade",
+      "uninstall": "Uninstall"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

@@ -542,9 +542,28 @@
     "assistantsOtherApps": "Claude Desktop、Cursor、VS Code 等",
     "assistantsCopy": "複製",
     "assistantsCopied": "已複製",
-    "assistantsAllowChanges": "允許助理進行變更",
-    "assistantsAllowChangesHint": "開啟後,助理可以安裝、升級和解除安裝套件。大多數助理每次都會先詢問你。",
-    "assistantsFailed": "無法儲存"
+    "assistantsFailed": "無法儲存",
+    "assistantsEnabled": "允許助理使用 mead",
+    "assistantsSeeTitle": "可以查看的內容",
+    "assistantsChangeTitle": "可以變更的內容",
+    "assistantsShareNotes": "你的備註、標籤和最愛",
+    "assistantsShareNotesHint": "助理會把讀到的內容傳送給執行其 AI 模型的一方。",
+    "assistantsOtherTaps": "來自其他 tap 的套件",
+    "assistantsOtherTapsHint": "像 someone/tools/thing 這樣的名稱。如果你沒有這個 tap,Homebrew 會加入它。",
+    "assistantsReconnectHint": "關閉會立即生效。開啟的項目會在助理下次連線時出現。",
+    "assistantsTool": {
+      "list_installed": "已安裝的套件",
+      "list_updates": "更新",
+      "search": "搜尋",
+      "package_info": "套件詳細資訊",
+      "check_vulnerabilities": "漏洞掃描",
+      "verify_packages": "驗證套件",
+      "find_broken_packages": "損壞的套件",
+      "homebrew_health": "Homebrew 狀態",
+      "install": "安裝",
+      "upgrade": "升級",
+      "uninstall": "解除安裝"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

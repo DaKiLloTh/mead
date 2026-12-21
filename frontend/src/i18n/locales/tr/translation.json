@@ -556,9 +556,28 @@
     "assistantsOtherApps": "Claude Desktop, Cursor, VS Code ve diğerleri",
     "assistantsCopy": "Kopyala",
     "assistantsCopied": "Kopyalandı",
-    "assistantsAllowChanges": "Asistanların değişiklik yapmasına izin ver",
-    "assistantsAllowChangesHint": "Bu açıkken bir asistan paket yükleyebilir, güncelleyebilir ve kaldırabilir. Çoğu asistan her birinden önce sana sorar.",
-    "assistantsFailed": "Kaydedilemedi"
+    "assistantsFailed": "Kaydedilemedi",
+    "assistantsEnabled": "Asistanların mead'i kullanmasına izin ver",
+    "assistantsSeeTitle": "Neleri görebilirler",
+    "assistantsChangeTitle": "Neleri değiştirebilirler",
+    "assistantsShareNotes": "Notların, etiketlerin ve favorilerin",
+    "assistantsShareNotesHint": "Asistanlar okuduklarını yapay zekâ modellerini çalıştıran tarafa gönderir.",
+    "assistantsOtherTaps": "Diğer tap'lerdeki paketler",
+    "assistantsOtherTapsHint": "biri/araclar/sey gibi adlar. Sende yoksa Homebrew tap'i ekler.",
+    "assistantsReconnectHint": "Kapatmak hemen etkili olur. Açtığın şey asistan bir sonraki bağlandığında görünür.",
+    "assistantsTool": {
+      "list_installed": "Yüklü paketler",
+      "list_updates": "Güncellemeler",
+      "search": "Arama",
+      "package_info": "Paket ayrıntıları",
+      "check_vulnerabilities": "Güvenlik açığı taraması",
+      "verify_packages": "Paketleri doğrula",
+      "find_broken_packages": "Bozuk paketler",
+      "homebrew_health": "Homebrew'un durumu",
+      "install": "Yükleme",
+      "upgrade": "Güncelleme",
+      "uninstall": "Kaldırma"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",

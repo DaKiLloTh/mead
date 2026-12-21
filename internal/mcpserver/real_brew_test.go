@@ -20,7 +20,7 @@ func TestRealReadsHomebrew(t *testing.T) {
 	t.Setenv("HOMEBREW_NO_AUTO_UPDATE", "1")
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	r := &Real{UserData: func() store.UserData { return data }, Permissions: filepath.Join(t.TempDir(), "a.json")}
+	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: filepath.Join(t.TempDir(), "a.json")}
 
 	installedPkgs, err := r.Installed(ctx)
 	if err != nil {
@@ -55,7 +55,7 @@ func TestRealReadsHomebrew(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	if r.ChangesAllowed() {
+	if r.Permissions().Allows("install") {
 		t.Error("changes were allowed without the file")
 	}
 	if _, err := r.Change(ctx, "uninstall", "mead-not-a-real-formula", false); err == nil {
@@ -72,7 +72,7 @@ func TestNewRealReadsMeadsData(t *testing.T) {
 	if got := r.UserData(); got.Favorites == nil || len(got.History) != 0 {
 		t.Errorf("UserData = %+v", got)
 	}
-	if !strings.HasSuffix(r.Permissions, filepath.Join("mead", "assistants.json")) {
-		t.Errorf("Permissions = %q", r.Permissions)
+	if !strings.HasSuffix(r.PermissionsPath, filepath.Join("mead", "assistants.json")) {
+		t.Errorf("PermissionsPath = %q", r.PermissionsPath)
 	}
 }

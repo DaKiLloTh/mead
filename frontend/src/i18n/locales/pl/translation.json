@@ -584,9 +584,28 @@
     "assistantsOtherApps": "Claude Desktop, Cursor, VS Code i inne",
     "assistantsCopy": "Kopiuj",
     "assistantsCopied": "Skopiowano",
-    "assistantsAllowChanges": "Pozwól asystentom wprowadzać zmiany",
-    "assistantsAllowChangesHint": "Gdy to jest włączone, asystent może instalować, aktualizować i odinstalowywać pakiety. Większość asystentów pyta cię przed każdą zmianą.",
-    "assistantsFailed": "Nie udało się zapisać"
+    "assistantsFailed": "Nie udało się zapisać",
+    "assistantsEnabled": "Pozwól asystentom korzystać z mead",
+    "assistantsSeeTitle": "Co mogą zobaczyć",
+    "assistantsChangeTitle": "Co mogą zmieniać",
+    "assistantsShareNotes": "Twoje notatki, tagi i ulubione",
+    "assistantsShareNotesHint": "Asystenci wysyłają to, co przeczytają, do operatora ich modelu AI.",
+    "assistantsOtherTaps": "Pakiety z innych tapów",
+    "assistantsOtherTapsHint": "Nazwy takie jak ktos/narzedzia/rzecz. Homebrew doda tap, jeśli go nie masz.",
+    "assistantsReconnectHint": "Wyłączenie działa od razu. To, co włączysz, pojawi się przy następnym połączeniu asystenta.",
+    "assistantsTool": {
+      "list_installed": "Zainstalowane pakiety",
+      "list_updates": "Aktualizacje",
+      "search": "Wyszukiwanie",
+      "package_info": "Szczegóły pakietu",
+      "check_vulnerabilities": "Skanowanie podatności",
+      "verify_packages": "Weryfikacja pakietów",
+      "find_broken_packages": "Uszkodzone pakiety",
+      "homebrew_health": "Stan Homebrew",
+      "install": "Instalowanie",
+      "upgrade": "Aktualizowanie",
+      "uninstall": "Odinstalowywanie"
+    }
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",
