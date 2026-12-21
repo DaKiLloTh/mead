@@ -150,11 +150,14 @@ func SendChange(ctx context.Context, path string, req ChangeRequest) (ChangeResu
 		<-ctx.Done()
 		conn.Close()
 	}()
-	if err := json.NewEncoder(conn).Encode(req); err != nil {
-		return ChangeResult{}, err
-	}
+	// mead can refuse and hang up before this is sent, so read its answer even
+	// if sending fails.
+	sendErr := json.NewEncoder(conn).Encode(req)
 	var res ChangeResult
 	if err := json.NewDecoder(conn).Decode(&res); err != nil {
+		if sendErr != nil {
+			err = sendErr
+		}
 		return ChangeResult{}, fmt.Errorf("mead didn't answer: %w", err)
 	}
 	return res, nil

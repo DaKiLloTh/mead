@@ -17,6 +17,8 @@ func TestRealReadsHomebrew(t *testing.T) {
 		t.Skip("Homebrew isn't installed")
 	}
 	t.Setenv("HOMEBREW_NO_AUTO_UPDATE", "1")
+	// Homebrew writes warnings in GitHub's format when this is set.
+	t.Setenv("GITHUB_ACTIONS", "")
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: filepath.Join(t.TempDir(), "a.json")}

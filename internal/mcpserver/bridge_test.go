@@ -177,3 +177,31 @@ func TestBridgeCarriesAList(t *testing.T) {
 		t.Errorf("the app got %+v, %v", got, err)
 	}
 }
+
+// A refusal can arrive before the request is sent. The reason still has to
+// reach the assistant.
+func TestSendChangeReadsAnEarlyRefusal(t *testing.T) {
+	path := filepath.Join(shortDir(t), "a.sock")
+	l, err := net.Listen("unix", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	go func() {
+		for {
+			conn, err := l.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = conn.Write([]byte(`{"done":false,"message":"refused"}` + "\n"))
+			conn.Close()
+		}
+	}()
+	// Big enough that sending it can't finish before the other end hangs up.
+	req := ChangeRequest{Action: "install", Name: strings.Repeat("x", 4<<20)}
+	for range 20 {
+		if res, err := SendChange(context.Background(), path, req); err != nil || res.Message != "refused" {
+			t.Fatalf("got %+v, %v", res, err)
+		}
+	}
+}
