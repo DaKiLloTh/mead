@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.10.0](https://github.com/DaKiLloTh/mead/compare/v2.9.0...v2.10.0) (2026-12-21)
+
+
+### Features
+
+* help assistants work out what broke ([#331](https://github.com/DaKiLloTh/mead/issues/331)) ([72d80ab](https://github.com/DaKiLloTh/mead/commit/72d80abdf55a4299aa3cfbe913beb8d3b95c7a03))
+* let assistants reinstall packages and restart services ([#333](https://github.com/DaKiLloTh/mead/issues/333)) ([cbd9382](https://github.com/DaKiLloTh/mead/commit/cbd9382360313edbe07e4adf8aa7b8dfb8b951a7))
+
 ## [2.9.0](https://github.com/DaKiLloTh/mead/compare/v2.8.0...v2.9.0) (2026-12-21)
 
 
