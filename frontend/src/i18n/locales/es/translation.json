@@ -590,7 +590,13 @@
       "disk_usage": "Espacio en disco",
       "list_leftovers": "Archivos sobrantes de apps"
     },
-    "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió."
+    "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió.",
+    "assistantsActivityTitle": "Lo que han pedido los asistentes",
+    "assistantsActivityHint": "mead guarda las últimas 500 peticiones en este Mac: lo que se pidió, no lo que respondió mead.",
+    "assistantsActivityEmpty": "Nada todavía.",
+    "assistantsActivityClear": "Borrar",
+    "assistantsActivityFailed": "falló",
+    "assistantsActivityOff": "desactivado"
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",

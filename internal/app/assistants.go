@@ -60,6 +60,16 @@ func (a *App) AssistantSetup() AssistantSetup {
 	}
 }
 
+// AssistantActivity is what assistants asked mead lately, newest first.
+func (a *App) AssistantActivity() []mcpserver.Activity {
+	return mcpserver.ReadActivity(mcpserver.ActivityFile())
+}
+
+// ClearAssistantActivity empties that list.
+func (a *App) ClearAssistantActivity() error {
+	return mcpserver.ClearActivity(mcpserver.ActivityFile())
+}
+
 // SetAssistantPermissions saves what assistants may do.
 func (a *App) SetAssistantPermissions(p mcpserver.Permissions) error {
 	if p.Tools == nil {

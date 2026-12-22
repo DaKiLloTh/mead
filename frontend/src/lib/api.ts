@@ -1,6 +1,7 @@
 import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
+import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
@@ -43,6 +44,7 @@ export type PackageSize = Plain<brew.PackageSize>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
 export type AssistantSetup = Plain<app.AssistantSetup>
+export type AssistantActivity = Plain<mcpserver.Activity>
 export type MenuBarLabels = Plain<app.MenuBarLabels>
 export type Capabilities = Plain<platform.Capabilities>
 export type MenuItem = Plain<menus.Item>
@@ -107,6 +109,8 @@ export const api = {
   installVersion: (name: string, version: string) => App.InstallVersion(name, version),
   assistantSetup: () => App.AssistantSetup(),
   setAssistantPermissions: (p: AssistantSetup['permissions']) => App.SetAssistantPermissions(p),
+  assistantActivity: async (): Promise<AssistantActivity[]> => (await App.AssistantActivity()) ?? [],
+  clearAssistantActivity: () => App.ClearAssistantActivity(),
   copyText: (text: string) => App.CopyText(text),
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
   resetTargets: () => App.ResetTargets(),

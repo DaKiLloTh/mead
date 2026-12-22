@@ -590,7 +590,13 @@
       "disk_usage": "디스크 공간",
       "list_leftovers": "남은 앱 파일"
     },
-    "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다."
+    "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
+    "assistantsActivityTitle": "어시스턴트가 요청한 내용",
+    "assistantsActivityHint": "mead는 이 Mac에 최근 요청 500개를 보관합니다. 요청 내용만 보관하고 mead의 답변은 보관하지 않습니다.",
+    "assistantsActivityEmpty": "아직 없습니다.",
+    "assistantsActivityClear": "지우기",
+    "assistantsActivityFailed": "실패",
+    "assistantsActivityOff": "꺼짐"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",

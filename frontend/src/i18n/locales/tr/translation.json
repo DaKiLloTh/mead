@@ -590,7 +590,13 @@
       "disk_usage": "Disk alanı",
       "list_leftovers": "Kalan uygulama dosyaları"
     },
-    "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler."
+    "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
+    "assistantsActivityTitle": "Asistanların istedikleri",
+    "assistantsActivityHint": "mead bu Mac'te son 500 isteği saklar: neyin istendiğini, mead'in ne yanıt verdiğini değil.",
+    "assistantsActivityEmpty": "Henüz bir şey yok.",
+    "assistantsActivityClear": "Temizle",
+    "assistantsActivityFailed": "başarısız",
+    "assistantsActivityOff": "kapalı"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",

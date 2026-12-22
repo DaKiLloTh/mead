@@ -590,7 +590,13 @@
       "disk_usage": "Speicherplatz",
       "list_leftovers": "Übrig gebliebene App-Dateien"
     },
-    "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat."
+    "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
+    "assistantsActivityTitle": "Was Assistenten gefragt haben",
+    "assistantsActivityHint": "mead speichert die letzten 500 Anfragen auf diesem Mac: was gefragt wurde, nicht was mead geantwortet hat.",
+    "assistantsActivityEmpty": "Noch nichts.",
+    "assistantsActivityClear": "Leeren",
+    "assistantsActivityFailed": "fehlgeschlagen",
+    "assistantsActivityOff": "ausgeschaltet"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",

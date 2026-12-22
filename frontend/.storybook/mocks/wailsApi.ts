@@ -148,6 +148,22 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.TapCore': jobId,
   'app.App.UntapCore': jobId,
   'app.App.InstallVersion': jobId,
+  'app.App.AssistantActivity': () => [
+    {
+      time: new Date(Date.now() - 60_000).toISOString(),
+      assistant: 'Claude (claude-code)',
+      tool: 'package_info',
+      asked: '{"name":"wget"}',
+      outcome: 'answered',
+    },
+    {
+      time: new Date(Date.now() - 3_600_000).toISOString(),
+      assistant: 'Cursor',
+      tool: 'list_leftovers',
+      outcome: 'off',
+    },
+  ],
+  'app.App.ClearAssistantActivity': () => null,
   'app.App.AssistantSetup': () => ({
     path: '/Applications/mead.app/Contents/MacOS/mead',
     command: '/Applications/mead.app/Contents/MacOS/mead --mcp',

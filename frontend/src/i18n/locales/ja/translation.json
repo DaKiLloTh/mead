@@ -576,7 +576,13 @@
       "disk_usage": "ディスク容量",
       "list_leftovers": "アプリの残りファイル"
     },
-    "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。"
+    "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
+    "assistantsActivityTitle": "アシスタントからの要求",
+    "assistantsActivityHint": "mead はこの Mac に直近 500 件の要求を保存します。保存するのは要求の内容で、mead の回答は保存しません。",
+    "assistantsActivityEmpty": "まだありません。",
+    "assistantsActivityClear": "消去",
+    "assistantsActivityFailed": "失敗",
+    "assistantsActivityOff": "オフ"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
