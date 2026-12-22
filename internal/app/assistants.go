@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -72,8 +73,30 @@ func (a *App) CopyText(text string) bool {
 	return application.Get().Clipboard.SetText(text)
 }
 
-// approving lets one approval prompt show at a time.
+// approving lets one approval prompt show at a time, and guards lastRefusal.
 var approving sync.Mutex
+
+// lastRefusal is when the user last said no. For refusalPause after it,
+// assistants can't ask again, so a misled one can't keep prompting.
+var (
+	lastRefusal  time.Time
+	refusalPause = 2 * time.Minute
+)
+
+// packageTap is the tap a package comes from, such as homebrew/core. A
+// variable for tests.
+var packageTap = func(ctx context.Context, name string, cask bool) (string, error) {
+	p, err := brew.GetInfo(ctx, name, cask)
+	if err != nil {
+		return "", err
+	}
+	return p.Tap, nil
+}
+
+// officialTap is whether a tap is Homebrew's own.
+func officialTap(tap string) bool {
+	return tap == "homebrew/core" || tap == "homebrew/cask"
+}
 
 // startAssistantJob runs an approved change as an ordinary job. A variable so
 // tests don't run brew.
@@ -107,7 +130,7 @@ func sameProgram(a, b string) bool {
 // assistantChangeArgs is the brew command for a change, with the cask folder
 // the user chose in mead.
 func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]string, error) {
-	if !slices.Contains(mcpserver.ChangeTools, action) {
+	if !slices.Contains(mcpserver.ChangeTools, action) && action != mcpserver.Download {
 		return nil, fmt.Errorf("mead can't %s", action)
 	}
 	if err := brew.ValidName(name); err != nil {
@@ -115,6 +138,12 @@ func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]s
 	}
 	if action == mcpserver.RestartService {
 		return []string{"services", "restart", name}, nil
+	}
+	if action == mcpserver.Download {
+		if !cask {
+			return nil, errors.New("only an app can be downloaded to check")
+		}
+		return []string{"fetch", "--cask", name}, nil
 	}
 	args := []string{action}
 	if cask {
@@ -140,27 +169,38 @@ func changeVerb(action string) string {
 
 // approvalReason finishes the prompt's "mead is trying to …". It names every
 // package, so nothing is approved unseen.
-func approvalReason(req mcpserver.ChangeRequest) string {
-	pkgs := req.List()
+func approvalReason(req mcpserver.ChangeRequest, pkgs []mcpserver.PackageRef) string {
 	if req.Action == mcpserver.RestartService {
 		return fmt.Sprintf("restart the service %s and have it start at login, because %s asked", pkgs[0].Name, req.Client)
+	}
+	if req.Action == mcpserver.Download {
+		return fmt.Sprintf("download the app %s%s to check its signature, without installing it, because %s asked", pkgs[0].Name, fromTap(pkgs[0]), req.Client)
 	}
 	if len(pkgs) == 1 {
 		kind := "formula"
 		if pkgs[0].Cask {
 			kind = "app"
 		}
-		return fmt.Sprintf("%s the %s %s, because %s asked", req.Action, kind, pkgs[0].Name, req.Client)
+		return fmt.Sprintf("%s the %s %s%s, because %s asked", req.Action, kind, pkgs[0].Name, fromTap(pkgs[0]), req.Client)
 	}
 	names := []string{}
 	for _, p := range pkgs {
+		name := p.Name + fromTap(p)
 		if p.Cask {
-			names = append(names, p.Name+" (app)")
-		} else {
-			names = append(names, p.Name)
+			name += " (app)"
 		}
+		names = append(names, name)
 	}
 	return fmt.Sprintf("%s %d packages, because %s asked: %s", req.Action, len(pkgs), req.Client, joinAnd(names))
+}
+
+// fromTap names a tap that isn't Homebrew's own, so the user sees where a
+// package comes from before approving it.
+func fromTap(p mcpserver.PackageRef) string {
+	if p.Tap == "" || officialTap(p.Tap) || strings.HasPrefix(p.Name, p.Tap+"/") {
+		return ""
+	}
+	return " from " + p.Tap
 }
 
 // joinAnd writes "a, b and c".
@@ -176,15 +216,24 @@ func joinAnd(names []string) string {
 func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) mcpserver.ChangeResult {
 	refuse := func(msg string) mcpserver.ChangeResult { return mcpserver.ChangeResult{Message: msg} }
 	p := mcpserver.LoadPermissions(mcpserver.PermissionsFile())
-	if !p.Allows(req.Action) {
+	switch {
+	case req.Action == mcpserver.Download && !p.Allows("check_app_signature"):
+		return refuse("The user hasn't allowed assistants to check apps. They can turn it on in mead's Settings, under AI assistants.")
+	case req.Action != mcpserver.Download && !p.Allows(req.Action):
 		return refuse(fmt.Sprintf("The user hasn't allowed assistants to %s. They can turn it on in mead's Settings, under AI assistants.", req.Action))
+	}
+	approving.Lock()
+	since := time.Since(lastRefusal)
+	approving.Unlock()
+	if since < refusalPause {
+		return refuse("The user said no to a change from an assistant a moment ago, so mead won't ask again for a couple of minutes. Ask the user in the chat what they want first.")
 	}
 	pkgs := req.List()
 	if len(pkgs) > mcpserver.MaxPackages {
 		return refuse(fmt.Sprintf("That's %d packages. Ask for up to %d at a time, so the user can see them all.", len(pkgs), mcpserver.MaxPackages))
 	}
-	if req.Action == mcpserver.RestartService && len(pkgs) > 1 {
-		return refuse("Restart one service at a time.")
+	if (req.Action == mcpserver.RestartService || req.Action == mcpserver.Download) && len(pkgs) > 1 {
+		return refuse("Ask for one at a time.")
 	}
 	verb := changeVerb(req.Action)
 	commands := make([][]string, len(pkgs))
@@ -199,16 +248,32 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 		}
 		commands[i], names[i] = args, pkg.Name
 	}
+	// A short name can still come from another tap, so look each one up.
+	if req.Action != mcpserver.RestartService {
+		for i := range pkgs {
+			tap, err := packageTap(ctx, pkgs[i].Name, pkgs[i].Cask)
+			if err != nil {
+				return refuse(fmt.Sprintf("Homebrew couldn't find %s: %v", pkgs[i].Name, err))
+			}
+			if !officialTap(tap) && !p.OtherTaps {
+				return refuse(fmt.Sprintf("%s comes from the tap %s, and the user hasn't allowed packages from other taps.", pkgs[i].Name, tap))
+			}
+			pkgs[i].Tap = tap
+		}
+	}
 	if req.Client == "" {
 		req.Client = "an AI assistant"
 	}
-	reason := approvalReason(req)
+	reason := approvalReason(req, pkgs)
 	if len(reason) > maxReason {
 		return refuse("That's too much to show the user at once. Ask for fewer packages at a time.")
 	}
 
 	approving.Lock()
 	ok, err := approve.Ask(reason)
+	if err == nil && !ok {
+		lastRefusal = time.Now()
+	}
 	approving.Unlock()
 	switch {
 	case err != nil:

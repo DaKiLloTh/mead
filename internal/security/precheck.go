@@ -41,6 +41,12 @@ func InspectCaskBeforeInstall(ctx context.Context, pkg *brew.BrewPackage) (*PreI
 	return inspectDownloadedCask(ctx, pkg.FullName, path), nil
 }
 
+// InspectDownloadedCask checks a cask's download that's already in
+// Homebrew's cache, without fetching anything.
+func InspectDownloadedCask(ctx context.Context, caskToken, path string) *PreInstallSecurityInfo {
+	return inspectDownloadedCask(ctx, caskToken, path)
+}
+
 // inspectDownloadedCask is InspectCaskBeforeInstall's testable core: given a
 // cask token and a path to its already-downloaded artifact (network I/O
 // already done by the caller), it classifies the container and dispatches

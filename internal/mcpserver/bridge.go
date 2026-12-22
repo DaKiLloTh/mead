@@ -32,7 +32,13 @@ type ChangeRequest struct {
 type PackageRef struct {
 	Name string `json:"name" jsonschema:"the formula or cask name, such as wget or firefox"`
 	Cask bool   `json:"cask,omitempty" jsonschema:"true for a cask (an app), false for a formula"`
+	// Tap is where mead found it, filled in by mead, never by the assistant.
+	Tap string `json:"-"`
 }
+
+// Download fetches a cask's app into Homebrew's cache so check_app_signature
+// can check it. It's allowed with that tool, and approved like a change.
+const Download = "download"
 
 // MaxPackages is how many packages one approval covers, so the prompt can name
 // every one.

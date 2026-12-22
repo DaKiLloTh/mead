@@ -3,6 +3,7 @@ package brew
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 )
 
@@ -24,6 +25,21 @@ import (
 // researching issue #50 -- so callers should treat this as an explicit,
 // potentially large network operation, never something triggered
 // automatically (e.g. on hover or tab-open).
+// CachedCask is where Homebrew keeps a cask's download, and whether it's
+// already there.
+func CachedCask(ctx context.Context, name string) (string, bool, error) {
+	if err := ValidName(name); err != nil {
+		return "", false, err
+	}
+	out, err := RunBrew(ctx, "--cache", "--cask", name)
+	if err != nil {
+		return "", false, err
+	}
+	path := strings.TrimSpace(out)
+	_, statErr := os.Stat(path)
+	return path, path != "" && statErr == nil, nil
+}
+
 func FetchCask(ctx context.Context, name string) (string, error) {
 	if err := ValidName(name); err != nil {
 		return "", err

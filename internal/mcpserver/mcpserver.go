@@ -43,7 +43,7 @@ type Backend interface {
 	// Plan is what upgrading everything would do.
 	Plan(ctx context.Context) (*Plan, error)
 	// CheckApp is who signed a cask's app, downloading it if it isn't installed.
-	CheckApp(ctx context.Context, name string) (*AppCheck, error)
+	CheckApp(ctx context.Context, name, client string) (*AppCheck, error)
 	WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error)
 	DiskUsage(ctx context.Context) (*DiskUsage, error)
 	Leftovers(ctx context.Context) ([]Leftover, error)
@@ -267,13 +267,13 @@ func New(b Backend, version string) *mcp.Server {
 			return answer(b.Plan(ctx))
 		})
 	addTool(g, &mcp.Tool{Name: "check_app_signature", Description: "Who signed a cask's app, whether Apple notarized it, and whether macOS would open it. Use it before installing an app, or when macOS says an app is damaged or from an unidentified developer. " +
-		"An installed app is checked where it is. Otherwise mead downloads it to Homebrew's cache to check it, which can be hundreds of megabytes, but doesn't install or open it. If couldntCheck is set, that's not a finding that the app is unsigned.",
+		"An installed app is checked where it is. Otherwise mead asks the user to approve downloading it to Homebrew's cache, which can be hundreds of megabytes, and checks the download without installing it. If couldntCheck is set, that's not a finding that the app is unsigned.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: ptr(false)}},
-		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a caskArgs) (*mcp.CallToolResult, any, error) {
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a caskArgs) (*mcp.CallToolResult, any, error) {
 			if err := checkName(p, a.Name); err != nil {
 				return nil, nil, err
 			}
-			return answer(b.CheckApp(ctx, a.Name))
+			return answer(b.CheckApp(ctx, a.Name, reportedName(req)))
 		})
 	addTool(g, readOnly("why_installed", "Why a package is installed: whether the user asked for it or it came as a dependency, which installed formulae need it, and the user's note about it if they share notes. "+
 		"Use it before suggesting an uninstall, or when the user asks what something is for."),

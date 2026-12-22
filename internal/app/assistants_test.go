@@ -2,9 +2,11 @@ package app
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"mead/internal/approve"
 	"mead/internal/mcpserver"
@@ -50,6 +52,7 @@ func TestAssistantSetup(t *testing.T) {
 
 // assistantEnv gives a test a throwaway home, a fake person and a fake brew.
 type assistantEnv struct {
+	taps     map[string]string
 	app      *App
 	approve  bool
 	reasons  []string
@@ -66,8 +69,17 @@ func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
 		t.Fatal(err)
 	}
 	e := &assistantEnv{app: &App{store: store.NewInMemory()}, approve: true, succeeds: true}
-	realAsk, realStart := approve.Ask, startAssistantJob
-	t.Cleanup(func() { approve.Ask, startAssistantJob = realAsk, realStart })
+	realAsk, realStart, realTap := approve.Ask, startAssistantJob, packageTap
+	t.Cleanup(func() {
+		approve.Ask, startAssistantJob, packageTap, lastRefusal = realAsk, realStart, realTap, time.Time{}
+	})
+	lastRefusal = time.Time{}
+	packageTap = func(_ context.Context, name string, _ bool) (string, error) {
+		if tap, ok := e.taps[name]; ok {
+			return tap, nil
+		}
+		return "homebrew/core", nil
+	}
 	approve.Ask = func(reason string) (bool, error) {
 		e.reasons = append(e.reasons, reason)
 		return e.approve, nil
@@ -190,7 +202,7 @@ func TestAssistantChangeArgs(t *testing.T) {
 			t.Errorf("assistantChangeArgs(%s %s) = %v, %v", tc.action, tc.name, got, err)
 		}
 	}
-	if approvalReason(mcpserver.ChangeRequest{Action: "uninstall", Name: "firefox", Cask: true, Client: "Cursor"}) != "uninstall the app firefox, because Cursor asked" {
+	if approvalReason(mcpserver.ChangeRequest{Action: "uninstall", Client: "Cursor"}, []mcpserver.PackageRef{{Name: "firefox", Cask: true, Tap: "homebrew/cask"}}) != "uninstall the app firefox, because Cursor asked" {
 		t.Error("approvalReason for a cask")
 	}
 }
@@ -300,5 +312,77 @@ func TestAssistantRestartsAService(t *testing.T) {
 		if res := e.app.assistantChange(context.Background(), req); res.Done || len(e.reasons) != 1 || len(e.ran) != 1 {
 			t.Errorf("%s: %+v, asked %v", name, res, e.reasons)
 		}
+	}
+}
+
+func TestAssistantChangeNamesOtherTaps(t *testing.T) {
+	p := allowInstall()
+	e := newAssistantEnv(t, p)
+	e.taps = map[string]string{"mead": "dakilloth/mead", "gone": ""}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "mead", Cask: true, Client: "Claude"})
+	if res.Done || !strings.Contains(res.Message, "dakilloth/mead") || len(e.reasons) != 0 {
+		t.Errorf("a short name from another tap = %+v, asked %v", res, e.reasons)
+	}
+
+	p.OtherTaps = true
+	e = newAssistantEnv(t, p)
+	e.taps = map[string]string{"mead": "dakilloth/mead"}
+	e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "mead", Cask: true, Client: "Claude"})
+	e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Client: "Claude",
+		Packages: []mcpserver.PackageRef{{Name: "wget"}, {Name: "mead", Cask: true}, {Name: "dakilloth/mead/mead", Cask: true}}})
+	want := []string{
+		"install the app mead from dakilloth/mead, because Claude asked",
+		"install 3 packages, because Claude asked: wget, mead from dakilloth/mead (app) and dakilloth/mead/mead (app)",
+	}
+	if strings.Join(e.reasons, "|") != strings.Join(want, "|") {
+		t.Errorf("prompts = %q", e.reasons)
+	}
+
+	e = newAssistantEnv(t, allowInstall())
+	packageTap = func(context.Context, string, bool) (string, error) { return "", errors.New("no such formula") }
+	if res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "nope"}); res.Done || !strings.Contains(res.Message, "couldn't find nope") {
+		t.Errorf("unknown package = %+v", res)
+	}
+}
+
+func TestAssistantPausesAfterARefusal(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	e.approve = false
+	install := mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "Claude"}
+	e.app.assistantChange(context.Background(), install)
+	e.approve = true
+	res := e.app.assistantChange(context.Background(), install)
+	if res.Done || !strings.Contains(res.Message, "a moment ago") || len(e.reasons) != 1 {
+		t.Errorf("asked again straight after a no: %+v, %v", res, e.reasons)
+	}
+	lastRefusal = time.Now().Add(-refusalPause)
+	if res := e.app.assistantChange(context.Background(), install); !res.Done {
+		t.Errorf("still paused after the pause: %+v", res)
+	}
+}
+
+func TestAssistantDownloadsAnAppToCheck(t *testing.T) {
+	e := newAssistantEnv(t, mcpserver.DefaultPermissions())
+	dl := mcpserver.ChangeRequest{Action: mcpserver.Download, Name: "firefox", Cask: true, Client: "Claude"}
+	res := e.app.assistantChange(context.Background(), dl)
+	if !res.Done || len(e.ran) != 1 || strings.Join(e.ran[0], " ") != "fetch --cask firefox" {
+		t.Errorf("download = %+v, ran %v", res, e.ran)
+	}
+	if e.reasons[0] != "download the app firefox to check its signature, without installing it, because Claude asked" {
+		t.Errorf("prompt = %q", e.reasons[0])
+	}
+	for _, req := range []mcpserver.ChangeRequest{
+		{Action: mcpserver.Download, Name: "wget"},
+		{Action: mcpserver.Download, Packages: []mcpserver.PackageRef{{Name: "a", Cask: true}, {Name: "b", Cask: true}}},
+	} {
+		if res := e.app.assistantChange(context.Background(), req); res.Done {
+			t.Errorf("%+v was allowed", req)
+		}
+	}
+	p := mcpserver.DefaultPermissions()
+	p.Tools["check_app_signature"] = false
+	e = newAssistantEnv(t, p)
+	if res := e.app.assistantChange(context.Background(), dl); res.Done || !strings.Contains(res.Message, "check apps") || len(e.reasons) != 0 {
+		t.Errorf("with checking off = %+v", res)
 	}
 }
