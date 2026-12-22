@@ -67,7 +67,7 @@ func (f *fake) Doctor(context.Context) ([]string, error) { return []string{"Unli
 func (f *fake) Plan(context.Context) (*Plan, error) {
 	return &Plan{Upgrades: []PlanItem{{Name: "curl", To: "8.1", Advisories: []string{"CVE-2"}}}}, f.err
 }
-func (f *fake) CheckApp(_ context.Context, name string) (*AppCheck, error) {
+func (f *fake) CheckApp(_ context.Context, name, _ string) (*AppCheck, error) {
 	return &AppCheck{Name: name, Signed: true, Notarized: true}, f.err
 }
 func (f *fake) WhyInstalled(_ context.Context, name string, cask bool) (*WhyInstalled, error) {

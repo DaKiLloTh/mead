@@ -198,8 +198,10 @@ func (r *Real) advisories(ctx context.Context, outdated []brew.OutdatedPackage) 
 	return found, nil
 }
 
-// CheckApp checks an installed app, or downloads one to check it.
-func (r *Real) CheckApp(ctx context.Context, name string) (*AppCheck, error) {
+// CheckApp checks an installed app, or one already downloaded. Otherwise it
+// asks the user to approve the download first, because checking it opens
+// the disk image.
+func (r *Real) CheckApp(ctx context.Context, name, client string) (*AppCheck, error) {
 	if err := brew.ValidName(name); err != nil {
 		return nil, err
 	}
@@ -217,11 +219,20 @@ func (r *Real) CheckApp(ctx context.Context, name string) (*AppCheck, error) {
 			return &c, nil
 		}
 	}
-	s, err := security.InspectCaskBeforeInstall(ctx, pkg)
+	path, cached, err := brew.CachedCask(ctx, pkg.Name)
 	if err != nil {
 		return nil, err
 	}
-	c := downloadedAppCheck(pkg.Name, s)
+	if !cached {
+		res, err := r.Change(ctx, ChangeRequest{Action: Download, Name: pkg.Name, Cask: true, Client: client})
+		if err != nil {
+			return nil, err
+		}
+		if !res.Done {
+			return nil, errors.New(res.Message)
+		}
+	}
+	c := downloadedAppCheck(pkg.Name, security.InspectDownloadedCask(ctx, pkg.Name, path))
 	return &c, nil
 }
 
