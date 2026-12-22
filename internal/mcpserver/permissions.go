@@ -8,13 +8,18 @@ import (
 	"slices"
 )
 
-// ReadTools only look. They're on unless the user turns them off.
+// ReadTools only look. They're on unless the user turns them off, apart from
+// PrivateTools.
 var ReadTools = []string{
 	"list_installed", "list_updates", "search", "package_info", "check_tools",
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
 }
+
+// PrivateTools only look, but say more about the user than about Homebrew,
+// such as which apps they've had. They're off unless the user turns them on.
+var PrivateTools = []string{"list_leftovers"}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService}
@@ -52,7 +57,24 @@ func (p Permissions) Allows(tool string) bool {
 	if on, ok := p.Tools[tool]; ok {
 		return on
 	}
-	return !slices.Contains(ChangeTools, tool)
+	return !slices.Contains(ChangeTools, tool) && !slices.Contains(PrivateTools, tool)
+}
+
+// WithDefaults lists every tool's switch, so Settings shows what's allowed
+// without knowing the defaults.
+func (p Permissions) WithDefaults() Permissions {
+	tools := map[string]bool{}
+	for _, tool := range slices.Concat(ReadTools, ChangeTools) {
+		on := p.Allows(tool)
+		if set, ok := p.Tools[tool]; ok {
+			on = set
+		} else if !p.Enabled {
+			on = Permissions{Enabled: true}.Allows(tool)
+		}
+		tools[tool] = on
+	}
+	p.Tools = tools
+	return p
 }
 
 // PermissionsFile is where they're kept, next to mead's other data.

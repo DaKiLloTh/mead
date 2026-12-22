@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -177,7 +178,19 @@ func asJSON(v any) (*mcp.CallToolResult, any, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(raw)}}}, nil, nil
+	home, _ := os.UserHomeDir()
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: tildeHome(string(raw), home)}}}, nil, nil
+}
+
+// tildeHome writes the home folder as ~, so answers don't carry the user's
+// name to whoever runs the assistant's model.
+func tildeHome(text, home string) string {
+	home = strings.TrimSuffix(home, "/")
+	if len(home) < 2 {
+		return text
+	}
+	text = strings.ReplaceAll(text, home+"/", "~/")
+	return strings.ReplaceAll(text, home+`"`, `~"`)
 }
 
 func readOnly(name, description string) *mcp.Tool {
