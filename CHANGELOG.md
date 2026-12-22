@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.11.0](https://github.com/DaKiLloTh/mead/compare/v2.10.0...v2.11.0) (2026-12-22)
+
+
+### Features
+
+* ask before downloading an app to check, and name the tap in approvals ([#336](https://github.com/DaKiLloTh/mead/issues/336)) ([869c0a2](https://github.com/DaKiLloTh/mead/commit/869c0a2c12d57bc3d43fe7667abb0e396312131b))
+* let assistants plan upgrades, check apps and explain the setup ([#334](https://github.com/DaKiLloTh/mead/issues/334)) ([b318933](https://github.com/DaKiLloTh/mead/commit/b3189338d6f0be491a7c25976224cc1927429d7b))
+
 ## [2.10.0](https://github.com/DaKiLloTh/mead/compare/v2.9.0...v2.10.0) (2026-12-21)
 
 
