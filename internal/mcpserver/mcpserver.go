@@ -53,6 +53,8 @@ type Backend interface {
 	Change(ctx context.Context, req ChangeRequest) (ChangeResult, error)
 	// Permissions is what the user allows now.
 	Permissions() Permissions
+	// Record logs a tool call, so the user can see what assistants asked.
+	Record(Activity)
 }
 
 // Package is an installed or found package.
@@ -390,9 +392,12 @@ func addTool[In any](g guard, tool *mcp.Tool, h func(context.Context, *mcp.CallT
 	mcp.AddTool(g.s, tool, func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 		now := g.b.Permissions()
 		if !now.Allows(tool.Name) {
+			g.record(req, tool.Name, in, TurnedOff)
 			return nil, nil, errOff(tool.Name)
 		}
-		return h(ctx, req, now, in)
+		res, out, err := h(ctx, req, now, in)
+		g.record(req, tool.Name, in, outcome(res, err))
+		return res, out, err
 	})
 }
 

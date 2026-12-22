@@ -1,6 +1,7 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api, type AssistantSetup } from '../lib/api'
+import AssistantActivity from './AssistantActivity'
 import ErrorAlert from './ErrorAlert'
 
 type Permissions = AssistantSetup['permissions']
@@ -148,6 +149,7 @@ export default function AssistantsSetting() {
               <p className="text-xs text-base-content/50 mt-1">{t('settings.assistantsApproveHint')}</p>
             </fieldset>
             <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
+            <AssistantActivity />
           </div>
         )}
         {error.value && <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" />}

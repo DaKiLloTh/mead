@@ -4,7 +4,13 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 const m = vi.hoisted(() => ({
-  api: { assistantSetup: vi.fn(), setAssistantPermissions: vi.fn(), copyText: vi.fn() },
+  api: {
+    assistantSetup: vi.fn(),
+    setAssistantPermissions: vi.fn(),
+    copyText: vi.fn(),
+    assistantActivity: vi.fn(),
+    clearAssistantActivity: vi.fn(),
+  },
 }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
@@ -30,6 +36,7 @@ beforeEach(() => {
     saved = setupWith(p)
   })
   m.api.copyText.mockResolvedValue(true)
+  m.api.assistantActivity.mockResolvedValue([])
 })
 afterEach(cleanup)
 

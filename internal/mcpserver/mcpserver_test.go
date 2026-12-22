@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -22,6 +23,9 @@ type fake struct {
 	last    ChangeRequest
 	since   time.Time
 	until   time.Time
+
+	mu       sync.Mutex
+	activity []Activity
 }
 
 // newFake allows everything, so a test can turn things off.
@@ -96,6 +100,11 @@ func (f *fake) Change(_ context.Context, req ChangeRequest) (ChangeResult, error
 	return ChangeResult{Done: true, Message: "approved and done"}, f.err
 }
 func (f *fake) Permissions() Permissions { return f.perms }
+func (f *fake) Record(a Activity) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.activity = append(f.activity, a)
+}
 
 // connect starts the server and an MCP client talking to it.
 func connect(t *testing.T, b Backend) *mcp.ClientSession {

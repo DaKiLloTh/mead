@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
 	"time"
 
 	"mead/internal/brew"
@@ -21,8 +22,11 @@ type Real struct {
 	// UserData reads mead's data afresh, so the answers follow what the user
 	// has done in the app since the assistant started this server.
 	UserData func() store.UserData
-	// PermissionsPath is the assistants file.
+	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
+
+	namesMu sync.Mutex
+	names   map[string]string // what each assistant is called, by what it calls itself
 }
 
 // NewReal reads mead's data from where the app keeps it.
@@ -299,6 +303,22 @@ func (r *Real) Tools(ctx context.Context, commands []string) ([]Tool, error) {
 }
 
 // Permissions reads the user's choices afresh.
+// Record logs a call with who asked, as the approval prompt names them.
+func (r *Real) Record(a Activity) {
+	r.namesMu.Lock()
+	if r.names == nil {
+		r.names = map[string]string{}
+	}
+	name, ok := r.names[a.Assistant]
+	if !ok {
+		name = CallerName(a.Assistant)
+		r.names[a.Assistant] = name
+	}
+	r.namesMu.Unlock()
+	a.Assistant = name
+	_ = RecordActivity(activityFileFor(r.PermissionsPath), a)
+}
+
 func (r *Real) Permissions() Permissions {
 	return LoadPermissions(r.PermissionsPath)
 }

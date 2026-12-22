@@ -386,3 +386,16 @@ func TestAssistantDownloadsAnAppToCheck(t *testing.T) {
 		t.Errorf("with checking off = %+v", res)
 	}
 }
+
+func TestAssistantActivity(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	if err := mcpserver.RecordActivity(mcpserver.ActivityFile(), mcpserver.Activity{Tool: "search", Outcome: mcpserver.Answered}); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.app.AssistantActivity(); len(got) != 1 || got[0].Tool != "search" {
+		t.Errorf("activity = %+v", got)
+	}
+	if err := e.app.ClearAssistantActivity(); err != nil || len(e.app.AssistantActivity()) != 0 {
+		t.Errorf("clear: %v", err)
+	}
+}

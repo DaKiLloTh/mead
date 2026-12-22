@@ -576,7 +576,13 @@
       "disk_usage": "磁盘空间",
       "list_leftovers": "应用残留文件"
     },
-    "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。"
+    "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
+    "assistantsActivityTitle": "助手的请求",
+    "assistantsActivityHint": "mead 在这台 Mac 上保留最近 500 条请求：只记录请求了什么，不记录 mead 的回答。",
+    "assistantsActivityEmpty": "暂无记录。",
+    "assistantsActivityClear": "清除",
+    "assistantsActivityFailed": "失败",
+    "assistantsActivityOff": "已关闭"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

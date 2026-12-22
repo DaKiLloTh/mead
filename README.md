@@ -38,7 +38,9 @@ address, with Homebrew's analytics turned off for mead's commands), `brew vulns`
 `mead --mcp` only talks to the assistant that started it, over standard input
 and output on your Mac. What it answers goes to that assistant, and on to
 whoever runs its AI model. Paths in your home folder are sent as `~`, so your
-username isn't.
+username isn't. Settings lists what assistants asked (the last 500 requests,
+with which assistant and whether it worked, but not mead's answers), and you
+can clear it.
 
 ## Requirements
 
