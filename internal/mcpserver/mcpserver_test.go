@@ -27,7 +27,7 @@ type fake struct {
 // newFake allows everything, so a test can turn things off.
 func newFake() *fake {
 	p := DefaultPermissions()
-	for _, tool := range ChangeTools {
+	for _, tool := range slices.Concat(ChangeTools, PrivateTools) {
 		p.Tools[tool] = true
 	}
 	p.OtherTaps = true
@@ -188,11 +188,11 @@ func TestDefaultsOnlyLook(t *testing.T) {
 	f := &fake{perms: DefaultPermissions()}
 	names := toolNames(t, connect(t, f))
 	for _, tool := range ReadTools {
-		if !strings.Contains(names, tool) {
+		if !strings.Contains(names, tool) && !slices.Contains(PrivateTools, tool) {
 			t.Errorf("%s isn't offered by default", tool)
 		}
 	}
-	for _, tool := range ChangeTools {
+	for _, tool := range slices.Concat(ChangeTools, PrivateTools) {
 		if strings.Contains(" "+names+" ", " "+tool+" ") {
 			t.Errorf("%s is offered by default", tool)
 		}

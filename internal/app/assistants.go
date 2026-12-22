@@ -54,7 +54,7 @@ func (a *App) AssistantSetup() AssistantSetup {
 	return AssistantSetup{
 		Path:        exe,
 		Command:     mcpCommand(exe),
-		Permissions: mcpserver.LoadPermissions(mcpserver.PermissionsFile()),
+		Permissions: mcpserver.LoadPermissions(mcpserver.PermissionsFile()).WithDefaults(),
 		ReadTools:   mcpserver.ReadTools,
 		ChangeTools: mcpserver.ChangeTools,
 	}
