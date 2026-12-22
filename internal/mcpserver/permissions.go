@@ -22,7 +22,19 @@ var ReadTools = []string{
 var PrivateTools = []string{"list_leftovers"}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
-var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService}
+var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, SetNote, SetTags, Snooze, Unsnooze}
+
+// These change mead's own data, not Homebrew. Notes and tags don't need
+// approval. Snoozing does, because it hides an update.
+const (
+	SetNote  = "set_note"
+	SetTags  = "set_tags"
+	Snooze   = "snooze"
+	Unsnooze = "unsnooze"
+)
+
+// DataTools are the change tools that change mead's own data.
+var DataTools = []string{SetNote, SetTags, Snooze, Unsnooze}
 
 // RestartService is the one change tool that takes a service.
 const RestartService = "restart_service"

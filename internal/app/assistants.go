@@ -238,6 +238,9 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	if since < refusalPause {
 		return refuse("The user said no to a change from an assistant a moment ago, so mead won't ask again for a couple of minutes. Ask the user in the chat what they want first.")
 	}
+	if slices.Contains(mcpserver.DataTools, req.Action) {
+		return a.assistantDataChange(req, p)
+	}
 	pkgs := req.List()
 	if len(pkgs) > mcpserver.MaxPackages {
 		return refuse(fmt.Sprintf("That's %d packages. Ask for up to %d at a time, so the user can see them all.", len(pkgs), mcpserver.MaxPackages))
@@ -311,6 +314,85 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 		}
 	}
 	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead did %s %s.", verb, joinAnd(names))}
+}
+
+// userDataChanged tells mead's windows to reload notes, tags and snoozes. A
+// variable for tests.
+var userDataChanged = func() {
+	if app := application.Get(); app != nil {
+		app.Event.Emit("userdata:changed")
+	}
+}
+
+// assistantDataChange changes mead's own data: a note, tags or a snooze.
+// Snoozing needs approval, because it hides an update.
+func (a *App) assistantDataChange(req mcpserver.ChangeRequest, p mcpserver.Permissions) mcpserver.ChangeResult {
+	refuse := func(msg string) mcpserver.ChangeResult { return mcpserver.ChangeResult{Message: msg} }
+	if len(req.Packages) > 0 {
+		return refuse("Change one package at a time.")
+	}
+	if err := mcpserver.CheckData(p, req); err != nil {
+		return refuse(err.Error())
+	}
+	if err := brew.ValidName(req.Name); err != nil {
+		return refuse(err.Error())
+	}
+	if strings.Contains(req.Name, "/") && !p.OtherTaps {
+		return refuse("The user hasn't allowed packages from other taps.")
+	}
+	if req.Client == "" {
+		req.Client = "an AI assistant"
+	}
+	kind := "formula"
+	if req.Cask {
+		kind = "app"
+	}
+	if req.Action == mcpserver.Snooze || req.Action == mcpserver.Unsnooze {
+		reason := fmt.Sprintf("snooze updates to the %s %s for %d days, because %s asked", kind, req.Name, req.Days, req.Client)
+		if req.Action == mcpserver.Unsnooze {
+			reason = fmt.Sprintf("stop snoozing updates to the %s %s, because %s asked", kind, req.Name, req.Client)
+		}
+		approving.Lock()
+		ok, err := approve.Ask(reason)
+		if err == nil && !ok {
+			lastRefusal = time.Now()
+		}
+		approving.Unlock()
+		switch {
+		case err != nil:
+			return refuse(err.Error())
+		case !ok:
+			return refuse("The user didn't approve this, so mead didn't change the snooze.")
+		}
+	}
+	key := store.PkgKey(req.Name, req.Cask)
+	var err error
+	var done string
+	switch req.Action {
+	case mcpserver.SetNote:
+		err, done = a.store.SetNote(key, req.Note), "saved the note on "+req.Name
+		if req.Note == "" {
+			done = "removed the note on " + req.Name
+		}
+	case mcpserver.SetTags:
+		tags := []string{}
+		for _, tag := range req.Tags {
+			if tag = strings.TrimSpace(tag); tag != "" && !slices.Contains(tags, tag) {
+				tags = append(tags, tag)
+			}
+		}
+		err, done = a.store.SetTags(key, tags), fmt.Sprintf("set %d tags on %s", len(tags), req.Name)
+	case mcpserver.Snooze:
+		until := time.Now().AddDate(0, 0, req.Days)
+		err, done = a.store.Snooze(key, until), fmt.Sprintf("snoozed %s until %s", req.Name, until.Format(time.DateOnly))
+	case mcpserver.Unsnooze:
+		err, done = a.store.Unsnooze(key), "stopped snoozing "+req.Name
+	}
+	if err != nil {
+		return refuse("mead couldn't save it: " + err.Error())
+	}
+	userDataChanged()
+	return mcpserver.ChangeResult{Done: true, Message: "mead " + done + "."}
 }
 
 // runAssistantJob runs one approved change and records it in History.

@@ -3,6 +3,10 @@ import { computed } from '@preact/signals'
 import type { UserData } from '../lib/api'
 
 const getUserData = vi.fn()
+const handlers = vi.hoisted(() => new Map<string, () => void>())
+vi.mock('@wailsio/runtime', () => ({
+  Events: { On: (name: string, cb: () => void) => handlers.set(name, cb) },
+}))
 const toggleFavorite = vi.fn(async () => {})
 vi.mock('../lib/api', () => ({
   pkgKey: (name: string, isCask: boolean) => `${isCask ? 'cask' : 'formula'}:${name}`,
@@ -31,6 +35,13 @@ describe('UserDataContext store', () => {
     await vi.waitFor(() => expect(userDataSignal.value).not.toBeNull())
     expect(getUserData).toHaveBeenCalledTimes(1)
     expect(isFavorite('wget', false)).toBe(true)
+  })
+
+  it('reloads when an assistant changes a note, tag or snooze', async () => {
+    startUserDataLoad()
+    getUserData.mockResolvedValue(data({ notes: { 'formula:node': 'held back' } }))
+    handlers.get('userdata:changed')!()
+    await vi.waitFor(() => expect(userDataSignal.value?.notes?.['formula:node']).toBe('held back'))
   })
 
   it('makes a computed that calls its helpers recompute when user data changes', () => {

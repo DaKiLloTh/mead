@@ -574,7 +574,11 @@
       "check_app_signature": "應用程式簽署檢查（可能會下載應用程式）",
       "why_installed": "套件為何被安裝",
       "disk_usage": "磁碟空間",
-      "list_leftovers": "應用程式殘留檔案"
+      "list_leftovers": "應用程式殘留檔案",
+      "set_note": "備註",
+      "set_tags": "標籤",
+      "snooze": "暫緩更新",
+      "unsnooze": "取消暫緩"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",

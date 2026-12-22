@@ -155,6 +155,49 @@ type caskArgs struct {
 	Name string `json:"name" jsonschema:"the cask's name, such as firefox"`
 }
 
+type noteArgs struct {
+	nameArgs
+	Note string `json:"note" jsonschema:"the whole note, which replaces the one there. Empty removes it"`
+}
+
+type tagsArgs struct {
+	nameArgs
+	Tags []string `json:"tags" jsonschema:"every tag the package should have, which replace the ones there. Empty removes them"`
+}
+
+type snoozeArgs struct {
+	nameArgs
+	Days int `json:"days" jsonschema:"how many days to snooze it for, from 1 to 365"`
+}
+
+const (
+	maxNote = 2000
+	maxTags = 20
+	maxTag  = 40
+)
+
+// CheckData checks a change to mead's own data. The MCP server checks it
+// before asking mead, and mead checks it again.
+func CheckData(p Permissions, req ChangeRequest) error {
+	if (req.Action == SetNote || req.Action == SetTags) && !p.ShareNotes {
+		return errors.New(`the user doesn't share their notes and tags with assistants, so an assistant can't see what it would replace. They can turn on "Your notes, tags and favorites" in mead's Settings, under AI assistants`)
+	}
+	switch {
+	case len(req.Note) > maxNote:
+		return fmt.Errorf("keep the note under %d characters", maxNote)
+	case len(req.Tags) > maxTags:
+		return fmt.Errorf("give up to %d tags", maxTags)
+	case req.Action == Snooze && (req.Days < 1 || req.Days > 365):
+		return errors.New("give days from 1 to 365")
+	}
+	for _, tag := range req.Tags {
+		if tag = strings.TrimSpace(tag); tag == "" || len(tag) > maxTag {
+			return fmt.Errorf("give tags of 1 to %d characters", maxTag)
+		}
+	}
+	return nil
+}
+
 type serviceArgs struct {
 	Name string `json:"name" jsonschema:"the service's name from list_services, such as redis or postgresql@17"`
 }
@@ -332,6 +375,35 @@ func New(b Backend, version string) *mcp.Server {
 				return change(ctx, b, p, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Client: reportedName(req)})
 			})
 	}
+	dataTool := func(name, description string) *mcp.Tool {
+		t := changeTool(name, description)
+		if name == SetNote || name == SetTags {
+			t.Description = description + " It changes mead's own data, not Homebrew, so it doesn't ask the user to approve it."
+		}
+		return t
+	}
+	dataChange := func(ctx context.Context, p Permissions, req ChangeRequest) (*mcp.CallToolResult, any, error) {
+		if err := CheckData(p, req); err != nil {
+			return nil, nil, err
+		}
+		return change(ctx, b, p, req)
+	}
+	addTool(g, dataTool(SetNote, "Write the user's note on a package, shown in mead, such as why they keep it or hold it back. Read it first with package_info, because this replaces it."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a noteArgs) (*mcp.CallToolResult, any, error) {
+			return dataChange(ctx, p, ChangeRequest{Action: SetNote, Name: a.Name, Cask: a.Cask, Note: strings.TrimSpace(a.Note), Client: reportedName(req)})
+		})
+	addTool(g, dataTool(SetTags, "Set the user's tags on a package, which they filter by in mead. Read them first with package_info, because this replaces them."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a tagsArgs) (*mcp.CallToolResult, any, error) {
+			return dataChange(ctx, p, ChangeRequest{Action: SetTags, Name: a.Name, Cask: a.Cask, Tags: a.Tags, Client: reportedName(req)})
+		})
+	addTool(g, dataTool(Snooze, "Snooze a package's updates for some days, so mead and Upgrade all leave it alone until then. Check check_vulnerabilities first: snoozing a vulnerable package keeps the user on the vulnerable version."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a snoozeArgs) (*mcp.CallToolResult, any, error) {
+			return dataChange(ctx, p, ChangeRequest{Action: Snooze, Name: a.Name, Cask: a.Cask, Days: a.Days, Client: reportedName(req)})
+		})
+	addTool(g, dataTool(Unsnooze, "Stop snoozing a package's updates."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
+			return dataChange(ctx, p, ChangeRequest{Action: Unsnooze, Name: a.Name, Cask: a.Cask, Client: reportedName(req)})
+		})
 	if g.p.Allows("check_tools") {
 		addPrompt(s, "set_up_project", "Set up this project", "Find the tools this project needs, and install the missing ones with one approval.", setupPrompt)
 	}

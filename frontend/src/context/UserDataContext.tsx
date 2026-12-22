@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals'
+import { Events } from '@wailsio/runtime'
 import { api, pkgKey, UserData } from '../lib/api'
 import { broadcast } from '../lib/broadcast'
 
@@ -34,6 +35,8 @@ export function startUserDataLoad() {
   if (loadStarted) return
   loadStarted = true
   void loadUserData()
+  // An assistant changed a note, tag or snooze (see App.assistantDataChange).
+  Events.On('userdata:changed', () => void loadUserData())
 }
 
 export function isFavorite(name: string, isCask: boolean) {

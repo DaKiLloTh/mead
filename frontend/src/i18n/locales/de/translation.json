@@ -588,7 +588,11 @@
       "check_app_signature": "Signaturprüfung von Apps (lädt die App ggf. herunter)",
       "why_installed": "Warum ein Paket installiert ist",
       "disk_usage": "Speicherplatz",
-      "list_leftovers": "Übrig gebliebene App-Dateien"
+      "list_leftovers": "Übrig gebliebene App-Dateien",
+      "set_note": "Notizen",
+      "set_tags": "Tags",
+      "snooze": "Updates zurückstellen",
+      "unsnooze": "Zurückstellen beenden"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",

@@ -588,7 +588,11 @@
       "check_app_signature": "앱 서명 확인(앱을 다운로드할 수 있음)",
       "why_installed": "패키지가 설치된 이유",
       "disk_usage": "디스크 공간",
-      "list_leftovers": "남은 앱 파일"
+      "list_leftovers": "남은 앱 파일",
+      "set_note": "메모",
+      "set_tags": "태그",
+      "snooze": "업데이트 다시 알림",
+      "unsnooze": "다시 알림 해제"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",

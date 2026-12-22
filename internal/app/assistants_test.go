@@ -30,7 +30,7 @@ func TestAssistantSetup(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "")
 	a := &App{}
 	s := a.AssistantSetup()
-	if !strings.HasSuffix(s.Command, " --mcp") || s.Permissions.Allows("install") || !s.Permissions.Allows("search") || len(s.ReadTools) == 0 || len(s.ChangeTools) != 5 {
+	if !strings.HasSuffix(s.Command, " --mcp") || s.Permissions.Allows("install") || !s.Permissions.Allows("search") || len(s.ReadTools) == 0 || len(s.ChangeTools) != len(mcpserver.ChangeTools) {
 		t.Errorf("AssistantSetup = %+v", s)
 	}
 	if err := a.SetAssistantPermissions(mcpserver.Permissions{Enabled: true, Tools: map[string]bool{"install": true}}); err != nil {
@@ -69,7 +69,8 @@ func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
 		t.Fatal(err)
 	}
 	e := &assistantEnv{app: &App{store: store.NewInMemory()}, approve: true, succeeds: true}
-	realAsk, realStart, realTap := approve.Ask, startAssistantJob, packageTap
+	realAsk, realStart, realTap, realReload := approve.Ask, startAssistantJob, packageTap, userDataChanged
+	t.Cleanup(func() { userDataChanged = realReload })
 	t.Cleanup(func() {
 		approve.Ask, startAssistantJob, packageTap, lastRefusal = realAsk, realStart, realTap, time.Time{}
 	})
@@ -397,5 +398,104 @@ func TestAssistantActivity(t *testing.T) {
 	}
 	if err := e.app.ClearAssistantActivity(); err != nil || len(e.app.AssistantActivity()) != 0 {
 		t.Errorf("clear: %v", err)
+	}
+}
+
+func allowData() mcpserver.Permissions {
+	p := mcpserver.DefaultPermissions()
+	for _, tool := range mcpserver.DataTools {
+		p.Tools[tool] = true
+	}
+	return p
+}
+
+func TestAssistantChangesNotesAndTagsWithoutAsking(t *testing.T) {
+	e := newAssistantEnv(t, allowData())
+	reloads := 0
+	real := userDataChanged
+	userDataChanged = func() { reloads++ }
+	t.Cleanup(func() { userDataChanged = real })
+	ctx := context.Background()
+	res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.SetNote, Name: "node", Note: "held back for work"})
+	if !res.Done || res.Message != "mead saved the note on node." {
+		t.Errorf("note = %+v", res)
+	}
+	res = e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.SetTags, Name: "docker", Cask: true, Tags: []string{"work", " work ", "containers"}})
+	if !res.Done || res.Message != "mead set 2 tags on docker." {
+		t.Errorf("tags = %+v", res)
+	}
+	data := e.app.store.Snapshot()
+	if data.Notes["formula:node"] != "held back for work" || strings.Join(data.Tags["cask:docker"], ",") != "work,containers" {
+		t.Errorf("saved %v %v", data.Notes, data.Tags)
+	}
+	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.SetNote, Name: "node"}); res.Message != "mead removed the note on node." {
+		t.Errorf("empty note = %+v", res)
+	}
+	if len(e.reasons) != 0 || reloads != 3 {
+		t.Errorf("asked %v, reloaded %d times", e.reasons, reloads)
+	}
+}
+
+func TestAssistantSnoozesWithApproval(t *testing.T) {
+	e := newAssistantEnv(t, allowData())
+	userDataChanged = func() {}
+	ctx := context.Background()
+	res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.Snooze, Name: "docker", Cask: true, Days: 7, Client: "Claude"})
+	if !res.Done || !e.app.store.IsSnoozed("docker", true) || !strings.Contains(res.Message, time.Now().AddDate(0, 0, 7).Format(time.DateOnly)) {
+		t.Errorf("snooze = %+v", res)
+	}
+	if e.reasons[0] != "snooze updates to the app docker for 7 days, because Claude asked" {
+		t.Errorf("prompt = %q", e.reasons[0])
+	}
+	res = e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.Unsnooze, Name: "docker", Cask: true, Client: "Claude"})
+	if !res.Done || e.app.store.IsSnoozed("docker", true) || e.reasons[1] != "stop snoozing updates to the app docker, because Claude asked" {
+		t.Errorf("unsnooze = %+v, %v", res, e.reasons)
+	}
+	e.approve = false
+	res = e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.Snooze, Name: "node", Days: 3})
+	if res.Done || e.app.store.IsSnoozed("node", false) || !strings.Contains(res.Message, "didn't approve") {
+		t.Errorf("declined = %+v", res)
+	}
+	approve.Ask = func(string) (bool, error) { return false, errors.New("no Touch ID") }
+	lastRefusal = time.Time{}
+	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.Snooze, Name: "node", Days: 3}); res.Done || res.Message != "no Touch ID" {
+		t.Errorf("prompt failed = %+v", res)
+	}
+}
+
+func TestAssistantDataChangesAreChecked(t *testing.T) {
+	p := allowData()
+	p.ShareNotes = false
+	e := newAssistantEnv(t, p)
+	userDataChanged = func() {}
+	for _, req := range []mcpserver.ChangeRequest{
+		{Action: mcpserver.SetNote, Name: "node", Note: "x"},
+		{Action: mcpserver.Snooze, Name: "node", Days: 0},
+		{Action: mcpserver.Snooze, Name: "node", Days: 400},
+		{Action: mcpserver.SetTags, Name: "node", Packages: []mcpserver.PackageRef{{Name: "a"}}},
+		{Action: mcpserver.Unsnooze, Name: "--force"},
+		{Action: mcpserver.Unsnooze, Name: "someone/tap/thing"},
+	} {
+		if res := e.app.assistantChange(context.Background(), req); res.Done {
+			t.Errorf("%+v was allowed", req)
+		}
+	}
+	e = newAssistantEnv(t, allowData())
+	for _, req := range []mcpserver.ChangeRequest{
+		{Action: mcpserver.SetNote, Name: "node", Note: strings.Repeat("a", 2001)},
+		{Action: mcpserver.SetTags, Name: "node", Tags: make([]string, 21)},
+		{Action: mcpserver.SetTags, Name: "node", Tags: []string{strings.Repeat("a", 41)}},
+		{Action: mcpserver.SetTags, Name: "node", Tags: []string{" "}},
+	} {
+		if res := e.app.assistantChange(context.Background(), req); res.Done {
+			t.Errorf("%+v was allowed", req)
+		}
+	}
+	if len(e.reasons) != 0 {
+		t.Errorf("asked %v", e.reasons)
+	}
+	off := newAssistantEnv(t, mcpserver.DefaultPermissions())
+	if res := off.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.SetNote, Name: "node", Note: "x"}); res.Done || !strings.Contains(res.Message, "Settings") {
+		t.Errorf("with the switch off = %+v", res)
 	}
 }

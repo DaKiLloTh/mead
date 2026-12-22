@@ -26,6 +26,10 @@ type ChangeRequest struct {
 	Packages []PackageRef `json:"packages,omitempty"`
 	// Client is who asked, for the approval prompt and History.
 	Client string `json:"client"`
+	// Note, Tags and Days are for set_note, set_tags and snooze.
+	Note string   `json:"note,omitempty"`
+	Tags []string `json:"tags,omitempty"`
+	Days int      `json:"days,omitempty"`
 }
 
 // PackageRef names a formula or cask.

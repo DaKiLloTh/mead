@@ -602,7 +602,11 @@
       "check_app_signature": "Verificação da assinatura de apps (pode baixar o app)",
       "why_installed": "Por que um pacote está instalado",
       "disk_usage": "Espaço em disco",
-      "list_leftovers": "Arquivos restantes de apps"
+      "list_leftovers": "Arquivos restantes de apps",
+      "set_note": "Notas",
+      "set_tags": "Tags",
+      "snooze": "Adiar atualizações",
+      "unsnooze": "Parar de adiar"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",
