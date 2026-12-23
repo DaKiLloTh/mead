@@ -185,6 +185,9 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'why_installed',
       'disk_usage',
       'list_leftovers',
+      'list_collections',
+      'make_brewfile',
+      'check_brewfile',
       'homebrew_health',
     ],
     changeTools: [

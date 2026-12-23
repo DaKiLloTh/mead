@@ -593,7 +593,10 @@
       "set_tags": "태그",
       "snooze": "업데이트 다시 알림",
       "unsnooze": "다시 알림 해제",
-      "install_version": "이전 버전"
+      "install_version": "이전 버전",
+      "list_collections": "컬렉션",
+      "make_brewfile": "Brewfile 만들기",
+      "check_brewfile": "Brewfile 확인"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",

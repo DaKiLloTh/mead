@@ -593,7 +593,10 @@
       "set_tags": "Tags",
       "snooze": "Snooze updates",
       "unsnooze": "Stop snoozing",
-      "install_version": "Older versions"
+      "install_version": "Older versions",
+      "list_collections": "Collections",
+      "make_brewfile": "Make a Brewfile",
+      "check_brewfile": "Check a Brewfile"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",

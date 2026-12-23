@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mead/internal/brew"
+	"mead/internal/platform"
 	"mead/internal/security"
 	"mead/internal/store"
 )
@@ -50,6 +51,34 @@ func (r *Real) Installed(ctx context.Context) ([]Package, error) {
 		return nil, err
 	}
 	return installed(pkgs, r.data()), nil
+}
+
+func (r *Real) Collections() []brew.Collection {
+	return brew.GetCollections(platform.Current().HasAppBundles)
+}
+
+func (r *Real) Brewfile(ctx context.Context, tag string) (string, error) {
+	pkgs, err := brew.ListInstalled(ctx)
+	if err != nil {
+		return "", err
+	}
+	return makeBrewfile(pkgs, r.data(), tag), nil
+}
+
+func (r *Real) CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error) {
+	pkgs, err := brew.ListInstalled(ctx)
+	if err != nil {
+		return nil, err
+	}
+	taps, err := brew.Taps(ctx)
+	if err != nil {
+		return nil, err
+	}
+	names := []string{}
+	for _, t := range taps {
+		names = append(names, t.Name)
+	}
+	return checkBrewfile(text, pkgs, names)
 }
 
 func (r *Real) Outdated(ctx context.Context) ([]Update, error) {

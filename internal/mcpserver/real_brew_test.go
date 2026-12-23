@@ -70,6 +70,15 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if l, err := r.Leftovers(ctx); err != nil || l == nil {
 		t.Errorf("Leftovers = %v, %v", l, err)
 	}
+	if bf, err := r.Brewfile(ctx, ""); err != nil || !strings.Contains(bf, "brew ") {
+		t.Errorf("Brewfile = %q, %v", bf, err)
+	}
+	if c, err := r.CheckBrewfile(ctx, "brew \"wget\"\nbrew \"no-such-formula-xyz\""); err != nil || len(c.Missing) != 1 {
+		t.Errorf("CheckBrewfile = %+v, %v", c, err)
+	}
+	if len(r.Collections()) == 0 {
+		t.Error("no collections")
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

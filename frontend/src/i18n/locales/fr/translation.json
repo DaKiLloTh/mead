@@ -607,7 +607,10 @@
       "set_tags": "Étiquettes",
       "snooze": "Reporter les mises à jour",
       "unsnooze": "Arrêter le report",
-      "install_version": "Versions antérieures"
+      "install_version": "Versions antérieures",
+      "list_collections": "Collections",
+      "make_brewfile": "Créer un Brewfile",
+      "check_brewfile": "Vérifier un Brewfile"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",

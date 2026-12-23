@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mead/internal/brew"
 	"os"
 	"strings"
 	"time"
@@ -27,6 +28,12 @@ const Flag = "--mcp"
 // Backend is what the tools ask. Real runs Homebrew; tests use a fake.
 type Backend interface {
 	Installed(ctx context.Context) ([]Package, error)
+	// Collections are mead's ready-made sets of packages.
+	Collections() []brew.Collection
+	// Brewfile is a Brewfile of what the user installed, or only what has tag.
+	Brewfile(ctx context.Context, tag string) (string, error)
+	// CheckBrewfile is what a Brewfile has that this Mac doesn't.
+	CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error)
 	Outdated(ctx context.Context) ([]Update, error)
 	Search(ctx context.Context, query string) ([]Package, error)
 	Info(ctx context.Context, name string, cask bool) (*Details, error)
@@ -153,6 +160,14 @@ type listArgs struct {
 
 type caskArgs struct {
 	Name string `json:"name" jsonschema:"the cask's name, such as firefox"`
+}
+
+type brewfileArgs struct {
+	Tag string `json:"tag,omitempty" jsonschema:"only packages with this tag of the user's, such as dev. Everything they installed if left out"`
+}
+
+type checkBrewfileArgs struct {
+	Brewfile string `json:"brewfile" jsonschema:"the Brewfile's text"`
 }
 
 type versionArgs struct {
@@ -349,6 +364,27 @@ func New(b Backend, version string) *mcp.Server {
 	addTool(g, readOnly("disk_usage", "What Homebrew uses on disk: the 15 largest packages, the download cache, and what brew cleanup would free (old versions and downloads). Use it when the user is short of space."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.DiskUsage(ctx))
+		})
+	addTool(g, readOnly("list_collections", "mead's ready-made sets of packages, such as web development or video, with what's in each. To install one, pass its packages to install."),
+		func(context.Context, *mcp.CallToolRequest, Permissions, none) (*mcp.CallToolResult, any, error) {
+			return asJSON(b.Collections())
+		})
+	addTool(g, readOnly("make_brewfile", "A Brewfile of what the user installed themselves (no dependencies), to set up another Mac with brew bundle, or only the packages with one of their tags, such as dev. "+
+		"A tag needs the user to share their notes and tags."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a brewfileArgs) (*mcp.CallToolResult, any, error) {
+			if strings.TrimSpace(a.Tag) != "" && !p.ShareNotes {
+				return nil, nil, errors.New(`the user doesn't share their tags with assistants. They can turn on "Your notes, tags and favorites" in mead's Settings, under AI assistants`)
+			}
+			text, err := b.Brewfile(ctx, a.Tag)
+			if err != nil {
+				return nil, nil, err
+			}
+			return asJSON(map[string]string{"brewfile": text})
+		})
+	addTool(g, readOnly("check_brewfile", "What a Brewfile has that this Mac doesn't. Give the file's text. missing can go straight to install, up to 10 at a time, so the user approves each batch once. "+
+		"mas apps, VS Code extensions and the like are listed as skipped, since mead installs only formulae and casks."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a checkBrewfileArgs) (*mcp.CallToolResult, any, error) {
+			return answer(b.CheckBrewfile(ctx, a.Brewfile))
 		})
 	addTool(g, readOnly("list_leftovers", "Folders in the user's Library (Application Support, Caches, Preferences, Logs and saved state) that look left behind by apps that are gone. It's a best guess, so a folder may still be in use. "+
 		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),
