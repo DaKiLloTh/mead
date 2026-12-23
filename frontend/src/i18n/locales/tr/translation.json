@@ -592,7 +592,8 @@
       "set_note": "Notlar",
       "set_tags": "Etiketler",
       "snooze": "Güncellemeleri ertele",
-      "unsnooze": "Ertelemeyi bitir"
+      "unsnooze": "Ertelemeyi bitir",
+      "install_version": "Eski sürümler"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",

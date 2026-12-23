@@ -30,6 +30,8 @@ type ChangeRequest struct {
 	Note string   `json:"note,omitempty"`
 	Tags []string `json:"tags,omitempty"`
 	Days int      `json:"days,omitempty"`
+	// Version is for install_version.
+	Version string `json:"version,omitempty"`
 }
 
 // PackageRef names a formula or cask.

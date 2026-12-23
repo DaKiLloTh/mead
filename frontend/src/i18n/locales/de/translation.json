@@ -592,7 +592,8 @@
       "set_note": "Notizen",
       "set_tags": "Tags",
       "snooze": "Updates zurückstellen",
-      "unsnooze": "Zurückstellen beenden"
+      "unsnooze": "Zurückstellen beenden",
+      "install_version": "Ältere Versionen"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",

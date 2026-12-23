@@ -578,7 +578,8 @@
       "set_note": "メモ",
       "set_tags": "タグ",
       "snooze": "アップデートのスヌーズ",
-      "unsnooze": "スヌーズの解除"
+      "unsnooze": "スヌーズの解除",
+      "install_version": "古いバージョン"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",

@@ -155,6 +155,11 @@ type caskArgs struct {
 	Name string `json:"name" jsonschema:"the cask's name, such as firefox"`
 }
 
+type versionArgs struct {
+	Name    string `json:"name" jsonschema:"the formula, without a version, such as jq"`
+	Version string `json:"version" jsonschema:"the version, such as 1.7"`
+}
+
 type noteArgs struct {
 	nameArgs
 	Note string `json:"note" jsonschema:"the whole note, which replaces the one there. Empty removes it"`
@@ -363,6 +368,14 @@ func New(b Backend, version string) *mcp.Server {
 				return change(ctx, b, p, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Packages: a.Packages, Client: reportedName(req)})
 			})
 	}
+	addTool(g, changeTool(InstallVersion, "Install an older version of a formula from homebrew/core, such as jq 1.7, as its own package (jq@1.7) next to the current one. "+
+		"Tell the user first: it's built from source, so it can take a while, it doesn't get updates, and mead may download about 1 GB of Homebrew's history to find it, which it removes afterwards. Casks and formulae from other taps can't be done this way."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a versionArgs) (*mcp.CallToolResult, any, error) {
+			if strings.Contains(a.Name, "/") {
+				return nil, nil, errors.New("only formulae from homebrew/core have older versions here")
+			}
+			return change(ctx, b, p, ChangeRequest{Action: InstallVersion, Name: a.Name, Version: strings.TrimSpace(a.Version), Client: reportedName(req)})
+		})
 	addTool(g, changeTool(RestartService, "Restart one of Homebrew's background services, or start it if it isn't running. Homebrew also makes it start at login from then on. Use list_services afterwards to see whether it stayed up."),
 		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a serviceArgs) (*mcp.CallToolResult, any, error) {
 			return change(ctx, b, p, ChangeRequest{Action: RestartService, Name: a.Name, Client: reportedName(req)})

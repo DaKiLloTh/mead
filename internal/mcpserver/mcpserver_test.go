@@ -141,7 +141,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service set_note set_tags snooze unsnooze"
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -239,8 +239,8 @@ func TestChanges(t *testing.T) {
 	f := newFake()
 	c := connect(t, f)
 	for _, action := range ChangeTools {
-		if slices.Contains(DataTools, action) {
-			continue // TestDataTools
+		if slices.Contains(DataTools, action) || action == InstallVersion {
+			continue // TestDataTools, TestInstallVersionTool
 		}
 		got, isErr := call(t, c, action, map[string]any{"name": "jq"})
 		if isErr || !strings.Contains(got, "done") {
@@ -421,5 +421,16 @@ func TestCheckData(t *testing.T) {
 	}
 	if err := CheckData(p, ChangeRequest{Action: SetTags, Tags: []string{"work"}}); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestInstallVersionTool(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	if got, isErr := call(t, c, InstallVersion, map[string]any{"name": "jq", "version": " 1.7 "}); isErr || f.last.Version != "1.7" || f.last.Name != "jq" {
+		t.Errorf("install_version = %s, %+v", got, f.last)
+	}
+	if got, isErr := call(t, c, InstallVersion, map[string]any{"name": "someone/tap/jq", "version": "1"}); !isErr || !strings.Contains(got, "homebrew/core") {
+		t.Errorf("from a tap = %s", got)
 	}
 }

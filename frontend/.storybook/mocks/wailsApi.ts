@@ -193,6 +193,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'uninstall',
       'reinstall',
       'restart_service',
+      'install_version',
       'set_note',
       'set_tags',
       'snooze',

@@ -620,7 +620,8 @@
       "set_note": "Notatki",
       "set_tags": "Tagi",
       "snooze": "Odkładanie aktualizacji",
-      "unsnooze": "Koniec odkładania"
+      "unsnooze": "Koniec odkładania",
+      "install_version": "Starsze wersje"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",
