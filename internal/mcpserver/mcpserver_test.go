@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"errors"
+	"mead/internal/brew"
 	"os"
 	"path/filepath"
 	"slices"
@@ -100,6 +101,15 @@ func (f *fake) Change(_ context.Context, req ChangeRequest) (ChangeResult, error
 	return ChangeResult{Done: true, Message: "approved and done"}, f.err
 }
 func (f *fake) Permissions() Permissions { return f.perms }
+func (f *fake) Collections() []brew.Collection {
+	return []brew.Collection{{Name: "Web", Packages: []brew.CollectionPackage{{Name: "node"}}}}
+}
+func (f *fake) Brewfile(_ context.Context, tag string) (string, error) {
+	return "brew \"" + tag + "\"\n", f.err
+}
+func (f *fake) CheckBrewfile(_ context.Context, text string) (*BrewfileCheck, error) {
+	return checkBrewfile(text, nil, nil)
+}
 func (f *fake) Record(a Activity) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -141,7 +151,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -432,5 +442,34 @@ func TestInstallVersionTool(t *testing.T) {
 	}
 	if got, isErr := call(t, c, InstallVersion, map[string]any{"name": "someone/tap/jq", "version": "1"}); !isErr || !strings.Contains(got, "homebrew/core") {
 		t.Errorf("from a tap = %s", got)
+	}
+}
+
+func TestBrewfileTools(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	if got, isErr := call(t, c, "list_collections", nil); isErr || !strings.Contains(got, "node") {
+		t.Errorf("collections = %s", got)
+	}
+	if got, isErr := call(t, c, "make_brewfile", map[string]any{"tag": "dev"}); isErr || !strings.Contains(got, `brew \"dev\"`) {
+		t.Errorf("brewfile = %s", got)
+	}
+	if got, isErr := call(t, c, "check_brewfile", map[string]any{"brewfile": "brew \"wget\""}); isErr || !strings.Contains(got, `"name": "wget"`) {
+		t.Errorf("check = %s", got)
+	}
+	if got, isErr := call(t, c, "check_brewfile", map[string]any{"brewfile": "nope"}); !isErr {
+		t.Errorf("not a Brewfile = %s", got)
+	}
+	f.err = errors.New("brew broke")
+	if _, isErr := call(t, c, "make_brewfile", nil); !isErr {
+		t.Error("error not passed on")
+	}
+	f.err = nil
+	f.perms.ShareNotes = false
+	if got, isErr := call(t, c, "make_brewfile", map[string]any{"tag": "dev"}); !isErr || !strings.Contains(got, "share") {
+		t.Errorf("tag without sharing = %s", got)
+	}
+	if _, isErr := call(t, c, "make_brewfile", nil); isErr {
+		t.Error("no tag needs no sharing")
 	}
 }

@@ -593,7 +593,10 @@
       "set_tags": "Etiketler",
       "snooze": "Güncellemeleri ertele",
       "unsnooze": "Ertelemeyi bitir",
-      "install_version": "Eski sürümler"
+      "install_version": "Eski sürümler",
+      "list_collections": "Koleksiyonlar",
+      "make_brewfile": "Brewfile oluştur",
+      "check_brewfile": "Brewfile denetle"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",

@@ -593,7 +593,10 @@
       "set_tags": "Tags",
       "snooze": "Updates zurückstellen",
       "unsnooze": "Zurückstellen beenden",
-      "install_version": "Ältere Versionen"
+      "install_version": "Ältere Versionen",
+      "list_collections": "Sammlungen",
+      "make_brewfile": "Brewfile erstellen",
+      "check_brewfile": "Brewfile prüfen"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",

@@ -70,6 +70,18 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if l, err := r.Leftovers(ctx); err != nil || l == nil {
 		t.Errorf("Leftovers = %v, %v", l, err)
 	}
+	// What's installed varies, so check that a Brewfile of this Mac reads
+	// back as installed.
+	bf, err := r.Brewfile(ctx, "")
+	if err != nil {
+		t.Error(err)
+	}
+	if c, err := r.CheckBrewfile(ctx, bf+"brew \"no-such-formula-xyz\"\n"); err != nil || len(c.Missing) != 1 || c.Missing[0].Name != "no-such-formula-xyz" {
+		t.Errorf("CheckBrewfile = %+v, %v", c, err)
+	}
+	if len(r.Collections()) == 0 {
+		t.Error("no collections")
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

@@ -607,7 +607,10 @@
       "set_tags": "Tags",
       "snooze": "Adiar atualizações",
       "unsnooze": "Parar de adiar",
-      "install_version": "Versões anteriores"
+      "install_version": "Versões anteriores",
+      "list_collections": "Coleções",
+      "make_brewfile": "Criar um Brewfile",
+      "check_brewfile": "Verificar um Brewfile"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",

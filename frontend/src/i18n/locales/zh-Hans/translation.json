@@ -579,7 +579,10 @@
       "set_tags": "标签",
       "snooze": "暂缓更新",
       "unsnooze": "取消暂缓",
-      "install_version": "旧版本"
+      "install_version": "旧版本",
+      "list_collections": "合集",
+      "make_brewfile": "生成 Brewfile",
+      "check_brewfile": "检查 Brewfile"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",

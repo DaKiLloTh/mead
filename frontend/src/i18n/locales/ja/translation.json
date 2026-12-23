@@ -579,7 +579,10 @@
       "set_tags": "タグ",
       "snooze": "アップデートのスヌーズ",
       "unsnooze": "スヌーズの解除",
-      "install_version": "古いバージョン"
+      "install_version": "古いバージョン",
+      "list_collections": "コレクション",
+      "make_brewfile": "Brewfile の作成",
+      "check_brewfile": "Brewfile の確認"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
