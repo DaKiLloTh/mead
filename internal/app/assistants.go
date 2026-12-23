@@ -171,8 +171,11 @@ const maxReason = 240
 
 // changeVerb is an action in words.
 func changeVerb(action string) string {
-	if action == mcpserver.RestartService {
+	switch action {
+	case mcpserver.RestartService:
 		return "restart"
+	case mcpserver.InstallVersion:
+		return "install"
 	}
 	return action
 }
@@ -240,6 +243,9 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	}
 	if slices.Contains(mcpserver.DataTools, req.Action) {
 		return a.assistantDataChange(req, p)
+	}
+	if req.Action == mcpserver.InstallVersion {
+		return a.assistantInstallVersion(ctx, req)
 	}
 	pkgs := req.List()
 	if len(pkgs) > mcpserver.MaxPackages {
@@ -393,6 +399,84 @@ func (a *App) assistantDataChange(req mcpserver.ChangeRequest, p mcpserver.Permi
 	}
 	userDataChanged()
 	return mcpserver.ChangeResult{Done: true, Message: "mead " + done + "."}
+}
+
+// coreTapped is whether homebrew/core's history is on this Mac. A variable
+// for tests.
+var coreTapped = brew.CoreTapped
+
+// assistantInstallVersion builds an older version the way the app does:
+// fetch homebrew/core's history if it isn't there, build it, then remove the
+// history again if mead fetched it.
+func (a *App) assistantInstallVersion(ctx context.Context, req mcpserver.ChangeRequest) mcpserver.ChangeResult {
+	refuse := func(msg string) mcpserver.ChangeResult { return mcpserver.ChangeResult{Message: msg} }
+	args, err := brew.VersionInstallArgs(req.Name, req.Version)
+	if err != nil {
+		return refuse(err.Error())
+	}
+	if tap, err := packageTap(ctx, req.Name, false); err != nil {
+		return refuse(fmt.Sprintf("Homebrew couldn't find %s: %v", req.Name, err))
+	} else if tap != "homebrew/core" {
+		return refuse(fmt.Sprintf("%s comes from %s. Only formulae from homebrew/core have older versions here.", req.Name, tap))
+	}
+	tapped, err := coreTapped(ctx)
+	if err != nil {
+		return refuse(err.Error())
+	}
+	if req.Client == "" {
+		req.Client = "an AI assistant"
+	}
+	reason := fmt.Sprintf("build %s %s from source, as %s@%s, because %s asked", req.Name, req.Version, req.Name, req.Version, req.Client)
+	if !tapped {
+		reason = fmt.Sprintf("download Homebrew's history (about 1 GB) and build %s %s from source, as %s@%s, because %s asked", req.Name, req.Version, req.Name, req.Version, req.Client)
+	}
+	if len(reason) > maxReason {
+		return refuse("That name is too long to show the user.")
+	}
+	approving.Lock()
+	ok, err := approve.Ask(reason)
+	if err == nil && !ok {
+		lastRefusal = time.Now()
+	}
+	approving.Unlock()
+	switch {
+	case err != nil:
+		return refuse(err.Error())
+	case !ok:
+		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't install %s %s.", req.Name, req.Version))
+	}
+	if !tapped {
+		if success, finished := a.runJob(ctx, fmt.Sprintf("Download Homebrew's history (asked by %s)", req.Client), brew.CoreTapArgs); !finished {
+			return refuse("mead quit before it finished.")
+		} else if !success {
+			return refuse("The user approved it, but Homebrew couldn't download its history, or the user cancelled it. The output is in mead.")
+		}
+	}
+	versioned := req.Name + "@" + req.Version
+	success, finished := a.runAssistantJob(ctx, req, mcpserver.PackageRef{Name: versioned}, args)
+	if !tapped {
+		a.runJob(ctx, "Remove Homebrew's history again", brew.CoreUntapArgs)
+	}
+	switch {
+	case !finished:
+		return refuse("mead quit before it finished.")
+	case !success:
+		return refuse(fmt.Sprintf("The user approved it, but Homebrew couldn't build %s, or the user cancelled it. The output is in mead.", versioned))
+	}
+	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead installed %s. It doesn't get updates.", versioned)}
+}
+
+// runJob runs a job that isn't recorded in History, such as fetching
+// Homebrew's history. finished is false if mead quits first.
+func (a *App) runJob(ctx context.Context, title string, args []string) (success, finished bool) {
+	done := make(chan bool, 1)
+	startAssistantJob(a, title, func(success bool) { done <- success }, args...)
+	select {
+	case success := <-done:
+		return success, true
+	case <-ctx.Done():
+		return false, false
+	}
 }
 
 // runAssistantJob runs one approved change and records it in History.

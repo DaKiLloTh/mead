@@ -606,7 +606,8 @@
       "set_note": "Notes",
       "set_tags": "Étiquettes",
       "snooze": "Reporter les mises à jour",
-      "unsnooze": "Arrêter le report"
+      "unsnooze": "Arrêter le report",
+      "install_version": "Versions antérieures"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",

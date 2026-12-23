@@ -606,7 +606,8 @@
       "set_note": "Note",
       "set_tags": "Tag",
       "snooze": "Posticipa aggiornamenti",
-      "unsnooze": "Smetti di posticipare"
+      "unsnooze": "Smetti di posticipare",
+      "install_version": "Versioni precedenti"
     },
     "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta.",
     "assistantsActivityTitle": "Cosa hanno chiesto gli assistenti",

@@ -52,6 +52,8 @@ func TestAssistantSetup(t *testing.T) {
 
 // assistantEnv gives a test a throwaway home, a fake person and a fake brew.
 type assistantEnv struct {
+	tapped   bool
+	failing  map[string]bool // jobs that fail, by their first argument
 	taps     map[string]string
 	app      *App
 	approve  bool
@@ -69,8 +71,9 @@ func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
 		t.Fatal(err)
 	}
 	e := &assistantEnv{app: &App{store: store.NewInMemory()}, approve: true, succeeds: true}
-	realAsk, realStart, realTap, realReload := approve.Ask, startAssistantJob, packageTap, userDataChanged
-	t.Cleanup(func() { userDataChanged = realReload })
+	realAsk, realStart, realTap, realReload, realTapped := approve.Ask, startAssistantJob, packageTap, userDataChanged, coreTapped
+	t.Cleanup(func() { userDataChanged, coreTapped = realReload, realTapped })
+	coreTapped = func(context.Context) (bool, error) { return e.tapped, nil }
 	t.Cleanup(func() {
 		approve.Ask, startAssistantJob, packageTap, lastRefusal = realAsk, realStart, realTap, time.Time{}
 	})
@@ -88,7 +91,7 @@ func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
 	startAssistantJob = func(_ *App, title string, onDone func(bool), args ...string) {
 		e.titles = append(e.titles, title)
 		e.ran = append(e.ran, args)
-		go onDone(e.succeeds)
+		go onDone(e.succeeds && !e.failing[args[0]])
 	}
 	return e
 }
@@ -497,5 +500,104 @@ func TestAssistantDataChangesAreChecked(t *testing.T) {
 	off := newAssistantEnv(t, mcpserver.DefaultPermissions())
 	if res := off.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.SetNote, Name: "node", Note: "x"}); res.Done || !strings.Contains(res.Message, "Settings") {
 		t.Errorf("with the switch off = %+v", res)
+	}
+}
+
+func allowVersions() mcpserver.Permissions {
+	p := mcpserver.DefaultPermissions()
+	p.Tools[mcpserver.InstallVersion] = true
+	return p
+}
+
+func TestAssistantInstallsAnOlderVersion(t *testing.T) {
+	e := newAssistantEnv(t, allowVersions())
+	req := mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7", Client: "Claude"}
+	res := e.app.assistantChange(context.Background(), req)
+	if !res.Done || !strings.Contains(res.Message, "jq@1.7") {
+		t.Errorf("result = %+v", res)
+	}
+	if e.reasons[0] != "download Homebrew's history (about 1 GB) and build jq 1.7 from source, as jq@1.7, because Claude asked" {
+		t.Errorf("prompt = %q", e.reasons[0])
+	}
+	var ran []string
+	for _, args := range e.ran {
+		ran = append(ran, strings.Join(args, " "))
+	}
+	if strings.Join(ran, "|") != "tap --force homebrew/core|version-install jq 1.7|untap homebrew/core" {
+		t.Errorf("ran %v", ran)
+	}
+	h := e.app.store.Snapshot().History
+	if len(h) != 1 || h[0].Action != "install" || h[0].Name != "jq@1.7" || h[0].Via != "Claude" {
+		t.Errorf("history = %+v", h)
+	}
+
+	e = newAssistantEnv(t, allowVersions())
+	e.tapped = true
+	e.app.assistantChange(context.Background(), req)
+	if len(e.ran) != 1 || e.reasons[0] != "build jq 1.7 from source, as jq@1.7, because Claude asked" {
+		t.Errorf("with the history already there: ran %v, asked %v", e.ran, e.reasons)
+	}
+}
+
+func TestAssistantOlderVersionFailures(t *testing.T) {
+	ctx := context.Background()
+	req := mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7"}
+
+	e := newAssistantEnv(t, allowVersions())
+	e.failing = map[string]bool{"tap": true}
+	if res := e.app.assistantChange(ctx, req); res.Done || !strings.Contains(res.Message, "history") || len(e.ran) != 1 {
+		t.Errorf("history failed = %+v, ran %v", res, e.ran)
+	}
+	e = newAssistantEnv(t, allowVersions())
+	e.failing = map[string]bool{"version-install": true}
+	if res := e.app.assistantChange(ctx, req); res.Done || !strings.Contains(res.Message, "couldn't build jq@1.7") || len(e.ran) != 3 {
+		t.Errorf("build failed = %+v, ran %v (the history should still be removed)", res, e.ran)
+	}
+	e = newAssistantEnv(t, allowVersions())
+	e.approve = false
+	if res := e.app.assistantChange(ctx, req); res.Done || len(e.ran) != 0 || !strings.Contains(res.Message, "didn't approve") {
+		t.Errorf("declined = %+v", res)
+	}
+
+	e = newAssistantEnv(t, allowVersions())
+	e.taps = map[string]string{"mead": "dakilloth/mead"}
+	for _, bad := range []mcpserver.ChangeRequest{
+		{Action: mcpserver.InstallVersion, Name: "jq", Version: "../1"},
+		{Action: mcpserver.InstallVersion, Name: "node@20", Version: "20.1"},
+		{Action: mcpserver.InstallVersion, Name: "mead", Version: "1.0"},
+		{Action: mcpserver.InstallVersion, Name: "jq", Version: strings.Repeat("1", 200)},
+	} {
+		if res := e.app.assistantChange(ctx, bad); res.Done {
+			t.Errorf("%+v was allowed", bad)
+		}
+	}
+	coreTapped = func(context.Context) (bool, error) { return false, errors.New("brew broke") }
+	if res := e.app.assistantChange(ctx, req); res.Message != "brew broke" {
+		t.Errorf("tap check failed = %+v", res)
+	}
+	packageTap = func(context.Context, string, bool) (string, error) { return "", errors.New("no such formula") }
+	if res := e.app.assistantChange(ctx, req); !strings.Contains(res.Message, "couldn't find jq") {
+		t.Errorf("lookup failed = %+v", res)
+	}
+	if len(e.reasons) != 0 {
+		t.Errorf("asked %v", e.reasons)
+	}
+	off := newAssistantEnv(t, mcpserver.DefaultPermissions())
+	if res := off.app.assistantChange(ctx, req); res.Done || !strings.Contains(res.Message, "Settings") {
+		t.Errorf("switch off = %+v", res)
+	}
+}
+
+func TestAssistantOlderVersionWhenMeadQuits(t *testing.T) {
+	e := newAssistantEnv(t, allowVersions())
+	startAssistantJob = func(*App, string, func(bool), ...string) {}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7"}); !strings.Contains(res.Message, "quit") {
+		t.Errorf("quit during the history = %+v", res)
+	}
+	e.tapped = true
+	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7"}); !strings.Contains(res.Message, "quit") {
+		t.Errorf("quit during the build = %+v", res)
 	}
 }

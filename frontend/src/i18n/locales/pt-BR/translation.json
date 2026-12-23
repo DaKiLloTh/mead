@@ -606,7 +606,8 @@
       "set_note": "Notas",
       "set_tags": "Tags",
       "snooze": "Adiar atualizações",
-      "unsnooze": "Parar de adiar"
+      "unsnooze": "Parar de adiar",
+      "install_version": "Versões anteriores"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",

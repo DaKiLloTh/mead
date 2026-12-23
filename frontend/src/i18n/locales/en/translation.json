@@ -592,7 +592,8 @@
       "set_note": "Notes",
       "set_tags": "Tags",
       "snooze": "Snooze updates",
-      "unsnooze": "Stop snoozing"
+      "unsnooze": "Stop snoozing",
+      "install_version": "Older versions"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
