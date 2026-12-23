@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.12.0](https://github.com/DaKiLloTh/mead/compare/v2.11.0...v2.12.0) (2026-12-23)
+
+
+### Features
+
+* keep assistant answers more private ([#340](https://github.com/DaKiLloTh/mead/issues/340)) ([766a4e0](https://github.com/DaKiLloTh/mead/commit/766a4e068fae9538e72e7eb0fc16df04613810a5))
+* let assistants install older versions ([#344](https://github.com/DaKiLloTh/mead/issues/344)) ([d91a66b](https://github.com/DaKiLloTh/mead/commit/d91a66b7a01f1d871abf32db5b2744d0084dd0c2))
+* let assistants make and check Brewfiles ([#345](https://github.com/DaKiLloTh/mead/issues/345)) ([2b151fd](https://github.com/DaKiLloTh/mead/commit/2b151fd093a490e3f11e5dc2e05955c0026b9826))
+* let assistants write notes and tags and snooze updates ([#343](https://github.com/DaKiLloTh/mead/issues/343)) ([f8d2d47](https://github.com/DaKiLloTh/mead/commit/f8d2d471a9f74bdbeac6b0cc28cdfc3f53c5f796))
+* show what assistants asked mead ([#342](https://github.com/DaKiLloTh/mead/issues/342)) ([b09e51a](https://github.com/DaKiLloTh/mead/commit/b09e51a55843936ac8309495b36692a4e63d2d0b))
+
 ## [2.11.0](https://github.com/DaKiLloTh/mead/compare/v2.10.0...v2.11.0) (2026-12-22)
 
 
