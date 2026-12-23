@@ -588,7 +588,11 @@
       "check_app_signature": "Uygulama imzası denetimi (uygulamayı indirebilir)",
       "why_installed": "Bir paketin neden yüklü olduğu",
       "disk_usage": "Disk alanı",
-      "list_leftovers": "Kalan uygulama dosyaları"
+      "list_leftovers": "Kalan uygulama dosyaları",
+      "set_note": "Notlar",
+      "set_tags": "Etiketler",
+      "snooze": "Güncellemeleri ertele",
+      "unsnooze": "Ertelemeyi bitir"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",

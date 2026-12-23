@@ -141,7 +141,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service"
+	want := "list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -239,6 +239,9 @@ func TestChanges(t *testing.T) {
 	f := newFake()
 	c := connect(t, f)
 	for _, action := range ChangeTools {
+		if slices.Contains(DataTools, action) {
+			continue // TestDataTools
+		}
 		got, isErr := call(t, c, action, map[string]any{"name": "jq"})
 		if isErr || !strings.Contains(got, "done") {
 			t.Errorf("%s: %s, %v", action, got, isErr)
@@ -361,5 +364,62 @@ func TestVersionFromPlist(t *testing.T) {
 	}
 	if AppVersion() == "" {
 		t.Error("AppVersion is empty")
+	}
+}
+
+func TestDataTools(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	for tool, args := range map[string]map[string]any{
+		SetNote:  {"name": "node", "note": "  held back  "},
+		SetTags:  {"name": "docker", "cask": true, "tags": []string{"work"}},
+		Snooze:   {"name": "docker", "cask": true, "days": 7},
+		Unsnooze: {"name": "docker", "cask": true},
+	} {
+		if got, isErr := call(t, c, tool, args); isErr || f.last.Action != tool {
+			t.Errorf("%s = %s, %v, %+v", tool, got, isErr, f.last)
+		}
+		switch tool {
+		case SetNote:
+			if f.last.Note != "held back" {
+				t.Errorf("note = %q", f.last.Note)
+			}
+		case SetTags:
+			if len(f.last.Tags) != 1 || !f.last.Cask {
+				t.Errorf("tags = %+v", f.last)
+			}
+		case Snooze:
+			if f.last.Days != 7 {
+				t.Errorf("days = %d", f.last.Days)
+			}
+		}
+	}
+	if got, isErr := call(t, c, Snooze, map[string]any{"name": "docker", "days": 0}); !isErr || !strings.Contains(got, "1 to 365") {
+		t.Errorf("no days = %s", got)
+	}
+	f.perms.ShareNotes = false
+	if got, isErr := call(t, c, SetNote, map[string]any{"name": "node", "note": "x"}); !isErr || !strings.Contains(got, "share") {
+		t.Errorf("without notes shared = %s", got)
+	}
+	if got, isErr := call(t, c, Unsnooze, map[string]any{"name": "someone/tap/x"}); isErr {
+		t.Errorf("unsnooze from a tap with taps allowed = %s", got)
+	}
+}
+
+func TestCheckData(t *testing.T) {
+	p := DefaultPermissions()
+	for _, req := range []ChangeRequest{
+		{Action: SetNote, Note: strings.Repeat("a", maxNote+1)},
+		{Action: SetTags, Tags: make([]string, maxTags+1)},
+		{Action: SetTags, Tags: []string{strings.Repeat("a", maxTag+1)}},
+		{Action: SetTags, Tags: []string{" "}},
+		{Action: Snooze, Days: 366},
+	} {
+		if CheckData(p, req) == nil {
+			t.Errorf("%+v was allowed", req)
+		}
+	}
+	if err := CheckData(p, ChangeRequest{Action: SetTags, Tags: []string{"work"}}); err != nil {
+		t.Error(err)
 	}
 }

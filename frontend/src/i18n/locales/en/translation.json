@@ -588,7 +588,11 @@
       "check_app_signature": "App signature check (may download the app)",
       "why_installed": "Why a package is installed",
       "disk_usage": "Disk space",
-      "list_leftovers": "Leftover app files"
+      "list_leftovers": "Leftover app files",
+      "set_note": "Notes",
+      "set_tags": "Tags",
+      "snooze": "Snooze updates",
+      "unsnooze": "Stop snoozing"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
