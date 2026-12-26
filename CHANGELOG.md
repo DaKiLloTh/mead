@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.1](https://github.com/DaKiLloTh/mead/compare/v2.12.0...v2.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep the snooze menu from being cut off on the last rows ([#346](https://github.com/DaKiLloTh/mead/issues/346)) ([ca93158](https://github.com/DaKiLloTh/mead/commit/ca9315819726b72ccd2bc215ba5bfa5e74588a20))
+
 ## [2.12.0](https://github.com/DaKiLloTh/mead/compare/v2.11.0...v2.12.0) (2026-12-23)
 
 
