@@ -12,14 +12,9 @@ import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import { ArrowUpCircleIcon, CheckIcon, ClockIcon } from '../components/Icons'
+import SnoozeMenu from '../components/SnoozeMenu'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
-
-const SNOOZE_OPTIONS = [
-  { labelKey: 'updates.snoozeOneDay', days: 1 },
-  { labelKey: 'updates.snoozeOneWeek', days: 7 },
-  { labelKey: 'updates.snoozeOneMonth', days: 30 },
-]
 
 export default function Updates() {
   const { t } = useTranslation()
@@ -212,34 +207,7 @@ export default function Updates() {
                       <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
                     ) : (
                       <>
-                        <div className="dropdown dropdown-end">
-                          <div
-                            tabIndex={0}
-                            role="button"
-                            className="btn btn-xs btn-ghost"
-                            title={t('updates.snoozeTooltip')}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <ClockIcon className="size-3.5" />
-                          </div>
-                          <ul
-                            tabIndex={0}
-                            className="dropdown-content menu menu-sm bg-base-100 rounded-box z-10 w-32 p-1 shadow border border-base-300"
-                          >
-                            {SNOOZE_OPTIONS.map((o) => (
-                              <li key={o.days}>
-                                <a
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    userData.snooze(p.name, p.isCask, o.days)
-                                  }}
-                                >
-                                  {t(o.labelKey)}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                        <SnoozeMenu onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
                         <button
                           className="btn btn-xs btn-primary"
                           disabled={rowBusy.value === p.name}
