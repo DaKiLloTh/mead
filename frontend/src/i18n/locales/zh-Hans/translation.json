@@ -841,5 +841,15 @@
       "check_for_unnecessary_core_tap": "Homebrew 核心软件包的本地副本已不再需要,还会拖慢更新。可以移除这个 tap。",
       "check_if_supported_sdk_available": "你的 Command Line Tools 或 Xcode 对这个 macOS 来说太旧。请在软件更新中更新,或重新安装 Command Line Tools。"
     }
+  },
+  "renamed": {
+    "title": "已重命名的软件包",
+    "body": "Homebrew 已重命名这些软件包，但它们仍以旧名称安装。迁移到新名称后才能继续更新。",
+    "installedAs": "以 {{old}} 安装",
+    "move": "迁移到新名称",
+    "moveAria": "将 {{old}} 迁移到 {{name}}",
+    "confirmTitle": "将 {{old}} 迁移到 {{name}}？",
+    "confirmBody": "这会运行 brew migrate。已安装的版本和设置保持不变。",
+    "confirmLabel": "迁移"
   }
 }

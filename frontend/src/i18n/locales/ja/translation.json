@@ -841,5 +841,15 @@
       "check_for_unnecessary_core_tap": "Homebrewのコアパッケージのローカルコピーはもう不要で、更新が遅くなります。タップを削除できます。",
       "check_if_supported_sdk_available": "Command Line ToolsまたはXcodeがこのmacOSには古すぎます。ソフトウェアアップデートで更新するか、Command Line Toolsを再インストールしてください。"
     }
+  },
+  "renamed": {
+    "title": "名前が変更されたパッケージ",
+    "body": "Homebrew で名前が変更されましたが、まだ古い名前でインストールされています。更新を続けるには、新しい名前に移行してください。",
+    "installedAs": "{{old}} としてインストール済み",
+    "move": "新しい名前に移行",
+    "moveAria": "{{old}} を {{name}} に移行",
+    "confirmTitle": "{{old}} を {{name}} に移行しますか?",
+    "confirmBody": "brew migrate を実行します。インストール済みのバージョンと設定は変わりません。",
+    "confirmLabel": "移行"
   }
 }

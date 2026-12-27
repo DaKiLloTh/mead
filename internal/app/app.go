@@ -388,6 +388,17 @@ func (a *App) Reinstall(name string, isCask bool) string {
 	return a.jobs.StartTracked(fmt.Sprintf("Reinstall %s", name), a.record("reinstall", name, isCask), args...)
 }
 
+// MigrateRenamed runs `brew migrate` on a package still installed under the
+// name Homebrew has since renamed it from.
+func (a *App) MigrateRenamed(oldName string, isCask bool) string {
+	title := fmt.Sprintf("Move %s to its new name", oldName)
+	args, err := brew.MigrateArgs(oldName, isCask)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.StartTracked(title, a.record("migrate", oldName, isCask), args...)
+}
+
 func (a *App) Upgrade(name string, isCask bool) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Upgrade %s", name), err.Error())

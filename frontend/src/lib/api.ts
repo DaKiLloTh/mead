@@ -94,6 +94,7 @@ export const api = {
   uninstallElevated: (name: string, isCask: boolean, zap = false, force = false) =>
     App.UninstallElevated(name, isCask, zap, force),
   reinstall: (name: string, isCask: boolean) => App.Reinstall(name, isCask),
+  migrateRenamed: (oldName: string, isCask: boolean) => App.MigrateRenamed(oldName, isCask),
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
   upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),
   upgradeAll: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.UpgradeAll(greedy),

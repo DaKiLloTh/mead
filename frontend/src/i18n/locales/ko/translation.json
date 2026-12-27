@@ -856,5 +856,15 @@
       "check_for_unnecessary_core_tap": "Homebrew 핵심 패키지의 로컬 복사본은 더 이상 필요 없고 업데이트를 느리게 합니다. 탭을 제거해도 됩니다.",
       "check_if_supported_sdk_available": "Command Line Tools 또는 Xcode가 이 macOS에 비해 너무 오래되었습니다. 소프트웨어 업데이트에서 업데이트하거나 Command Line Tools를 다시 설치하세요."
     }
+  },
+  "renamed": {
+    "title": "이름이 바뀐 패키지",
+    "body": "Homebrew에서 이름이 바뀌었지만 아직 이전 이름으로 설치되어 있습니다. 계속 업데이트되도록 새 이름으로 옮기세요.",
+    "installedAs": "{{old}}(으)로 설치됨",
+    "move": "새 이름으로 옮기기",
+    "moveAria": "{{old}}을(를) {{name}}(으)로 옮기기",
+    "confirmTitle": "{{old}}을(를) {{name}}(으)로 옮길까요?",
+    "confirmBody": "brew migrate를 실행합니다. 설치된 버전과 설정은 그대로 유지됩니다.",
+    "confirmLabel": "옮기기"
   }
 }

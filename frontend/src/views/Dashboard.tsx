@@ -27,6 +27,7 @@ import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
 import PackageDetailModal, { type DetailTarget } from '../components/PackageDetailModal'
 import PackageIcon from '../components/PackageIcon'
+import RenamedPackages from '../components/RenamedPackages'
 import type { ViewKey } from '../components/Sidebar'
 import type { Filter as InstalledFilter } from './Installed'
 import PageTitle from '../components/PageTitle'
@@ -267,6 +268,8 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             onClick={() => onNavigate('maintenance')}
           />
         </div>
+
+        <RenamedPackages />
 
         <div className="grid grid-cols-1 @3xl:grid-cols-3 gap-4">
           {/* Left out when there's nothing to list: the headline says so. */}

@@ -872,5 +872,15 @@
       "check_for_unnecessary_core_tap": "Una copia locale dei pacchetti principali di Homebrew non serve più e rallenta gli aggiornamenti. Puoi rimuovere il tap.",
       "check_if_supported_sdk_available": "Le Command Line Tools o Xcode sono troppo vecchi per questo macOS. Aggiornali da Aggiornamento Software o reinstalla le Command Line Tools."
     }
+  },
+  "renamed": {
+    "title": "Pacchetti rinominati",
+    "body": "Homebrew ha rinominato questi pacchetti, ma sono ancora installati con il vecchio nome. Spostali al nuovo nome per continuare ad aggiornarli.",
+    "installedAs": "Installato come {{old}}",
+    "move": "Passa al nuovo nome",
+    "moveAria": "Passa {{old}} a {{name}}",
+    "confirmTitle": "Passare {{old}} a {{name}}?",
+    "confirmBody": "Viene eseguito brew migrate. La versione installata e le impostazioni restano invariate.",
+    "confirmLabel": "Passa"
   }
 }
