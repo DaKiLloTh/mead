@@ -347,3 +347,16 @@ describe.each(['en', ...otherLocaleCodes])('%s strings', (code) => {
     expect(withBackticks).toEqual([])
   })
 })
+
+describe('collection text', () => {
+  it('has a name and description in every locale for each curated collection', () => {
+    const keys = ['webDev', 'devops', 'dataScience', 'systemsRust', 'databases']
+    for (const dir of readdirSync(path.dirname(enPath).replace(/\/en$/, ''))) {
+      const tr = JSON.parse(readFileSync(path.join(path.dirname(enPath), '..', dir, 'translation.json'), 'utf8'))
+      for (const k of keys) {
+        expect(tr.collections.items[k]?.name, `${dir} ${k} name`).toBeTruthy()
+        expect(tr.collections.items[k]?.description, `${dir} ${k} description`).toBeTruthy()
+      }
+    }
+  })
+})

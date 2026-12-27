@@ -82,7 +82,7 @@ export default function AssistantsSetting() {
   const p = setup.value?.permissions
   const toggle = (id: string, label: string, checked: boolean, onChange: (on: boolean) => void, hint?: string) => (
     <div key={id}>
-      <label className="label cursor-pointer w-fit gap-3">
+      <label className="grid grid-cols-[auto_1fr] items-center gap-x-3 py-1 cursor-pointer w-fit max-w-full">
         <input
           type="checkbox"
           className="toggle toggle-primary toggle-sm"
@@ -91,8 +91,8 @@ export default function AssistantsSetting() {
           onChange={(e) => onChange(e.currentTarget.checked)}
         />
         <span className="text-sm">{label}</span>
+        {hint && <span className="col-start-2 text-xs text-base-content/50">{hint}</span>}
       </label>
-      {hint && <p className="text-xs text-base-content/50 ml-12">{hint}</p>}
     </div>
   )
 

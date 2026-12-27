@@ -179,7 +179,29 @@
   "collections": {
     "title": "Raccolte",
     "subtitle": "Pacchetti selezionati per i flussi di lavoro più comuni. Installa tutto in un colpo solo.",
-    "installAll": "Installa tutto"
+    "installAll": "Installa tutto",
+    "items": {
+      "webDev": {
+        "name": "Sviluppo web",
+        "description": "Node, gestori di pacchetti e l'essenziale per lo sviluppo web frontend e backend."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Container, orchestrazione e CLI per il cloud."
+      },
+      "dataScience": {
+        "name": "Data science",
+        "description": "Python, notebook e strumenti per i dati."
+      },
+      "systemsRust": {
+        "name": "Sistemi e Rust",
+        "description": "Toolchain Rust e sostituti moderni dei comandi classici."
+      },
+      "databases": {
+        "name": "Database",
+        "description": "Server e client di database locali."
+      }
+    }
   },
   "updates": {
     "title": "Aggiornamenti",
