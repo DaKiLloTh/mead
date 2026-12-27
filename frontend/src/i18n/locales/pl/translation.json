@@ -184,7 +184,29 @@
   "collections": {
     "title": "Kolekcje",
     "subtitle": "Gotowe zestawy do typowych zadań. Zainstaluj wszystko naraz.",
-    "installAll": "Zainstaluj wszystko"
+    "installAll": "Zainstaluj wszystko",
+    "items": {
+      "webDev": {
+        "name": "Web dev",
+        "description": "Node, menedżery pakietów i podstawy do tworzenia stron frontendowych i backendowych."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Kontenery, orkiestracja i narzędzia CLI do chmury."
+      },
+      "dataScience": {
+        "name": "Data science",
+        "description": "Python, notebooki i narzędzia do danych."
+      },
+      "systemsRust": {
+        "name": "Systemy i Rust",
+        "description": "Toolchain Rusta i nowoczesne zamienniki poleceń CLI."
+      },
+      "databases": {
+        "name": "Bazy danych",
+        "description": "Lokalne serwery i klienty baz danych."
+      }
+    }
   },
   "updates": {
     "title": "Aktualizacje",
@@ -302,7 +324,14 @@
     "noLog": "Ta usługa nie prowadzi dziennika.",
     "logEmpty": "Nic jeszcze nie zapisano.",
     "logTail": "To końcówka dłuższego dziennika.",
-    "logError": "Nie udało się odczytać dziennika"
+    "logError": "Nie udało się odczytać dziennika",
+    "kill": "Wymuś zatrzymanie",
+    "killTooltip": "Wymuś zatrzymanie (kill)",
+    "killConfirmTitle": "Wymusić zatrzymanie {{name}}?",
+    "killConfirmBody": "Proces zostanie natychmiast zabity bez czystego zamknięcia, co może spowodować utratę niezapisanych danych. Usługa nadal uruchamia się przy logowaniu. Użyj tego, gdy Zatrzymaj nie działa.",
+    "killConfirmLabel": "Wymuś zatrzymanie",
+    "serviceFile": "Plik usługi",
+    "revealServiceFile": "Pokaż plik usługi"
   },
   "adopt": {
     "title": "Przejmij istniejące aplikacje",

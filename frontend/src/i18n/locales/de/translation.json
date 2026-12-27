@@ -174,7 +174,29 @@
   "collections": {
     "title": "Sammlungen",
     "subtitle": "Kuratierte Pakete für gängige Workflows. Alles auf einmal installieren.",
-    "installAll": "Alle installieren"
+    "installAll": "Alle installieren",
+    "items": {
+      "webDev": {
+        "name": "Webentwicklung",
+        "description": "Node, Paketmanager und das Wichtigste für Frontend- und Backend-Webentwicklung."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Container, Orchestrierung und Cloud-CLIs."
+      },
+      "dataScience": {
+        "name": "Data Science",
+        "description": "Python, Notebooks und Datenwerkzeuge."
+      },
+      "systemsRust": {
+        "name": "Systeme & Rust",
+        "description": "Rust-Toolchain und moderne CLI-Ersatzprogramme."
+      },
+      "databases": {
+        "name": "Datenbanken",
+        "description": "Lokale Datenbankserver und Clients."
+      }
+    }
   },
   "updates": {
     "title": "Updates",
@@ -286,7 +308,14 @@
     "noLog": "Dieser Dienst führt kein Protokoll.",
     "logEmpty": "Es wurde noch nichts protokolliert.",
     "logTail": "Das ist das Ende eines längeren Protokolls.",
-    "logError": "Protokoll konnte nicht gelesen werden"
+    "logError": "Protokoll konnte nicht gelesen werden",
+    "kill": "Beenden erzwingen",
+    "killTooltip": "Beenden erzwingen (kill)",
+    "killConfirmTitle": "{{name}} zwangsweise beenden?",
+    "killConfirmBody": "Der Prozess wird sofort beendet, ohne sauber herunterzufahren, wobei nicht gespeicherte Daten verloren gehen können. Der Dienst startet weiterhin bei der Anmeldung. Verwende dies, wenn Stoppen nicht funktioniert.",
+    "killConfirmLabel": "Beenden erzwingen",
+    "serviceFile": "Dienstdatei",
+    "revealServiceFile": "Dienstdatei anzeigen"
   },
   "adopt": {
     "title": "Vorhandene Apps übernehmen",

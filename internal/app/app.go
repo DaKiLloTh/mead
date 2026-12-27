@@ -793,6 +793,26 @@ func (a *App) ServiceStop(name string) string {
 	return a.jobs.Start(fmt.Sprintf("Stop service %s", name), "services", "stop", name)
 }
 
+// ServiceKill stops a stuck service's process but leaves it registered to
+// start at login.
+func (a *App) ServiceKill(name string) string {
+	title := fmt.Sprintf("Kill service %s", name)
+	args, err := brew.ServiceKillArgs(name)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.Start(title, args...)
+}
+
+// RevealServiceFile shows a service's plist or unit file in the file manager.
+func (a *App) RevealServiceFile(name string) error {
+	path, err := brew.ServiceFile(a.ctx, name)
+	if err != nil {
+		return err
+	}
+	return security.RevealPath(a.ctx, existingOrFolder(path))
+}
+
 func (a *App) ServiceRestart(name string) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Restart service %s", name), err.Error())

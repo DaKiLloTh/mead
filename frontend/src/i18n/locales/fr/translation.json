@@ -179,7 +179,29 @@
   "collections": {
     "title": "Collections",
     "subtitle": "Des ensembles sélectionnés pour les usages courants. Installez tout en une fois.",
-    "installAll": "Tout installer"
+    "installAll": "Tout installer",
+    "items": {
+      "webDev": {
+        "name": "Développement web",
+        "description": "Node, gestionnaires de paquets et l'essentiel pour le développement web front et back."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Conteneurs, orchestration et CLI cloud."
+      },
+      "dataScience": {
+        "name": "Science des données",
+        "description": "Python, notebooks et outils de données."
+      },
+      "systemsRust": {
+        "name": "Systèmes et Rust",
+        "description": "Chaîne d'outils Rust et remplaçants modernes des commandes classiques."
+      },
+      "databases": {
+        "name": "Bases de données",
+        "description": "Serveurs et clients de bases de données locales."
+      }
+    }
   },
   "updates": {
     "title": "Mises à jour",
@@ -294,7 +316,14 @@
     "noLog": "Ce service ne tient pas de journal.",
     "logEmpty": "Rien n’a encore été consigné.",
     "logTail": "Ceci est la fin d’un journal plus long.",
-    "logError": "Impossible de lire le journal"
+    "logError": "Impossible de lire le journal",
+    "kill": "Forcer l'arrêt",
+    "killTooltip": "Forcer l'arrêt (kill)",
+    "killConfirmTitle": "Forcer l'arrêt de {{name}} ?",
+    "killConfirmBody": "Le processus est tué immédiatement, sans arrêt propre, et des données non enregistrées peuvent être perdues. Le service reste configuré pour démarrer à l'ouverture de session. À utiliser quand Arrêter ne fonctionne pas.",
+    "killConfirmLabel": "Forcer l'arrêt",
+    "serviceFile": "Fichier du service",
+    "revealServiceFile": "Afficher le fichier du service"
   },
   "adopt": {
     "title": "Adopter des apps existantes",

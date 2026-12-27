@@ -6,7 +6,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { code?: number }) => (opts ? `${key}:${opts.code}` : key) }),
   Trans: () => null,
 }))
-const { api } = vi.hoisted(() => ({
+const { api, confirm } = vi.hoisted(() => ({
   api: {
     services: vi.fn(),
     serviceStart: vi.fn(),
@@ -16,9 +16,13 @@ const { api } = vi.hoisted(() => ({
     servicesCleanup: vi.fn(),
     serviceLog: vi.fn(),
     revealServiceLog: vi.fn(),
+    serviceKill: vi.fn(),
+    revealServiceFile: vi.fn(),
   },
+  confirm: vi.fn(),
 }))
 vi.mock('../lib/api', () => ({ api }))
+vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => confirm }))
 vi.mock('../context/CapabilitiesSignal', () => ({ useCapabilities: () => ({ hasFinder: true }) }))
 vi.mock('../context/JobsContext', () => ({
   useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()) }),
@@ -58,6 +62,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   api.serviceLog.mockResolvedValue({ text: 'ready', truncated: false })
   api.revealServiceLog.mockResolvedValue(undefined)
+  api.revealServiceFile.mockResolvedValue(undefined)
+  confirm.mockResolvedValue({ ok: true, checked: [] })
 })
 
 it('opens and closes the details', async () => {
@@ -143,4 +149,38 @@ it('stops, restarts and cleans up', async () => {
   await waitFor(() => expect(api.serviceRestart).toHaveBeenCalledWith('redis'))
   fireEvent.click(screen.getByText(/services.cleanUpUnused/))
   await waitFor(() => expect(api.servicesCleanup).toHaveBeenCalledOnce())
+})
+
+it('force stops a running service only after confirming', async () => {
+  await show(redis)
+  fireEvent.click(screen.getByText('redis'))
+  fireEvent.click(await screen.findByText('services.kill'))
+  await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1))
+  expect(confirm.mock.calls[0][0]).toMatchObject({ danger: true, title: 'services.killConfirmTitle:undefined' })
+  await waitFor(() => expect(api.serviceKill).toHaveBeenCalledWith('redis'))
+})
+
+it('does not kill when the confirm is cancelled', async () => {
+  confirm.mockResolvedValue({ ok: false, checked: [] })
+  await show(redis)
+  fireEvent.click(screen.getByText('redis'))
+  fireEvent.click(await screen.findByText('services.kill'))
+  await waitFor(() => expect(confirm).toHaveBeenCalled())
+  expect(api.serviceKill).not.toHaveBeenCalled()
+})
+
+it('offers no force stop for a stopped service', async () => {
+  await show(nginx)
+  fireEvent.click(screen.getByText('nginx'))
+  await screen.findByText('services.noLog')
+  expect(screen.queryByText('services.kill')).toBeNull()
+})
+
+it('shows the service file and reveals it', async () => {
+  await show({ ...nginx, file: '/opt/homebrew/opt/nginx/sh.brew.nginx.plist' })
+  fireEvent.click(screen.getByText('nginx'))
+  await screen.findByText('/opt/homebrew/opt/nginx/sh.brew.nginx.plist')
+  const dl = screen.getByText('services.serviceFile').closest('dl')!
+  fireEvent.click(within(dl).getByText('packageDetail.revealInFinder'))
+  expect(api.revealServiceFile).toHaveBeenCalledWith('nginx')
 })

@@ -174,7 +174,29 @@
   "collections": {
     "title": "Collections",
     "subtitle": "Curated bundles for common workflows. Install everything in one go.",
-    "installAll": "Install all"
+    "installAll": "Install all",
+    "items": {
+      "webDev": {
+        "name": "Web Dev",
+        "description": "Node, package managers, and the essentials for frontend/backend web work."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Containers, orchestration, and cloud CLIs."
+      },
+      "dataScience": {
+        "name": "Data Science",
+        "description": "Python, notebooks, and data tooling."
+      },
+      "systemsRust": {
+        "name": "Systems & Rust",
+        "description": "Rust toolchain and modern CLI replacements."
+      },
+      "databases": {
+        "name": "Databases",
+        "description": "Local database servers and clients."
+      }
+    }
   },
   "updates": {
     "title": "Updates",
@@ -286,7 +308,14 @@
     "noLog": "This service doesn't keep a log.",
     "logEmpty": "Nothing has been logged yet.",
     "logTail": "This is the end of a longer log.",
-    "logError": "Couldn't read the log"
+    "logError": "Couldn't read the log",
+    "kill": "Force stop",
+    "killTooltip": "Force stop (kill)",
+    "killConfirmTitle": "Force stop {{name}}?",
+    "killConfirmBody": "This kills the process straight away without letting it shut down cleanly, and can lose unsaved work. The service stays set to start at login. Use it when Stop doesn't work.",
+    "killConfirmLabel": "Force stop",
+    "serviceFile": "Service file",
+    "revealServiceFile": "Show service file"
   },
   "adopt": {
     "title": "Adopt Existing Apps",

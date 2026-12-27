@@ -218,7 +218,15 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.TapTrust': jobId,
   'app.App.TapUntrust': jobId,
   'app.App.Services': () => [
-    { name: 'redis', status: 'started', user: 'sam', running: true, pid: 4242, registered: true },
+    {
+      name: 'redis',
+      status: 'started',
+      user: 'sam',
+      running: true,
+      pid: 4242,
+      registered: true,
+      file: '/opt/homebrew/opt/redis/sh.brew.redis.plist',
+    },
     { name: 'nginx', status: 'none', user: '', running: false, pid: 0, registered: false },
     {
       name: 'postgresql@17',
@@ -237,6 +245,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.ServiceStart': jobId,
   'app.App.ServiceRun': jobId,
   'app.App.ServiceStop': jobId,
+  'app.App.ServiceKill': jobId,
+  'app.App.RevealServiceFile': () => undefined,
   'app.App.ServiceLog': () => ({
     text: 'LOG:  starting PostgreSQL 17.6\nFATAL:  lock file "postmaster.pid" already exists\n',
     truncated: true,

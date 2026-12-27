@@ -169,7 +169,29 @@
   "collections": {
     "title": "精選集",
     "subtitle": "為常見工作流程精選的套件組合，一次全部安裝。",
-    "installAll": "全部安裝"
+    "installAll": "全部安裝",
+    "items": {
+      "webDev": {
+        "name": "Web 開發",
+        "description": "Node、套件管理器，以及前端與後端 Web 開發所需的基本工具。"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "容器、編排與雲端命令列工具。"
+      },
+      "dataScience": {
+        "name": "資料科學",
+        "description": "Python、Notebook 與資料工具。"
+      },
+      "systemsRust": {
+        "name": "系統與 Rust",
+        "description": "Rust 工具鏈與現代命令列替代工具。"
+      },
+      "databases": {
+        "name": "資料庫",
+        "description": "本機資料庫伺服器與用戶端。"
+      }
+    }
   },
   "updates": {
     "title": "更新",
@@ -278,7 +300,14 @@
     "noLog": "此服務不保存記錄。",
     "logEmpty": "尚無記錄。",
     "logTail": "這是較長記錄的結尾部分。",
-    "logError": "無法讀取記錄"
+    "logError": "無法讀取記錄",
+    "kill": "強制停止",
+    "killTooltip": "強制停止 (kill)",
+    "killConfirmTitle": "強制停止 {{name}}?",
+    "killConfirmBody": "這會立即終止程序,不會正常關閉,未儲存的資料可能遺失。該服務仍會在登入時啟動。當「停止」無效時使用。",
+    "killConfirmLabel": "強制停止",
+    "serviceFile": "服務檔案",
+    "revealServiceFile": "顯示服務檔案"
   },
   "adopt": {
     "title": "接管現有 App",
