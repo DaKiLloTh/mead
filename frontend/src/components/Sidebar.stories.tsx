@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { useArgs } from 'storybook/preview-api'
 import Sidebar, { navItems, type ViewKey } from './Sidebar'
 import { fullscreenSignal } from '../context/FullscreenSignal'
@@ -136,6 +136,9 @@ export const XLShortWindow: Story = {
     const history = within(nav).getByRole('button', { name: 'History' })
     const list = history.closest('div.overflow-y-auto')!
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight)
+    // The list is scrolled to the end, so the top fade shows and the bottom one is gone.
+    await waitFor(() => expect(canvas.getByTestId('sidebar-fade-top')).toHaveClass('opacity-100'))
+    await expect(canvas.getByTestId('sidebar-fade-bottom')).toHaveClass('opacity-0')
     // The active item (History) is scrolled into view, clear of the pinned Settings item.
     await expect(history.getBoundingClientRect().bottom).toBeLessThanOrEqual(settings.getBoundingClientRect().top + 1)
     // Focusing the first item brings it back, and the last stays reachable by focus.
@@ -143,6 +146,25 @@ export const XLShortWindow: Story = {
     history.focus()
     await expect(history.getBoundingClientRect().bottom).toBeLessThanOrEqual(settings.getBoundingClientRect().top + 1)
     await expect(history.getBoundingClientRect().top).toBeGreaterThanOrEqual(nav.getBoundingClientRect().top)
+  },
+}
+
+/** Short window: more items below the fold show a fade at the bottom edge, and none at the top. */
+export const ScrollCue: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ height: '360px', display: 'flex' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByTestId('sidebar-fade-bottom')).toHaveClass('opacity-100'))
+    await expect(canvas.getByTestId('sidebar-fade-top')).toHaveClass('opacity-0')
+    const list = canvas.getByTestId('sidebar-list')
+    list.scrollTop = list.scrollHeight
+    await waitFor(() => expect(canvas.getByTestId('sidebar-fade-bottom')).toHaveClass('opacity-0'))
+    await expect(canvas.getByTestId('sidebar-fade-top')).toHaveClass('opacity-100')
   },
 }
 

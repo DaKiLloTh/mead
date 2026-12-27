@@ -94,7 +94,7 @@ export default function Discover() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('discover.title')}</PageTitle>
+      <PageTitle>{t('discover.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">{t('discover.subtitle')}</p>
 
       {enabled.value === false ? (
