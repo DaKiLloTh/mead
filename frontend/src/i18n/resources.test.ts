@@ -169,6 +169,7 @@ describe('en translation resource file', () => {
       'moveMac',
       'outlook',
       'cleanupSuggestions',
+      'installPreview',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

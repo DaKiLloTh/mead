@@ -14,7 +14,7 @@ func TestBrewChanges(t *testing.T) {
 		{"services", "start", "x"}, {"services", "stop", "x"}, {"services", "restart", "x"}, {"services", "kill", "x"},
 		{"services", "run", "x"}, {"services", "cleanup"}, {"bundle"}, {"bundle", "install", "--file=x"},
 		{"bundle", "--file=x"}, {"bundle", "cleanup", "--force", "--file=x"}, {"bundle", "dump", "--file=x"},
-		{"developer", "on"},
+		{"developer", "on"}, {"trust", "--json=v1", "--tap", "a/b"}, {"trust", "--json=v1", "a/b"}, {"trust"},
 	}
 	for _, args := range changing {
 		if !BrewChanges(args) {
@@ -28,6 +28,7 @@ func TestBrewChanges(t *testing.T) {
 		{"bundle", "cleanup", "--file=x"}, {"bundle", "dump"}, {"bundle", "dump", "--force", "--file=-"}, {"fetch", "--cask", "x"}, {"cleanup", "--dry-run"},
 		{"cleanup", "-n"}, {"autoremove", "--dry-run"}, {"upgrade", "--dry-run", "x"}, {"link", "--dry-run", "x"},
 		{"analytics"}, {"developer"}, {"deps", "x"}, {"uses", "x"},
+		{"trust", "--json=v1"}, {"install", "--dry-run", "--formula", "x"}, {"ruby", "-e", "puts 1"},
 	}
 	for _, args := range reading {
 		if BrewChanges(args) {

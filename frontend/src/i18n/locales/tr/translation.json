@@ -115,9 +115,9 @@
     "statCasksInstalled": "Yüklü cask",
     "runDoctor": "Doctor'ı çalıştır",
     "healthTitle": "Durum",
-    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler",
+    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
     "deprecated": "Kullanımdan kaldırıldı",
-    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler",
+    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
     "disabled": "Devre dışı",
     "pinnedTooltip": "Sabitlenen formula'lar",
     "pinned": "Sabitlendi",
@@ -705,7 +705,8 @@
       "job_log": "İş çıktısı (özel: siz açana kadar kapalı)",
       "release_notes": "Sürüm notları",
       "describe_move_bundle": "Yeni Mac'e geçiş paketini okuma (özel: siz açana kadar kapalı)",
-      "cleanup_suggestions": "Temizlik önerileri"
+      "cleanup_suggestions": "Temizlik önerileri",
+      "plan_install": "Kurulum planı"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -801,7 +802,10 @@
     "vulnWatchWeekly": "Her hafta",
     "vulnWatchSixHours": "6 saatte bir",
     "vulnWatchTwelveHours": "12 saatte bir",
-    "vulnWatchFailedTitle": "Bu ayar kaydedilemedi"
+    "vulnWatchFailedTitle": "Bu ayar kaydedilemedi",
+    "previewLookupsTitle": "Yükleme önizlemesi",
+    "previewLookupsDescription": "Bir şey yüklemeden önce mead, boyutunu Homebrew'un kayıt defterine (ghcr.io) ve uygulamalar için uygulamanın kendi indirme sunucusuna sorar. Her istek ilgili paketin adını ve her istekte olduğu gibi IP adresini taşır. Başka hiçbir şey gönderilmez. Bu kapalıyken önizleme yalnızca Homebrew'un verdiği boyutları gösterir.",
+    "previewLookupsToggle": "Yüklemeden önce indirme boyutlarını sorgula"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -1318,5 +1322,38 @@
     "excludedFavorite": "sık kullanılan",
     "excludedService": "çalışan bir hizmet",
     "excludedOther": "dışarıda bırakıldı"
+  },
+  "installPreview": {
+    "title": "{{name}} yüklensin mi?",
+    "loading": "Nelerin yükleneceği hesaplanıyor",
+    "slow": "Hâlâ araştırılıyor. Şimdi yükleyebilirsin.",
+    "error": "Nelerin yükleneceği belirlenemedi",
+    "errorHint": "Yine de yükleyebilirsin.",
+    "alreadyInstalled": "Zaten yüklü. Yeniden yüklemek hiçbir şey yapmaz.",
+    "download": "İndirme",
+    "onDisk": "Diskte",
+    "atLeast": "En az {{size}}",
+    "unknown": "Bilinmiyor",
+    "columnPackage": "Paket",
+    "dependencies": "Ayrıca yükler: {{count}}",
+    "noDependencies": "Başka bir şey yüklenmesi gerekmiyor.",
+    "badgeSource": "Kaynaktan derlenir",
+    "badgeUntrustedTap": "Güvenilmeyen tap",
+    "badgeTrustUnknown": "Tap güveni bilinmiyor",
+    "badgeAdmin": "Parolanı ister",
+    "badgeVulns": "Güvenlik açıkları: {{count}}",
+    "badgeVulnsChecking": "Güvenlik açıkları denetleniyor",
+    "badgeVulnsUnknown": "Güvenlik açıkları bilinmiyor",
+    "badgeAttested": "Derleme doğrulanmış",
+    "badgeNoAttestation": "Doğrulama yok",
+    "badgeAttestationUnknown": "Doğrulama bilinmiyor",
+    "badgeDeprecated": "Kullanımdan kaldırıldı",
+    "badgeDisabled": "Devre dışı",
+    "tapLabel": "Kaynak: {{tap}}",
+    "lookupsOff": "Boyut sorguları Ayarlar'da kapalı, bu yüzden yalnızca Homebrew'un verdiği boyutlar gösteriliyor.",
+    "planReason": "Hangi bağımlılıkların eksik olduğu belirlenemedi ({{reason}}), bu yüzden yalnızca {{name}} listelendi.",
+    "sizeLine": "İndirme {{download}} · Diskte {{disk}}",
+    "sizeLineDependencies": "Bağımlılıkları içerir: {{count}}",
+    "sizeLineLoading": "Boyutlar araştırılıyor"
   }
 }

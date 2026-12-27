@@ -27,6 +27,7 @@ import (
 	"mead/internal/cooloff"
 	"mead/internal/discover"
 	"mead/internal/dryrun"
+	"mead/internal/installpreview"
 	"mead/internal/jobs"
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
@@ -69,6 +70,11 @@ type App struct {
 	background bool
 	window     windowState
 	preview    onlyLatest // the upgrade preview that's being worked out
+	// installPreview is the install preview that's being worked out, and
+	// previewer works it out (see installpreview.go).
+	installPreview onlyLatest
+	previewerOnce  sync.Once
+	previewer      *installpreview.Previewer
 	// intelMac reports whether this is an Intel Mac. Nil means ask the
 	// platform; tests set it to stand in for hardware they aren't running on.
 	intelMac func() bool

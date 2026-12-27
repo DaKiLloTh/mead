@@ -112,9 +112,9 @@
     "statCasksInstalled": "インストール済みのCask",
     "runDoctor": "doctorを実行",
     "healthTitle": "ヘルスチェック",
-    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask",
+    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
     "deprecated": "非推奨",
-    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask",
+    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
     "disabled": "無効",
     "pinnedTooltip": "固定されているフォーミュラ",
     "pinned": "固定済み",
@@ -691,7 +691,8 @@
       "job_log": "ジョブの出力(非公開: オンにするまでオフ)",
       "release_notes": "リリースノート",
       "describe_move_bundle": "新しいMacへの移行バンドルを読む(非公開: オンにするまでオフ)",
-      "cleanup_suggestions": "クリーンアップの提案"
+      "cleanup_suggestions": "クリーンアップの提案",
+      "plan_install": "インストール計画"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -787,7 +788,10 @@
     "vulnWatchWeekly": "毎週",
     "vulnWatchSixHours": "6時間ごと",
     "vulnWatchTwelveHours": "12時間ごと",
-    "vulnWatchFailedTitle": "この設定を保存できませんでした"
+    "vulnWatchFailedTitle": "この設定を保存できませんでした",
+    "previewLookupsTitle": "インストールのプレビュー",
+    "previewLookupsDescription": "何かをインストールする前に、mead は Homebrew のレジストリ（ghcr.io）と、アプリの場合はそのアプリのダウンロードサーバに、サイズを問い合わせます。リクエストには対象のパッケージ名が含まれ、どのリクエストとも同じようにIPアドレスが伝わります。それ以外は送信されません。オフにすると、プレビューには Homebrew が示すサイズだけが表示されます。",
+    "previewLookupsToggle": "インストール前にダウンロードサイズを問い合わせる"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -1302,5 +1306,38 @@
     "excludedFavorite": "お気に入り",
     "excludedService": "実行中のサービス",
     "excludedOther": "除外"
+  },
+  "installPreview": {
+    "title": "{{name}}をインストールしますか？",
+    "loading": "インストールされる内容を調べています",
+    "slow": "まだ調べています。今すぐインストールもできます。",
+    "error": "インストールされる内容を調べられませんでした",
+    "errorHint": "このままインストールすることもできます。",
+    "alreadyInstalled": "すでにインストール済みです。もう一度インストールしても何も起こりません。",
+    "download": "ダウンロード",
+    "onDisk": "ディスク上",
+    "atLeast": "{{size}}以上",
+    "unknown": "不明",
+    "columnPackage": "パッケージ",
+    "dependencies": "一緒にインストール：{{count}}",
+    "noDependencies": "ほかにインストールするものはありません。",
+    "badgeSource": "ソースからビルド",
+    "badgeUntrustedTap": "信頼されていないタップ",
+    "badgeTrustUnknown": "タップの信頼状態が不明",
+    "badgeAdmin": "パスワードを求められます",
+    "badgeVulns": "脆弱性：{{count}}",
+    "badgeVulnsChecking": "脆弱性を確認中",
+    "badgeVulnsUnknown": "脆弱性は不明",
+    "badgeAttested": "ビルド証明あり",
+    "badgeNoAttestation": "ビルド証明なし",
+    "badgeAttestationUnknown": "ビルド証明は不明",
+    "badgeDeprecated": "非推奨",
+    "badgeDisabled": "無効",
+    "tapLabel": "{{tap}}から",
+    "lookupsOff": "サイズの問い合わせは設定でオフになっているため、Homebrewが示すサイズだけを表示しています。",
+    "planReason": "足りない依存パッケージを調べられなかったため（{{reason}}）、{{name}}だけを表示しています。",
+    "sizeLine": "ダウンロード {{download}} ・ ディスク上 {{disk}}",
+    "sizeLineDependencies": "依存パッケージを含む：{{count}}",
+    "sizeLineLoading": "サイズを確認中"
   }
 }

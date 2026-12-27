@@ -87,6 +87,11 @@ func BrewChanges(args []string) bool {
 		return false
 	}
 	switch pos[0] {
+	case "trust":
+		// `brew trust --json=v1` only lists what's trusted.
+		// Anything that names something to trust changes it.
+		return !(hasPrefix(args, "--json") && len(pos) == 1 &&
+			!hasAny(args, "--tap", "--taps", "--formula", "--formulae", "--cask", "--casks", "--command", "--commands"))
 	case "tap":
 		return len(pos) > 1 || hasAny(args, "--repair")
 	case "analytics":

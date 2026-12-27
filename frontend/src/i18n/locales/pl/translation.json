@@ -121,9 +121,9 @@
     "statCasksInstalled": "Zainstalowane caski",
     "runDoctor": "Uruchom doctor",
     "healthTitle": "Kondycja",
-    "deprecatedTooltip": "Formuły i caski oznaczone przez autorów jako przestarzałe",
+    "deprecatedTooltip": "Formuły i caski oznaczone przez autorów jako przestarzałe. Otwórz listę, aby zobaczyć powód i zamiennik każdego z nich.",
     "deprecated": "Przestarzałe",
-    "disabledTooltip": "Formuły i caski wyłączone przez Homebrew",
+    "disabledTooltip": "Formuły i caski wyłączone przez Homebrew. Otwórz listę, aby zobaczyć powód i zamiennik każdego z nich.",
     "disabled": "Wyłączone",
     "pinnedTooltip": "Przypięte formuły",
     "pinned": "Przypięte",
@@ -737,7 +737,8 @@
       "job_log": "Wynik zadań (prywatne: wyłączone, dopóki tego nie włączysz)",
       "release_notes": "Informacje o wydaniu",
       "describe_move_bundle": "Odczyt pakietu do przejścia na nowego Maca (prywatne: wyłączone, dopóki tego nie włączysz)",
-      "cleanup_suggestions": "Propozycje porządków"
+      "cleanup_suggestions": "Propozycje porządków",
+      "plan_install": "Plan instalacji"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",
@@ -835,7 +836,10 @@
     "vulnWatchWeekly": "Co tydzień",
     "vulnWatchSixHours": "Co 6 godzin",
     "vulnWatchTwelveHours": "Co 12 godzin",
-    "vulnWatchFailedTitle": "Nie udało się zapisać tego ustawienia"
+    "vulnWatchFailedTitle": "Nie udało się zapisać tego ustawienia",
+    "previewLookupsTitle": "Podgląd instalacji",
+    "previewLookupsDescription": "Przed instalacją mead pyta rejestr Homebrew (ghcr.io) oraz, w przypadku aplikacji, serwer pobierania samej aplikacji o jej rozmiar. Każde żądanie zawiera nazwę pakietu i, jak każde żądanie, twój adres IP. Nic więcej nie jest wysyłane. Gdy ta opcja jest wyłączona, podgląd pokazuje tylko rozmiary podane przez Homebrew.",
+    "previewLookupsToggle": "Sprawdzaj rozmiary pobierania przed instalacją"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",
@@ -1358,5 +1362,38 @@
     "excludedFavorite": "ulubiony",
     "excludedService": "działająca usługa",
     "excludedOther": "pominięty"
+  },
+  "installPreview": {
+    "title": "Zainstalować {{name}}?",
+    "loading": "Ustalanie, co zostanie zainstalowane",
+    "slow": "Wciąż sprawdzam. Możesz już zainstalować.",
+    "error": "Nie udało się ustalić, co zostanie zainstalowane",
+    "errorHint": "Nadal możesz to zainstalować.",
+    "alreadyInstalled": "Już zainstalowano. Ponowna instalacja niczego nie zmieni.",
+    "download": "Pobieranie",
+    "onDisk": "Na dysku",
+    "atLeast": "Co najmniej {{size}}",
+    "unknown": "Nieznane",
+    "columnPackage": "Pakiet",
+    "dependencies": "Instaluje też: {{count}}",
+    "noDependencies": "Nic więcej nie trzeba instalować.",
+    "badgeSource": "Budowany ze źródeł",
+    "badgeUntrustedTap": "Niezaufany tap",
+    "badgeTrustUnknown": "Zaufanie do tapa nieznane",
+    "badgeAdmin": "Poprosi o hasło",
+    "badgeVulns": "Luki w zabezpieczeniach: {{count}}",
+    "badgeVulnsChecking": "Sprawdzanie luk w zabezpieczeniach",
+    "badgeVulnsUnknown": "Luki w zabezpieczeniach nieznane",
+    "badgeAttested": "Kompilacja poświadczona",
+    "badgeNoAttestation": "Brak poświadczenia",
+    "badgeAttestationUnknown": "Poświadczenie nieznane",
+    "badgeDeprecated": "Przestarzały",
+    "badgeDisabled": "Wyłączony",
+    "tapLabel": "Z {{tap}}",
+    "lookupsOff": "Sprawdzanie rozmiarów jest wyłączone w Ustawieniach, więc widać tylko rozmiary podane przez Homebrew.",
+    "planReason": "Nie udało się ustalić, których zależności brakuje ({{reason}}), więc na liście jest tylko {{name}}.",
+    "sizeLine": "Pobieranie {{download}} · Na dysku {{disk}}",
+    "sizeLineDependencies": "Zawiera zależności: {{count}}",
+    "sizeLineLoading": "Sprawdzanie rozmiarów"
   }
 }

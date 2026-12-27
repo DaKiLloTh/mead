@@ -4,6 +4,7 @@ import type * as assistant from '../../bindings/mead/internal/assistant/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as cleanup from '../../bindings/mead/internal/cleanup/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
+import type * as installpreview from '../../bindings/mead/internal/installpreview/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
@@ -28,6 +29,10 @@ export type BrewSettings = Plain<brew.Settings>
 export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
 export type UpgradePlan = Plain<brew.UpgradePlan>
+export type InstallPreview = Plain<installpreview.Preview>
+export type InstallPreviewItem = Plain<installpreview.Item>
+export type InstallPreviewBytes = Plain<installpreview.Bytes>
+export type InstallPreviewVulns = Plain<installpreview.Vulns>
 export type ResetTarget = Plain<brew.ResetTarget>
 export type DoctorWarning = Plain<brew.DoctorWarning>
 export type BrokenPackage = Plain<brew.BrokenPackage>
@@ -136,6 +141,11 @@ export const api = {
   setDiscoverEnabled: (on: boolean) => App.SetDiscoverEnabled(on),
   includeCasks: () => App.IncludeCasks(),
   setIncludeCasks: (greedy: Greedy) => App.SetIncludeCasks(greedy),
+  previewInstall: (name: string, isCask: boolean) => App.PreviewInstall(name, isCask),
+  previewInstallVulns: (names: string[]) => App.PreviewInstallVulns(names),
+  cancelInstallPreview: () => App.CancelInstallPreview(),
+  previewLookupsEnabled: () => App.PreviewLookupsEnabled(),
+  setPreviewLookupsEnabled: (on: boolean) => App.SetPreviewLookupsEnabled(on),
   previewUpgradeAll: (greedy: Greedy) => App.PreviewUpgradeAll(greedy),
   cancelUpgradePreview: () => App.CancelUpgradePreview(),
   update: () => App.Update(),

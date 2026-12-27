@@ -70,6 +70,10 @@ type Settings struct {
 	// VulnWatchBaselined is set once the first check after turning it on has
 	// noted the advisories that were already there, so only newer ones notify.
 	VulnWatchBaselined bool `json:"vulnWatchBaselined,omitempty"`
+	// PreviewLookupsOff stops mead asking Homebrew's registry and cask
+	// download servers how big a package is before it's installed. It is an
+	// "off" flag so that existing settings files keep the lookups on.
+	PreviewLookupsOff bool `json:"previewLookupsOff,omitempty"`
 }
 
 // CustomAgent is an assistant program the user added in Settings: a program
@@ -453,6 +457,21 @@ func (s *Store) DiscoverEnabled() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return !s.data.Settings.DiscoverOff
+}
+
+// SetPreviewLookups turns mead's own size lookups for the install preview on or off.
+func (s *Store) SetPreviewLookups(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.PreviewLookupsOff = !on
+	return s.saveLocked()
+}
+
+// PreviewLookups reports whether the install preview may look up sizes.
+func (s *Store) PreviewLookups() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.data.Settings.PreviewLookupsOff
 }
 
 func (s *Store) CaskAppDir() string {

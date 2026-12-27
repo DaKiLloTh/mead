@@ -40,6 +40,8 @@ import { untrustedTapIn } from '../lib/tapTrust'
 import { refreshSignal } from '../context/RefreshSignal'
 import { brewfileEntries, isInBrewfile, loadBrewfileEntries, toggleInBrewfile } from '../context/BrewfileSignal'
 import { HoldToolbar } from '../context/ToolbarSignal'
+import { confirmInstall } from '../context/InstallPreviewSignal'
+import { InstallSizeLine } from './InstallPreview'
 import { useModalDialog } from '../lib/useModalDialog'
 
 export interface DetailTarget {
@@ -226,6 +228,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   }
 
   async function doInstall() {
+    if (!(await confirmInstall(viewTarget.value.name, viewTarget.value.isCask))) return
     busy.value = true
     await runAction(() => api.install(viewTarget.value.name, viewTarget.value.isCask))
     busy.value = false
@@ -552,6 +555,14 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           </div>
 
           {pkg.desc && <p className="text-sm text-base-content/80 mt-3">{pkg.desc}</p>}
+
+          {!pkg.installed && (
+            <InstallSizeLine
+              key={`${viewTarget.value.isCask}:${viewTarget.value.name}`}
+              name={viewTarget.value.name}
+              isCask={viewTarget.value.isCask}
+            />
+          )}
 
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/60 mt-2">
             {pkg.version && (

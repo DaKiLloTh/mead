@@ -112,9 +112,9 @@
     "statCasksInstalled": "已安装的 Cask",
     "runDoctor": "运行 doctor",
     "healthTitle": "健康状况",
-    "deprecatedTooltip": "上游已标记为弃用的 Formula/Cask",
+    "deprecatedTooltip": "上游已标记为弃用的 Formula/Cask。打开列表可查看每一项的原因和替代品。",
     "deprecated": "已弃用",
-    "disabledTooltip": "上游已停用的 Formula/Cask",
+    "disabledTooltip": "上游已停用的 Formula/Cask。打开列表可查看每一项的原因和替代品。",
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 Formula",
     "pinned": "已固定",
@@ -691,7 +691,8 @@
       "job_log": "任务输出(隐私:需手动开启,默认关闭)",
       "release_notes": "发行说明",
       "describe_move_bundle": "读取迁移到新 Mac 的数据包(隐私:需手动开启,默认关闭)",
-      "cleanup_suggestions": "清理建议"
+      "cleanup_suggestions": "清理建议",
+      "plan_install": "安装计划"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",
@@ -787,7 +788,10 @@
     "vulnWatchWeekly": "每周",
     "vulnWatchSixHours": "每 6 小时",
     "vulnWatchTwelveHours": "每 12 小时",
-    "vulnWatchFailedTitle": "无法保存此设置"
+    "vulnWatchFailedTitle": "无法保存此设置",
+    "previewLookupsTitle": "安装预览",
+    "previewLookupsDescription": "安装前，mead 会向 Homebrew 的注册表（ghcr.io）查询大小，对于应用则向应用自己的下载服务器查询。每个请求都会带上相关软件包的名称和您的 IP 地址，与任何请求一样。不会发送其他内容。关闭后，预览只显示 Homebrew 给出的大小。",
+    "previewLookupsToggle": "安装前查询下载大小"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",
@@ -1302,5 +1306,38 @@
     "excludedFavorite": "收藏项",
     "excludedService": "正在运行的服务",
     "excludedOther": "已排除"
+  },
+  "installPreview": {
+    "title": "安装 {{name}}？",
+    "loading": "正在计算将安装的内容",
+    "slow": "仍在查询。您现在就可以安装。",
+    "error": "无法确定将安装的内容",
+    "errorHint": "您仍然可以安装。",
+    "alreadyInstalled": "已安装。再次安装不会有任何变化。",
+    "download": "下载",
+    "onDisk": "磁盘占用",
+    "atLeast": "至少 {{size}}",
+    "unknown": "未知",
+    "columnPackage": "软件包",
+    "dependencies": "同时安装：{{count}}",
+    "noDependencies": "无需再安装其他内容。",
+    "badgeSource": "从源代码构建",
+    "badgeUntrustedTap": "不受信任的 tap",
+    "badgeTrustUnknown": "tap 信任状态未知",
+    "badgeAdmin": "会要求输入密码",
+    "badgeVulns": "漏洞：{{count}}",
+    "badgeVulnsChecking": "正在检查漏洞",
+    "badgeVulnsUnknown": "漏洞情况未知",
+    "badgeAttested": "构建已认证",
+    "badgeNoAttestation": "无构建认证",
+    "badgeAttestationUnknown": "构建认证情况未知",
+    "badgeDeprecated": "已弃用",
+    "badgeDisabled": "已停用",
+    "tapLabel": "来自 {{tap}}",
+    "lookupsOff": "大小查询在“设置”中已关闭，因此只显示 Homebrew 给出的大小。",
+    "planReason": "无法确定缺少哪些依赖项（{{reason}}），因此只列出 {{name}}。",
+    "sizeLine": "下载 {{download}} · 磁盘占用 {{disk}}",
+    "sizeLineDependencies": "包含依赖项：{{count}}",
+    "sizeLineLoading": "正在查询大小"
   }
 }

@@ -3,6 +3,7 @@ import { Window } from '@wailsio/runtime'
 import { useTranslation } from 'react-i18next'
 import { startCapabilitiesLoad } from '../context/CapabilitiesSignal'
 import { ConfirmDialog } from '../context/ConfirmContext'
+import { InstallPreviewHost } from './InstallPreview'
 import { startInstalledPackagesPolling } from '../context/InstalledPackagesSignal'
 import { startJobEvents } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
@@ -56,6 +57,7 @@ export default function SmallWindow({ view }: { view: Exclude<WindowView, { kind
       </main>
       <Toasts />
       <ConfirmDialog />
+      <InstallPreviewHost />
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import AnalyticsSetting from '../components/AnalyticsSetting'
 import DiscoverSetting from '../components/DiscoverSetting'
+import PreviewLookupsSetting from '../components/PreviewLookupsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import CoolOffSetting from '../components/CoolOffSetting'
 import VulnWatchSetting from '../components/VulnWatchSetting'
@@ -211,6 +212,7 @@ export default function Settings() {
         <AnalyticsSetting />
         <DiscoverSetting />
         <VulnWatchSetting />
+        <PreviewLookupsSetting />
         <AssistantsSetting />
         <ChatSetting />
       </Group>

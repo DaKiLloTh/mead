@@ -14,6 +14,7 @@ import (
 	"mead/internal/brew"
 	"mead/internal/cleanup"
 	"mead/internal/cooloff"
+	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
@@ -30,6 +31,10 @@ type Real struct {
 	UserData func() store.UserData
 	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
+
+	// Previewer works out install previews. Tests replace it.
+	Previewer     *installpreview.Previewer
+	previewerOnce sync.Once
 
 	namesMu sync.Mutex
 	names   map[string]string // what each assistant is called, by what it calls itself
@@ -170,7 +175,36 @@ func (r *Real) Info(ctx context.Context, name string, cask bool) (*Details, erro
 	if err != nil {
 		return nil, err
 	}
-	return details(p, r.data(), r.latestVersions(ctx)), nil
+	d := details(p, r.data(), r.latestVersions(ctx))
+	if !p.Installed {
+		// The package's own details stand even when the preview can't be made.
+		if pv, err := r.PlanInstall(ctx, []PackageRef{{Name: name, Cask: cask}}); err == nil {
+			d.InstallPreview = pv
+		}
+	}
+	return d, nil
+}
+
+// previewer is what works out install previews. It follows the user's choice
+// about size lookups, which the app saves in its data.
+func (r *Real) previewer() *installpreview.Previewer {
+	r.previewerOnce.Do(func() {
+		if r.Previewer == nil {
+			r.Previewer = installpreview.New(func() bool { return !r.data().Settings.PreviewLookupsOff })
+		}
+	})
+	return r.Previewer
+}
+
+// PlanInstall is what installing the packages would do. It installs nothing.
+func (r *Real) PlanInstall(ctx context.Context, packages []PackageRef) (*installpreview.Preview, error) {
+	targets := make([]installpreview.Target, len(packages))
+	for i, p := range packages {
+		targets[i] = installpreview.Target{Name: p.Name, IsCask: p.Cask}
+	}
+	ctx, cancel := context.WithTimeout(ctx, 40*time.Second)
+	defer cancel()
+	return r.previewer().Preview(ctx, targets, installpreview.Options{Vulns: true})
 }
 
 func (r *Real) Vulnerable(ctx context.Context) ([]Vulnerable, error) {

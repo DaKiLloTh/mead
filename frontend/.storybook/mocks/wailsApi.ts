@@ -2,6 +2,7 @@
 // wails.ts). Deterministic, no network: CaskIcon/MasAppIcon resolve empty so
 // PackageIcon always falls back to its monogram tile.
 import type { BrewPackage } from '../../src/lib/api'
+import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
 
 export function fakePackage(name: string, isCask: boolean, overrides: Partial<BrewPackage> = {}): BrewPackage {
   return {
@@ -227,6 +228,12 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { ...base, ...flags, name: `${query}-app`, isCask: true, tap: 'someone/tap' },
     ]
   },
+  'app.App.PreviewInstall': () => fakeInstallPreview(),
+  'app.App.PreviewInstallVulns': (names: unknown) =>
+    Object.fromEntries((names as string[]).map((n) => [n, { state: 'checked', open: 0, patched: 0 }])),
+  'app.App.CancelInstallPreview': () => undefined,
+  'app.App.PreviewLookupsEnabled': () => true,
+  'app.App.SetPreviewLookupsEnabled': () => null,
   'app.App.DiscoverEnabled': () => true,
   'app.App.SetDiscoverEnabled': () => null,
   'app.App.SearchPopularity': () => ({ 'formula:ripgrep': 10, 'cask:ripgrep-app': 5000 }),
@@ -325,6 +332,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'list_services',
       'run_doctor',
       'plan_upgrade',
+      'plan_install',
       'check_app_signature',
       'why_installed',
       'disk_usage',

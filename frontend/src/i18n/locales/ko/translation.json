@@ -115,9 +115,9 @@
     "statCasksInstalled": "설치된 캐스크",
     "runDoctor": "doctor 실행",
     "healthTitle": "상태",
-    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크",
+    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
     "deprecated": "지원 중단",
-    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크",
+    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
     "disabled": "비활성화됨",
     "pinnedTooltip": "고정된 포뮬러",
     "pinned": "고정됨",
@@ -705,7 +705,8 @@
       "job_log": "작업 출력 (비공개: 켜기 전까지 꺼짐)",
       "release_notes": "릴리스 노트",
       "describe_move_bundle": "새 Mac으로 옮기기 번들 읽기 (비공개: 켜기 전까지 꺼짐)",
-      "cleanup_suggestions": "정리 제안"
+      "cleanup_suggestions": "정리 제안",
+      "plan_install": "설치 계획"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -801,7 +802,10 @@
     "vulnWatchWeekly": "매주",
     "vulnWatchSixHours": "6시간마다",
     "vulnWatchTwelveHours": "12시간마다",
-    "vulnWatchFailedTitle": "이 설정을 저장하지 못했습니다"
+    "vulnWatchFailedTitle": "이 설정을 저장하지 못했습니다",
+    "previewLookupsTitle": "설치 미리보기",
+    "previewLookupsDescription": "무언가를 설치하기 전에 mead가 Homebrew의 레지스트리(ghcr.io)와, 앱의 경우 앱의 다운로드 서버에 크기를 물어봅니다. 각 요청에는 해당 패키지 이름이 들어 있고, 모든 요청이 그렇듯 IP 주소가 전달됩니다. 그 밖의 정보는 전송되지 않습니다. 이 기능을 끄면 미리보기에는 Homebrew가 알려 주는 크기만 표시됩니다.",
+    "previewLookupsToggle": "설치 전에 다운로드 크기 조회"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
@@ -1317,5 +1321,38 @@
     "excludedFavorite": "즐겨찾기",
     "excludedService": "실행 중인 서비스",
     "excludedOther": "제외됨"
+  },
+  "installPreview": {
+    "title": "{{name}}을(를) 설치할까요?",
+    "loading": "설치될 항목을 확인하는 중",
+    "slow": "아직 확인 중입니다. 지금 설치할 수도 있습니다.",
+    "error": "설치될 항목을 확인하지 못했습니다",
+    "errorHint": "그래도 설치할 수 있습니다.",
+    "alreadyInstalled": "이미 설치되어 있습니다. 다시 설치해도 아무 일도 일어나지 않습니다.",
+    "download": "다운로드",
+    "onDisk": "디스크 사용량",
+    "atLeast": "최소 {{size}}",
+    "unknown": "알 수 없음",
+    "columnPackage": "패키지",
+    "dependencies": "함께 설치: {{count}}",
+    "noDependencies": "더 설치할 항목이 없습니다.",
+    "badgeSource": "소스에서 빌드",
+    "badgeUntrustedTap": "신뢰하지 않는 탭",
+    "badgeTrustUnknown": "탭 신뢰 여부 알 수 없음",
+    "badgeAdmin": "암호를 요청함",
+    "badgeVulns": "취약점: {{count}}",
+    "badgeVulnsChecking": "취약점 확인 중",
+    "badgeVulnsUnknown": "취약점 알 수 없음",
+    "badgeAttested": "빌드 증명됨",
+    "badgeNoAttestation": "빌드 증명 없음",
+    "badgeAttestationUnknown": "빌드 증명 알 수 없음",
+    "badgeDeprecated": "지원 중단",
+    "badgeDisabled": "비활성화됨",
+    "tapLabel": "출처: {{tap}}",
+    "lookupsOff": "크기 조회가 설정에서 꺼져 있어 Homebrew가 알려 주는 크기만 표시합니다.",
+    "planReason": "빠진 의존성을 확인하지 못해({{reason}}) {{name}}만 표시합니다.",
+    "sizeLine": "다운로드 {{download}} · 디스크 사용량 {{disk}}",
+    "sizeLineDependencies": "의존성 포함: {{count}}",
+    "sizeLineLoading": "크기 조회 중"
   }
 }

@@ -200,8 +200,21 @@ export const ReleaseNotesFromGitHub: Story = {
   args: { homepage: 'https://github.com/homebrew/homebrew-core' },
 }
 
+/** A package that isn't installed shows what installing it would download and take. */
 export const NotInstalled: Story = {
   args: { installed: false, linked: false },
+  play: async ({ canvas }) => {
+    const line = await canvas.findByText('Download 391.3 KB · On disk 1.2 MB · Includes dependencies: 1')
+    await waitFor(() => expect(line).toBeVisible())
+  },
+}
+
+/** An installed one has no size line: there's nothing to install. */
+export const InstalledHasNoSizeLine: Story = {
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: /Uninstall/ })
+    await expect(canvas.queryByText(/Download .* On disk/)).toBeNull()
+  },
 }
 
 export const OutdatedAndPinned: Story = {

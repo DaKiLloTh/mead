@@ -56,6 +56,7 @@ vi.mock('./api', () => ({
     analyticsEnabled: async () => false,
     discoverEnabled: async () => true,
     vulnWatch: async () => ({ on: false, hours: 24, choices: [6, 12, 24, 168] }),
+    previewLookupsEnabled: async () => true,
     localDataPath: async () => '~/.config/mead/store.json',
     assistantSetup: async () => ({
       path: '/usr/bin/mead',

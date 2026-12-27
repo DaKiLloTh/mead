@@ -2,6 +2,7 @@ import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/sign
 import { useTranslation } from 'react-i18next'
 import { startJobEvents, useJobs } from './context/JobsContext'
 import { ConfirmDialog } from './context/ConfirmContext'
+import { InstallPreviewHost } from './components/InstallPreview'
 import { startUserDataLoad } from './context/UserDataContext'
 import { bump } from './context/RefreshSignal'
 import { startWindowSync } from './context/windowSync'
@@ -350,6 +351,7 @@ export default function App() {
     <>
       <AppShell />
       <ConfirmDialog />
+      <InstallPreviewHost />
     </>
   )
 }

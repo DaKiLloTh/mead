@@ -10,6 +10,7 @@ import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import LoadingRow from '../components/LoadingRow'
 import ErrorAlert from '../components/ErrorAlert'
+import { confirmInstall } from '../context/InstallPreviewSignal'
 import EmptyState from '../components/EmptyState'
 import { TrendingIcon } from '../components/Icons'
 
@@ -85,6 +86,7 @@ export default function Discover() {
 
   async function quickInstall(name: string, isCask: boolean) {
     const key = `${isCask ? 'c' : 'f'}:${name}`
+    if (!(await confirmInstall(name, isCask))) return
     rowBusy.value = key
     const job = await runAction(() => api.install(name, isCask))
     rowBusy.value = null

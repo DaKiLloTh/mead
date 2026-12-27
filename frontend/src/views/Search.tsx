@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, SearchResult } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { bump, useRefreshEffect } from '../context/RefreshSignal'
+import { confirmInstall } from '../context/InstallPreviewSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import SearchResultCard from '../components/SearchResultCard'
 import UntrustedTapNotice from '../components/UntrustedTapNotice'
@@ -158,6 +159,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
   async function quickInstall(r: SearchResult) {
     const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
+    if (!(await confirmInstall(r.name, r.isCask))) return
     rowBusy.value = key
     const job = await runAction(() => api.install(r.name, r.isCask))
     rowBusy.value = null
