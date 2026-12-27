@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import CommandPalette from './CommandPalette'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { fakePackage } from '../../.storybook/mocks/wailsApi'
@@ -59,4 +59,24 @@ export const Open: Story = {}
 
 export const NoPackagesInstalled: Story = {
   args: { packageCount: 0 },
+}
+
+/** Issue #354: the selected row has a visible fill and follows ArrowDown past the visible list. */
+export const KeyboardSelection: Story = {
+  args: { packageCount: packagePool.length },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const input = await canvas.findByRole('textbox')
+    const active = () => canvasElement.querySelector('button[data-active="true"]') as HTMLElement
+    await expect(active().className).toContain('bg-primary')
+    for (let i = 0; i < 12; i++) await userEvent.keyboard('{ArrowDown}')
+    input.focus()
+    const list = canvasElement.querySelector('ul') as HTMLElement
+    await waitFor(() => {
+      const row = active().getBoundingClientRect()
+      const box = list.getBoundingClientRect()
+      expect(row.bottom).toBeLessThanOrEqual(box.bottom + 1)
+      expect(row.top).toBeGreaterThanOrEqual(box.top - 1)
+    })
+  },
 }

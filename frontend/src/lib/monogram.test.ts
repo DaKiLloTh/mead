@@ -33,4 +33,20 @@ describe('monogramFor', () => {
     expect(monogramFor('').letter).toBe('?')
     expect(monogramFor('   ').letter).toBe('?')
   })
+
+  it('keeps the letter readable: every tile reaches 4.5:1 contrast', () => {
+    const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const seen = new Set<string>()
+    for (let i = 0; i < 400; i++) {
+      const { bg, fg } = monogramFor(`package-${i}`)
+      seen.add(bg)
+      const [hi, lo] = [lum(bg), lum(fg)].sort((a, b) => b - a)
+      expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(seen.size).toBe(10)
+  })
 })
