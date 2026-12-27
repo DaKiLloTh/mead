@@ -40,7 +40,8 @@ cd scripts/screenshots
 npm install
 npx playwright install chromium
 
-# In another terminal, from the repo root:
+# In another terminal, from the repo root (serve runs in dry run mode, so
+# nothing is installed or changed; the workflow starts it with MEAD_DRY_RUN=1):
 wails3 task serve
 
 node capture.mjs http://localhost:8080 /tmp/mead-screenshots

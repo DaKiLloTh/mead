@@ -93,7 +93,9 @@ tasks:
       - go build -tags server -buildvcs=false -o build/bin/mead-server .
 
   serve:
-    summary: Runs mead at http://localhost:8080 with no window (WAILS_SERVER_PORT changes the port)
+    summary: Runs mead at http://localhost:8080 with no window, in dry run mode so nothing is changed (WAILS_SERVER_PORT changes the port, MEAD_DRY_RUN=0 allows real changes)
+    env:
+      MEAD_DRY_RUN: '{{default "1" .MEAD_DRY_RUN}}'
     cmds:
       - task: build:server
       - ./build/bin/mead-server

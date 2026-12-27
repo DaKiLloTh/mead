@@ -11,6 +11,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"mead/internal/dryrun"
 )
 
 // The Homebrew settings mead can change. Homebrew reads them from brew.env.
@@ -310,6 +312,9 @@ func replaceFile(path, content string) error {
 // replaceFileMode is replaceFile for a file that always gets mode, or, with
 // keepMode, keeps the mode of the file it replaces.
 func replaceFileMode(path, content string, mode fs.FileMode, keepMode bool) error {
+	if dryrun.Skip("write " + path) {
+		return nil
+	}
 	if target, err := filepath.EvalSymlinks(path); err == nil {
 		path = target
 	}

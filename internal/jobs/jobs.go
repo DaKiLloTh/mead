@@ -21,6 +21,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
+	"mead/internal/dryrun"
 )
 
 const (
@@ -134,6 +135,18 @@ func (jm *Manager) Fail(title, errMsg string) string {
 	return id
 }
 
+// skipDryRun reports a job as done without running it when dry run is on and
+// the command would change something. It is the one place every job started
+// with start or StartMas passes through.
+func (jm *Manager) skipDryRun(id, path string, args []string, onDone func(success bool)) bool {
+	if !dryrun.Enabled() || !dryrun.Changes(path, args) {
+		return false
+	}
+	jm.emit(eventJobOutput, OutputEvent{ID: id, Line: dryrun.Message(dryrun.Command(path, args)), Stream: "stdout"})
+	jm.succeedDone(id, onDone)
+	return true
+}
+
 // failDone invokes onDone(false) if provided, then emits the job:done failure
 // event for id. That order, the same for every finished job, means history is
 // recorded before the frontend hears about it and reloads. It's the shared tail end of every path that reports a job as
@@ -219,6 +232,10 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 	masPath, err := jm.masPath()
 	if err != nil {
 		jm.failDone(id, nil, err.Error())
+		return id
+	}
+
+	if jm.skipDryRun(id, masPath, args, nil) {
 		return id
 	}
 
@@ -372,6 +389,9 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		jm.failDone(id, onDone, err.Error())
 		return id
 	}
+	if jm.skipDryRun(id, path, args, onDone) {
+		return id
+	}
 
 	cmd := exec.Command(path, args...)
 	if env != nil {
@@ -476,4 +496,13 @@ func (jm *Manager) Cancel(id string) bool {
 	}
 	_ = cmd.Process.Kill()
 	return true
+}
+
+// NewManagerWithTools is a Manager that finds brew and mas with the given
+// functions and reports events to emit instead of the Wails event bus. Tests
+// of the app use it to put fake tools behind the real job code.
+func NewManagerWithTools(brewPath, masPath func() (string, error), emit func(name string, data ...any)) *Manager {
+	jm := NewManager()
+	jm.brewPath, jm.masPath, jm.emit = brewPath, masPath, emit
+	return jm
 }

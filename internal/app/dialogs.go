@@ -4,7 +4,7 @@ import "github.com/wailsapp/wails/v3/pkg/application"
 
 // askSavePath shows the system's save dialog and returns the chosen path, or ""
 // if the user cancelled.
-func askSavePath(title, filename string) (string, error) {
+var askSavePath = func(title, filename string) (string, error) {
 	return application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
 		Title:                title,
 		Filename:             filename,

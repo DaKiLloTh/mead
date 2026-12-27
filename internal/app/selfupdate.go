@@ -10,6 +10,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"mead/internal/brew"
+	"mead/internal/dryrun"
 	"mead/internal/menubar"
 )
 
@@ -110,6 +111,9 @@ var startCommand = func(name string, args ...string) error {
 func (a *App) RestartApp() error { return a.restart(false) }
 
 func (a *App) restart(background bool) error {
+	if dryrun.Skip("restart mead") {
+		return nil
+	}
 	exePath, err := os.Executable()
 	if err != nil {
 		return err

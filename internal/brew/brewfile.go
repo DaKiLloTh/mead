@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+
+	"mead/internal/dryrun"
 )
 
 // BrewfileEntry is one entry of a Brewfile: a tap, brew, cask, mas, vscode or
@@ -395,6 +397,9 @@ func expandHome(p, home string) string {
 // writing would either replace the link or create a file somewhere the user
 // can't see.
 func WriteBrewfileAtomic(file, content string) error {
+	if dryrun.Skip("write " + file) {
+		return nil
+	}
 	if info, err := os.Lstat(file); err == nil && info.Mode()&os.ModeSymlink != 0 {
 		real, err := filepath.EvalSymlinks(file)
 		if err != nil {

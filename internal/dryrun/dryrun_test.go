@@ -1,0 +1,122 @@
+package dryrun
+
+import (
+	"testing"
+)
+
+func TestBrewChanges(t *testing.T) {
+	changing := [][]string{
+		{"install", "wget"}, {"install", "--cask", "x"}, {"uninstall", "x"}, {"remove", "x"}, {"reinstall", "x"},
+		{"upgrade"}, {"upgrade", "--cask", "x"}, {"update"}, {"update-reset", "/x"}, {"pin", "x"}, {"unpin", "x"},
+		{"link", "x"}, {"unlink", "x"}, {"migrate", "x"}, {"tap", "a/b"}, {"tap", "--repair"}, {"untap", "a/b"},
+		{"untap", "--force", "a/b"}, {"cleanup"}, {"cleanup", "--prune=all"}, {"autoremove"}, {"postinstall", "x"},
+		{"trust", "--tap", "a/b"}, {"untrust", "--tap", "a/b"}, {"analytics", "on"}, {"analytics", "off"},
+		{"services", "start", "x"}, {"services", "stop", "x"}, {"services", "restart", "x"}, {"services", "kill", "x"},
+		{"services", "run", "x"}, {"services", "cleanup"}, {"bundle"}, {"bundle", "install", "--file=x"},
+		{"bundle", "--file=x"}, {"bundle", "cleanup", "--force", "--file=x"}, {"bundle", "dump", "--file=x"},
+		{"developer", "on"},
+	}
+	for _, args := range changing {
+		if !BrewChanges(args) {
+			t.Errorf("brew %v should count as changing", args)
+		}
+	}
+	reading := [][]string{
+		{}, {"--prefix"}, {"--version"}, {"list", "--versions"}, {"info", "--json=v2", "x"}, {"outdated"}, {"search", "x"},
+		{"tap"}, {"tap-info", "--json"}, {"services", "info", "--all", "--json"}, {"services", "list"}, {"doctor"},
+		{"config"}, {"commands", "--quiet"}, {"bundle", "check", "--file=x"}, {"bundle", "list", "--file=x"},
+		{"bundle", "cleanup", "--file=x"}, {"bundle", "dump"}, {"fetch", "--cask", "x"}, {"cleanup", "--dry-run"},
+		{"cleanup", "-n"}, {"autoremove", "--dry-run"}, {"upgrade", "--dry-run", "x"}, {"link", "--dry-run", "x"},
+		{"analytics"}, {"developer"}, {"deps", "x"}, {"uses", "x"},
+	}
+	for _, args := range reading {
+		if BrewChanges(args) {
+			t.Errorf("brew %v only reads", args)
+		}
+	}
+}
+
+func TestMasChanges(t *testing.T) {
+	for _, a := range [][]string{{"install", "1"}, {"get", "1"}, {"upgrade"}, {"upgrade", "1"}, {"uninstall", "1"}, {"purchase", "1"}} {
+		if !MasChanges(a) {
+			t.Errorf("mas %v should count as changing", a)
+		}
+	}
+	for _, a := range [][]string{{}, {"list"}, {"outdated"}, {"search", "--price", "--", "x"}, {"info", "1"}} {
+		if MasChanges(a) {
+			t.Errorf("mas %v only reads", a)
+		}
+	}
+}
+
+func TestSystemChanges(t *testing.T) {
+	if !SystemChanges("xattr", []string{"-d", "com.apple.quarantine", "/Applications/x.app"}) {
+		t.Error("xattr -d changes the app")
+	}
+	if SystemChanges("xattr", []string{"/Applications/x.app"}) {
+		t.Error("plain xattr reads")
+	}
+	if !SystemChanges("tmutil", []string{"localsnapshot"}) {
+		t.Error("tmutil localsnapshot changes the Mac")
+	}
+	if SystemChanges("tmutil", []string{"listlocalsnapshots", "/"}) {
+		t.Error("listing snapshots reads")
+	}
+	if SystemChanges("spctl", []string{"--assess"}) {
+		t.Error("spctl --assess reads")
+	}
+}
+
+func TestChangesByBinary(t *testing.T) {
+	cases := []struct {
+		path string
+		args []string
+		want bool
+	}{
+		{"/opt/homebrew/bin/brew", []string{"upgrade", "x"}, true},
+		{"/opt/homebrew/bin/brew", []string{"list"}, false},
+		{"/opt/homebrew/bin/mas", []string{"upgrade"}, true},
+		{"/usr/bin/osascript", []string{"-e", "x"}, true},
+		{"/usr/bin/open", []string{"x"}, false},
+	}
+	for _, c := range cases {
+		if got := Changes(c.path, c.args); got != c.want {
+			t.Errorf("Changes(%s, %v) = %v", c.path, c.args, got)
+		}
+	}
+}
+
+func TestEnabledNeedsTheVariable(t *testing.T) {
+	t.Setenv(Env, "")
+	if Enabled() {
+		t.Error("off without the variable")
+	}
+	for _, v := range []string{"1", "true", "YES", "on"} {
+		t.Setenv(Env, v)
+		if !Enabled() {
+			t.Errorf("%q should turn it on", v)
+		}
+	}
+	t.Setenv(Env, "0")
+	if Enabled() {
+		t.Error("0 is off")
+	}
+}
+
+func TestSkip(t *testing.T) {
+	t.Setenv(Env, "")
+	if Skip("write x") {
+		t.Error("nothing to skip when off")
+	}
+	t.Setenv(Env, "1")
+	if !Skip("write x") {
+		t.Error("should skip when on")
+	}
+}
+
+func TestMessage(t *testing.T) {
+	got := Message(Command("/opt/homebrew/bin/brew", []string{"upgrade", "x"}))
+	if got != "dry run: would run brew upgrade x" {
+		t.Errorf("got %q", got)
+	}
+}

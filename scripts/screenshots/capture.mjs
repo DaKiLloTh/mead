@@ -7,6 +7,10 @@
 // frontend over plain http, with the real Go backend and the machine's real
 // Homebrew behind it. This script drives that in an ordinary browser.
 //
+// Start the server with MEAD_DRY_RUN=1 (`task serve` does, and so does
+// screenshots.yml): the Adopt and Maintenance steps below click buttons that
+// are read-only, but dry run makes sure a changed view can never alter this Mac.
+//
 // Usage: node capture.mjs <serverUrl> <outDir>
 //   serverUrl  where mead is served, e.g. http://localhost:8080
 //   outDir     where to write the PNGs (converted to .webp separately --
