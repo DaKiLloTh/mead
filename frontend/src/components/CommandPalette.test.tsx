@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/preact'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
+import { openMoveTabSignal } from '../context/MoveSignal'
 import { dialogOpenSignal } from '../context/ToolbarSignal'
 import { chatEnabledSignal, panelOpenSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
@@ -200,5 +201,26 @@ describe('CommandPalette chat command', () => {
     await vi.waitFor(() => expect(container.querySelectorAll('li[role="option"]')).toHaveLength(1))
     fireEvent.click(getByText('assistant.paletteLabel|Meadow'))
     await vi.waitFor(() => expect(panelOpenSignal.value).toBe(true))
+  })
+})
+
+describe('CommandPalette move to a new Mac command', () => {
+  it('is listed, found by words people type, and opens the Maintenance tab', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    openMoveTabSignal.value = false
+    const onNavigate = vi.fn()
+    const { getByText, container } = render(<CommandPalette defaultOpen onNavigate={onNavigate} />)
+    expect(getByText('moveMac.title')).toBeTruthy()
+    for (const word of ['migrate', 'new mac', 'export']) {
+      fireEvent.input(container.querySelector('input')!, { target: { value: word } })
+      await vi.waitFor(() => expect(container.textContent).toContain('moveMac.title'))
+    }
+    fireEvent.input(container.querySelector('input')!, { target: { value: 'zzzz' } })
+    await vi.waitFor(() => expect(container.textContent).not.toContain('moveMac.title'))
+    fireEvent.input(container.querySelector('input')!, { target: { value: 'move' } })
+    await vi.waitFor(() => expect(container.textContent).toContain('moveMac.title'))
+    fireEvent.click(getByText('moveMac.title'))
+    expect(onNavigate).toHaveBeenCalledWith('maintenance')
+    expect(openMoveTabSignal.value).toBe(true)
   })
 })

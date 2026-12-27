@@ -67,3 +67,12 @@ export const Brewfile: Story = {
     await expect(canvas.getByRole('button', { name: 'Compare' })).toBeVisible()
   },
 }
+
+/** Export and import a bundle for a new Mac, from its own tab. */
+export const MoveToNewMac: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Move to a new Mac' }))
+    await expect(await canvas.findByRole('button', { name: 'Save bundle…' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Open a bundle…' })).toBeVisible()
+  },
+}

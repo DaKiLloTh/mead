@@ -29,6 +29,8 @@ import {
 } from '../components/Icons'
 import RepairTab from '../components/RepairTab'
 import KeptBrewfile from '../components/KeptBrewfile'
+import MoveToNewMac from '../components/MoveToNewMac'
+import { openMoveTabSignal } from '../context/MoveSignal'
 import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
@@ -39,7 +41,7 @@ import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
 import ErrorAlert from '../components/ErrorAlert'
 
-type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'config'
+type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'move' | 'config'
 
 const leftoverKindLabelKeys: Record<LeftoverKind, string> = {
   applicationSupport: 'maintenance.kindApplicationSupport',
@@ -55,6 +57,14 @@ export default function Maintenance() {
   const confirm = useConfirm()
   const capabilities = useCapabilities()
   const tab = useSignal<Tab>('doctor')
+
+  // The command palette can ask for the Move to a new Mac tab.
+  useSignalEffect(() => {
+    if (openMoveTabSignal.value) {
+      tab.value = 'move'
+      openMoveTabSignal.value = false
+    }
+  })
 
   const doctorOutput = useSignal<DoctorWarning[] | null>(null)
   const doctorError = useSignal<string | null>(null)
@@ -396,6 +406,14 @@ export default function Maintenance() {
             ),
           },
           {
+            id: 'move',
+            label: (
+              <>
+                <DownloadIcon className="size-3.5 mr-1" /> {t('moveMac.tabLabel')}
+              </>
+            ),
+          },
+          {
             id: 'config',
             label: (
               <>
@@ -709,6 +727,8 @@ export default function Maintenance() {
             )}
           </div>
         )}
+
+        {tab.value === 'move' && <MoveToNewMac />}
 
         {tab.value === 'brewfile' && (
           <div className="space-y-4">

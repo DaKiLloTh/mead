@@ -25,7 +25,7 @@ func TestBrewChanges(t *testing.T) {
 		{}, {"--prefix"}, {"--version"}, {"list", "--versions"}, {"info", "--json=v2", "x"}, {"outdated"}, {"search", "x"},
 		{"tap"}, {"tap-info", "--json"}, {"services", "info", "--all", "--json"}, {"services", "list"}, {"doctor"},
 		{"config"}, {"commands", "--quiet"}, {"bundle", "check", "--file=x"}, {"bundle", "list", "--file=x"},
-		{"bundle", "cleanup", "--file=x"}, {"bundle", "dump"}, {"fetch", "--cask", "x"}, {"cleanup", "--dry-run"},
+		{"bundle", "cleanup", "--file=x"}, {"bundle", "dump"}, {"bundle", "dump", "--force", "--file=-"}, {"fetch", "--cask", "x"}, {"cleanup", "--dry-run"},
 		{"cleanup", "-n"}, {"autoremove", "--dry-run"}, {"upgrade", "--dry-run", "x"}, {"link", "--dry-run", "x"},
 		{"analytics"}, {"developer"}, {"deps", "x"}, {"uses", "x"},
 	}

@@ -110,7 +110,8 @@ func BrewChanges(args []string) bool {
 		case "cleanup":
 			return hasAny(args, "--force", "-f")
 		case "dump":
-			return hasAny(args, "--file") || hasPrefix(args, "--file=")
+			// --file=- prints to the terminal instead of writing a file.
+			return (hasAny(args, "--file") || hasPrefix(args, "--file=")) && !hasAny(args, "--file=-")
 		case "add", "remove":
 			return true
 		}

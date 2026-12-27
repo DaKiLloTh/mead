@@ -52,6 +52,16 @@ const EXTRA_VIEWS = [
       await page.waitForSelector('table tbody tr td', { timeout: 30_000 })
     },
   },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    file: 'move-to-new-mac',
+    // The export lists what a bundle for a new Mac holds, with counts from this Mac.
+    prepare: async (page) => {
+      await page.getByRole('tab', { name: 'Move to a new Mac' }).click()
+      await page.getByText('Packages with tags').waitFor({ timeout: 30_000 })
+    },
+  },
 ]
 
 async function clickNavItem(page, label) {

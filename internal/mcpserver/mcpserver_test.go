@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"mead/internal/brew"
+	"mead/internal/move"
 	"mead/internal/releasenotes"
 	"os"
 	"path/filepath"
@@ -123,6 +124,12 @@ func (f *fake) Brewfile(_ context.Context, tag string) (string, error) {
 func (f *fake) CheckBrewfile(_ context.Context, text string) (*BrewfileCheck, error) {
 	return checkBrewfile(text, nil, nil)
 }
+func (f *fake) DescribeMoveBundle(_ context.Context, path string) (*move.Summary, error) {
+	if path == "" {
+		return nil, errors.New("no path")
+	}
+	return &move.Summary{Formulae: []string{"wget"}, Casks: []string{}, Taps: []string{}, Other: []string{}, Notes: 2}, f.err
+}
 func (f *fake) Record(a Activity) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -164,7 +171,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -472,6 +479,12 @@ func TestBrewfileTools(t *testing.T) {
 	}
 	if got, isErr := call(t, c, "check_brewfile", map[string]any{"brewfile": "brew \"wget\""}); isErr || !strings.Contains(got, `"name": "wget"`) {
 		t.Errorf("check = %s", got)
+	}
+	if got, isErr := call(t, c, "describe_move_bundle", map[string]any{"path": "/x/mead-move.zip"}); isErr || !strings.Contains(got, `"wget"`) || strings.Contains(got, "note") && !strings.Contains(got, `"notes": 2`) {
+		t.Errorf("describe = %s", got)
+	}
+	if _, isErr := call(t, c, "describe_move_bundle", map[string]any{"path": ""}); !isErr {
+		t.Error("describe with no path worked")
 	}
 	if got, isErr := call(t, c, "check_brewfile", map[string]any{"brewfile": "nope"}); !isErr {
 		t.Errorf("not a Brewfile = %s", got)

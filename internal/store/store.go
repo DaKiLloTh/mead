@@ -527,6 +527,16 @@ func (s *Store) CoolOffDays() int {
 	return s.data.Settings.CoolOffDays
 }
 
+// Update changes the data in one locked step and saves it. mead's own code
+// uses it for changes that touch several parts together, such as merging a
+// bundle from another Mac.
+func (s *Store) Update(change func(*UserData)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	change(s.data)
+	return s.saveLocked()
+}
+
 // seenKeepDays is how long a package that's no longer outdated is remembered.
 const seenKeepDays = 90
 

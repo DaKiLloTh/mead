@@ -15,7 +15,7 @@ var ReadTools = []string{
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
-	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog,
+	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog, DescribeMoveBundle,
 }
 
 // PrivateTools only look, but say more about the user than about Homebrew,
@@ -23,7 +23,9 @@ var ReadTools = []string{
 //
 // job_log is here because job output is program text that can include paths,
 // tap names and text written by a package's author.
-var PrivateTools = []string{"list_leftovers", JobLog}
+//
+// describe_move_bundle is here because it reads a file the assistant names.
+var PrivateTools = []string{"list_leftovers", JobLog, DescribeMoveBundle}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, InstallVersion, SetNote, SetTags, Snooze, Unsnooze}
@@ -31,6 +33,10 @@ var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", Resta
 // JobLog is the read tool that needs the running app, because only it has
 // seen the jobs.
 const JobLog = "job_log"
+
+// DescribeMoveBundle reads a "move to a new Mac" bundle file and says what is
+// in it. It never opens anything but a valid bundle.
+const DescribeMoveBundle = "describe_move_bundle"
 
 // These change mead's own data, not Homebrew. Notes and tags don't need
 // approval. Snoozing does, because it hides an update.

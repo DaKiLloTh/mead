@@ -45,9 +45,11 @@ vi.mock('../context/RefreshSignal', () => ({ bump }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
 vi.mock('../components/RepairTab', () => ({ default: () => <div>repairs</div> }))
+vi.mock('../components/MoveToNewMac', () => ({ default: () => <div>move to a new mac</div> }))
 vi.mock('../components/KeptBrewfile', () => ({ default: () => <div>kept brewfile</div> }))
 
 import Maintenance from './Maintenance'
+import { openMoveTabSignal } from '../context/MoveSignal'
 
 // A promise the test resolves by hand, so the view stays in its loading state.
 function pending<T>() {
@@ -584,5 +586,21 @@ describe('Maintenance config tab', () => {
     openTab('Config')
     expect(screen.getByText('HOMEBREW_PREFIX: /opt/homebrew')).toBeTruthy()
     expect(m.api.config).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Maintenance move to a new Mac tab', () => {
+  it('opens from its tab', () => {
+    render(<Maintenance />)
+    expect(screen.queryByText('move to a new mac')).toBeNull()
+    fireEvent.click(screen.getByText('moveMac.tabLabel'))
+    expect(screen.getByText('move to a new mac')).toBeTruthy()
+  })
+
+  it('opens when the command palette asks for it, once', async () => {
+    openMoveTabSignal.value = true
+    render(<Maintenance />)
+    await waitFor(() => expect(screen.getByText('move to a new mac')).toBeTruthy())
+    expect(openMoveTabSignal.value).toBe(false)
   })
 })

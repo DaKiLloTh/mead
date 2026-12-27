@@ -70,6 +70,36 @@ export const fakeTaps = [
 /** For a call that should fail: rejects the way a Wails-bound method does. */
 export const fails = (message: string) => () => Promise.reject(new Error(message))
 
+/** What opening a bundle from an Intel Mac shows on an Apple silicon one. */
+export const storyMovePlan = {
+  manifest: {
+    format: 1,
+    app: 'mead',
+    appVersion: '3.0.0',
+    createdAt: '2026-12-20T10:00:00Z',
+    arch: 'x86_64',
+    hasData: true,
+  },
+  install: [
+    { name: 'jq', cask: false, tap: '' },
+    { name: 'hashicorp/tap/terraform', cask: false, tap: 'hashicorp/tap' },
+    { name: 'firefox', cask: true, tap: '' },
+  ],
+  present: [{ name: 'wget', cask: false, tap: '' }],
+  skipped: [
+    { name: 'parallels-intel', cask: true, tap: '', reason: 'intelOnly' },
+    { name: 'gone-tool', cask: false, tap: '', reason: 'unavailable' },
+  ],
+  tapsToAdd: ['hashicorp/tap'],
+  tapsPresent: [],
+  other: ['mas Things 3'],
+  differentCpu: true,
+  pins: [{ name: 'jq', cask: false }],
+  services: ['postgresql@17'],
+  hasData: true,
+  merge: { favorites: 4, tags: 3, notes: 2, notesKept: 1, held: 1, settings: ['coolOffDays', 'discover'] },
+}
+
 const jobId = () => 'story-job'
 
 export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
@@ -117,6 +147,23 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.RemoveFromBrewfile': () => null,
   'app.App.RemoveEntryFromBrewfile': () => null,
   'app.App.BundleInstall': () => 'job-1',
+  'app.App.MoveExportSummary': () => ({
+    favorites: 4,
+    tagged: 7,
+    notes: 3,
+    held: 1,
+    pins: 2,
+    services: 1,
+    formulae: 38,
+    casks: 12,
+    taps: 2,
+  }),
+  'app.App.ExportMoveBundle': () => '/Users/me/Desktop/mead-move.zip',
+  'app.App.PickMoveBundle': () => '/Users/me/Downloads/mead-move.zip',
+  'app.App.PreviewMoveBundle': () => storyMovePlan,
+  'app.App.MergeMoveData': () => null,
+  'app.App.ImportMoveBundle': () => 'job-move',
+  'app.App.FinishMoveBundle': () => [],
   'app.App.BrewfileVulns': () => 'job-2',
   'app.App.IncludeCasks': () => ({ autoUpdates: false, latest: false }),
   'app.App.SetIncludeCasks': () => null,
