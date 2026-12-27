@@ -16,20 +16,24 @@ function StatusIcon({ status }: { status: 'running' | 'success' | 'error' }) {
   const { t } = useTranslation()
   if (status === 'running') {
     return (
-      <span className="inline-flex shrink-0" role="img" aria-label={t('jobConsole.runningStatus')}>
+      <span className="status-icon inline-flex shrink-0" role="img" aria-label={t('jobConsole.runningStatus')}>
         <span className="loading loading-spinner loading-xs text-primary" aria-hidden="true" />
       </span>
     )
   }
   if (status === 'success') {
     return (
-      <span className="inline-flex shrink-0 text-success" role="img" aria-label={t('jobConsole.statusSuccess')}>
+      <span
+        className="status-icon inline-flex shrink-0 text-success"
+        role="img"
+        aria-label={t('jobConsole.statusSuccess')}
+      >
         <CheckIcon className="size-3.5" aria-hidden="true" />
       </span>
     )
   }
   return (
-    <span className="inline-flex shrink-0 text-error" role="img" aria-label={t('jobConsole.statusFailed')}>
+    <span className="status-icon inline-flex shrink-0 text-error" role="img" aria-label={t('jobConsole.statusFailed')}>
       <XIcon className="size-3.5" aria-hidden="true" />
     </span>
   )

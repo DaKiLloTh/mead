@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import JobConsole from './JobConsole'
 import {
   mockJobsSignal,
@@ -264,5 +264,22 @@ export const ReducedMotionRule: Story = {
     await expect(css).toContain('transition-duration')
     await expect(css).toContain('animation-duration')
     await expect(css).toContain('.loading')
+  },
+}
+
+/** Status icons on the selected (active) row reach 3:1 against the active background. */
+export const ActiveRowStatusIcons: Story = {
+  args: { scenario: 'mixed' },
+  play: async ({ canvasElement }) => {
+    const rows = await within(canvasElement).findAllByRole('listitem')
+    await expect(rows.length).toBe(3)
+    // Select each job in turn: failed (already selected), finished, running.
+    for (const [i, row] of rows.entries()) {
+      const btn = row.querySelector('button')!
+      if (i > 0) await userEvent.click(btn)
+      await expect(btn.classList.contains('menu-active')).toBe(true)
+      const icon = btn.querySelector('.status-icon') as HTMLElement
+      await expect(ratio(getComputedStyle(icon).color, getComputedStyle(btn).backgroundColor)).toBeGreaterThanOrEqual(3)
+    }
   },
 }

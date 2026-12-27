@@ -296,6 +296,12 @@
   color: var(--menu-active-fg);
 }
 
+/* Status icons on the selected row use the active label colour (the shape carries the state). */
+.menu-active .status-icon,
+.menu-active .status-icon .loading {
+  color: var(--menu-active-fg);
+}
+
 /*
  * Keyboard focus: one 2px ring for every focusable control. :where keeps
  * specificity at zero so daisyUI's own rings (btn, tab, input) still win.
