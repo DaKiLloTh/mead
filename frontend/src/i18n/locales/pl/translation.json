@@ -132,7 +132,8 @@
     "vulnerable": "Pakiety z lukami",
     "scan": "Skanuj",
     "servicesRunning": "Działające usługi",
-    "servicesFailed": "Usługi z błędami"
+    "servicesFailed": "Usługi z błędami",
+    "review": "Przejrzyj"
   },
   "installed": {
     "title": "Zainstalowane",

@@ -46,7 +46,7 @@ export default function Applications() {
       <div className="flex items-center justify-between mb-4 gap-4">
         <div>
           <PageTitle>{t('applications.title')}</PageTitle>
-          <p className="text-base-content/60 text-sm">
+          <p className="text-(--text-muted) text-sm">
             {error ? t('applications.subtitleError') : t('applications.subtitleCount', { count: apps.value.length })}
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function Applications() {
             <button
               type="button"
               key={p.name}
-              className="flex flex-col items-center gap-1.5 rounded-box p-3 border border-transparent hover:bg-base-200 hover:border-base-300 text-center transition-colors"
+              className="flex flex-col items-center gap-1.5 rounded-box p-3 border border-transparent hover:bg-surface-hi hover:border-base-300 text-center transition-colors"
               onClick={() => (detail.value = { name: p.name, isCask: true })}
               onDblClick={() => openApp(p)}
               title={p.desc || p.name}

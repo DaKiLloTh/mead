@@ -16,7 +16,7 @@ export default meta
 type Story = StoryObj<typeof Dashboard>
 
 export const Default: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     // The page name is the h1; the status line below it is announced.
     await expect(await canvas.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     const status = await canvas.findByText('2 packages can be upgraded')
@@ -24,6 +24,9 @@ export const Default: Story = {
     await expect(status).toHaveAttribute('role', 'status')
     await expect(await canvas.findByText('1.2 GB')).toBeVisible()
     await expect(await canvas.findByRole('button', { name: 'Upgrade node' })).toBeEnabled()
+    // Updates are waiting: the banner offers a review, and the smug bee stays away.
+    await expect(await canvas.findByRole('button', { name: 'Review' })).toBeEnabled()
+    await expect(canvasElement.querySelectorAll('svg.bee')).toHaveLength(0)
   },
 }
 
@@ -48,9 +51,13 @@ export const OneSnoozed: Story = {
 
 export const EverythingSnoozed: Story = {
   beforeEach: snoozed(['formula:node', 'cask:firefox']),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText('Everything is up to date.')).toBeVisible()
     await expect(canvas.queryByRole('button', { name: /Upgrade all/ })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: 'Review' })).toBeNull()
+    // The smug bee is the one bee on the page, and it is decorative.
+    await waitFor(() => expect(canvasElement.querySelectorAll('svg.bee')).toHaveLength(1))
+    await expect(canvasElement.querySelector('svg.bee')).toHaveAttribute('aria-hidden', 'true')
   },
 }
 

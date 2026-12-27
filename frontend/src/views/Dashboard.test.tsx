@@ -109,6 +109,21 @@ it('upgrades everything', async () => {
   expect(api.upgradeAll).toHaveBeenCalledOnce()
 })
 
+it('reviews the updates from the banner', () => {
+  const view = show([pkg('node')])
+  fireEvent.click(view.getByText('dashboard.review'))
+  expect(props.onNavigate).toHaveBeenCalledWith('updates')
+  cleanup()
+  expect(show([]).queryByText('dashboard.review')).toBeNull()
+})
+
+it('shows the smug bee only when everything is up to date, and never a second bee', () => {
+  const beeCount = (view: ReturnType<typeof show>) => view.container.querySelectorAll('svg.bee').length
+  expect(beeCount(show([pkg('node')]))).toBe(0)
+  cleanup()
+  expect(beeCount(show([]))).toBe(1)
+})
+
 it('lists six updates at most', () => {
   const view = show(Array.from({ length: 8 }, (_, i) => pkg(`p${i}`)))
   expect(view.getAllByRole('button', { name: /^common.upgrade p/ })).toHaveLength(6)
