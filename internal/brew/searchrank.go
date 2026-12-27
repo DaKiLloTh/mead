@@ -44,6 +44,12 @@ func rankResults(results []SearchResult, query string) {
 	})
 }
 
+// EnrichResults fills in descriptions, versions and flags for results that
+// only have a name and type, as Search does for its own.
+func EnrichResults(ctx context.Context, results []SearchResult) {
+	enrichSearchResults(ctx, results)
+}
+
 // enrichSearchResults fills in Desc/Version/Homepage/Tap/Deprecated/Disabled/AutoUpdates
 // for every result via batched `brew info` calls -- one batch per type
 // (formula tokens and cask tokens need separate invocations, since --cask

@@ -34,6 +34,7 @@ export function buildAppMenu(t: TFunction, state: AppMenuState): MenuItem[] {
   const role = (name: string): MenuItem => ({ role: name, label: t(`menu.${name}`) })
 
   const pages = visibleNavItems(navItems, state.capabilities).filter((item) => item.key !== 'settings')
+  const numbered = pages.filter((item) => item.key !== 'discover')
   return [
     {
       label: 'mead',
@@ -83,10 +84,12 @@ export function buildAppMenu(t: TFunction, state: AppMenuState): MenuItem[] {
       items: [
         command('find', t('menu.find'), 'CmdOrCtrl+K'),
         separator,
-        // The first nine pages get Cmd+1 to Cmd+9.
-        ...pages.map((item, i) =>
-          command(goCommand(item.key), t(item.labelKey), i < 9 ? `CmdOrCtrl+${i + 1}` : undefined)
-        ),
+        // The first nine pages get Cmd+1 to Cmd+9. Discover has none, so it
+        // doesn't move the shortcuts that were there before it.
+        ...pages.map((item) => {
+          const n = item.key === 'discover' ? -1 : numbered.indexOf(item)
+          return command(goCommand(item.key), t(item.labelKey), n >= 0 && n < 9 ? `CmdOrCtrl+${n + 1}` : undefined)
+        }),
       ],
     },
     {

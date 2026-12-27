@@ -27,6 +27,7 @@ import CommandPalette from './components/CommandPalette'
 import Dashboard from './views/Dashboard'
 import Installed, { type Filter as InstalledFilter } from './views/Installed'
 import Search from './views/Search'
+import Discover from './views/Discover'
 import Collections from './views/Collections'
 import Updates from './views/Updates'
 import Applications from './views/Applications'
@@ -60,6 +61,7 @@ const viewTitleKeys: Record<ViewKey, string> = {
   dashboard: 'app.viewTitles.dashboard',
   installed: 'app.viewTitles.installed',
   search: 'app.viewTitles.search',
+  discover: 'app.viewTitles.discover',
   collections: 'app.viewTitles.collections',
   updates: 'app.viewTitles.updates',
   applications: 'app.viewTitles.applications',
@@ -291,6 +293,7 @@ function AppShell() {
               <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
             )}
             {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
+            {view.value === 'discover' && <Discover />}
             {view.value === 'collections' && <Collections />}
             {view.value === 'updates' && <Updates />}
             {view.value === 'applications' && <Applications />}

@@ -22,9 +22,11 @@ const off = (change: Partial<AppMenuState>) =>
 describe('buildAppMenu', () => {
   it('lists every page, the first nine with a shortcut', () => {
     const pages = build().filter((i) => i.id?.startsWith('go:'))
-    expect(pages).toHaveLength(14)
+    expect(pages).toHaveLength(15)
     expect(pages.find((i) => i.id === 'go:dashboard')?.shortcut).toBe('CmdOrCtrl+1')
     expect(pages.find((i) => i.id === 'go:adopt')?.shortcut).toBe('CmdOrCtrl+9')
+    expect(pages.find((i) => i.id === 'go:discover')?.shortcut).toBeUndefined()
+    expect(pages.find((i) => i.id === 'go:collections')?.shortcut).toBe('CmdOrCtrl+4')
     expect(pages.find((i) => i.id === 'go:history')?.shortcut).toBeUndefined()
     expect(pages.find((i) => i.id === 'go:settings')?.shortcut).toBe('CmdOrCtrl+,')
   })

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 import Search from './Search'
 
 const meta: Meta<typeof Search> = {
@@ -40,5 +40,35 @@ export const ProvidesCommand: Story = {
     await userEvent.type(canvas.getByRole('textbox'), 'convert')
     await expect(await canvas.findByText('imagemagick')).toBeVisible()
     await expect(canvas.getByText('Provides the command convert')).toBeVisible()
+  },
+}
+
+export const SortByMostInstalled: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('textbox'), 'ripgrep')
+    await expect(await canvas.findByText('ripgrep-app')).toBeVisible()
+    await userEvent.selectOptions(canvas.getByRole('combobox'), 'popularity')
+    // The cask has far more installs, so it moves above the formula.
+    await waitFor(() => {
+      const names = canvas.getAllByText(/^ripgrep(-app)?$/).map((h) => h.textContent)
+      expect(names.indexOf('ripgrep-app')).toBeLessThan(names.indexOf('ripgrep'))
+    })
+  },
+}
+
+export const SortByMostInstalledOffline: Story = {
+  parameters: {
+    backend: {
+      'app.App.SearchPopularity': () => {
+        throw new Error('offline')
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('textbox'), 'ripgrep')
+    await expect(await canvas.findByText('ripgrep-app')).toBeVisible()
+    await userEvent.selectOptions(canvas.getByRole('combobox'), 'popularity')
+    await expect(await canvas.findByText(/Couldn't sort by installs/)).toBeVisible()
+    await expect(canvas.getByRole('combobox')).toHaveValue('relevance')
   },
 }

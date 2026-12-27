@@ -69,7 +69,8 @@
       "security": "보안",
       "maintenance": "유지 관리",
       "history": "기록",
-      "settings": "설정"
+      "settings": "설정",
+      "discover": "둘러보기"
     }
   },
   "app": {
@@ -87,7 +88,8 @@
       "security": "보안",
       "maintenance": "유지 관리",
       "history": "기록",
-      "settings": "설정"
+      "settings": "설정",
+      "discover": "둘러보기"
     },
     "restartBanner": {
       "message": "mead가 버전 {{version}}(으)로 업데이트되었습니다. 새 버전을 사용하려면 다시 시작하십시오.",
@@ -177,7 +179,11 @@
     "providesCommand": "{{command}} 명령을 제공하는 패키지",
     "homepageLink": "홈페이지",
     "formulaeBrewShLink": "formulae.brew.sh에서 보기",
-    "nonStandardTapTooltip": "Homebrew 공식 homebrew/core 및 homebrew/cask 외부의 서드파티 탭에서 제공"
+    "nonStandardTapTooltip": "Homebrew 공식 homebrew/core 및 homebrew/cask 외부의 서드파티 탭에서 제공",
+    "sortLabel": "정렬",
+    "sortRelevance": "관련도순",
+    "sortPopularity": "설치 많은 순",
+    "sortPopularityFailed": "설치 수로 정렬하지 못했습니다: {{error}}"
   },
   "collections": {
     "title": "컬렉션",
@@ -705,7 +711,10 @@
     "coolOffOff": "끔",
     "coolOffFailedTitle": "대기 기간을 저장하지 못했습니다",
     "coolOffDays_other": "{{count}}일",
-    "coolOffDays_one": "{{count}}일"
+    "coolOffDays_one": "{{count}}일",
+    "discoverTitle": "둘러보기",
+    "discoverDescription": "둘러보기와 설치 많은 순 검색 정렬은 formulae.brew.sh에서 Homebrew의 공개 설치 통계를 하루에 최대 한 번 내려받습니다. 사용자나 패키지에 대한 정보는 전송되지 않습니다.",
+    "discoverToggle": "둘러보기용 설치 통계 내려받기"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
@@ -950,5 +959,29 @@
     "openHomepage": "홈페이지 열기",
     "toggle": "{{name}}의 새로운 기능",
     "toggleTitle": "새로운 기능"
+  },
+  "discover": {
+    "title": "둘러보기",
+    "subtitle": "Homebrew의 공개 설치 통계를 기반으로 한 인기 패키지와 급상승 패키지입니다.",
+    "tabPopular": "인기 (30일)",
+    "tabTrending": "급상승",
+    "listLabel": "목록",
+    "kindLabel": "유형",
+    "kindAll": "전체",
+    "kindFormulae": "Formula",
+    "kindCasks": "Cask",
+    "popularNote": "지난 30일 동안 사용자가 직접 요청한 설치 수 순서입니다. 자동으로 설치된 의존성은 포함되지 않습니다.",
+    "trendingNote": "지난 30일 동안의 일일 설치 수가 그 이전 60일에 비해 가장 많이 늘어난 패키지입니다. 설치 수가 적은 패키지는 제외됩니다.",
+    "stale": "formulae.brew.sh에 연결할 수 없어 {{date}}에 받은 사본을 표시합니다.",
+    "offlineTitle": "둘러보기를 불러오지 못했습니다",
+    "offlineBody": "오프라인일 수 있습니다. 둘러보기는 하루에 한 번 formulae.brew.sh에서 Homebrew 설치 통계를 내려받습니다. ({{error}})",
+    "loading": "불러오는 중…",
+    "empty": "표시할 항목이 없습니다.",
+    "disabled": "둘러보기 다운로드가 꺼져 있어 mead가 formulae.brew.sh에 접속하지 않습니다.",
+    "turnOn": "켜기",
+    "growth": "+{{percent}}%",
+    "growthTooltip": "지난 30일의 일일 설치 수와 그 이전 60일의 비교",
+    "installs": "설치 {{count}}회",
+    "installsTooltip": "지난 30일 동안의 설치 수"
   }
 }

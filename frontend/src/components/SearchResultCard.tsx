@@ -3,6 +3,7 @@ import type { SearchResult } from '../lib/api'
 import ExternalLink from './ExternalLink'
 import TypeBadge from './TypeBadge'
 import ResultCard from './ResultCard'
+import { formatInstalls } from '../lib/discover'
 import { BadgeBrokenIcon, BadgeInstalledIcon, DownloadIcon, ExternalLinkIcon, TapIcon } from './Icons'
 
 // The two official taps every formula/cask not from a third party belongs
@@ -31,7 +32,7 @@ interface Props {
  * two callbacks.
  */
 export default function SearchResultCard({ result: r, installed, busy, onOpenDetail, onInstall }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <ResultCard
@@ -62,6 +63,16 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
       footerLeft={
         <div className="flex items-center gap-2 flex-wrap">
           {r.version && <span className="font-mono text-xs text-base-content/60">{r.version}</span>}
+          {r.growth > 0 && (
+            <span className="badge badge-sm badge-success badge-outline" title={t('discover.growthTooltip')}>
+              {t('discover.growth', { percent: r.growth })}
+            </span>
+          )}
+          {r.installs > 0 && (
+            <span className="text-xs text-base-content/60" title={t('discover.installsTooltip')}>
+              {t('discover.installs', { count: formatInstalls(r.installs, i18n.language) })}
+            </span>
+          )}
           {r.tap && !OFFICIAL_TAPS.has(r.tap.toLowerCase()) && (
             <span
               className="badge badge-sm badge-warning badge-outline gap-1"

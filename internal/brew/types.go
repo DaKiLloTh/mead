@@ -67,6 +67,10 @@ type SearchResult struct {
 	Deprecated  bool   `json:"deprecated"`
 	Disabled    bool   `json:"disabled"`
 	AutoUpdates bool   `json:"autoUpdates"`
+	// Installs (last 30 days) and Growth (percent, Trending only) come from
+	// Homebrew's public analytics and are only set by Discover.
+	Installs int `json:"installs"`
+	Growth   int `json:"growth"`
 }
 
 // OutdatedPackage represents an entry from `brew outdated --json=v2`.

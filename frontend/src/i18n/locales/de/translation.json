@@ -69,7 +69,8 @@
       "security": "Sicherheit",
       "maintenance": "Wartung",
       "history": "Verlauf",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "discover": "Entdecken"
     }
   },
   "app": {
@@ -87,7 +88,8 @@
       "security": "Sicherheit",
       "maintenance": "Wartung",
       "history": "Verlauf",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "discover": "Entdecken"
     },
     "restartBanner": {
       "message": "mead wurde auf Version {{version}} aktualisiert. Starte die App neu, um die neue Version zu verwenden.",
@@ -177,7 +179,11 @@
     "providesCommand": "Enthält den Befehl {{command}}",
     "homepageLink": "Homepage",
     "formulaeBrewShLink": "Auf formulae.brew.sh ansehen",
-    "nonStandardTapTooltip": "Aus einem Drittanbieter-Tap, außerhalb von Homebrews offiziellen homebrew/core und homebrew/cask"
+    "nonStandardTapTooltip": "Aus einem Drittanbieter-Tap, außerhalb von Homebrews offiziellen homebrew/core und homebrew/cask",
+    "sortLabel": "Sortierung",
+    "sortRelevance": "Beste Übereinstimmung",
+    "sortPopularity": "Meistinstalliert",
+    "sortPopularityFailed": "Sortierung nach Installationen nicht möglich: {{error}}"
   },
   "collections": {
     "title": "Sammlungen",
@@ -705,7 +711,10 @@
     "coolOffOff": "Aus",
     "coolOffFailedTitle": "Die Wartezeit konnte nicht gespeichert werden",
     "coolOffDays_one": "{{count}} Tag",
-    "coolOffDays_other": "{{count}} Tage"
+    "coolOffDays_other": "{{count}} Tage",
+    "discoverTitle": "Entdecken",
+    "discoverDescription": "Entdecken und die Sortierung nach Installationen laden höchstens einmal täglich die öffentlichen Installationsstatistiken von Homebrew von formulae.brew.sh herunter. Es werden keine Daten über dich oder deine Pakete gesendet.",
+    "discoverToggle": "Installationsstatistiken für Entdecken herunterladen"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
@@ -951,5 +960,29 @@
     "openHomepage": "Startseite öffnen",
     "toggle": "Neuigkeiten in {{name}}",
     "toggleTitle": "Neuigkeiten"
+  },
+  "discover": {
+    "title": "Entdecken",
+    "subtitle": "Beliebte und aufstrebende Pakete laut den öffentlichen Installationsstatistiken von Homebrew.",
+    "tabPopular": "Beliebt (30 Tage)",
+    "tabTrending": "Im Aufwind",
+    "listLabel": "Liste",
+    "kindLabel": "Typ",
+    "kindAll": "Alle",
+    "kindFormulae": "Formeln",
+    "kindCasks": "Casks",
+    "popularNote": "Sortiert nach Installationen, die Nutzer in den letzten 30 Tagen selbst angefordert haben. Automatisch installierte Abhängigkeiten zählen nicht.",
+    "trendingNote": "Pakete, deren tägliche Installationen in den letzten 30 Tagen im Vergleich zu den 60 Tagen davor am stärksten gewachsen sind. Pakete mit wenigen Installationen fehlen.",
+    "stale": "formulae.brew.sh ist nicht erreichbar, daher wird die Kopie vom {{date}} angezeigt.",
+    "offlineTitle": "Entdecken konnte nicht geladen werden",
+    "offlineBody": "Möglicherweise bist du offline. Entdecken lädt einmal täglich die Installationsstatistiken von formulae.brew.sh herunter. ({{error}})",
+    "loading": "Wird geladen…",
+    "empty": "Nichts anzuzeigen.",
+    "disabled": "Die Downloads für Entdecken sind ausgeschaltet, mead kontaktiert formulae.brew.sh daher nicht.",
+    "turnOn": "Einschalten",
+    "growth": "+{{percent}} %",
+    "growthTooltip": "Tägliche Installationen der letzten 30 Tage im Vergleich zu den 60 Tagen davor",
+    "installs": "{{count}} Installationen",
+    "installsTooltip": "Installationen in den letzten 30 Tagen"
   }
 }

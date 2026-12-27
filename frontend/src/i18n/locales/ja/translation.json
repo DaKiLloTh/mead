@@ -66,7 +66,8 @@
       "security": "セキュリティ",
       "maintenance": "メンテナンス",
       "history": "履歴",
-      "settings": "設定"
+      "settings": "設定",
+      "discover": "見つける"
     }
   },
   "app": {
@@ -84,7 +85,8 @@
       "security": "セキュリティ",
       "maintenance": "メンテナンス",
       "history": "履歴",
-      "settings": "設定"
+      "settings": "設定",
+      "discover": "見つける"
     },
     "restartBanner": {
       "message": "meadをバージョン{{version}}にアップデートしました。新しいバージョンを使用するには再起動してください。",
@@ -172,7 +174,11 @@
     "providesCommand": "コマンド {{command}} を含むパッケージ",
     "homepageLink": "ホームページ",
     "formulaeBrewShLink": "formulae.brew.shで見る",
-    "nonStandardTapTooltip": "Homebrew公式のhomebrew/coreおよびhomebrew/cask以外のサードパーティのタップからです"
+    "nonStandardTapTooltip": "Homebrew公式のhomebrew/coreおよびhomebrew/cask以外のサードパーティのタップからです",
+    "sortLabel": "並べ替え",
+    "sortRelevance": "関連度順",
+    "sortPopularity": "インストール数順",
+    "sortPopularityFailed": "インストール数で並べ替えできませんでした: {{error}}"
   },
   "collections": {
     "title": "コレクション",
@@ -691,7 +697,10 @@
     "coolOffOff": "オフ",
     "coolOffFailedTitle": "待機日数を保存できませんでした",
     "coolOffDays_other": "{{count}}日",
-    "coolOffDays_one": "{{count}}日"
+    "coolOffDays_one": "{{count}}日",
+    "discoverTitle": "見つける",
+    "discoverDescription": "「見つける」と検索のインストール数順の並べ替えは、Homebrew の公開インストール統計を formulae.brew.sh から最大で1日1回ダウンロードします。あなたやパッケージに関する情報は送信されません。",
+    "discoverToggle": "「見つける」用のインストール統計をダウンロードする"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -935,5 +944,29 @@
     "openHomepage": "ホームページを開く",
     "toggle": "{{name}} の新機能",
     "toggleTitle": "新機能"
+  },
+  "discover": {
+    "title": "見つける",
+    "subtitle": "Homebrew の公開インストール統計に基づく、人気のパッケージと急上昇中のパッケージ。",
+    "tabPopular": "人気 (30日)",
+    "tabTrending": "急上昇",
+    "listLabel": "リスト",
+    "kindLabel": "種類",
+    "kindAll": "すべて",
+    "kindFormulae": "Formula",
+    "kindCasks": "Cask",
+    "popularNote": "過去30日間にユーザー自身が実行したインストール数の順です。自動的にインストールされた依存関係は含まれません。",
+    "trendingNote": "過去30日間の1日あたりのインストール数が、その前の60日間と比べて最も増えたパッケージです。インストール数が少ないものは除外しています。",
+    "stale": "formulae.brew.sh に接続できなかったため、{{date}} のコピーを表示しています。",
+    "offlineTitle": "「見つける」を読み込めませんでした",
+    "offlineBody": "オフラインの可能性があります。「見つける」は、Homebrew のインストール統計を formulae.brew.sh から1日1回ダウンロードします。({{error}})",
+    "loading": "読み込み中…",
+    "empty": "表示するものがありません。",
+    "disabled": "「見つける」のダウンロードはオフです。mead は formulae.brew.sh に接続しません。",
+    "turnOn": "オンにする",
+    "growth": "+{{percent}}%",
+    "growthTooltip": "過去30日間の1日あたりのインストール数と、その前の60日間との比較",
+    "installs": "{{count}} 件のインストール",
+    "installsTooltip": "過去30日間のインストール数"
   }
 }

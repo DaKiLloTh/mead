@@ -17,6 +17,7 @@ import {
   ShieldIcon,
   StoreIcon,
   TapIcon,
+  TrendingIcon,
   WrenchIcon,
 } from './Icons'
 
@@ -24,6 +25,7 @@ export type ViewKey =
   | 'dashboard'
   | 'installed'
   | 'search'
+  | 'discover'
   | 'collections'
   | 'updates'
   | 'applications'
@@ -54,6 +56,7 @@ const groups: NavGroup[] = [
     items: [
       { key: 'installed', labelKey: 'nav.items.installed', icon: PackageIcon },
       { key: 'search', labelKey: 'nav.items.search', icon: SearchIcon },
+      { key: 'discover', labelKey: 'nav.items.discover', icon: TrendingIcon },
       { key: 'collections', labelKey: 'nav.items.collections', icon: GridIcon },
       { key: 'updates', labelKey: 'nav.items.updates', icon: LayersIcon },
       { key: 'applications', labelKey: 'nav.items.applications', icon: AppWindowIcon },

@@ -69,7 +69,8 @@
       "security": "Security",
       "maintenance": "Maintenance",
       "history": "History",
-      "settings": "Settings"
+      "settings": "Settings",
+      "discover": "Discover"
     }
   },
   "app": {
@@ -87,7 +88,8 @@
       "security": "Security",
       "maintenance": "Maintenance",
       "history": "History",
-      "settings": "Settings"
+      "settings": "Settings",
+      "discover": "Discover"
     },
     "restartBanner": {
       "message": "mead has been updated to version {{version}}. Restart to use the new version.",
@@ -177,7 +179,11 @@
     "providesCommand": "Provides the command {{command}}",
     "homepageLink": "Homepage",
     "formulaeBrewShLink": "View on formulae.brew.sh",
-    "nonStandardTapTooltip": "From a third-party tap, outside Homebrew's official homebrew/core and homebrew/cask"
+    "nonStandardTapTooltip": "From a third-party tap, outside Homebrew's official homebrew/core and homebrew/cask",
+    "sortLabel": "Sort",
+    "sortRelevance": "Best match",
+    "sortPopularity": "Most installed",
+    "sortPopularityFailed": "Couldn't sort by installs: {{error}}"
   },
   "collections": {
     "title": "Collections",
@@ -705,7 +711,10 @@
     "coolOffOff": "Off",
     "coolOffFailedTitle": "Couldn't save the wait",
     "coolOffDays_one": "{{count}} day",
-    "coolOffDays_other": "{{count}} days"
+    "coolOffDays_other": "{{count}} days",
+    "discoverTitle": "Discover",
+    "discoverDescription": "Discover and sorting search by most installed download Homebrew's public install statistics from formulae.brew.sh, at most once a day. Nothing about you or your packages is sent.",
+    "discoverToggle": "Download install statistics for Discover"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",
@@ -951,5 +960,29 @@
     "openHomepage": "Open the homepage",
     "toggle": "What's new in {{name}}",
     "toggleTitle": "What's new"
+  },
+  "discover": {
+    "title": "Discover",
+    "subtitle": "Popular and rising packages, from Homebrew's public install statistics.",
+    "tabPopular": "Popular (30 days)",
+    "tabTrending": "Trending",
+    "listLabel": "List",
+    "kindLabel": "Type",
+    "kindAll": "All",
+    "kindFormulae": "Formulae",
+    "kindCasks": "Casks",
+    "popularNote": "Ranked by installs people asked for over the last 30 days. Dependencies installed automatically are not counted.",
+    "trendingNote": "Packages whose daily installs over the last 30 days grew the most compared with the 60 days before. Packages with few installs are left out.",
+    "stale": "Couldn't reach formulae.brew.sh, so this is the copy from {{date}}.",
+    "offlineTitle": "Couldn't load Discover",
+    "offlineBody": "You may be offline. Discover needs to download Homebrew's install statistics from formulae.brew.sh once a day. ({{error}})",
+    "loading": "Loading…",
+    "empty": "Nothing to show.",
+    "disabled": "Discover downloads are turned off, so mead isn't contacting formulae.brew.sh.",
+    "turnOn": "Turn on",
+    "growth": "+{{percent}}%",
+    "growthTooltip": "Daily installs over the last 30 days compared with the 60 days before",
+    "installs": "{{count}} installs",
+    "installsTooltip": "Installs in the last 30 days"
   }
 }

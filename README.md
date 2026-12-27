@@ -10,6 +10,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Installed**: browse formulae + casks, filter by type/outdated/favorites, bulk multi-select actions, per-row pin (formulae and casks)/upgrade/uninstall, and the other versions Homebrew keeps of a package, such as `node@22`, and installing an older version of a formula, such as `jq@1.7` (`brew version-install`, built from source; mead fetches Homebrew's formula history, about 1 GB, for it and removes it again afterwards)
 - **Leftover app files** (macOS): for any cask, find the settings, caches and support files its app keeps around the Mac (`brew generate-zap`) and move the ones you pick to the Trash
 - **Search**: live `brew search` across formulae and casks, install inline, and find which package provides a command (`convert` comes from `imagemagick`)
+- **Discover**: the most installed formulae and casks of the last 30 days, and the ones whose installs are growing fastest compared with the 60 days before, from Homebrew's public install statistics. Install inline. Search can also be sorted by most installed. It downloads those statistics from formulae.brew.sh at most once a day (cached, and the last copy is used when you're offline), and a switch in Settings turns that off
 - **Collections**: curated package bundles (Web Dev, DevOps, Data Science, …) installable in one click
 - **Updates**: per-item or bulk upgrade, a preview of everything Upgrade all would change, snooze updates for a day/week/month (Upgrade all skips them), see what's new in each update (the release notes from the package's GitHub releases, with a link out when there are none), optionally hold each new version back for 1 to 14 days before it counts as ready (Settings, off by default; updates that fix a known vulnerability don't wait, and held updates stay listed with the days left and can still be upgraded by hand), and two saved switches to include apps that update themselves (`--greedy-auto-updates`) and apps whose version is `latest` (`--greedy-latest`)
 - **Taps** / **Services**: add (from GitHub or any git address), remove and trust taps, start (at login, or only for now), stop, restart and force stop (kill, after a confirm) `brew services`, with their exit codes, logs and the service file, and edit a service's environment variables (saved where Homebrew reads them, with a restart offered)
@@ -34,7 +35,15 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 
 Favorites, tags, notes, snoozes, history, and when mead first saw each pending update (for the wait) are stored locally in
 `~/Library/Application Support/mead/store.json`. mead has no analytics or
-telemetry of its own. Network traffic comes from the tools it runs for you:
+telemetry of its own. The one request mead makes itself is for Discover (and
+sorting Search by most installed): a plain GET of up to four public files from
+`https://formulae.brew.sh/api/analytics/` (`install-on-request/30d.json`,
+`install-on-request/90d.json`, `cask-install/30d.json` and
+`cask-install/90d.json`), made only when you open Discover or sort by most
+installed, and at most once a day because they're cached under
+`~/Library/Caches/mead/discover`. Nothing about you or your packages is sent,
+and Settings has a switch to turn it off. The rest of the network traffic
+comes from the tools it runs for you:
 `brew` (Homebrew, GitHub and the host of any tap you add from another git
 address, with Homebrew's analytics turned off for mead's commands), `brew vulns` (OSV.dev), `mas` (the App Store), and
 `brew gist-logs` when you choose to share logs from a failed install.

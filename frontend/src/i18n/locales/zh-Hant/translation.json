@@ -66,7 +66,8 @@
       "security": "安全性",
       "maintenance": "維護",
       "history": "記錄",
-      "settings": "設定"
+      "settings": "設定",
+      "discover": "探索"
     }
   },
   "app": {
@@ -84,7 +85,8 @@
       "security": "安全性",
       "maintenance": "維護",
       "history": "記錄",
-      "settings": "設定"
+      "settings": "設定",
+      "discover": "探索"
     },
     "restartBanner": {
       "message": "mead 已更新至 {{version}} 版。請重新啟動以使用新版本。",
@@ -172,7 +174,11 @@
     "providesCommand": "提供指令 {{command}}",
     "homepageLink": "首頁",
     "formulaeBrewShLink": "在 formulae.brew.sh 上檢視",
-    "nonStandardTapTooltip": "來自第三方 tap，不屬於 Homebrew 官方的 homebrew/core 和 homebrew/cask"
+    "nonStandardTapTooltip": "來自第三方 tap，不屬於 Homebrew 官方的 homebrew/core 和 homebrew/cask",
+    "sortLabel": "排序",
+    "sortRelevance": "最佳符合",
+    "sortPopularity": "安裝最多",
+    "sortPopularityFailed": "無法依安裝量排序：{{error}}"
   },
   "collections": {
     "title": "精選集",
@@ -691,7 +697,10 @@
     "coolOffOff": "關閉",
     "coolOffFailedTitle": "無法儲存等待時間",
     "coolOffDays_other": "{{count}} 天",
-    "coolOffDays_one": "{{count}} 天"
+    "coolOffDays_one": "{{count}} 天",
+    "discoverTitle": "探索",
+    "discoverDescription": "「探索」與依安裝量排序搜尋會從 formulae.brew.sh 下載 Homebrew 的公開安裝統計，每天最多一次。不會傳送任何關於您或您的套件的資訊。",
+    "discoverToggle": "為「探索」下載安裝統計"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -935,5 +944,29 @@
     "openHomepage": "開啟首頁",
     "toggle": "{{name}} 的新內容",
     "toggleTitle": "新內容"
+  },
+  "discover": {
+    "title": "探索",
+    "subtitle": "根據 Homebrew 公開安裝統計得出的熱門與上升中的套件。",
+    "tabPopular": "熱門（30 天）",
+    "tabTrending": "上升",
+    "listLabel": "清單",
+    "kindLabel": "類型",
+    "kindAll": "全部",
+    "kindFormulae": "Formula",
+    "kindCasks": "Cask",
+    "popularNote": "依過去 30 天使用者主動安裝的次數排序，自動安裝的相依套件不計入。",
+    "trendingNote": "過去 30 天的日均安裝量相較先前 60 天成長最多的套件，安裝量很少的不計入。",
+    "stale": "無法連線到 formulae.brew.sh，因此顯示的是 {{date}} 的副本。",
+    "offlineTitle": "無法載入「探索」",
+    "offlineBody": "您可能處於離線狀態。「探索」每天從 formulae.brew.sh 下載一次 Homebrew 安裝統計。（{{error}}）",
+    "loading": "載入中…",
+    "empty": "沒有可顯示的內容。",
+    "disabled": "「探索」的下載已關閉，mead 不會連線到 formulae.brew.sh。",
+    "turnOn": "開啟",
+    "growth": "+{{percent}}%",
+    "growthTooltip": "過去 30 天的日均安裝量與先前 60 天的比較",
+    "installs": "{{count}} 次安裝",
+    "installsTooltip": "過去 30 天的安裝次數"
   }
 }

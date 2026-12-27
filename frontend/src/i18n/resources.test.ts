@@ -144,6 +144,7 @@ describe('en translation resource file', () => {
       'dashboard',
       'installed',
       'search',
+      'discover',
       'collections',
       'updates',
       'applications',
