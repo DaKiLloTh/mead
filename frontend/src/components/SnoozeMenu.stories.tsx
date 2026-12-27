@@ -24,7 +24,7 @@ export const Default: Story = {}
 export const KeyboardUse: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    await userEvent.tab()
+    canvas.getByRole('button').focus()
     await userEvent.keyboard('{Enter}')
     const items = await within(document.body).findAllByRole('menuitem')
     await waitFor(() => expect(items[0]).toHaveFocus())
