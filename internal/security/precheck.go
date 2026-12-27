@@ -166,13 +166,17 @@ func notarizedFromAssessment(assessment string) bool {
 	return strings.Contains(assessment, "source=Notarized Developer ID")
 }
 
+// verifyTempBase is the directory the download inspection temp dirs are
+// created in. Empty means os.TempDir(); tests point it at a private folder.
+var verifyTempBase = ""
+
 // inspectDownloadedDMG mounts a downloaded disk image read-only into a
 // throwaway temp directory, finds something inspectable inside it, and
 // always unmounts and removes the temp directory afterward -- including
 // when the mount itself fails, so a failed attempt never leaves a mounted
 // volume or an empty temp dir behind.
 func inspectDownloadedDMG(ctx context.Context, path string, info *PreInstallSecurityInfo) {
-	mountDir, err := os.MkdirTemp("", "mead-cask-verify-")
+	mountDir, err := os.MkdirTemp(verifyTempBase, "mead-cask-verify-")
 	if err != nil {
 		info.Unsupported = true
 		info.Note = "couldn't create a temporary mount point: " + err.Error()
@@ -204,7 +208,7 @@ func inspectDownloadedDMG(ctx context.Context, path string, info *PreInstallSecu
 // `unzip`, whose re-extraction can invalidate it) and finds something
 // inspectable inside it, always removing the temp directory afterward.
 func inspectDownloadedZip(ctx context.Context, path string, info *PreInstallSecurityInfo) {
-	extractDir, err := os.MkdirTemp("", "mead-cask-verify-")
+	extractDir, err := os.MkdirTemp(verifyTempBase, "mead-cask-verify-")
 	if err != nil {
 		info.Unsupported = true
 		info.Note = "couldn't create a temporary extraction directory: " + err.Error()
