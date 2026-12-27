@@ -811,5 +811,35 @@
     "openMead": "打開 mead",
     "updatesAvailable": "可用更新：{{number}}",
     "checkFailed": "無法檢查更新"
+  },
+  "doctor": {
+    "warnings": "Homebrew 有 {{count}} 則警告",
+    "fix": "修復",
+    "fixConfirmTitle": "修復此警告?",
+    "fixConfirmLabel": "修復",
+    "fixLink": "mead 將對 {{names}} 執行 brew link,不會覆寫任何檔案。",
+    "fixCleanup": "mead 將執行 brew cleanup,清除舊下載與失效連結。",
+    "noExplanation": "mead 尚未提供這則警告的白話說明,下方是 Homebrew 的原文。",
+    "homebrewSays": "Homebrew 原文",
+    "error": "無法執行 brew doctor",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "有些已安裝的套件沒有連結到 Homebrew 的資料夾,其他工具找不到它們。連結它們通常就能解決。",
+      "check_for_broken_symlinks": "Homebrew 資料夾中的一些連結指向已不存在的檔案。清理可以將其刪除。",
+      "check_user_path_1": "PATH 中 /usr/bin 排在 Homebrew 之前,因此執行的是 macOS 內建的版本,而不是你安裝的版本。請在 shell 啟動檔中把 Homebrew 的 bin 資料夾移到前面。",
+      "check_user_path_2": "Homebrew 的 bin 資料夾不在 PATH 中,shell 找不到 Homebrew 的程式。請把 Homebrew 給出的那一行加入 shell 啟動檔,例如 ~/.zshrc。",
+      "check_user_path_3": "Homebrew 的 sbin 資料夾不在 PATH 中,裝在那裡的程式無法用名稱執行。請把它加入 shell 啟動檔。",
+      "check_brew_path": "PATH 中另一個 brew 排在最前面。可能是第二個 Homebrew 安裝或一個包裝腳本。請確認你想用哪一個。",
+      "check_for_duplicate_formulae": "某個 tap 中有與 Homebrew 本身同名的套件,因此需要完整名稱(tap/名稱)來區分。通常無害。",
+      "check_deprecated_disabled": "一些已安裝的套件已棄用或被停用,不再取得更新或已經下架。請尋找替代品。",
+      "check_missing_deps": "一些套件缺少所依賴的項目。安裝缺少的相依項目或重新安裝該套件即可解決。",
+      "check_untrusted_taps": "Homebrew 會忽略尚未信任的 tap 中的套件。只有在你了解來源時才信任某個 tap,否則請移除它。",
+      "check_tap_git_branch": "某個 tap 使用了舊的分支名稱,或不在預設分支上,可能不再更新。更新 Homebrew 或切換到預設分支即可解決。",
+      "check_deprecated_official_taps": "你有已停用的 Homebrew 官方 tap。它們不再更新,可以移除。",
+      "check_git_status": "某個 Homebrew tap 有未提交的本機變更。在你暫存或捨棄之前,更新可能失敗。",
+      "check_for_unsupported_macos": "Homebrew 不支援這個 macOS 版本或這台 Mac。套件可能需要從原始碼建置,問題也不會被修正。詳情見下方 Homebrew 的原文。",
+      "check_for_stray_files": "Homebrew 之外的函式庫、標頭檔或其他檔案位於建置會搜尋的資料夾中,可能導致奇怪的建置失敗。移動之前請先查清是什麼安裝了它們。",
+      "check_for_unnecessary_core_tap": "Homebrew 核心套件的本機副本已不再需要,還會拖慢更新。可以移除這個 tap。",
+      "check_if_supported_sdk_available": "你的 Command Line Tools 或 Xcode 對這個 macOS 來說太舊。請在軟體更新中更新,或重新安裝 Command Line Tools。"
+    }
   }
 }

@@ -562,6 +562,43 @@ func (a *App) Doctor() string {
 	return a.jobs.StartLenient("Doctor", "doctor")
 }
 
+// DoctorWarnings runs brew doctor and returns its warnings one by one, each
+// matched to its check with a fix where one is safe. It waits for brew
+// doctor, which takes a little while.
+func (a *App) DoctorWarnings() ([]brew.DoctorWarning, error) {
+	return brew.Doctor(a.ctx)
+}
+
+// doctorFixArgs is the brew command for a doctor fix. Only these two exist:
+// link without --overwrite or --force changes nothing that's in the way, and
+// cleanup is what Homebrew itself suggests for broken symlinks.
+func doctorFixArgs(kind string, names []string) (string, []string, error) {
+	switch kind {
+	case "cleanup":
+		return "Cleanup", []string{"cleanup"}, nil
+	case "link":
+		if len(names) == 0 {
+			return "", nil, fmt.Errorf("nothing to link")
+		}
+		for _, n := range names {
+			if err := brew.ValidName(n); err != nil {
+				return "", nil, err
+			}
+		}
+		return "Link " + strings.Join(names, ", "), append([]string{"link", "--formula"}, names...), nil
+	}
+	return "", nil, fmt.Errorf("unknown fix: %q", kind)
+}
+
+// ApplyDoctorFix runs the fix of a doctor warning.
+func (a *App) ApplyDoctorFix(kind string, names []string) string {
+	title, args, err := doctorFixArgs(kind, names)
+	if err != nil {
+		return a.jobs.Fail("Doctor fix", err.Error())
+	}
+	return a.jobs.Start(title, args...)
+}
+
 // pinArgs builds the brew arguments for pinning or unpinning. A cask needs
 // --cask because a formula can have the same name.
 func pinArgs(verb, name string, isCask bool) []string {

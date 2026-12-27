@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: { defaultValue?: string }) =>
+      key === 'doctor.explain.check_known' ? 'Known explanation' : (opts?.defaultValue ?? key),
+  }),
+}))
+
+import DoctorWarnings from './DoctorWarnings'
+
+afterEach(cleanup)
+
+const known = { text: 'Broken symlinks were found:\n  /x', check: 'check_known', fix: { kind: 'cleanup', names: [] } }
+const unknown = { text: 'Something new.', check: '', fix: undefined }
+
+describe('DoctorWarnings', () => {
+  it('shows the explanation and Homebrew text for a known check', () => {
+    render(<DoctorWarnings warnings={[known]} busy={false} onFix={() => {}} />)
+    expect(screen.getByText('Known explanation')).toBeTruthy()
+    expect(screen.getByText(/Broken symlinks were found/)).toBeTruthy()
+  })
+
+  it('falls back to Homebrew text when it has no explanation, and offers no fix', () => {
+    render(<DoctorWarnings warnings={[unknown]} busy={false} onFix={() => {}} />)
+    expect(screen.getByText('doctor.noExplanation')).toBeTruthy()
+    expect(screen.getByText('Something new.')).toBeTruthy()
+    expect(screen.queryByText('doctor.fix')).toBeNull()
+  })
+
+  it('calls onFix for the warning whose button was pressed, unless busy', () => {
+    const onFix = vi.fn()
+    const { rerender } = render(<DoctorWarnings warnings={[unknown, known]} busy={false} onFix={onFix} />)
+    fireEvent.click(screen.getByText('doctor.fix'))
+    expect(onFix).toHaveBeenCalledWith(known)
+    rerender(<DoctorWarnings warnings={[known]} busy={true} onFix={onFix} />)
+    expect((screen.getByText('doctor.fix') as HTMLButtonElement).disabled).toBe(true)
+  })
+})

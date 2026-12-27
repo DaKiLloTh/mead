@@ -274,5 +274,21 @@ func TestIntelNoticeDefaultsToThePlatform(t *testing.T) {
 	a := &App{store: store.NewInMemory()}
 	if got, want := a.IntelNotice(), platform.RunningOnIntelMac(); got != want {
 		t.Errorf("IntelNotice() = %v, want %v", got, want)
+
+func TestDoctorFixArgs(t *testing.T) {
+	title, args, err := doctorFixArgs("link", []string{"jq", "wget"})
+	if err != nil || title != "Link jq, wget" || !slices.Equal(args, []string{"link", "--formula", "jq", "wget"}) {
+		t.Errorf("link: %q %q %v", title, args, err)
+	}
+	if _, args, err := doctorFixArgs("cleanup", nil); err != nil || !slices.Equal(args, []string{"cleanup"}) {
+		t.Errorf("cleanup: %q %v", args, err)
+	}
+	for _, bad := range []struct {
+		kind  string
+		names []string
+	}{{"link", nil}, {"link", []string{"--overwrite"}}, {"link", []string{"a b"}}, {"update-reset", nil}, {"", nil}} {
+		if _, _, err := doctorFixArgs(bad.kind, bad.names); err == nil {
+			t.Errorf("%v should be refused", bad)
+		}
 	}
 }

@@ -858,5 +858,35 @@
     "openMead": "Otwórz mead",
     "updatesAvailable": "Dostępne aktualizacje: {{number}}",
     "checkFailed": "Nie udało się sprawdzić aktualizacji"
+  },
+  "doctor": {
+    "warnings": "Homebrew zgłasza ostrzeżeń: {{count}}",
+    "fix": "Napraw",
+    "fixConfirmTitle": "Naprawić to ostrzeżenie?",
+    "fixConfirmLabel": "Napraw",
+    "fixLink": "mead uruchomi brew link dla {{names}}. Nic nie zostanie nadpisane.",
+    "fixCleanup": "mead uruchomi brew cleanup, które usuwa stare pobrania i uszkodzone dowiązania.",
+    "noExplanation": "mead nie ma jeszcze prostego wyjaśnienia tego ostrzeżenia. Poniżej jest tekst z Homebrew.",
+    "homebrewSays": "Tekst z Homebrew",
+    "error": "Nie udało się uruchomić brew doctor",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Niektóre zainstalowane pakiety nie są podlinkowane w folderach Homebrew, więc inne narzędzia ich nie widzą. Podlinkowanie zwykle to naprawia.",
+      "check_for_broken_symlinks": "Niektóre dowiązania w folderach Homebrew wskazują pliki, których już nie ma. Czyszczenie je usuwa.",
+      "check_user_path_1": "Programy z /usr/bin są w PATH przed programami Homebrew, więc działają wersje z macOS zamiast zainstalowanych. Przesuń folder bin Homebrew wcześniej w pliku startowym powłoki.",
+      "check_user_path_2": "Powłoka nie widzi programów Homebrew, bo jego folder bin nie jest w PATH. Dodaj linię pokazaną przez Homebrew do pliku startowego powłoki, na przykład ~/.zshrc.",
+      "check_user_path_3": "Folder sbin Homebrew nie jest w PATH, więc zainstalowanych tam programów nie da się uruchomić po nazwie. Dodaj go w pliku startowym powłoki.",
+      "check_brew_path": "Inna kopia brew jest w PATH jako pierwsza. To może być druga instalacja Homebrew albo nakładka. Sprawdź, której chcesz używać.",
+      "check_for_duplicate_formulae": "Tap ma pakiety o tych samych nazwach co pakiety Homebrew, więc do wyboru potrzebna jest pełna nazwa (tap/nazwa). Zwykle jest to nieszkodliwe.",
+      "check_deprecated_disabled": "Niektóre zainstalowane pakiety są wycofane lub wyłączone: nie dostają już aktualizacji albo już ich nie ma. Poszukaj zamiennika.",
+      "check_missing_deps": "Niektórym pakietom brakuje czegoś, od czego zależą. Zainstalowanie brakujących zależności lub ponowna instalacja pakietu to naprawia.",
+      "check_untrusted_taps": "Homebrew ignoruje pakiety z tapów, którym jeszcze nie ufa. Ufaj tapowi tylko wtedy, gdy znasz jego pochodzenie, albo go usuń.",
+      "check_tap_git_branch": "Tap używa starej nazwy gałęzi lub nie jest na swojej gałęzi domyślnej, więc może przestać się aktualizować. Aktualizacja Homebrew lub przełączenie na gałąź domyślną to naprawia.",
+      "check_deprecated_official_taps": "Masz oficjalne tapy Homebrew, które zostały wycofane. Nie są już aktualizowane, możesz je usunąć.",
+      "check_git_status": "Tap Homebrew ma lokalne zmiany, które nie zostały zatwierdzone. Aktualizacje mogą się nie udawać, dopóki ich nie schowasz lub nie odrzucisz.",
+      "check_for_unsupported_macos": "Homebrew nie obsługuje tej wersji macOS ani tego Maca. Pakiety mogą być budowane ze źródeł, a problemy nie będą naprawiane. Szczegóły są w tekście Homebrew poniżej.",
+      "check_for_stray_files": "Biblioteki, nagłówki lub inne pliki spoza Homebrew leżą w folderze przeszukiwanym przez kompilacje. Mogą powodować dziwne błędy. Sprawdź, co je tam położyło, zanim je przeniesiesz.",
+      "check_for_unnecessary_core_tap": "Lokalna kopia głównych pakietów Homebrew nie jest już potrzebna i spowalnia aktualizacje. Możesz usunąć ten tap.",
+      "check_if_supported_sdk_available": "Twoje Command Line Tools lub Xcode są zbyt stare dla tego macOS. Zaktualizuj je w Aktualizacji oprogramowania albo zainstaluj Command Line Tools ponownie."
+    }
   }
 }

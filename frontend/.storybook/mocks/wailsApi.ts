@@ -209,6 +209,15 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   }),
   'app.App.SetAssistantPermissions': () => undefined,
   'app.App.CopyText': () => true,
+  'app.App.DoctorWarnings': () => [
+    {
+      text: 'Some kegs in your Cellar are not linked.\nFormulae that depend on them will fail to build or run.\n\nRun `brew link` on these:\n  jq',
+      check: 'check_for_unlinked_but_not_keg_only',
+      fix: { kind: 'link', names: ['jq'] },
+    },
+    { text: 'Homebrew\'s "bin" was not found in your PATH.', check: 'check_user_path_2' },
+    { text: 'Something Homebrew added after this version of mead.', check: '' },
+  ],
   'app.App.BrokenPackages': () => [{ name: 'ffmpeg', missing: ['/opt/homebrew/opt/x265/lib/libx265.215.dylib'] }],
   'app.App.ResetHomebrew': jobId,
   'app.App.ResetTargets': () => [

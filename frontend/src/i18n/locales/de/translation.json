@@ -826,5 +826,35 @@
     "openMead": "mead öffnen",
     "updatesAvailable": "Verfügbare Updates: {{number}}",
     "checkFailed": "Suche nach Updates fehlgeschlagen"
+  },
+  "doctor": {
+    "warnings": "Homebrew hat {{count}} Warnung(en)",
+    "fix": "Beheben",
+    "fixConfirmTitle": "Diese Warnung beheben?",
+    "fixConfirmLabel": "Beheben",
+    "fixLink": "mead führt brew link für {{names}} aus. Vorhandene Dateien werden nicht überschrieben.",
+    "fixCleanup": "mead führt brew cleanup aus, das alte Downloads und defekte Links entfernt.",
+    "noExplanation": "Für diese Warnung gibt es noch keine einfache Erklärung in mead. Darunter steht der Text von Homebrew.",
+    "homebrewSays": "Text von Homebrew",
+    "error": "brew doctor konnte nicht ausgeführt werden",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Einige installierte Pakete sind nicht in die Ordner von Homebrew verlinkt, daher finden andere Programme sie nicht. Verlinken behebt das meist.",
+      "check_for_broken_symlinks": "Einige Links in den Ordnern von Homebrew zeigen auf Dateien, die es nicht mehr gibt. Aufräumen entfernt sie.",
+      "check_user_path_1": "Programme aus /usr/bin stehen im PATH vor denen von Homebrew, deshalb laufen die Versionen von macOS statt der installierten. Setze den bin-Ordner von Homebrew in der Startdatei deiner Shell weiter nach vorn.",
+      "check_user_path_2": "Deine Shell findet die Programme von Homebrew nicht, weil dessen bin-Ordner nicht im PATH steht. Füge die von Homebrew gezeigte Zeile in die Startdatei deiner Shell ein, zum Beispiel ~/.zshrc.",
+      "check_user_path_3": "Der sbin-Ordner von Homebrew steht nicht im PATH, daher lassen sich dort installierte Programme nicht per Namen starten. Füge ihn in der Startdatei deiner Shell hinzu.",
+      "check_brew_path": "Eine andere Kopie von brew steht im PATH an erster Stelle. Das kann eine zweite Homebrew-Installation oder ein Wrapper sein. Prüfe, welche du verwenden willst.",
+      "check_for_duplicate_formulae": "Ein Tap enthält Pakete mit denselben Namen wie Homebrew selbst, deshalb braucht Homebrew den vollen Namen (Tap/Name). Meist harmlos.",
+      "check_deprecated_disabled": "Einige installierte Pakete sind veraltet oder deaktiviert, bekommen also keine Updates mehr oder sind schon entfernt. Suche einen Ersatz.",
+      "check_missing_deps": "Einigen Paketen fehlt etwas, wovon sie abhängen. Die fehlenden Abhängigkeiten zu installieren oder das Paket neu zu installieren behebt das.",
+      "check_untrusted_taps": "Homebrew ignoriert Pakete aus Taps, denen es noch nicht vertraut. Vertraue einem Tap nur, wenn du seine Herkunft kennst, oder entferne ihn.",
+      "check_tap_git_branch": "Ein Tap nutzt einen veralteten Branch-Namen oder steht nicht auf seinem Standard-Branch und wird deshalb eventuell nicht mehr aktualisiert. Homebrew zu aktualisieren oder den Standard-Branch auszuchecken behebt das.",
+      "check_deprecated_official_taps": "Du hast offizielle Homebrew-Taps, die eingestellt wurden. Sie werden nicht mehr aktualisiert, du kannst sie entfernen.",
+      "check_git_status": "Ein Homebrew-Tap hat lokale Änderungen, die nicht committet sind. Updates können fehlschlagen, bis du sie sicherst oder verwirfst.",
+      "check_for_unsupported_macos": "Homebrew unterstützt diese macOS-Version oder diesen Mac nicht. Pakete müssen eventuell aus dem Quelltext gebaut werden, und Probleme werden nicht behoben. Der Text von Homebrew unten enthält Details.",
+      "check_for_stray_files": "Bibliotheken, Header oder andere Dateien von außerhalb von Homebrew liegen in einem Ordner, den Builds durchsuchen. Sie können seltsame Build-Fehler verursachen. Prüfe, was sie dort abgelegt hat, bevor du sie verschiebst.",
+      "check_for_unnecessary_core_tap": "Eine lokale Kopie der Kernpakete von Homebrew wird nicht mehr gebraucht und verlangsamt Updates. Du kannst sie entfernen.",
+      "check_if_supported_sdk_available": "Deine Command Line Tools oder Xcode sind zu alt für dieses macOS. Aktualisiere sie in den Softwareupdates oder installiere die Command Line Tools neu."
+    }
   }
 }

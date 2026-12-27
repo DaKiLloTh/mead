@@ -21,6 +21,8 @@ const m = vi.hoisted(() => ({
     scanLeftovers: vi.fn(),
     deleteLeftovers: vi.fn(),
     doctor: vi.fn(),
+    doctorWarnings: vi.fn(),
+    applyDoctorFix: vi.fn(),
     cleanup: vi.fn(),
     autoremove: vi.fn(),
     setKeep: vi.fn(),
@@ -118,18 +120,54 @@ describe('Maintenance loading state', () => {
 })
 
 describe('Maintenance doctor tab', () => {
-  it('runs brew doctor and shows its output', async () => {
-    m.job = { lines: lines('Warning: something', 'Warning: else') }
+  const link = {
+    text: 'Some kegs in your Cellar are not linked.\n\nRun `brew link` on these:\n  jq',
+    check: 'check_for_unlinked_but_not_keg_only',
+    fix: { kind: 'link', names: ['jq'] },
+  }
+  const path = { text: 'Homebrew\'s "bin" was not found in your PATH.', check: 'check_user_path_2' }
+
+  it('runs brew doctor and shows each warning as a card', async () => {
+    m.api.doctorWarnings.mockResolvedValue([link, path])
     render(<Maintenance />)
     click('maintenance.runDoctor')
-    await waitFor(() => expect(screen.getByText(/Warning: something/)).toBeTruthy())
-    expect(m.api.doctor).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.getByText(/Some kegs in your Cellar/)).toBeTruthy())
+    expect(screen.getByText(/was not found in your PATH/)).toBeTruthy()
+    expect(screen.getAllByText('doctor.fix')).toHaveLength(1)
   })
 
-  it('says all is well when doctor prints nothing', async () => {
+  it('says all is well when doctor has no warnings', async () => {
+    m.api.doctorWarnings.mockResolvedValue([])
     render(<Maintenance />)
     click('maintenance.runDoctor')
     await waitFor(() => expect(screen.getByText('maintenance.doctorAllGood')).toBeTruthy())
+  })
+
+  it('shows an error when doctor cannot run', async () => {
+    m.api.doctorWarnings.mockRejectedValue('no brew')
+    render(<Maintenance />)
+    click('maintenance.runDoctor')
+    await waitFor(() => expect(screen.getByText('doctor.error')).toBeTruthy())
+  })
+
+  it('runs the fix after confirming, then checks again', async () => {
+    m.api.doctorWarnings.mockResolvedValueOnce([link]).mockResolvedValueOnce([])
+    render(<Maintenance />)
+    click('maintenance.runDoctor')
+    await waitFor(() => click('doctor.fix'))
+    await waitFor(() => expect(m.api.applyDoctorFix).toHaveBeenCalledWith('link', ['jq']))
+    expect(m.confirm).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.getByText('maintenance.doctorAllGood')).toBeTruthy())
+  })
+
+  it('does nothing when the fix is not confirmed', async () => {
+    m.confirm.mockResolvedValue({ ok: false, checked: [] })
+    m.api.doctorWarnings.mockResolvedValue([link])
+    render(<Maintenance />)
+    click('maintenance.runDoctor')
+    await waitFor(() => click('doctor.fix'))
+    await waitFor(() => expect(m.confirm).toHaveBeenCalled())
+    expect(m.api.applyDoctorFix).not.toHaveBeenCalled()
   })
 })
 

@@ -35,3 +35,24 @@ export const BrokenPackages: Story = {
     await expect(canvas.getByText('/opt/homebrew/opt/x265/lib/libx265.215.dylib')).toBeVisible()
   },
 }
+
+/** Each brew doctor warning is a card with an explanation, and a fix only where one is safe. */
+export const Doctor: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Run brew doctor/ }))
+    await expect(await canvas.findByText(/aren't linked into Homebrew's folders/)).toBeVisible()
+    await expect(canvas.getByText(/bin folder isn't in your PATH/)).toBeVisible()
+    await expect(canvas.getByText(/has no plain explanation/)).toBeVisible()
+    // Only the unlinked keg has a fix.
+    await expect(canvas.getAllByRole('button', { name: 'Fix' })).toHaveLength(1)
+  },
+}
+
+/** Fixing runs the command and checks again (the mock confirm always agrees). */
+export const DoctorFix: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Run brew doctor/ }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fix' }))
+    await expect(await canvas.findByRole('button', { name: 'Fix' })).toBeEnabled()
+  },
+}

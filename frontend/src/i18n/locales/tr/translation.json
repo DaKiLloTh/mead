@@ -826,5 +826,35 @@
     "openMead": "mead'i Aç",
     "updatesAvailable": "Mevcut güncellemeler: {{number}}",
     "checkFailed": "Güncellemeler denetlenemedi"
+  },
+  "doctor": {
+    "warnings": "Homebrew {{count}} uyarı veriyor",
+    "fix": "Düzelt",
+    "fixConfirmTitle": "Bu uyarı düzeltilsin mi?",
+    "fixConfirmLabel": "Düzelt",
+    "fixLink": "mead, {{names}} için brew link çalıştıracak. Hiçbir şeyin üzerine yazılmaz.",
+    "fixCleanup": "mead, eski indirmeleri ve bozuk bağlantıları silen brew cleanup komutunu çalıştıracak.",
+    "noExplanation": "mead'in bu uyarı için henüz sade bir açıklaması yok. Homebrew'un kendi metni aşağıda.",
+    "homebrewSays": "Homebrew metni",
+    "error": "brew doctor çalıştırılamadı",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Yüklü bazı paketler Homebrew klasörlerine bağlı değil, bu yüzden diğer araçlar onları bulamıyor. Bağlamak genelde sorunu çözer.",
+      "check_for_broken_symlinks": "Homebrew klasörlerindeki bazı bağlantılar artık var olmayan dosyaları gösteriyor. Temizlik bunları siler.",
+      "check_user_path_1": "PATH içinde /usr/bin, Homebrew'dan önce geliyor; bu yüzden yüklediğiniz sürümler yerine macOS'un kendi sürümleri çalışıyor. Kabuğunuzun başlangıç dosyasında Homebrew'un bin klasörünü öne alın.",
+      "check_user_path_2": "Homebrew'un bin klasörü PATH içinde olmadığı için kabuğunuz Homebrew programlarını bulamıyor. Homebrew'un gösterdiği satırı ~/.zshrc gibi kabuk başlangıç dosyanıza ekleyin.",
+      "check_user_path_3": "Homebrew'un sbin klasörü PATH içinde değil, bu yüzden orada kurulu programlar adıyla çalıştırılamıyor. Kabuk başlangıç dosyanıza ekleyin.",
+      "check_brew_path": "brew'un başka bir kopyası PATH içinde önce geliyor. Bu, ikinci bir Homebrew kurulumu veya bir sarmalayıcı olabilir. Hangisini kullanmak istediğinizi kontrol edin.",
+      "check_for_duplicate_formulae": "Bir tap'te Homebrew'unkilerle aynı adlı paketler var, bu yüzden birini seçmek için tam ad (tap/ad) gerekiyor. Genellikle zararsızdır.",
+      "check_deprecated_disabled": "Yüklü bazı paketler kullanımdan kaldırıldı veya devre dışı: artık güncelleme almıyor ya da zaten yok. Bir yedek arayın.",
+      "check_missing_deps": "Bazı paketlerde bağımlı oldukları şeyler eksik. Eksik bağımlılıkları yüklemek veya paketi yeniden yüklemek sorunu çözer.",
+      "check_untrusted_taps": "Homebrew henüz güvenmediği tap'lerdeki paketleri yok sayıyor. Bir tap'e yalnızca kaynağını biliyorsanız güvenin, yoksa kaldırın.",
+      "check_tap_git_branch": "Bir tap eski bir dal adı kullanıyor ya da varsayılan dalında değil, bu yüzden güncellenmeyi bırakabilir. Homebrew'u güncellemek veya varsayılan dala geçmek sorunu çözer.",
+      "check_deprecated_official_taps": "Kullanımdan kaldırılmış resmi Homebrew tap'leriniz var. Artık güncellenmiyorlar, kaldırabilirsiniz.",
+      "check_git_status": "Bir Homebrew tap'inde kaydedilmemiş yerel değişiklikler var. Siz bunları saklayana veya atana kadar güncellemeler başarısız olabilir.",
+      "check_for_unsupported_macos": "Homebrew bu macOS sürümünü veya bu Mac'i desteklemiyor. Paketlerin kaynaktan derlenmesi gerekebilir ve sorunlar düzeltilmez. Ayrıntılar aşağıdaki Homebrew metninde.",
+      "check_for_stray_files": "Homebrew dışından gelen kitaplıklar, başlık dosyaları veya başka dosyalar, derlemelerin taradığı bir klasörde duruyor. Tuhaf derleme hatalarına yol açabilirler. Taşımadan önce onları kimin koyduğuna bakın.",
+      "check_for_unnecessary_core_tap": "Homebrew çekirdek paketlerinin yerel kopyasına artık gerek yok ve güncellemeleri yavaşlatıyor. Tap'i kaldırabilirsiniz.",
+      "check_if_supported_sdk_available": "Command Line Tools veya Xcode bu macOS için çok eski. Yazılım Güncelleme'den güncelleyin ya da Command Line Tools'u yeniden yükleyin."
+    }
   }
 }
