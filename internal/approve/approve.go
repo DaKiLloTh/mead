@@ -6,7 +6,10 @@ package approve
 
 import (
 	"errors"
+	"log"
 	"time"
+
+	"mead/internal/dryrun"
 )
 
 // Timeout is how long the prompt waits before it counts as a no.
@@ -19,4 +22,12 @@ var ErrUnavailable = errors.New("this computer can't ask for Touch ID or your pa
 // Ask shows the prompt. reason finishes the sentence "mead is trying to …".
 // It returns true only if the person approved. A variable so tests can stand
 // in for the person.
-var Ask = ask
+var Ask = func(reason string) (bool, error) {
+	// A dry run changes nothing, so there is nothing to approve, and a test
+	// run can't answer the system's prompt.
+	if dryrun.Enabled() {
+		log.Println("dry run: would ask for approval to " + reason)
+		return true, nil
+	}
+	return ask(reason)
+}

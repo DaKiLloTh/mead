@@ -74,6 +74,8 @@ type App struct {
 	// Replaced in tests: where release notes come from and how a package is looked up.
 	releases *releasenotes.Client
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
+	// chat is the chat with an AI assistant (see chat.go).
+	chat chatState
 	// runner stands in for the job manager in tests of the upgrade calls.
 	runner jobRunner
 }

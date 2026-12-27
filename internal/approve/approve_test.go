@@ -21,3 +21,11 @@ func TestTimeoutIsShort(t *testing.T) {
 		t.Errorf("Timeout = %v; a prompt left open shouldn't wait for long", Timeout)
 	}
 }
+
+func TestDryRunApprovesWithoutAPrompt(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "1")
+	ok, err := Ask("install wget")
+	if err != nil || !ok {
+		t.Errorf("Ask in dry run = %v, %v", ok, err)
+	}
+}

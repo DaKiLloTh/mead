@@ -47,13 +47,7 @@ func mcpCommand(exe string) string {
 
 // AssistantSetup says how to connect an assistant to mead.
 func (a *App) AssistantSetup() AssistantSetup {
-	exe, err := os.Executable()
-	if err != nil {
-		exe = "/Applications/mead.app/Contents/MacOS/mead"
-	}
-	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
-		exe = resolved
-	}
+	exe := meadProgram()
 	return AssistantSetup{
 		Path:           exe,
 		Command:        mcpCommand(exe),

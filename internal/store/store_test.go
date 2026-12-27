@@ -346,3 +346,16 @@ func TestOldSettingsFileLoadsWithDefaults(t *testing.T) {
 		t.Errorf("a nil first-seen map broke saving: %v", err)
 	}
 }
+
+func TestAssistantSettingsDefaultOffAndPersist(t *testing.T) {
+	s := NewInMemory()
+	if on, agent := s.Assistant(); on || agent != "" {
+		t.Errorf("default = %v, %q", on, agent)
+	}
+	if err := s.SetAssistant(true, "gemini"); err != nil {
+		t.Fatal(err)
+	}
+	if on, agent := s.Assistant(); !on || agent != "gemini" {
+		t.Errorf("saved = %v, %q", on, agent)
+	}
+}
