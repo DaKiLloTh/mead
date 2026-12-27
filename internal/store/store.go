@@ -55,6 +55,23 @@ type Settings struct {
 	AssistantOn bool `json:"assistantOn,omitempty"`
 	// AssistantAgent is the ID of the assistant they chose.
 	AssistantAgent string `json:"assistantAgent,omitempty"`
+	// CustomAgents are assistants the user added themselves, next to the ones
+	// mead finds.
+	CustomAgents []CustomAgent `json:"customAgents,omitempty"`
+}
+
+// CustomAgent is an assistant program the user added in Settings: a program
+// that speaks the Agent Client Protocol, with what it needs to start.
+type CustomAgent struct {
+	// ID is "custom-" and a short name, chosen when it is first saved.
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Command is the program: a full path, or a name found on the PATH mead
+	// gives agents.
+	Command string   `json:"command"`
+	Args    []string `json:"args"`
+	// Env is added to the environment the program starts with.
+	Env map[string]string `json:"env"`
 }
 
 // SeenVersion is the latest version of an outdated package and when mead
@@ -405,6 +422,57 @@ func (s *Store) Assistant() (on bool, agent string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.AssistantOn, s.data.Settings.AssistantAgent
+}
+
+// CustomAgents are the assistants the user added.
+func (s *Store) CustomAgents() []CustomAgent {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]CustomAgent, 0, len(s.data.Settings.CustomAgents))
+	for _, a := range s.data.Settings.CustomAgents {
+		out = append(out, cloneAgent(a))
+	}
+	return out
+}
+
+func cloneAgent(a CustomAgent) CustomAgent {
+	a.Args = append([]string{}, a.Args...)
+	env := make(map[string]string, len(a.Env))
+	for k, v := range a.Env {
+		env[k] = v
+	}
+	a.Env = env
+	return a
+}
+
+// SaveCustomAgent adds an assistant, or replaces the one with the same ID.
+func (s *Store) SaveCustomAgent(a CustomAgent) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	list := s.data.Settings.CustomAgents
+	for i := range list {
+		if list[i].ID == a.ID {
+			list[i] = cloneAgent(a)
+			return s.saveLocked()
+		}
+	}
+	s.data.Settings.CustomAgents = append(list, cloneAgent(a))
+	return s.saveLocked()
+}
+
+// RemoveCustomAgent forgets the assistant with this ID. It reports whether
+// there was one.
+func (s *Store) RemoveCustomAgent(id string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	list := s.data.Settings.CustomAgents
+	for i := range list {
+		if list[i].ID == id {
+			s.data.Settings.CustomAgents = append(list[:i:i], list[i+1:]...)
+			return true, s.saveLocked()
+		}
+	}
+	return false, nil
 }
 
 // MaxCoolOffDays is the longest wait the store accepts.

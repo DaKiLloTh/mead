@@ -6,10 +6,14 @@
 package assistant
 
 import (
+	"log"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+
+	"mead/internal/dryrun"
 )
 
 // Agent is an installed program that speaks ACP.
@@ -20,9 +24,21 @@ type Agent struct {
 	Name string `json:"name"`
 	// Path is the program that was found.
 	Path string `json:"path"`
+	// Source says where it came from: blank for a program found on the PATH,
+	// SourceZed for a copy another app downloaded, SourceCustom for one the
+	// user added.
+	Source string `json:"source"`
 	// Args are what it needs to speak ACP. Not sent to the UI.
 	Args []string `json:"-"`
+	// Env is added to the environment it starts with. Not sent to the UI.
+	Env map[string]string `json:"-"`
 }
+
+// Where an agent came from.
+const (
+	SourceZed    = "zed"
+	SourceCustom = "custom"
+)
 
 // known is every agent mead looks for. Each one lists the programs that speak
 // ACP, with the arguments that switch that on. Sources and the month they were
@@ -107,4 +123,34 @@ func childPath(dirs []string, current string) string {
 		}
 	}
 	return strings.Join(all, string(os.PathListSeparator))
+}
+
+// DirsEnv replaces every place agents are looked for, for tests and test
+// builds: a colon-separated list of folders. When it is set nothing else is
+// searched (not the PATH, Homebrew's folder, the folders in the home folder or
+// Zed's), so a test can never start an agent that is really installed.
+const DirsEnv = "MEAD_ASSISTANT_DIRS"
+
+var logDisabledOnce sync.Once
+
+// IsolatedDirs reports whether the search is overridden, and the folders to
+// use if so. In dry run without DirsEnv it is overridden to nothing, and says
+// so in the log.
+func IsolatedDirs() (dirs []string, isolated bool) {
+	if v, ok := os.LookupEnv(DirsEnv); ok {
+		dirs = []string{}
+		for _, d := range filepath.SplitList(v) {
+			if d != "" && filepath.IsAbs(d) && !slices.Contains(dirs, d) {
+				dirs = append(dirs, d)
+			}
+		}
+		return dirs, true
+	}
+	if dryrun.Enabled() {
+		logDisabledOnce.Do(func() {
+			log.Println("assistant detection disabled in dry run (set " + DirsEnv + " to a folder of fake agents)")
+		})
+		return []string{}, true
+	}
+	return nil, false
 }

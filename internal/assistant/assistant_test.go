@@ -15,7 +15,9 @@ import (
 	"time"
 )
 
-var fakeBin string
+// The fake programs, built once: an ACP agent, a program that is not one and
+// one that never answers.
+var fakeBin, notACPBin, hangBin string
 
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "fakeagent")
@@ -23,8 +25,12 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	fakeBin = filepath.Join(dir, "fakeagent")
-	if out, err := exec.Command("go", "build", "-o", fakeBin, "./testdata/fakeagent").CombinedOutput(); err != nil {
-		panic(string(out))
+	notACPBin = filepath.Join(dir, "notacp")
+	hangBin = filepath.Join(dir, "hang")
+	for bin, src := range map[string]string{fakeBin: "fakeagent", notACPBin: "notacp", hangBin: "hang"} {
+		if out, err := exec.Command("go", "build", "-o", bin, "./testdata/"+src).CombinedOutput(); err != nil {
+			panic(string(out))
+		}
 	}
 	code := m.Run()
 	os.RemoveAll(dir)

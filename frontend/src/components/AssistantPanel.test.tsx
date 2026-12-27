@@ -27,7 +27,7 @@ import {
 } from '../context/AssistantChatSignal'
 import { reduceAll, type ChatEvent } from '../lib/assistantChat'
 
-const claude = { id: 'claude', name: 'Claude Code', path: '/x' }
+const claude = { id: 'claude', name: 'Claude Code', path: '/x', source: '' }
 function show(events: ChatEvent[], state: 'ready' | 'busy' | 'starting' | 'off' = 'ready') {
   chatSignal.value = { ...reduceAll(events), state }
 }

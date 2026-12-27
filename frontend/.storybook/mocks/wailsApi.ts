@@ -221,6 +221,11 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.TapCore': jobId,
   'app.App.UntapCore': jobId,
   'app.App.InstallVersion': jobId,
+  'app.App.CustomAssistants': () => [],
+  'app.App.AssistantInstallOptions': () => [
+    { id: 'gemini', name: 'Gemini CLI', formula: 'gemini-cli' },
+    { id: 'opencode', name: 'OpenCode', formula: 'opencode' },
+  ],
   'app.App.AssistantActivity': () => [
     {
       time: new Date(Date.now() - 60_000).toISOString(),

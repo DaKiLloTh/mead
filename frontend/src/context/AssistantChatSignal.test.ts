@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
     assistantSend: vi.fn(),
     assistantCancel: vi.fn(),
     assistantChat: vi.fn(),
+    customAssistants: vi.fn(),
+    removeAssistant: vi.fn(),
   },
 }))
 vi.mock('@wailsio/runtime', () => ({
@@ -28,6 +30,10 @@ import {
   cancelTurn,
   chatAgentSignal,
   chatAgentsSignal,
+  customAssistantsSignal,
+  loadCustomAssistants,
+  reloadAssistants,
+  removeCustomAssistant,
   chatEnabledSignal,
   chatErrorSignal,
   chatSettingsErrorSignal,
@@ -103,6 +109,48 @@ describe('settings', () => {
     m.api.chatSettings.mockResolvedValue({ enabled: false, agent: '' })
     await loadChatSettings()
     expect(panelOpenSignal.value).toBe(false)
+  })
+})
+
+describe('assistants the user added', () => {
+  const mine = { id: 'custom-mine', name: 'Mine', command: '/bin/mine', args: [], env: {} }
+  beforeEach(() => {
+    m.api.customAssistants.mockResolvedValue([mine])
+    m.api.removeAssistant.mockResolvedValue(undefined)
+  })
+
+  it('loads them, and reloads the list, the choice and the added ones together', async () => {
+    await loadCustomAssistants()
+    expect(customAssistantsSignal.value).toEqual([mine])
+    customAssistantsSignal.value = []
+    chatAgentsSignal.value = null
+    await reloadAssistants()
+    expect(customAssistantsSignal.value).toEqual([mine])
+    expect(chatAgentsSignal.value).toEqual(agents)
+    expect(chatAgentSignal.value).toBe('claude')
+  })
+
+  it('says why they could not be loaded', async () => {
+    m.api.customAssistants.mockRejectedValue('no file')
+    await loadCustomAssistants()
+    expect(chatSettingsErrorSignal.value).toBe('no file')
+  })
+
+  it('removes one, then reloads what is shown', async () => {
+    m.api.customAssistants.mockResolvedValue([])
+    customAssistantsSignal.value = [mine]
+    expect(await removeCustomAssistant('custom-mine')).toBe(true)
+    expect(m.api.removeAssistant).toHaveBeenCalledWith('custom-mine')
+    expect(customAssistantsSignal.value).toEqual([])
+    expect(m.api.assistantChat).toHaveBeenCalled()
+  })
+
+  it('keeps the list and shows the reason when removing fails', async () => {
+    m.api.removeAssistant.mockRejectedValue('read-only')
+    customAssistantsSignal.value = [mine]
+    expect(await removeCustomAssistant('custom-mine')).toBe(false)
+    expect(customAssistantsSignal.value).toEqual([mine])
+    expect(chatSettingsErrorSignal.value).toBe('read-only')
   })
 })
 

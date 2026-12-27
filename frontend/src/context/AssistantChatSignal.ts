@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
-import { api, type ChatAgent } from '../lib/api'
+import { api, type ChatAgent, type CustomAgent } from '../lib/api'
 import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatModel } from '../lib/assistantChat'
 
 // The assistant chat (docs/assistant.md): Settings, the panel's open state and the conversation.
@@ -10,6 +10,8 @@ import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatMod
 export const chatEnabledSignal = signal(false)
 export const chatAgentSignal = signal('')
 export const chatAgentsSignal = signal<ChatAgent[] | null>(null)
+/** The assistants the user added (docs/assistant.md), with what is needed to edit them. */
+export const customAssistantsSignal = signal<CustomAgent[]>([])
 export const chatSettingsErrorSignal = signal<string | null>(null)
 export const panelOpenSignal = signal(false)
 export const chatSignal = signal<ChatModel>(emptyChat)
@@ -35,6 +37,34 @@ export async function loadAgents() {
     chatSettingsErrorSignal.value = String(e)
     chatAgentsSignal.value = []
   }
+}
+
+export async function loadCustomAssistants() {
+  try {
+    customAssistantsSignal.value = await api.customAssistants()
+  } catch (e) {
+    chatSettingsErrorSignal.value = String(e)
+  }
+}
+
+/** Re-reads what was found, what the user added and the choice, after any of them changed. */
+export async function reloadAssistants() {
+  await Promise.all([loadAgents(), loadCustomAssistants(), loadChatSettings()])
+}
+
+/** Forgets an assistant the user added. Returns false, with the error shown in Settings, if it failed. */
+export async function removeCustomAssistant(id: string) {
+  chatSettingsErrorSignal.value = null
+  try {
+    await api.removeAssistant(id)
+  } catch (e) {
+    chatSettingsErrorSignal.value = String(e)
+    return false
+  }
+  // Removing the one in use stops the chat, so the panel's copy of it goes too.
+  void loadChat()
+  await reloadAssistants()
+  return true
 }
 
 export async function saveChatSettings(enabled: boolean, agent: string) {
@@ -163,6 +193,7 @@ export function resetChatForTests() {
   chatEnabledSignal.value = false
   chatAgentSignal.value = ''
   chatAgentsSignal.value = null
+  customAssistantsSignal.value = []
   chatErrorSignal.value = null
   chatSettingsErrorSignal.value = null
   agentNameSignal.value = ''

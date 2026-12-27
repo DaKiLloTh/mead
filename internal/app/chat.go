@@ -3,8 +3,11 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -12,6 +15,7 @@ import (
 	"mead/internal/assistant"
 	"mead/internal/brew"
 	"mead/internal/mcpserver"
+	"mead/internal/store"
 )
 
 // The chat with an AI assistant. mead is an Agent Client Protocol client (see
@@ -33,6 +37,7 @@ type chatState struct {
 	m    *assistant.Manager
 	// Replaced in tests.
 	dirs func() []string
+	home func() string
 	mcp  func() assistant.MCPServer
 	dir  func() string
 	emit func(assistant.Event)
@@ -53,7 +58,23 @@ func meadProgram() string {
 func (a *App) chatManager() *assistant.Manager {
 	c := &a.chat
 	c.once.Do(func() {
-		o := assistant.Options{Version: mcpserver.AppVersion(), Emit: c.emit, Dirs: c.dirs, MCP: c.mcp, Dir: c.dir}
+		o := assistant.Options{Version: mcpserver.AppVersion(), Emit: c.emit, Dirs: c.dirs, MCP: c.mcp, Dir: c.dir, Home: c.home}
+		o.Custom = func() []assistant.Agent {
+			var list []assistant.Agent
+			for _, c := range a.store.CustomAgents() {
+				list = append(list, customToAgent(c))
+			}
+			return list
+		}
+		if o.Home == nil {
+			o.Home = func() string {
+				if _, isolated := assistant.IsolatedDirs(); isolated {
+					return "" // nothing outside MEAD_ASSISTANT_DIRS, Zed's folder included
+				}
+				home, _ := os.UserHomeDir()
+				return home
+			}
+		}
 		if o.Emit == nil {
 			o.Emit = func(e assistant.Event) {
 				if app := application.Get(); app != nil {
@@ -63,6 +84,9 @@ func (a *App) chatManager() *assistant.Manager {
 		}
 		if o.Dirs == nil {
 			o.Dirs = func() []string {
+				if dirs, isolated := assistant.IsolatedDirs(); isolated {
+					return dirs
+				}
 				brewBin := ""
 				if p, err := brew.ResolveBrewPath(); err == nil {
 					brewBin = filepath.Dir(p)
@@ -155,3 +179,186 @@ func (a *App) AssistantStop() { a.chatManager().Stop() }
 
 // AssistantChat is the conversation so far, for a panel opened later.
 func (a *App) AssistantChat() assistant.Chat { return a.chatManager().Snapshot() }
+
+// customToAgent is an assistant the user added, as the manager runs it.
+func customToAgent(c store.CustomAgent) assistant.Agent {
+	return assistant.Agent{ID: c.ID, Name: c.Name, Path: c.Command, Args: c.Args, Env: c.Env, Source: assistant.SourceCustom}
+}
+
+// CustomAssistants are the assistants the user added in Settings, with what
+// is needed to edit them.
+func (a *App) CustomAssistants() []store.CustomAgent { return a.store.CustomAgents() }
+
+// PickAssistantProgram shows the file chooser for an assistant's program and
+// returns the path, or "" if the user cancelled.
+func (a *App) PickAssistantProgram() (string, error) {
+	return askOpenPath("Select an assistant program")
+}
+
+var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// cleanCustom trims what the user typed and says what is wrong with it.
+func cleanCustom(c store.CustomAgent) (store.CustomAgent, error) {
+	c.Name = strings.TrimSpace(c.Name)
+	c.Command = strings.TrimSpace(c.Command)
+	switch {
+	case c.Name == "":
+		return c, errors.New("give the assistant a name")
+	case len([]rune(c.Name)) > 60:
+		return c, errors.New("the name is too long (60 letters at most)")
+	case c.Command == "":
+		return c, errors.New("choose the program to run, or type its name")
+	}
+	args := []string{}
+	for _, arg := range c.Args {
+		if arg = strings.TrimSpace(arg); arg != "" {
+			args = append(args, arg)
+		}
+	}
+	c.Args = args
+	env := map[string]string{}
+	for k, v := range c.Env {
+		k = strings.TrimSpace(k)
+		if k == "" && v == "" {
+			continue
+		}
+		if !envName.MatchString(k) {
+			return c, fmt.Errorf("%q isn't a valid environment variable name", k)
+		}
+		env[k] = v
+	}
+	c.Env = env
+	return c, nil
+}
+
+func (a *App) searchDirs() []string { return a.chatManager().Dirs() }
+
+// CheckAssistant starts the program the way a chat would, does the Agent
+// Client Protocol handshake and stops it again, then says whether it works.
+// It saves nothing and sends the program nothing but the handshake.
+func (a *App) CheckAssistant(c store.CustomAgent) (assistant.CheckResult, error) {
+	c, err := cleanCustom(c)
+	if err != nil {
+		return assistant.CheckResult{}, err
+	}
+	return assistant.Check(a.chatContext(), customToAgent(c), a.searchDirs(), mcpserver.AppVersion()), nil
+}
+
+func (a *App) chatContext() context.Context {
+	if a.ctx != nil {
+		return a.ctx
+	}
+	return context.Background()
+}
+
+// AssistantSaveResult is what SaveAssistant did.
+type AssistantSaveResult struct {
+	// Saved is false when the check failed and force was not set.
+	Saved bool `json:"saved"`
+	// ID is the saved assistant's ID.
+	ID    string                `json:"id"`
+	Check assistant.CheckResult `json:"check"`
+}
+
+// SaveAssistant adds an assistant, or changes the one with this ID, after
+// checking that it starts and speaks the protocol. A program that only needs
+// signing in to is saved. If the check fails nothing is saved, unless force
+// is set (to keep one that isn't installed yet).
+func (a *App) SaveAssistant(c store.CustomAgent, force bool) (AssistantSaveResult, error) {
+	c, err := cleanCustom(c)
+	if err != nil {
+		return AssistantSaveResult{}, err
+	}
+	check := assistant.Check(a.chatContext(), customToAgent(c), a.searchDirs(), mcpserver.AppVersion())
+	if !check.OK && !force {
+		return AssistantSaveResult{Check: check}, nil
+	}
+	existing := a.store.CustomAgents()
+	if c.ID == "" || !strings.HasPrefix(c.ID, "custom-") {
+		c.ID = newCustomID(c.Name, existing)
+	}
+	if err := a.store.SaveCustomAgent(c); err != nil {
+		return AssistantSaveResult{}, err
+	}
+	return AssistantSaveResult{Saved: true, ID: c.ID, Check: check}, nil
+}
+
+// newCustomID makes "custom-" and the name in lower case letters, with a
+// number if that is taken.
+func newCustomID(name string, existing []store.CustomAgent) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(name) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case b.Len() > 0 && !strings.HasSuffix(b.String(), "-"):
+			b.WriteByte('-')
+		}
+	}
+	slug := strings.Trim(b.String(), "-")
+	if slug == "" {
+		slug = "assistant"
+	}
+	taken := func(id string) bool {
+		for _, e := range existing {
+			if e.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	id := "custom-" + slug
+	for n := 2; taken(id); n++ {
+		id = fmt.Sprintf("custom-%s-%d", slug, n)
+	}
+	return id
+}
+
+// RemoveAssistant forgets an assistant the user added. If the chat was using
+// it, the chat stops and falls back to the first assistant found.
+func (a *App) RemoveAssistant(id string) error {
+	if !strings.HasPrefix(id, "custom-") {
+		return errors.New("only assistants you added can be removed")
+	}
+	if a.chat.m != nil && a.chat.m.Snapshot().Agent == id {
+		a.chat.m.Stop()
+	}
+	if _, err := a.store.RemoveCustomAgent(id); err != nil {
+		return err
+	}
+	if on, agent := a.store.Assistant(); agent == id {
+		return a.store.SetAssistant(on, "")
+	}
+	return nil
+}
+
+// AssistantInstall is an assistant mead can install with Homebrew.
+type AssistantInstall struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Formula string `json:"formula"`
+}
+
+// assistantInstalls are the assistants Homebrew has a formula for that speak
+// the protocol with nothing more to install. Claude Code's adapter is an npm
+// package and needs Node, so it isn't one click (docs/assistant.md).
+var assistantInstalls = []AssistantInstall{
+	{ID: "gemini", Name: "Gemini CLI", Formula: "gemini-cli"},
+	{ID: "opencode", Name: "OpenCode", Formula: "opencode"},
+}
+
+// AssistantInstallOptions lists the assistants mead can install for the user.
+func (a *App) AssistantInstallOptions() []AssistantInstall {
+	return append([]AssistantInstall{}, assistantInstalls...)
+}
+
+// InstallAssistant installs one of the AssistantInstallOptions with Homebrew,
+// as a normal install job.
+func (a *App) InstallAssistant(id string) string {
+	for _, o := range assistantInstalls {
+		if o.ID == id {
+			return a.Install(o.Formula, false)
+		}
+	}
+	return a.jobs.Fail("Install assistant", fmt.Sprintf("mead doesn't know an assistant called %q", id))
+}

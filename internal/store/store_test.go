@@ -359,3 +359,40 @@ func TestAssistantSettingsDefaultOffAndPersist(t *testing.T) {
 		t.Errorf("saved = %v, %q", on, agent)
 	}
 }
+
+func TestCustomAgentsSaveEditRemove(t *testing.T) {
+	s := NewInMemory()
+	if got := s.CustomAgents(); got == nil || len(got) != 0 {
+		t.Fatalf("default = %#v", got)
+	}
+	a := CustomAgent{ID: "custom-one", Name: "One", Command: "/bin/one", Args: []string{"--acp"}, Env: map[string]string{"K": "v"}}
+	if err := s.SaveCustomAgent(a); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SaveCustomAgent(CustomAgent{ID: "custom-two", Name: "Two", Command: "two"}); err != nil {
+		t.Fatal(err)
+	}
+	// Editing replaces in place and keeps the order.
+	a.Name, a.Args = "Uno", nil
+	if err := s.SaveCustomAgent(a); err != nil {
+		t.Fatal(err)
+	}
+	got := s.CustomAgents()
+	if len(got) != 2 || got[0].Name != "Uno" || len(got[0].Args) != 0 || got[0].Env["K"] != "v" || got[1].ID != "custom-two" {
+		t.Fatalf("agents = %+v", got)
+	}
+	// What the caller gets is a copy.
+	got[0].Env["K"] = "changed"
+	if s.CustomAgents()[0].Env["K"] != "v" {
+		t.Error("the stored agent shares its map with the caller")
+	}
+	if ok, err := s.RemoveCustomAgent("custom-one"); !ok || err != nil {
+		t.Fatalf("remove = %v, %v", ok, err)
+	}
+	if ok, _ := s.RemoveCustomAgent("custom-one"); ok {
+		t.Error("removed twice")
+	}
+	if got := s.CustomAgents(); len(got) != 1 || got[0].ID != "custom-two" {
+		t.Errorf("agents = %+v", got)
+	}
+}
