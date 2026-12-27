@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.14.1](https://github.com/DaKiLloTh/mead/compare/v2.14.0...v2.14.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* consistent buttons, cards, widths and wording ([#426](https://github.com/DaKiLloTh/mead/issues/426)) ([9177a5f](https://github.com/DaKiLloTh/mead/commit/9177a5ffd2516911d86fdb9f1c5e2ab364365149))
+* contrast, focus rings and reduced motion ([#424](https://github.com/DaKiLloTh/mead/issues/424)) ([f4fa653](https://github.com/DaKiLloTh/mead/commit/f4fa653b0af8475654bf9d4ed8287cf395721a40))
+* screen reader names, tabs, dialogs and alerts ([#423](https://github.com/DaKiLloTh/mead/issues/423)) ([7b2cfeb](https://github.com/DaKiLloTh/mead/commit/7b2cfeb52024d6cd61ecf2f88b0a7d12a9fa6459))
+
 ## [2.14.0](https://github.com/DaKiLloTh/mead/compare/v2.13.0...v2.14.0) (2026-12-27)
 
 
