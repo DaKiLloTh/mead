@@ -43,6 +43,9 @@ it('says how a last-used time was found, only when there is one', () => {
   expect(sourceKey({ ...base, lastUsedSource: 'spotlight' })).toBe('cleanupSuggestions.sourceSpotlight')
   expect(sourceKey({ ...base, lastUsedSource: 'app' })).toBe('cleanupSuggestions.sourceApp')
   expect(sourceKey({ ...base, lastUsedAt: 0 })).toBe('')
+  // Never used: the access time is only the install's own.
+  expect(sourceKey({ ...base, reason: 'neverUsed' })).toBe('')
+  expect(sourceKey({ ...base, reason: 'neverOpened', lastUsedSource: 'app' })).toBe('')
   expect(sourceKey({ ...base, lastUsedSource: 'new' })).toBe('')
 })
 

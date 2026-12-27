@@ -39,8 +39,12 @@ const SOURCES: Record<string, string> = {
   app: 'cleanupSuggestions.sourceApp',
 }
 
-/** The translation key for how a last-used time was found, or '' when there's none to show. */
+/**
+ * The translation key for how a last-used time was found, or '' when there's none to show. A package that
+ * was never used has no last use: the time is only the install touching its files.
+ */
 export function sourceKey(s: CleanupSuggestion): string {
+  if (s.reason === 'neverUsed' || s.reason === 'neverOpened') return ''
   return s.lastUsedAt > 0 ? (SOURCES[s.lastUsedSource] ?? '') : ''
 }
 
