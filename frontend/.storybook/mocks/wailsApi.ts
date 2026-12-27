@@ -114,6 +114,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
     { name: 'firefox', isCask: true, installedVersions: ['140.0'], currentVersion: '141.0', pinned: false },
   ],
+  'app.App.CoolOffDays': () => 0,
+  'app.App.SetCoolOffDays': () => undefined,
   'app.App.PreviewUpgradeAll': () => ({
     packages: [
       { name: 'node', from: '24.1.0', to: '24.2.0', size: '19.5MB', snoozed: false },

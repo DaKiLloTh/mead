@@ -93,17 +93,22 @@ export default function Updates() {
   // package is snoozed or unsnoozed.
   const split = useComputed(() => {
     const visible: OutdatedPackage[] = []
+    const held: OutdatedPackage[] = []
     const snoozed: OutdatedPackage[] = []
     for (const p of items.value) {
       if (userData.snoozedUntil(p.name, p.isCask)) {
         snoozed.push(p)
+      } else if (p.heldDays) {
+        held.push(p)
       } else {
         visible.push(p)
       }
     }
-    return { visible, snoozed }
+    return { visible, held, snoozed }
   })
-  const { visible, snoozed } = split.value
+  // visible is what's ready. Held ones, still waiting out the wait in
+  // Settings, are listed after them and left out of Upgrade all.
+  const { visible, held, snoozed } = split.value
 
   // bump() already covers the non-greedy refresh via the shared cache's
   // refresh(); only the greedy-specific fetch needs an explicit call here,
@@ -124,7 +129,7 @@ export default function Updates() {
     bump()
   }
 
-  const list = showSnoozed.value ? snoozed : visible
+  const list = showSnoozed.value ? snoozed : [...visible, ...held]
 
   return (
     <div className="p-6">
@@ -137,6 +142,7 @@ export default function Updates() {
               : visible.length === 0
                 ? t('updates.subtitleUpToDate')
                 : t('updates.subtitleCanUpgrade', { count: visible.length })}
+            {!error && held.length > 0 && t('updates.subtitleHeldSuffix', { count: held.length })}
             {!error && snoozed.length > 0 && t('updates.subtitleSnoozedSuffix', { count: snoozed.length })}
           </p>
         </div>
@@ -218,6 +224,19 @@ export default function Updates() {
                   onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                 >
                   {p.name}
+                  {p.securityFix && (
+                    <span className="badge badge-error badge-sm ml-2" title={t('updates.securityFixTooltip')}>
+                      {t('updates.securityFix')}
+                    </span>
+                  )}
+                  {p.heldDays > 0 && (
+                    <span
+                      className="badge badge-warning badge-sm badge-soft ml-2 whitespace-nowrap"
+                      title={t('updates.heldTooltip')}
+                    >
+                      {t('updates.heldBadge', { count: p.heldDays })}
+                    </span>
+                  )}
                 </td>
                 <td className="hidden lg:table-cell">
                   <TypeBadge isCask={p.isCask} />

@@ -240,6 +240,8 @@ export const api = {
 
   // settings
   setCaskAppDir: (dir: string) => App.SetCaskAppDir(dir),
+  coolOffDays: () => App.CoolOffDays(),
+  setCoolOffDays: (days: number) => App.SetCoolOffDays(days),
   clearAllData: () => App.ClearAllData(),
 
   // user data backup/restore

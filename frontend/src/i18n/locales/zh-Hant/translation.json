@@ -232,7 +232,14 @@
     "previewDownload": "至少需下載 {{size}}",
     "previewRaw": "mead 無法讀取 Homebrew 的計畫，以下是其原文。",
     "previewError": "無法擬定計畫",
-    "includeLatestCasks": "包含版本為 latest 的應用程式"
+    "includeLatestCasks": "包含版本為 latest 的應用程式",
+    "heldTooltip": "mead 會先等幾天再建議這個版本。你仍然可以現在就升級。",
+    "securityFix": "安全修復",
+    "securityFixTooltip": "已安裝的版本存在已知漏洞，因此這個更新不需要等待。",
+    "subtitleHeldSuffix_other": " · {{count}} 個保留中",
+    "heldBadge_other": "保留中：還剩 {{count}} 天",
+    "subtitleHeldSuffix_one": " · {{count}} 個保留中",
+    "heldBadge_one": "保留中：還剩 {{count}} 天"
   },
   "applications": {
     "title": "應用程式",
@@ -670,7 +677,14 @@
     "mirrorInvalid": "請輸入 https:// 位址，不含空格或引號。",
     "proxyInvalid": "請輸入 http://、https:// 或 socks5:// 位址，不含空格或引號。",
     "mirrorNote": "mead 本身仍然連線到和以前相同的網站，只有 Homebrew 的下載會走鏡像。",
-    "mirrorFailedTitle": "無法儲存鏡像和代理設定"
+    "mirrorFailedTitle": "無法儲存鏡像和代理設定",
+    "coolOffTitle": "建議更新前先等待",
+    "coolOffDescription": "新版本會先保留幾天再視為可用，讓有問題或遭竄改的版本有時間被發現。天數從 mead 第一次看到該版本時算起。被保留的更新仍顯示在「更新」中並標明剩餘天數，你也可以自己升級。修復已知漏洞的更新不需要等待。mead 從不自行升級。",
+    "coolOffLabel": "等待",
+    "coolOffOff": "關閉",
+    "coolOffFailedTitle": "無法儲存等待時間",
+    "coolOffDays_other": "{{count}} 天",
+    "coolOffDays_one": "{{count}} 天"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

@@ -4,11 +4,11 @@ import { outdatedSignal } from './OutdatedSignal'
 import { snoozedUntil } from './UserDataContext'
 
 const updatesSignal = computed(() =>
-  (outdatedSignal.value.items ?? []).filter((p) => !snoozedUntil(p.name, p.isCask)).map((p) => p.name)
+  (outdatedSignal.value.items ?? []).filter((p) => !snoozedUntil(p.name, p.isCask) && !p.heldDays).map((p) => p.name)
 )
 
 /**
- * How many packages can be upgraded, leaving out snoozed ones. The sidebar, the
+ * How many packages can be upgraded, leaving out snoozed ones and ones held back by the wait in Settings. The sidebar, the
  * Dock icon and the menu bar all show it, and it matches the Updates page's
  * headline.
  */

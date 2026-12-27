@@ -10,6 +10,7 @@ import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import AnalyticsSetting from '../components/AnalyticsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
+import CoolOffSetting from '../components/CoolOffSetting'
 import AssistantsSetting from '../components/AssistantsSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 import MirrorSettings from '../components/MirrorSettings'
@@ -134,6 +135,8 @@ export default function Settings() {
       <HomebrewSettings />
 
       <MirrorSettings />
+
+      <CoolOffSetting />
 
       <MenuBarSetting />
 

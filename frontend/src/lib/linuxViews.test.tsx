@@ -45,6 +45,7 @@ vi.mock('../components/DependencyGraph', () => ({ default: () => null }))
 vi.mock('../components/PackageIcon', () => ({ default: () => null }))
 vi.mock('../components/MenuBarSetting', () => ({ default: () => null }))
 vi.mock('../components/MirrorSettings', () => ({ default: () => null }))
+vi.mock('../components/CoolOffSetting', () => ({ default: () => null }))
 vi.mock('./api', () => ({
   api: {
     getInfo: m.getInfo,

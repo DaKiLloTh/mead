@@ -253,7 +253,18 @@
     "previewDownload": "Co najmniej {{size}} do pobrania",
     "previewRaw": "mead nie może odczytać planu Homebrew. Oto jego oryginalny tekst.",
     "previewError": "Nie udało się przygotować planu",
-    "includeLatestCasks": "Uwzględnij aplikacje z wersją „latest”"
+    "includeLatestCasks": "Uwzględnij aplikacje z wersją „latest”",
+    "heldTooltip": "mead czeka kilka dni, zanim zaproponuje tę wersję. Nadal możesz ją zaktualizować teraz.",
+    "securityFix": "Poprawka bezpieczeństwa",
+    "securityFixTooltip": "Zainstalowana wersja ma znane luki, więc ta aktualizacja nie czeka.",
+    "subtitleHeldSuffix_one": " · {{count}} wstrzymana",
+    "heldBadge_one": "Wstrzymana: został {{count}} dzień",
+    "subtitleHeldSuffix_few": " · {{count}} wstrzymane",
+    "heldBadge_few": "Wstrzymana: zostały {{count}} dni",
+    "subtitleHeldSuffix_many": " · {{count}} wstrzymanych",
+    "heldBadge_many": "Wstrzymana: zostało {{count}} dni",
+    "subtitleHeldSuffix_other": " · {{count}} wstrzymanej",
+    "heldBadge_other": "Wstrzymana: zostało {{count}} dnia"
   },
   "applications": {
     "title": "Aplikacje",
@@ -712,7 +723,16 @@
     "mirrorInvalid": "Wpisz adres https://, bez spacji i cudzysłowów.",
     "proxyInvalid": "Wpisz adres http://, https:// lub socks5://, bez spacji i cudzysłowów.",
     "mirrorNote": "Sam mead nadal łączy się z tymi samymi witrynami co dotąd. Do mirrora trafiają tylko pobrania Homebrew.",
-    "mirrorFailedTitle": "Nie udało się zapisać ustawień mirrora i proxy"
+    "mirrorFailedTitle": "Nie udało się zapisać ustawień mirrora i proxy",
+    "coolOffTitle": "Czekaj przed proponowaniem aktualizacji",
+    "coolOffDescription": "Każda nowa wersja jest wstrzymywana na kilka dni, zanim zostanie uznana za gotową, aby uszkodzone lub zmanipulowane wydanie miało czas zostać zauważone. Dni liczą się od chwili, gdy mead po raz pierwszy zobaczy wersję. Wstrzymane aktualizacje pozostają w Aktualizacjach z liczbą pozostałych dni i możesz je zainstalować sam. Aktualizacje naprawiające znaną lukę nie czekają. mead nigdy nie aktualizuje sam.",
+    "coolOffLabel": "Czekanie",
+    "coolOffOff": "Wyłączone",
+    "coolOffFailedTitle": "Nie udało się zapisać czasu oczekiwania",
+    "coolOffDays_one": "{{count}} dzień",
+    "coolOffDays_few": "{{count}} dni",
+    "coolOffDays_many": "{{count}} dni",
+    "coolOffDays_other": "{{count}} dnia"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",

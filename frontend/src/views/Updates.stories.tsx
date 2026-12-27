@@ -41,6 +41,58 @@ export const IncludeCasksSwitches: Story = {
   },
 }
 
+const held = (name: string, heldDays: number, over = {}) => ({
+  name,
+  isCask: false,
+  installedVersions: ['1.0.0'],
+  currentVersion: '1.1.0',
+  pinned: false,
+  heldDays,
+  securityFix: false,
+  ...over,
+})
+
+/** Held updates are listed after the ready ones, and can still be upgraded by hand. */
+export const HeldBack: Story = {
+  parameters: {
+    backend: {
+      'app.App.Outdated': () => [
+        held('ready-one', 0),
+        held('wait-a-bit', 2),
+        held('a-package-with-a-very-long-name-that-keeps-going-and-going', 7),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('wait-a-bit')).toBeVisible()
+    await expect(await canvas.findByText('Held: 2 days left')).toBeVisible()
+    await expect(canvas.getByText('Held: 7 days left')).toBeVisible()
+    await expect(canvas.getByText(/1 package can be upgraded/)).toBeVisible()
+    await expect(canvas.getByText(/2 on hold/)).toBeVisible()
+    await expect(canvas.getAllByRole('button', { name: 'Upgrade' })).toHaveLength(3)
+  },
+}
+
+export const EverythingHeld: Story = {
+  parameters: { backend: { 'app.App.Outdated': () => [held('wait-a-bit', 1)] } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Held: 1 day left')).toBeVisible()
+    await expect(canvas.getByText(/Everything is up to date/)).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Upgrade all' })).toBeNull()
+  },
+}
+
+/** A fix for a known vulnerability doesn't wait. */
+export const SecurityFix: Story = {
+  parameters: {
+    backend: { 'app.App.Outdated': () => [held('curl', 0, { securityFix: true }), held('wait-a-bit', 3)] },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Security fix')).toBeVisible()
+    await expect(canvas.getByText('Held: 3 days left')).toBeVisible()
+  },
+}
+
 export const Preview: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Preview'))

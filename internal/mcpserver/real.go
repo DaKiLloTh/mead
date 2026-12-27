@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mead/internal/brew"
+	"mead/internal/cooloff"
 	"mead/internal/platform"
 	"mead/internal/security"
 	"mead/internal/store"
@@ -86,7 +87,23 @@ func (r *Real) Outdated(ctx context.Context) ([]Update, error) {
 	if err != nil {
 		return nil, err
 	}
-	return updates(pkgs, r.data()), nil
+	data := r.data()
+	return updates(r.held(ctx, pkgs, data), data), nil
+}
+
+// held sets how long each package is held back by the user's wait. Only the
+// app notes when versions came out, so a version it hasn't seen yet counts
+// as new.
+func (r *Real) held(ctx context.Context, pkgs []brew.OutdatedPackage, data store.UserData) []brew.OutdatedPackage {
+	h := cooloff.Holder{
+		Settings: func() int { return data.Settings.CoolOffDays },
+		Seen: func(key, version string) (time.Time, bool) {
+			return store.FirstSeenIn(data.FirstSeen, key, version)
+		},
+		Scan: security.ScanVulnerabilities,
+		Now:  time.Now,
+	}
+	return h.Apply(ctx, pkgs)
 }
 
 func (r *Real) Search(ctx context.Context, query string) ([]Package, error) {
@@ -183,7 +200,18 @@ func (r *Real) Plan(ctx context.Context) (*Plan, error) {
 		return nil, err
 	}
 	data := r.data()
-	snoozed := func(name string, cask bool) bool { return store.SnoozeActive(data.Snoozed[store.PkgKey(name, cask)]) }
+	outdated = r.held(ctx, outdated, data)
+	snoozed := func(name string, cask bool) bool {
+		if store.SnoozeActive(data.Snoozed[store.PkgKey(name, cask)]) {
+			return true
+		}
+		for _, p := range outdated {
+			if p.Name == name && p.IsCask == cask {
+				return p.HeldDays > 0
+			}
+		}
+		return false
+	}
 	skipped := leftOut(outdated, data)
 	cmds := brew.UpgradeAllCommands(outdated, snoozed, brew.Greedy{}, data.Settings.CaskAppDir)
 	if len(cmds) == 0 {
@@ -431,6 +459,7 @@ func updates(pkgs []brew.OutdatedPackage, data store.UserData) []Update {
 		}
 		out = append(out, Update{
 			Name: p.Name, Cask: p.IsCask, Installed: installedVersion, Latest: p.CurrentVersion, Pinned: p.Pinned,
+			HeldDays: p.HeldDays, SecurityFix: p.SecurityFix,
 			Snoozed: store.SnoozeActive(data.Snoozed[store.PkgKey(p.Name, p.IsCask)]),
 		})
 	}

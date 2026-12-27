@@ -109,14 +109,18 @@ func TestUpdateCheck(t *testing.T) {
 		t.Helper()
 		outdated, sent = nil, nil
 		for _, p := range packages {
-			outdated = append(outdated, brew.OutdatedPackage{Name: p})
+			held := 0
+			if p == "held" {
+				held = 2
+			}
+			outdated = append(outdated, brew.OutdatedPackage{Name: p, HeldDays: held})
 		}
 		check.run(t.Context(), b)
 		if !reflect.DeepEqual(sent, want) || b.state != state {
 			t.Errorf("%s: sent = %q, state = %+v", name, sent, b.state)
 		}
 	}
-	step("new updates", []string{"updates|Updates available: 2|a, b"}, menuBarState{count: 2, checked: true}, "a", "b", "snoozed")
+	step("new updates", []string{"updates|Updates available: 2|a, b"}, menuBarState{count: 2, checked: true}, "a", "b", "snoozed", "held")
 	step("nothing new", nil, menuBarState{count: 2, checked: true}, "a", "b")
 	step("one more", []string{"updates|Updates available: 3|c"}, menuBarState{count: 3, checked: true}, "a", "b", "c")
 	failure = errors.New("brew broke")

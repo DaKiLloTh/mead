@@ -232,7 +232,14 @@
     "previewDownload": "ダウンロード：{{size}}以上",
     "previewRaw": "Homebrewの出力を読み取れなかったため、そのまま表示しています。",
     "previewError": "内容を確認できませんでした",
-    "includeLatestCasks": "バージョンが latest のアプリを含める"
+    "includeLatestCasks": "バージョンが latest のアプリを含める",
+    "heldTooltip": "mead はこのバージョンを提案する前に数日待っています。今すぐアップグレードすることもできます。",
+    "securityFix": "セキュリティ修正",
+    "securityFixTooltip": "インストール済みのバージョンに既知の脆弱性があるため、このアップデートは待ちません。",
+    "subtitleHeldSuffix_other": " · {{count}}件を保留中",
+    "heldBadge_other": "保留中: あと{{count}}日",
+    "subtitleHeldSuffix_one": " · {{count}}件を保留中",
+    "heldBadge_one": "保留中: あと{{count}}日"
   },
   "applications": {
     "title": "アプリケーション",
@@ -670,7 +677,14 @@
     "mirrorInvalid": "スペースや引用符を含まないhttps://のアドレスを入力してください。",
     "proxyInvalid": "スペースや引用符を含まないhttp://、https://、socks5://のアドレスを入力してください。",
     "mirrorNote": "mead自体のアクセス先はこれまでと変わりません。ミラーに向かうのはHomebrewのダウンロードだけです。",
-    "mirrorFailedTitle": "ミラーとプロキシの設定を保存できませんでした"
+    "mirrorFailedTitle": "ミラーとプロキシの設定を保存できませんでした",
+    "coolOffTitle": "アップデートを提案するまで待つ",
+    "coolOffDescription": "不具合のあるリリースや改ざんされたリリースに気づく時間を作るため、新しいバージョンを数日間保留してから準備完了として扱います。日数は mead がそのバージョンを最初に見つけた時点から数えます。保留中のアップデートは残り日数とともに「アップデート」に表示され、自分でアップグレードすることもできます。既知の脆弱性を修正するアップデートは待ちません。mead が勝手にアップグレードすることはありません。",
+    "coolOffLabel": "待機",
+    "coolOffOff": "オフ",
+    "coolOffFailedTitle": "待機日数を保存できませんでした",
+    "coolOffDays_other": "{{count}}日",
+    "coolOffDays_one": "{{count}}日"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

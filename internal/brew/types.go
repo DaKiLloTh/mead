@@ -73,6 +73,12 @@ type OutdatedPackage struct {
 	InstalledVersions []string `json:"installedVersions"`
 	CurrentVersion    string   `json:"currentVersion"`
 	Pinned            bool     `json:"pinned"`
+	// HeldDays is how many days mead is still holding this update back
+	// (Settings, "Wait before suggesting updates"). 0 means it's ready.
+	HeldDays int `json:"heldDays"`
+	// SecurityFix is set when the wait was skipped because the installed
+	// version has open vulnerabilities.
+	SecurityFix bool `json:"securityFix"`
 }
 
 // Service represents an entry from `brew services info --json`.

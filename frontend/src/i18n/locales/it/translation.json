@@ -246,7 +246,14 @@
     "previewDownload": "Almeno {{size}} da scaricare",
     "previewRaw": "mead non è riuscito a leggere il piano di Homebrew. Ecco il testo originale.",
     "previewError": "Impossibile preparare il piano",
-    "includeLatestCasks": "Includi le app con versione «latest»"
+    "includeLatestCasks": "Includi le app con versione «latest»",
+    "heldTooltip": "mead aspetta qualche giorno prima di suggerire questa versione. Puoi comunque aggiornarla subito.",
+    "securityFix": "Correzione di sicurezza",
+    "securityFixTooltip": "La versione installata ha vulnerabilità note, quindi questo aggiornamento non aspetta.",
+    "subtitleHeldSuffix_one": " · {{count}} in attesa",
+    "subtitleHeldSuffix_other": " · {{count}} in attesa",
+    "heldBadge_one": "Trattenuto: manca {{count}} giorno",
+    "heldBadge_other": "Trattenuto: mancano {{count}} giorni"
   },
   "applications": {
     "title": "Applicazioni",
@@ -698,7 +705,14 @@
     "mirrorInvalid": "Inserisci un indirizzo https://, senza spazi o virgolette.",
     "proxyInvalid": "Inserisci un indirizzo http://, https:// o socks5://, senza spazi o virgolette.",
     "mirrorNote": "mead contatta ancora gli stessi siti di prima. Solo i download di Homebrew vanno al mirror.",
-    "mirrorFailedTitle": "Impossibile salvare le impostazioni di mirror e proxy"
+    "mirrorFailedTitle": "Impossibile salvare le impostazioni di mirror e proxy",
+    "coolOffTitle": "Attendere prima di suggerire aggiornamenti",
+    "coolOffDescription": "Trattiene ogni nuova versione per qualche giorno prima di considerarla pronta, così una versione difettosa o manomessa ha il tempo di essere notata. I giorni contano da quando mead vede la versione per la prima volta. Gli aggiornamenti trattenuti restano in Aggiornamenti con i giorni rimasti, e puoi installarli tu stesso. Quelli che correggono una vulnerabilità nota non aspettano. mead non aggiorna mai da solo.",
+    "coolOffLabel": "Attesa",
+    "coolOffOff": "Disattivata",
+    "coolOffFailedTitle": "Impossibile salvare l'attesa",
+    "coolOffDays_one": "{{count}} giorno",
+    "coolOffDays_other": "{{count}} giorni"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",

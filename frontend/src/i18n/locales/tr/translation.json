@@ -239,7 +239,14 @@
     "previewDownload": "En az {{size}} indirilecek",
     "previewRaw": "mead, Homebrew planını okuyamadı. Özgün metin aşağıda.",
     "previewError": "Plan hazırlanamadı",
-    "includeLatestCasks": "Sürümü “latest” olan uygulamaları dahil et"
+    "includeLatestCasks": "Sürümü “latest” olan uygulamaları dahil et",
+    "heldTooltip": "mead bu sürümü önermeden önce birkaç gün bekliyor. Yine de şimdi yükseltebilirsiniz.",
+    "securityFix": "Güvenlik düzeltmesi",
+    "securityFixTooltip": "Yüklü sürümün bilinen güvenlik açıkları var, bu yüzden bu güncelleme beklemez.",
+    "subtitleHeldSuffix_one": " · {{count}} bekletiliyor",
+    "subtitleHeldSuffix_other": " · {{count}} bekletiliyor",
+    "heldBadge_one": "Bekletiliyor: {{count}} gün kaldı",
+    "heldBadge_other": "Bekletiliyor: {{count}} gün kaldı"
   },
   "applications": {
     "title": "Uygulamalar",
@@ -684,7 +691,14 @@
     "mirrorInvalid": "Boşluk veya tırnak içermeyen bir https:// adresi girin.",
     "proxyInvalid": "Boşluk veya tırnak içermeyen bir http://, https:// ya da socks5:// adresi girin.",
     "mirrorNote": "mead'in kendisi eskisi gibi aynı sitelere bağlanır. Yalnızca Homebrew'un indirmeleri yansıya gider.",
-    "mirrorFailedTitle": "Yansı ve vekil sunucu ayarları kaydedilemedi"
+    "mirrorFailedTitle": "Yansı ve vekil sunucu ayarları kaydedilemedi",
+    "coolOffTitle": "Güncellemeleri önermeden önce bekle",
+    "coolOffDescription": "Hatalı veya kurcalanmış bir sürümün fark edilmesi için her yeni sürüm hazır sayılmadan önce birkaç gün bekletilir. Günler, mead sürümü ilk gördüğünde başlar. Bekletilen güncellemeler kalan günlerle birlikte Güncellemeler'de görünür ve kendiniz yükseltebilirsiniz. Bilinen bir güvenlik açığını kapatan güncellemeler beklemez. mead hiçbir zaman kendi kendine yükseltme yapmaz.",
+    "coolOffLabel": "Bekleme",
+    "coolOffOff": "Kapalı",
+    "coolOffFailedTitle": "Bekleme süresi kaydedilemedi",
+    "coolOffDays_one": "{{count}} gün",
+    "coolOffDays_other": "{{count}} gün"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
