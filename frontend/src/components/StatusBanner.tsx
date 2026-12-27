@@ -20,6 +20,12 @@ const EDGE: Record<BannerTone, string> = {
   warn: 'border-l-warning',
   bad: 'border-l-error',
 }
+const FILL: Record<BannerTone, string> = {
+  idle: 'bg-surface-hi',
+  ok: 'bg-(--tint-success)',
+  warn: 'bg-(--tint-primary)',
+  bad: 'bg-(--tint-error)',
+}
 const TITLE: Record<BannerTone, string> = {
   idle: 'text-(--text-primary)',
   ok: 'text-success',
@@ -34,7 +40,7 @@ const TITLE: Record<BannerTone, string> = {
 export default function StatusBanner({ tone = 'idle', title, children, actions, pose, beeSize = 84 }: Props) {
   return (
     <section
-      className={`relative overflow-hidden rounded-box border border-base-300 border-l-4 ${EDGE[tone]} bg-surface-hi shadow-card`}
+      className={`relative overflow-hidden rounded-box border border-base-300 border-l-4 ${EDGE[tone]} ${FILL[tone]} shadow-card`}
     >
       <div className="flex items-center gap-6 p-5">
         <div className="min-w-0 flex-1 space-y-2">
