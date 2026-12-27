@@ -155,3 +155,77 @@ func TestParseDropsThirdPartyTaps(t *testing.T) {
 		t.Fatalf("got %+v %v", c, err)
 	}
 }
+
+func TestTruncatedCacheIsReplacedByADownload(t *testing.T) {
+	var hits atomic.Int32
+	var fail atomic.Bool
+	s := server(t, &hits, &fail)
+	dir := t.TempDir()
+	c := &Client{HTTP: s.Client(), BaseURL: s.URL + "/", Dir: dir, Now: time.Now}
+	file := filepath.Join(dir, "install-on-request_30d.json")
+	if err := os.WriteFile(file, []byte(`{"items": [{"number":1,`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, err := c.Popular(context.Background(), false, 2)
+	if err != nil || len(r.Entries) != 2 || r.Stale {
+		t.Fatalf("got %+v %v", r, err)
+	}
+	if hits.Load() != 1 {
+		t.Fatalf("expected one download, got %d", hits.Load())
+	}
+	b, _ := os.ReadFile(file)
+	if _, err := ParseAnalytics(b, false); err != nil {
+		t.Fatalf("cache should now hold a valid file: %v", err)
+	}
+}
+
+func TestTruncatedCacheOfflineIsAnError(t *testing.T) {
+	var hits atomic.Int32
+	var fail atomic.Bool
+	fail.Store(true)
+	s := server(t, &hits, &fail)
+	dir := t.TempDir()
+	c := &Client{HTTP: s.Client(), BaseURL: s.URL + "/", Dir: dir, Now: time.Now}
+	file := filepath.Join(dir, "install-on-request_30d.json")
+	_ = os.WriteFile(file, []byte(`{"items": [`), 0o644)
+	if _, err := c.Popular(context.Background(), false, 2); err == nil {
+		t.Fatal("a corrupt cache must not be served")
+	}
+}
+
+func TestFutureCacheTimeIsStale(t *testing.T) {
+	var hits atomic.Int32
+	var fail atomic.Bool
+	s := server(t, &hits, &fail)
+	dir := t.TempDir()
+	c := &Client{HTTP: s.Client(), BaseURL: s.URL + "/", Dir: dir, Now: time.Now}
+	if _, err := c.Popular(context.Background(), false, 2); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "install-on-request_30d.json")
+	future := time.Now().Add(30 * 24 * time.Hour)
+	if err := os.Chtimes(file, future, future); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Popular(context.Background(), false, 2); err != nil {
+		t.Fatal(err)
+	}
+	if hits.Load() != 2 {
+		t.Fatalf("a cache dated in the future should be refetched, hits=%d", hits.Load())
+	}
+}
+
+func TestWriteLeavesNoTempFiles(t *testing.T) {
+	var hits atomic.Int32
+	var fail atomic.Bool
+	s := server(t, &hits, &fail)
+	dir := t.TempDir()
+	c := &Client{HTTP: s.Client(), BaseURL: s.URL + "/", Dir: dir, Now: time.Now}
+	if _, err := c.Trending(context.Background(), false, 2); err != nil {
+		t.Fatal(err)
+	}
+	entries, _ := os.ReadDir(dir)
+	if len(entries) != 2 {
+		t.Fatalf("expected the two cache files only, got %v", entries)
+	}
+}

@@ -294,6 +294,21 @@ describe('Search: sort by most installed', () => {
     expect(popularityMock).toHaveBeenCalledTimes(1)
   })
 
+  it('asks again when sorting by installs a second time, and stops using old numbers if that fails', async () => {
+    await searchAndSort('popularity')
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'relevance' } })
+    })
+    popularityMock.mockRejectedValue('discover downloads are turned off')
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'popularity' } })
+    })
+    expect(popularityMock).toHaveBeenCalledTimes(2)
+    expect(order()).toEqual(['alpha', 'beta', 'gamma'])
+    expect(screen.getByText(/search.sortPopularityFailed/)).toBeTruthy()
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('relevance')
+  })
+
   it('keeps best match and says why when the numbers cannot be loaded', async () => {
     popularityMock.mockRejectedValue('offline')
     await searchAndSort('popularity')

@@ -982,6 +982,7 @@
     "growth": "+{{percent}}%",
     "growthTooltip": "지난 30일의 일일 설치 수와 그 이전 60일의 비교",
     "installs": "설치 {{count}}회",
-    "installsTooltip": "지난 30일 동안의 설치 수"
+    "installsTooltip": "지난 30일 동안의 설치 수",
+    "turnOnFailedTitle": "둘러보기를 켤 수 없습니다"
   }
 }

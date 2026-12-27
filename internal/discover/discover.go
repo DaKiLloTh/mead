@@ -104,10 +104,16 @@ func (c *Client) get(ctx context.Context, path string) (body []byte, fetched tim
 	var cachedAt time.Time
 	if file != "" {
 		if info, statErr := os.Stat(file); statErr == nil {
+			// A truncated or unparsable file is dropped, never trusted.
 			if b, readErr := os.ReadFile(file); readErr == nil {
-				cached, cachedAt = b, info.ModTime()
-				if c.now().Sub(cachedAt) < CacheTTL {
-					return cached, cachedAt, false, nil
+				if _, parseErr := ParseAnalytics(b, false); parseErr != nil {
+					_ = os.Remove(file)
+				} else {
+					cached, cachedAt = b, info.ModTime()
+					// A modification time well in the future (the clock moved) is stale.
+					if age := c.now().Sub(cachedAt); age >= -time.Minute && age < CacheTTL {
+						return cached, cachedAt, false, nil
+					}
 				}
 			}
 		}
@@ -121,10 +127,26 @@ func (c *Client) get(ctx context.Context, path string) (body []byte, fetched tim
 	}
 	if file != "" {
 		if mkErr := os.MkdirAll(c.Dir, 0o755); mkErr == nil {
-			_ = os.WriteFile(file, fresh, 0o644)
+			writeAtomic(file, fresh)
 		}
 	}
 	return fresh, c.now(), false, nil
+}
+
+// writeAtomic writes through a temp file and a rename, so a crash or a
+// second writer never leaves a half-written cache file.
+func writeAtomic(file string, data []byte) {
+	tmp, err := os.CreateTemp(filepath.Dir(file), ".tmp-*")
+	if err != nil {
+		return
+	}
+	_, werr := tmp.Write(data)
+	cerr := tmp.Close()
+	if werr != nil || cerr != nil || os.Rename(tmp.Name(), file) != nil {
+		_ = os.Remove(tmp.Name())
+		return
+	}
+	_ = os.Chmod(file, 0o644)
 }
 
 func (c *Client) download(ctx context.Context, url string) ([]byte, error) {

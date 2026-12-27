@@ -983,6 +983,7 @@
     "growth": "+{{percent}} %",
     "growthTooltip": "Tägliche Installationen der letzten 30 Tage im Vergleich zu den 60 Tagen davor",
     "installs": "{{count}} Installationen",
-    "installsTooltip": "Installationen in den letzten 30 Tagen"
+    "installsTooltip": "Installationen in den letzten 30 Tagen",
+    "turnOnFailedTitle": "Entdecken konnte nicht eingeschaltet werden"
   }
 }
