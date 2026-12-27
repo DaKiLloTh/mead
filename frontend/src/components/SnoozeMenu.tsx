@@ -96,14 +96,21 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') close(true)
       }
+      // Close when scrolling moves the button, so the menu doesn't float away
+      // from it. A scroll that leaves the button where it was (such as the
+      // one focusing it can cause just before the menu opens) is ignored.
+      const startTop = button.peek()?.getBoundingClientRect().top
+      const onScroll = () => {
+        if (button.peek()?.getBoundingClientRect().top !== startTop) closeIt()
+      }
       document.addEventListener('pointerdown', onPointer)
       document.addEventListener('keydown', onKey)
-      window.addEventListener('scroll', closeIt, true)
+      window.addEventListener('scroll', onScroll, true)
       window.addEventListener('resize', closeIt)
       return () => {
         document.removeEventListener('pointerdown', onPointer)
         document.removeEventListener('keydown', onKey)
-        window.removeEventListener('scroll', closeIt, true)
+        window.removeEventListener('scroll', onScroll, true)
         window.removeEventListener('resize', closeIt)
       }
     })

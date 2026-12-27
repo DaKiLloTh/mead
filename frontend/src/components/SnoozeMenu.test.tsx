@@ -56,7 +56,7 @@ it('snoozes for the chosen days and closes', () => {
   expect(view.queryByRole('menu')).toBeNull()
 })
 
-it('closes on a second click, a click outside, Escape and scrolling', () => {
+it('closes on a second click, a click outside, Escape and a scroll that moves the button', () => {
   const view = render(<SnoozeMenu onSnooze={vi.fn()} />)
   const button = view.getByRole('button')
   fireEvent.click(button)
@@ -77,5 +77,9 @@ it('closes on a second click, a click outside, Escape and scrolling', () => {
 
   fireEvent.click(button)
   fireEvent.scroll(window)
+  expect(view.queryByRole('menu')).not.toBeNull()
+  const moved = vi.spyOn(button, 'getBoundingClientRect').mockReturnValue({ top: 500 } as DOMRect)
+  fireEvent.scroll(window)
   expect(view.queryByRole('menu')).toBeNull()
+  moved.mockRestore()
 })
