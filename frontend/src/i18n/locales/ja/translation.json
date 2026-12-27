@@ -653,7 +653,8 @@
       "list_collections": "コレクション",
       "make_brewfile": "Brewfile の作成",
       "check_brewfile": "Brewfile の確認",
-      "job_log": "ジョブの出力(失敗の説明用)"
+      "job_log": "ジョブの出力(失敗の説明用)",
+      "release_notes": "リリースノート"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -917,5 +918,16 @@
     "removeFromBrewfile": "Brewfile から削除",
     "addedToast": "{{name}} を Brewfile に追加しました",
     "removedToast": "{{name}} を Brewfile から削除しました"
+  },
+  "releaseNotes": {
+    "loading": "リリースノートを取得しています…",
+    "none": "このアップデートのリリースノートは見つかりませんでした。",
+    "notOnGitHub": "このパッケージは GitHub でリリースノートを公開していません。",
+    "noText": "このリリースにはノートがありません。",
+    "failed": "リリースノートを取得できませんでした: {{error}}",
+    "openOnGitHub": "GitHub で詳しく見る",
+    "openHomepage": "ホームページを開く",
+    "toggle": "{{name}} の新機能",
+    "toggleTitle": "新機能"
   }
 }

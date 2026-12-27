@@ -667,7 +667,8 @@
       "list_collections": "Koleksiyonlar",
       "make_brewfile": "Brewfile oluştur",
       "check_brewfile": "Brewfile denetle",
-      "job_log": "İş çıktısı (hataları açıklamak için)"
+      "job_log": "İş çıktısı (hataları açıklamak için)",
+      "release_notes": "Sürüm notları"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -933,5 +934,16 @@
     "removeFromBrewfile": "Brewfile'dan çıkar",
     "addedToast": "{{name}} Brewfile'ınıza eklendi",
     "removedToast": "{{name}} Brewfile'ınızdan çıkarıldı"
+  },
+  "releaseNotes": {
+    "loading": "Sürüm notları alınıyor…",
+    "none": "Bu güncelleme için sürüm notu bulunamadı.",
+    "notOnGitHub": "Bu paket GitHub'da sürüm notu yayımlamıyor.",
+    "noText": "Bu sürüm için not yazılmamış.",
+    "failed": "Sürüm notları alınamadı: {{error}}",
+    "openOnGitHub": "GitHub'da devamını oku",
+    "openHomepage": "Ana sayfayı aç",
+    "toggle": "{{name}} paketindeki yenilikler",
+    "toggleTitle": "Yenilikler"
   }
 }

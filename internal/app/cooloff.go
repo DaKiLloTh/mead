@@ -6,6 +6,7 @@ import (
 
 	"mead/internal/brew"
 	"mead/internal/cooloff"
+	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/store"
 )
@@ -50,4 +51,25 @@ func leftAlone(outdated []brew.OutdatedPackage, snoozed func(name string, isCask
 	return func(name string, isCask bool) bool {
 		return snoozed(name, isCask) || held[store.PkgKey(name, isCask)]
 	}
+}
+
+// ReleaseNotes is what's new in a package's update, from its GitHub releases
+// when its homepage or source is on github.com. The page asks for it when the
+// user opens a package's notes.
+func (a *App) ReleaseNotes(name string, isCask bool) (releasenotes.Notes, error) {
+	if err := brew.ValidName(name); err != nil {
+		return releasenotes.Notes{}, err
+	}
+	lookup, client := a.lookup, a.releases
+	if lookup == nil {
+		lookup = brew.GetInfo
+	}
+	if client == nil {
+		client = releasenotes.Default
+	}
+	p, err := lookup(a.ctx, name, isCask)
+	if err != nil {
+		return releasenotes.Notes{}, err
+	}
+	return client.ForPackage(a.ctx, p)
 }

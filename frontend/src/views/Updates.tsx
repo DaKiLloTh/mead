@@ -1,3 +1,4 @@
+import { Fragment } from 'preact'
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api, type Greedy, OutdatedPackage } from '../lib/api'
@@ -5,13 +6,14 @@ import { useJobs } from '../context/JobsContext'
 import { useUserData } from '../context/UserDataContext'
 import { outdatedSignal, useOutdated } from '../context/OutdatedSignal'
 import { bump, refreshSignal } from '../context/RefreshSignal'
+import ReleaseNotes from '../components/ReleaseNotes'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import UpgradePreview from '../components/UpgradePreview'
 import TypeBadge from '../components/TypeBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
-import { ArrowUpCircleIcon, CheckIcon, ClockIcon } from '../components/Icons'
+import { ArrowUpCircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from '../components/Icons'
 import SnoozeMenu from '../components/SnoozeMenu'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
@@ -44,6 +46,8 @@ export default function Updates() {
   const greedy = useComputed<Greedy>(() => ({ autoUpdates: autoUpdating.value, latest: latest.value }))
   const anyGreedy = useComputed(() => autoUpdating.value || latest.value)
   const detail = useSignal<DetailTarget | null>(null)
+  // The package whose release notes are open, as 'f:name' or 'c:name'.
+  const notesOpen = useSignal<string | null>(null)
 
   const items = useComputed(() => (anyGreedy.value ? greedyItems.value : (outdatedSignal.value.items ?? [])))
   const loading = anyGreedy.value ? greedyLoading.value : outdated.loading
@@ -217,73 +221,100 @@ export default function Updates() {
             </tr>
           </thead>
           <tbody>
-            {list.map((p) => (
-              <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`} className="hover:bg-base-200">
-                <td
-                  className="font-medium truncate cursor-pointer"
-                  onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
-                >
-                  {p.name}
-                  {p.securityFix && (
-                    <span className="badge badge-error badge-sm ml-2" title={t('updates.securityFixTooltip')}>
-                      {t('updates.securityFix')}
-                    </span>
-                  )}
-                  {p.heldDays > 0 && (
-                    <span
-                      className="badge badge-warning badge-sm badge-soft ml-2 whitespace-nowrap"
-                      title={t('updates.heldTooltip')}
+            {list.map((p) => {
+              const rowKey = `${p.isCask ? 'c' : 'f'}:${p.name}`
+              const open = notesOpen.value === rowKey
+              return (
+                <Fragment key={rowKey}>
+                  <tr className="hover:bg-base-200">
+                    <td
+                      className="font-medium truncate cursor-pointer"
+                      onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                     >
-                      {t('updates.heldBadge', { count: p.heldDays })}
-                    </span>
-                  )}
-                </td>
-                <td className="hidden lg:table-cell">
-                  <TypeBadge isCask={p.isCask} />
-                </td>
-                <td className="font-mono text-xs truncate" title={p.installedVersions.join(', ')}>
-                  {p.installedVersions.join(', ')}
-                </td>
-                <td className="font-mono text-xs text-warning truncate" title={p.currentVersion}>
-                  {p.currentVersion}
-                </td>
-                <td className="text-right">
-                  <div className="flex justify-end gap-1">
-                    {showSnoozed.value ? (
-                      <button
-                        className="btn btn-xs btn-ghost"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          userData.unsnooze(p.name, p.isCask)
-                        }}
-                      >
-                        {t('updates.unsnooze')}
-                      </button>
-                    ) : p.pinned ? (
-                      <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
-                    ) : (
-                      <>
-                        <SnoozeMenu onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
-                        <button
-                          className="btn btn-xs btn-primary"
-                          disabled={rowBusy.value === p.name}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            upgradeOne(p)
-                          }}
+                      {p.name}
+                      {p.securityFix && (
+                        <span className="badge badge-error badge-sm ml-2" title={t('updates.securityFixTooltip')}>
+                          {t('updates.securityFix')}
+                        </span>
+                      )}
+                      {p.heldDays > 0 && (
+                        <span
+                          className="badge badge-warning badge-sm badge-soft ml-2 whitespace-nowrap"
+                          title={t('updates.heldTooltip')}
                         >
-                          {rowBusy.value === p.name ? (
-                            <span className="loading loading-spinner loading-xs" />
-                          ) : (
-                            t('common.upgrade')
-                          )}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                          {t('updates.heldBadge', { count: p.heldDays })}
+                        </span>
+                      )}
+                    </td>
+                    <td className="hidden lg:table-cell">
+                      <TypeBadge isCask={p.isCask} />
+                    </td>
+                    <td className="font-mono text-xs truncate" title={p.installedVersions.join(', ')}>
+                      {p.installedVersions.join(', ')}
+                    </td>
+                    <td className="font-mono text-xs text-warning truncate" title={p.currentVersion}>
+                      {p.currentVersion}
+                    </td>
+                    <td className="text-right">
+                      <div className="flex justify-end gap-1">
+                        {!showSnoozed.value && (
+                          <button
+                            className="btn btn-xs btn-ghost btn-square"
+                            aria-expanded={open}
+                            aria-label={t('releaseNotes.toggle', { name: p.name })}
+                            title={t('releaseNotes.toggleTitle')}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              notesOpen.value = open ? null : rowKey
+                            }}
+                          >
+                            {open ? <ChevronUpIcon className="size-4" /> : <ChevronDownIcon className="size-4" />}
+                          </button>
+                        )}
+                        {showSnoozed.value ? (
+                          <button
+                            className="btn btn-xs btn-ghost"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              userData.unsnooze(p.name, p.isCask)
+                            }}
+                          >
+                            {t('updates.unsnooze')}
+                          </button>
+                        ) : p.pinned ? (
+                          <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
+                        ) : (
+                          <>
+                            <SnoozeMenu onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
+                            <button
+                              className="btn btn-xs btn-primary"
+                              disabled={rowBusy.value === p.name}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                upgradeOne(p)
+                              }}
+                            >
+                              {rowBusy.value === p.name ? (
+                                <span className="loading loading-spinner loading-xs" />
+                              ) : (
+                                t('common.upgrade')
+                              )}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                  {open && (
+                    <tr>
+                      <td colSpan={5} className="bg-base-200/50 whitespace-normal">
+                        <ReleaseNotes name={p.name} isCask={p.isCask} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              )
+            })}
           </tbody>
         </TableShell>
       )}

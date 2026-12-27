@@ -93,6 +93,20 @@ export const SecurityFix: Story = {
   },
 }
 
+/** The arrow beside a package opens what's new in its update, and closes it again. */
+export const ReleaseNotes: Story = {
+  play: async ({ canvas }) => {
+    const toggle = await canvas.findByRole('button', { name: "What's new in node" })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    toggle.focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(await canvas.findByText('Node 24.2.0')).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(canvas.queryByText('Node 24.2.0')).toBeNull())
+  },
+}
+
 export const Preview: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Preview'))

@@ -699,7 +699,8 @@
       "list_collections": "Коллекции",
       "make_brewfile": "Создать Brewfile",
       "check_brewfile": "Проверить Brewfile",
-      "job_log": "Вывод задач (чтобы объяснить сбой)"
+      "job_log": "Вывод задач (чтобы объяснить сбой)",
+      "release_notes": "Заметки о выпуске"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил.",
     "assistantsActivityTitle": "Что запрашивали ассистенты",
@@ -973,5 +974,16 @@
     "removeFromBrewfile": "Убрать из Brewfile",
     "addedToast": "{{name}} добавлен в ваш Brewfile",
     "removedToast": "{{name}} убран из вашего Brewfile"
+  },
+  "releaseNotes": {
+    "loading": "Загружаются заметки о выпуске…",
+    "none": "Для этого обновления заметки о выпуске не найдены.",
+    "notOnGitHub": "Этот пакет не публикует заметки о выпуске на GitHub.",
+    "noText": "Для этого выпуска заметки не написаны.",
+    "failed": "Не удалось получить заметки о выпуске: {{error}}",
+    "openOnGitHub": "Подробнее на GitHub",
+    "openHomepage": "Открыть домашнюю страницу",
+    "toggle": "Что нового в {{name}}",
+    "toggleTitle": "Что нового"
   }
 }

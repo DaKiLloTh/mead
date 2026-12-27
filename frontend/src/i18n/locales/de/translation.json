@@ -667,7 +667,8 @@
       "list_collections": "Sammlungen",
       "make_brewfile": "Brewfile erstellen",
       "check_brewfile": "Brewfile prüfen",
-      "job_log": "Ausgabe von Aufgaben (um Fehler zu erklären)"
+      "job_log": "Ausgabe von Aufgaben (um Fehler zu erklären)",
+      "release_notes": "Versionshinweise"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",
@@ -933,5 +934,16 @@
     "removeFromBrewfile": "Aus dem Brewfile entfernen",
     "addedToast": "{{name}} zum Brewfile hinzugefügt",
     "removedToast": "{{name}} aus dem Brewfile entfernt"
+  },
+  "releaseNotes": {
+    "loading": "Versionshinweise werden geladen…",
+    "none": "Für dieses Update wurden keine Versionshinweise gefunden.",
+    "notOnGitHub": "Dieses Paket veröffentlicht keine Versionshinweise auf GitHub.",
+    "noText": "Für diese Version wurden keine Hinweise geschrieben.",
+    "failed": "Die Versionshinweise konnten nicht geladen werden: {{error}}",
+    "openOnGitHub": "Mehr auf GitHub lesen",
+    "openHomepage": "Startseite öffnen",
+    "toggle": "Neuigkeiten in {{name}}",
+    "toggleTitle": "Neuigkeiten"
   }
 }

@@ -667,7 +667,8 @@
       "list_collections": "컬렉션",
       "make_brewfile": "Brewfile 만들기",
       "check_brewfile": "Brewfile 확인",
-      "job_log": "작업 출력 (실패 원인 설명용)"
+      "job_log": "작업 출력 (실패 원인 설명용)",
+      "release_notes": "릴리스 노트"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -932,5 +933,16 @@
     "removeFromBrewfile": "Brewfile에서 제거",
     "addedToast": "{{name}}을(를) Brewfile에 추가했습니다",
     "removedToast": "{{name}}을(를) Brewfile에서 제거했습니다"
+  },
+  "releaseNotes": {
+    "loading": "릴리스 노트를 가져오는 중…",
+    "none": "이 업데이트의 릴리스 노트를 찾지 못했습니다.",
+    "notOnGitHub": "이 패키지는 GitHub에 릴리스 노트를 게시하지 않습니다.",
+    "noText": "이 릴리스에는 노트가 없습니다.",
+    "failed": "릴리스 노트를 가져오지 못했습니다: {{error}}",
+    "openOnGitHub": "GitHub에서 더 보기",
+    "openHomepage": "홈페이지 열기",
+    "toggle": "{{name}}의 새로운 기능",
+    "toggleTitle": "새로운 기능"
   }
 }

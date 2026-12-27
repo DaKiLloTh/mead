@@ -653,7 +653,8 @@
       "list_collections": "合輯",
       "make_brewfile": "產生 Brewfile",
       "check_brewfile": "檢查 Brewfile",
-      "job_log": "工作輸出(用於解釋失敗原因)"
+      "job_log": "工作輸出(用於解釋失敗原因)",
+      "release_notes": "發行說明"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -917,5 +918,16 @@
     "removeFromBrewfile": "從 Brewfile 移除",
     "addedToast": "已將 {{name}} 加入你的 Brewfile",
     "removedToast": "已將 {{name}} 從你的 Brewfile 移除"
+  },
+  "releaseNotes": {
+    "loading": "正在取得發行說明…",
+    "none": "找不到此更新的發行說明。",
+    "notOnGitHub": "此套件沒有在 GitHub 上發布發行說明。",
+    "noText": "此版本沒有撰寫說明。",
+    "failed": "無法取得發行說明：{{error}}",
+    "openOnGitHub": "在 GitHub 上了解更多",
+    "openHomepage": "開啟首頁",
+    "toggle": "{{name}} 的新內容",
+    "toggleTitle": "新內容"
   }
 }

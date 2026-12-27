@@ -128,6 +128,11 @@ func formulaToPackage(f map[string]any) BrewPackage {
 	if versions := mGetMap(f, "versions"); versions != nil {
 		p.Version = mGetString(versions, "stable")
 	}
+	if urls := mGetMap(f, "urls"); urls != nil {
+		if stable := mGetMap(urls, "stable"); stable != nil {
+			p.SourceURL = mGetString(stable, "url")
+		}
+	}
 	if installedArr := mGetArr(f, "installed"); len(installedArr) > 0 {
 		p.Installed = true
 		if last, ok := installedArr[len(installedArr)-1].(map[string]any); ok {
@@ -158,6 +163,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		Desc:          mGetString(c, "desc"),
 		Homepage:      mGetString(c, "homepage"),
 		Version:       mGetString(c, "version"),
+		SourceURL:     mGetString(c, "url"),
 		Outdated:      mGetBool(c, "outdated"),
 		Pinned:        mGetBool(c, "pinned"),
 		Deprecated:    mGetBool(c, "deprecated"),

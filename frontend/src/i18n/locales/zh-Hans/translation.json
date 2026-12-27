@@ -653,7 +653,8 @@
       "list_collections": "合集",
       "make_brewfile": "生成 Brewfile",
       "check_brewfile": "检查 Brewfile",
-      "job_log": "任务输出(用于解释失败原因)"
+      "job_log": "任务输出(用于解释失败原因)",
+      "release_notes": "发行说明"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",
@@ -917,5 +918,16 @@
     "removeFromBrewfile": "从 Brewfile 移除",
     "addedToast": "已将 {{name}} 添加到你的 Brewfile",
     "removedToast": "已将 {{name}} 从你的 Brewfile 移除"
+  },
+  "releaseNotes": {
+    "loading": "正在获取发行说明…",
+    "none": "没有找到此更新的发行说明。",
+    "notOnGitHub": "此软件包没有在 GitHub 上发布发行说明。",
+    "noText": "此版本没有撰写说明。",
+    "failed": "无法获取发行说明：{{error}}",
+    "openOnGitHub": "在 GitHub 上了解更多",
+    "openHomepage": "打开主页",
+    "toggle": "{{name}} 的新内容",
+    "toggleTitle": "新内容"
   }
 }

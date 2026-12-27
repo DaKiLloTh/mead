@@ -24,6 +24,7 @@ import (
 	"mead/internal/cooloff"
 	"mead/internal/jobs"
 	"mead/internal/platform"
+	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/store"
 	"mead/internal/system"
@@ -64,6 +65,9 @@ type App struct {
 	intelMac func() bool
 	holdOnce sync.Once
 	holder   *cooloff.Holder
+	// Replaced in tests: where release notes come from and how a package is looked up.
+	releases *releasenotes.Client
+	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
 }
 
 // New creates a new App application struct. background starts it with only its
