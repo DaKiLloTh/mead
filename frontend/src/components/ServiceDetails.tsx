@@ -151,9 +151,9 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
               </button>
             )}
           </div>
-          {error.value && <ErrorAlert title={t('services.logError')} message={error.value} />}
+          {error.value && <ErrorAlert title={t('services.logError')} message={error.value} bee={false} />}
           {!log.value ? (
-            !error.value && <LoadingRow>{t('common.loading')}</LoadingRow>
+            !error.value && <LoadingRow bee={false}>{t('common.loading')}</LoadingRow>
           ) : log.value.text === '' ? (
             <p className="text-base-content/60">{t('services.logEmpty')}</p>
           ) : (

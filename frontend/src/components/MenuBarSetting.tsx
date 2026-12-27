@@ -51,7 +51,7 @@ export default function MenuBarSetting() {
           <span className="text-sm">{t('settings.menuBarToggle')}</span>
         </label>
         {error.value && (
-          <ErrorAlert title={t('settings.menuBarFailedTitle')} message={error.value} className="text-sm" />
+          <ErrorAlert title={t('settings.menuBarFailedTitle')} message={error.value} className="text-sm" bee={false} />
         )}
       </div>
     </div>

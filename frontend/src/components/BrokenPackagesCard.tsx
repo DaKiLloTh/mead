@@ -61,7 +61,9 @@ export default function BrokenPackagesCard({ disabled }: { disabled: boolean }) 
           </button>
         )}
       </div>
-      {error.value && <ErrorAlert title={t('maintenance.brokenError')} message={error.value} className="text-sm" />}
+      {error.value && (
+        <ErrorAlert title={t('maintenance.brokenError')} message={error.value} className="text-sm" bee={false} />
+      )}
       {broken.value && list.length === 0 && (
         <div role="status" className="alert alert-success alert-soft text-sm">
           {t('maintenance.brokenNone')}

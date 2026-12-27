@@ -105,7 +105,9 @@ export default function KeptBrewfile() {
         <p className="text-sm text-base-content/70">{t('keptBrewfile.intro')}</p>
       </div>
 
-      {error.value && <ErrorAlert title={t('keptBrewfile.title')} message={error.value} onRetry={() => void load()} />}
+      {error.value && (
+        <ErrorAlert title={t('keptBrewfile.title')} message={error.value} onRetry={() => void load()} bee={false} />
+      )}
 
       {info.value && (
         <div className="space-y-2">

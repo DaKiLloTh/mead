@@ -426,6 +426,75 @@
   outline-offset: 0;
 }
 
+/* The mead bee (components/Bee.tsx). --bee-edge is the outline on parts that sit on the page
+   (antennae, wings, stinger, body edge). It is dark amber on light and muted cream on dark,
+   so it holds 3:1 on both. Features on the gold body stay dark amber. */
+:root {
+  --bee-edge: #2a1a06;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bee-edge: #bbab8e;
+  }
+}
+[data-theme='dark'] {
+  --bee-edge: #bbab8e;
+}
+[data-theme='light'] {
+  --bee-edge: #2a1a06;
+}
+.bee .bee-wings {
+  transform-origin: 80px 70px;
+}
+.bee-buzz .bee-all {
+  animation: bee-bob 1.6s ease-in-out infinite;
+}
+.bee-hero .bee-all {
+  animation: bee-bob-hero 4s ease-in-out infinite;
+}
+.bee-buzz .bee-wings {
+  animation: bee-flap 0.12s linear infinite alternate;
+}
+.bee-hero .bee-wings {
+  animation: bee-flap 0.14s linear infinite alternate;
+}
+@keyframes bee-bob {
+  50% {
+    transform: translateY(-6px) rotate(-14deg);
+  }
+}
+@keyframes bee-bob-hero {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bee-flap {
+  to {
+    transform: scaleY(0.82);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bee .bee-all,
+  .bee .bee-wings {
+    animation: none !important;
+  }
+}
+
+/* Honeycomb texture for empty states: faint, fades out toward the edges, never behind text. */
+.honeycomb {
+  background-color: var(--text-primary);
+  opacity: 0.14;
+  pointer-events: none;
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z'/%3E%3Cpath d='M28 64 L28 97 M0 81 L28 97 L56 81 M0 81 L0 48 M56 81 L56 48'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(closest-side, black 30%, transparent 100%);
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z'/%3E%3Cpath d='M28 64 L28 97 M0 81 L28 97 L56 81 M0 81 L0 48 M56 81 L56 48'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(closest-side, black 30%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
 /* Reduced motion: no sliding, rotating or fading. Spinners keep turning, slowly, so loading still shows. */
 @media (prefers-reduced-motion: reduce) {
   *,

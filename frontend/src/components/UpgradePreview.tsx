@@ -76,9 +76,9 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
         </h3>
         <div className="py-3 overflow-y-auto">
           {error.value ? (
-            <ErrorAlert title={t('updates.previewError')} message={error.value} />
+            <ErrorAlert title={t('updates.previewError')} message={error.value} bee={false} />
           ) : !p ? (
-            <LoadingRow>{t('updates.previewWorking')}</LoadingRow>
+            <LoadingRow bee={false}>{t('updates.previewWorking')}</LoadingRow>
           ) : p.raw ? (
             <>
               <p className="text-sm text-base-content/70 mb-2">{t('updates.previewRaw')}</p>
