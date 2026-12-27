@@ -148,7 +148,8 @@
     "elevateUninstallTitle": "管理者の許可が必要です",
     "elevateUninstallBody": "一部のファイルを削除するには管理者の許可が必要です。許可を得て再試行しますか?",
     "elevateBulkUninstallBody": "一部のファイルを削除するには管理者の許可が必要です: {{names}}。許可を得て再試行しますか?",
-    "elevateUninstallConfirmLabel": "許可を得て再試行"
+    "elevateUninstallConfirmLabel": "許可を得て再試行",
+    "pinCaskTooltip": "固定します。自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
   },
   "search": {
     "title": "検索",
@@ -692,7 +693,8 @@
     "olderConfirmTitle": "{{name}} {{version}} をインストールしますか?",
     "olderConfirmBody": "Homebrew が履歴からこのバージョンを探し、ソースからビルドします。時間がかかることがあります。別のパッケージとしてインストールされ、バグやセキュリティの修正は届きません。",
     "olderConfirmHistory": "探すために、Homebrew はまずフォーミュラの全履歴(約 1 GB)をダウンロードします。終わったら mead が削除します。",
-    "olderInstalled": "{{name}} をインストールしました。"
+    "olderInstalled": "{{name}} をインストールしました。",
+    "pinCaskNote": "自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
   },
   "jobConsole": {
     "activity": "アクティビティ",

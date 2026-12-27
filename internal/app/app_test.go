@@ -185,3 +185,22 @@ func TestKeepArgs(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestPinArgs(t *testing.T) {
+	tests := []struct {
+		verb, name string
+		isCask     bool
+		want       []string
+	}{
+		{"pin", "wget", false, []string{"pin", "wget"}},
+		{"unpin", "wget", false, []string{"unpin", "wget"}},
+		{"pin", "firefox", true, []string{"pin", "--cask", "firefox"}},
+		{"unpin", "firefox", true, []string{"unpin", "--cask", "firefox"}},
+	}
+	for _, tc := range tests {
+		got := pinArgs(tc.verb, tc.name, tc.isCask)
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("pinArgs(%q, %q, %v) = %v, want %v", tc.verb, tc.name, tc.isCask, got, tc.want)
+		}
+	}
+}

@@ -158,7 +158,8 @@
     "elevateUninstallTitle": "Serve il permesso di amministratore",
     "elevateUninstallBody": "Per rimuovere alcuni file serve il permesso di amministratore. Riprovare con il permesso?",
     "elevateBulkUninstallBody": "Per rimuovere alcuni file serve il permesso di amministratore: {{names}}. Riprovare con il permesso?",
-    "elevateUninstallConfirmLabel": "Riprova con il permesso"
+    "elevateUninstallConfirmLabel": "Riprova con il permesso",
+    "pinCaskTooltip": "Blocca. Le app che si aggiornano da sole possono comunque aggiornarsi fuori da Homebrew."
   },
   "search": {
     "title": "Cerca",
@@ -720,7 +721,8 @@
     "olderConfirmTitle": "Installare {{name}} {{version}}?",
     "olderConfirmBody": "Homebrew trova questa versione nella sua cronologia e la compila dal sorgente, il che può richiedere tempo. Si installa come pacchetto a sé e non riceverà correzioni di bug o di sicurezza.",
     "olderConfirmHistory": "Per trovarla, Homebrew scarica prima l'intera cronologia delle formule, circa 1 GB. mead la rimuove subito dopo.",
-    "olderInstalled": "{{name}} installato."
+    "olderInstalled": "{{name}} installato.",
+    "pinCaskNote": "Le app che si aggiornano da sole possono comunque aggiornarsi fuori da Homebrew."
   },
   "jobConsole": {
     "activity": "Attività",

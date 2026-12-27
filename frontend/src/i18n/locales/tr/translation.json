@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Yönetici izni gerekli",
     "elevateUninstallBody": "Bazı dosyaları kaldırmak için yönetici izni gerekiyor. İzinle yeniden denensin mi?",
     "elevateBulkUninstallBody": "Bazı dosyaları kaldırmak için şunlara yönetici izni gerekiyor: {{names}}. İzinle yeniden denensin mi?",
-    "elevateUninstallConfirmLabel": "İzinle yeniden dene"
+    "elevateUninstallConfirmLabel": "İzinle yeniden dene",
+    "pinCaskTooltip": "Sabitle. Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir."
   },
   "search": {
     "title": "Ara",
@@ -706,7 +707,8 @@
     "olderConfirmTitle": "{{name}} {{version}} yüklensin mi?",
     "olderConfirmBody": "Homebrew bu sürümü geçmişinde bulur ve kaynaktan derler, bu biraz sürebilir. Ayrı bir paket olarak yüklenir ve hata ya da güvenlik düzeltmesi almaz.",
     "olderConfirmHistory": "Bulmak için Homebrew önce tüm formül geçmişini indirir, yaklaşık 1 GB. mead ardından bunu kaldırır.",
-    "olderInstalled": "{{name}} yüklendi."
+    "olderInstalled": "{{name}} yüklendi.",
+    "pinCaskNote": "Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir."
   },
   "jobConsole": {
     "activity": "Etkinlik",

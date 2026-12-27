@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Administrator permission needed",
     "elevateUninstallBody": "This needs administrator permission to remove some files. Retry with permission?",
     "elevateBulkUninstallBody": "These need administrator permission to remove some files: {{names}}. Retry them with permission?",
-    "elevateUninstallConfirmLabel": "Retry with permission"
+    "elevateUninstallConfirmLabel": "Retry with permission",
+    "pinCaskTooltip": "Pin. Apps that update themselves may still update outside Homebrew."
   },
   "search": {
     "title": "Search",
@@ -706,7 +707,8 @@
     "olderConfirmTitle": "Install {{name}} {{version}}?",
     "olderConfirmBody": "Homebrew finds this version in its history and builds it from source, which can take a while. It installs as its own package and won't get bug or security fixes.",
     "olderConfirmHistory": "To find it, Homebrew first downloads its full formula history, about 1 GB. mead removes that again afterwards.",
-    "olderInstalled": "Installed {{name}}."
+    "olderInstalled": "Installed {{name}}.",
+    "pinCaskNote": "Apps that update themselves may still update outside Homebrew."
   },
   "jobConsole": {
     "activity": "Activity",

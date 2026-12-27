@@ -78,6 +78,7 @@ vi.mock('../lib/api', () => ({
 }))
 
 import PackageDetailModal from './PackageDetailModal'
+import { api } from '../lib/api'
 
 function preInstallInfo(overrides: Partial<PreInstallSecurityInfo> = {}): PreInstallSecurityInfo {
   return {
@@ -381,5 +382,28 @@ describe('other versions', () => {
     await waitFor(() => expect(getInfo).toHaveBeenCalled())
     await screen.findAllByText('firefox')
     expect(screen.queryByText('packageDetail.otherVersions')).toBeNull()
+  })
+})
+
+describe('pinning a cask', () => {
+  const pin = (api as unknown as { pin: ReturnType<typeof vi.fn> }).pin
+  const unpin = (api as unknown as { unpin: ReturnType<typeof vi.fn> }).unpin
+  const open = async (over = {}) => {
+    getInfo.mockResolvedValue(fakePackage('slack', true, { installed: true, ...over }))
+    render(<PackageDetailModal target={{ name: 'slack', isCask: true }} onClose={vi.fn()} />)
+    await screen.findByText('slack')
+  }
+
+  it('pins a cask, naming it as a cask', async () => {
+    await open({ pinned: false })
+    fireEvent.click(screen.getByText('common.pin'))
+    await waitFor(() => expect(pin).toHaveBeenCalledWith('slack', true))
+  })
+
+  it('unpins a cask, and says an app that updates itself may still update', async () => {
+    await open({ pinned: true, autoUpdates: true })
+    expect(screen.getByText('common.unpin').closest('button')?.getAttribute('title')).toBe('packageDetail.pinCaskNote')
+    fireEvent.click(screen.getByText('common.unpin'))
+    await waitFor(() => expect(unpin).toHaveBeenCalledWith('slack', true))
   })
 })

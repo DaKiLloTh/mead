@@ -158,7 +158,8 @@
     "elevateUninstallTitle": "Autorisation administrateur requise",
     "elevateUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers. Réessayer avec l’autorisation ?",
     "elevateBulkUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers de : {{names}}. Les réessayer avec l’autorisation ?",
-    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation"
+    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation",
+    "pinCaskTooltip": "Épingler. Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
   },
   "search": {
     "title": "Recherche",
@@ -720,7 +721,8 @@
     "olderConfirmTitle": "Installer {{name}} {{version}} ?",
     "olderConfirmBody": "Homebrew retrouve cette version dans son historique et la compile depuis les sources, ce qui peut prendre du temps. Elle s'installe comme paquet à part et ne recevra ni correctifs ni mises à jour de sécurité.",
     "olderConfirmHistory": "Pour la trouver, Homebrew télécharge d'abord tout l'historique de ses formules, environ 1 Go. mead le supprime ensuite.",
-    "olderInstalled": "{{name}} installé."
+    "olderInstalled": "{{name}} installé.",
+    "pinCaskNote": "Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
   },
   "jobConsole": {
     "activity": "Activité",
