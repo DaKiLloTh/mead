@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.14.0](https://github.com/DaKiLloTh/mead/compare/v2.13.0...v2.14.0) (2026-12-27)
+
+
+### Features
+
+* show the available version for outdated packages to assistants ([#422](https://github.com/DaKiLloTh/mead/issues/422)) ([a0d4dfb](https://github.com/DaKiLloTh/mead/commit/a0d4dfb847b9a3c6d5d759adf97c1094290f1573))
+
+
+### Bug Fixes
+
+* cool-off timing, Brewfile edits and faster upgrades ([#419](https://github.com/DaKiLloTh/mead/issues/419)) ([b109ad0](https://github.com/DaKiLloTh/mead/commit/b109ad067f6ea644685b178240c95e5a0ba309ea))
+* Discover and mirror settings edge cases ([#416](https://github.com/DaKiLloTh/mead/issues/416)) ([2cf7ac4](https://github.com/DaKiLloTh/mead/commit/2cf7ac4e077718db78ae3e7a48807daeda49a74c))
+* narrow Updates header, badges, Russian Discover label and link contrast ([#420](https://github.com/DaKiLloTh/mead/issues/420)) ([9f4513f](https://github.com/DaKiLloTh/mead/commit/9f4513fcf7a49a092ad035a31e808ef640b8f3eb))
+* tighten assistant logs, links and file writes ([#417](https://github.com/DaKiLloTh/mead/issues/417)) ([f743873](https://github.com/DaKiLloTh/mead/commit/f74387325e4ea2dcc3fcd274ac49f2f9b0d71733))
+
 ## [2.13.0](https://github.com/DaKiLloTh/mead/compare/v2.12.1...v2.13.0) (2026-12-27)
 
 
