@@ -173,7 +173,29 @@
   "collections": {
     "title": "Koleksiyonlar",
     "subtitle": "Yaygın iş akışları için hazırlanmış paket grupları. Hepsini tek seferde yükleyin.",
-    "installAll": "Tümünü yükle"
+    "installAll": "Tümünü yükle",
+    "items": {
+      "webDev": {
+        "name": "Web geliştirme",
+        "description": "Node, paket yöneticileri ve ön yüz/arka yüz web geliştirme için temel araçlar."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Konteynerler, orkestrasyon ve bulut CLI araçları."
+      },
+      "dataScience": {
+        "name": "Veri bilimi",
+        "description": "Python, defterler ve veri araçları."
+      },
+      "systemsRust": {
+        "name": "Sistemler ve Rust",
+        "description": "Rust araç zinciri ve modern komut satırı alternatifleri."
+      },
+      "databases": {
+        "name": "Veritabanları",
+        "description": "Yerel veritabanı sunucuları ve istemcileri."
+      }
+    }
   },
   "updates": {
     "title": "Güncellemeler",

@@ -178,7 +178,29 @@
   "collections": {
     "title": "Collections",
     "subtitle": "Des ensembles sélectionnés pour les usages courants. Installez tout en une fois.",
-    "installAll": "Tout installer"
+    "installAll": "Tout installer",
+    "items": {
+      "webDev": {
+        "name": "Développement web",
+        "description": "Node, gestionnaires de paquets et l'essentiel pour le développement web front et back."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Conteneurs, orchestration et CLI cloud."
+      },
+      "dataScience": {
+        "name": "Science des données",
+        "description": "Python, notebooks et outils de données."
+      },
+      "systemsRust": {
+        "name": "Systèmes et Rust",
+        "description": "Chaîne d'outils Rust et remplaçants modernes des commandes classiques."
+      },
+      "databases": {
+        "name": "Bases de données",
+        "description": "Serveurs et clients de bases de données locales."
+      }
+    }
   },
   "updates": {
     "title": "Mises à jour",

@@ -168,7 +168,29 @@
   "collections": {
     "title": "コレクション",
     "subtitle": "よくある作業向けにまとめたパッケージ集です。まとめてインストールできます。",
-    "installAll": "すべてインストール"
+    "installAll": "すべてインストール",
+    "items": {
+      "webDev": {
+        "name": "Web開発",
+        "description": "Node、パッケージマネージャ、フロントエンド/バックエンドのWeb開発に必要なもの。"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "コンテナ、オーケストレーション、クラウドCLI。"
+      },
+      "dataScience": {
+        "name": "データサイエンス",
+        "description": "Python、ノートブック、データ関連ツール。"
+      },
+      "systemsRust": {
+        "name": "システムとRust",
+        "description": "Rustツールチェーンと、従来のコマンドに代わる最新のCLI。"
+      },
+      "databases": {
+        "name": "データベース",
+        "description": "ローカルのデータベースサーバとクライアント。"
+      }
+    }
   },
   "updates": {
     "title": "アップデート",

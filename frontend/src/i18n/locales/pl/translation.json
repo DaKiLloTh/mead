@@ -183,7 +183,29 @@
   "collections": {
     "title": "Kolekcje",
     "subtitle": "Gotowe zestawy do typowych zadań. Zainstaluj wszystko naraz.",
-    "installAll": "Zainstaluj wszystko"
+    "installAll": "Zainstaluj wszystko",
+    "items": {
+      "webDev": {
+        "name": "Web dev",
+        "description": "Node, menedżery pakietów i podstawy do tworzenia stron frontendowych i backendowych."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Kontenery, orkiestracja i narzędzia CLI do chmury."
+      },
+      "dataScience": {
+        "name": "Data science",
+        "description": "Python, notebooki i narzędzia do danych."
+      },
+      "systemsRust": {
+        "name": "Systemy i Rust",
+        "description": "Toolchain Rusta i nowoczesne zamienniki poleceń CLI."
+      },
+      "databases": {
+        "name": "Bazy danych",
+        "description": "Lokalne serwery i klienty baz danych."
+      }
+    }
   },
   "updates": {
     "title": "Aktualizacje",

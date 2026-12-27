@@ -173,7 +173,29 @@
   "collections": {
     "title": "Collections",
     "subtitle": "Curated bundles for common workflows. Install everything in one go.",
-    "installAll": "Install all"
+    "installAll": "Install all",
+    "items": {
+      "webDev": {
+        "name": "Web Dev",
+        "description": "Node, package managers, and the essentials for frontend/backend web work."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Containers, orchestration, and cloud CLIs."
+      },
+      "dataScience": {
+        "name": "Data Science",
+        "description": "Python, notebooks, and data tooling."
+      },
+      "systemsRust": {
+        "name": "Systems & Rust",
+        "description": "Rust toolchain and modern CLI replacements."
+      },
+      "databases": {
+        "name": "Databases",
+        "description": "Local database servers and clients."
+      }
+    }
   },
   "updates": {
     "title": "Updates",

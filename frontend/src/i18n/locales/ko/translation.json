@@ -173,7 +173,29 @@
   "collections": {
     "title": "컬렉션",
     "subtitle": "자주 쓰는 작업 환경을 위한 추천 묶음입니다. 한 번에 모두 설치합니다.",
-    "installAll": "모두 설치"
+    "installAll": "모두 설치",
+    "items": {
+      "webDev": {
+        "name": "웹 개발",
+        "description": "Node, 패키지 관리자, 프런트엔드/백엔드 웹 개발에 필요한 기본 도구."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "컨테이너, 오케스트레이션, 클라우드 CLI."
+      },
+      "dataScience": {
+        "name": "데이터 과학",
+        "description": "Python, 노트북, 데이터 도구."
+      },
+      "systemsRust": {
+        "name": "시스템 및 Rust",
+        "description": "Rust 툴체인과 최신 CLI 대체 도구."
+      },
+      "databases": {
+        "name": "데이터베이스",
+        "description": "로컬 데이터베이스 서버와 클라이언트."
+      }
+    }
   },
   "updates": {
     "title": "업데이트",

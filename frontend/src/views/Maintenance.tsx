@@ -330,7 +330,7 @@ export default function Maintenance() {
           className={`tab ${tab.value === 'cleanup' ? 'tab-active' : ''}`}
           onClick={() => (tab.value = 'cleanup')}
         >
-          <TrashIcon className="size-3.5 mr-1" /> {t('maintenance.tabCleanup')}
+          <TrashIcon className="size-5 -mx-0.5 mr-0.5" /> {t('maintenance.tabCleanup')}
         </button>
         {capabilities.hasAppBundles && (
           <button
