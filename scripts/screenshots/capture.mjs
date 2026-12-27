@@ -125,8 +125,9 @@ async function captureTheme(browser, theme, outDir) {
     }
   }
 
-  // The chat panel. It needs an assistant on the machine: the workflow puts the test agent
-  // (internal/assistant/testdata/fakeagent) on the server's PATH as claude-agent-acp. Without one the switch in
+  // The chat panel. It needs an assistant on the machine: the workflow builds the test agent
+  // (internal/assistant/testdata/fakeagent) as claude-agent-acp and starts the server with MEAD_ASSISTANT_DIRS set to its folder,
+  // so no real agent is ever started. In dry run without that variable nothing is detected. Without one the switch in
   // Settings stays off and this is skipped. Nothing here changes the Mac: it only asks to search.
   try {
     await clickNavItem(page, 'Settings')

@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
     assistantSend: vi.fn(),
     assistantCancel: vi.fn(),
     assistantChat: vi.fn(),
+    customAssistants: vi.fn(),
+    removeAssistant: vi.fn(),
   },
 }))
 vi.mock('@wailsio/runtime', () => ({
@@ -28,6 +30,10 @@ import {
   cancelTurn,
   chatAgentSignal,
   chatAgentsSignal,
+  customAssistantsSignal,
+  loadCustomAssistants,
+  reloadAssistants,
+  removeCustomAssistant,
   chatEnabledSignal,
   chatErrorSignal,
   chatSettingsErrorSignal,
@@ -47,8 +53,8 @@ import {
 } from './AssistantChatSignal'
 
 const agents = [
-  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp' },
-  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini' },
+  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp', source: '' },
+  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini', source: '' },
 ]
 const emit = (data: unknown) => m.handler!({ data })
 const flush = () => new Promise((r) => setTimeout(r, 0))
@@ -98,11 +104,84 @@ describe('settings', () => {
     expect(chatSignal.value.items).toEqual([])
   })
 
+  it('choosing another assistant starts it when the panel is open, and waits for the panel when it is closed', async () => {
+    chatEnabledSignal.value = true
+    chatAgentSignal.value = 'claude'
+    chatAgentsSignal.value = agents
+    agentNameSignal.value = 'Claude Code'
+    panelOpenSignal.value = true
+    await saveChatSettings(true, 'gemini')
+    await flush()
+    await flush()
+    expect(m.api.assistantStart).toHaveBeenCalledWith('gemini')
+    expect(agentNameSignal.value).toBe('')
+
+    m.api.assistantStart.mockClear()
+    panelOpenSignal.value = false
+    await saveChatSettings(true, 'claude')
+    await flush()
+    expect(m.api.assistantStart).not.toHaveBeenCalled()
+    // Saving the same choice again changes nothing.
+    panelOpenSignal.value = true
+    await saveChatSettings(true, 'claude')
+    await flush()
+    expect(m.api.assistantStart).not.toHaveBeenCalled()
+  })
+
+  it('turning the chat off forgets the assistant name too', async () => {
+    chatEnabledSignal.value = true
+    agentNameSignal.value = 'Claude Code'
+    await saveChatSettings(false, 'claude')
+    expect(agentNameSignal.value).toBe('')
+  })
+
   it('closes the panel when the chat turns out to be off', async () => {
     panelOpenSignal.value = true
     m.api.chatSettings.mockResolvedValue({ enabled: false, agent: '' })
     await loadChatSettings()
     expect(panelOpenSignal.value).toBe(false)
+  })
+})
+
+describe('assistants the user added', () => {
+  const mine = { id: 'custom-mine', name: 'Mine', command: '/bin/mine', args: [], env: {} }
+  beforeEach(() => {
+    m.api.customAssistants.mockResolvedValue([mine])
+    m.api.removeAssistant.mockResolvedValue(undefined)
+  })
+
+  it('loads them, and reloads the list, the choice and the added ones together', async () => {
+    await loadCustomAssistants()
+    expect(customAssistantsSignal.value).toEqual([mine])
+    customAssistantsSignal.value = []
+    chatAgentsSignal.value = null
+    await reloadAssistants()
+    expect(customAssistantsSignal.value).toEqual([mine])
+    expect(chatAgentsSignal.value).toEqual(agents)
+    expect(chatAgentSignal.value).toBe('claude')
+  })
+
+  it('says why they could not be loaded', async () => {
+    m.api.customAssistants.mockRejectedValue('no file')
+    await loadCustomAssistants()
+    expect(chatSettingsErrorSignal.value).toBe('no file')
+  })
+
+  it('removes one, then reloads what is shown', async () => {
+    m.api.customAssistants.mockResolvedValue([])
+    customAssistantsSignal.value = [mine]
+    expect(await removeCustomAssistant('custom-mine')).toBe(true)
+    expect(m.api.removeAssistant).toHaveBeenCalledWith('custom-mine')
+    expect(customAssistantsSignal.value).toEqual([])
+    expect(m.api.assistantChat).toHaveBeenCalled()
+  })
+
+  it('keeps the list and shows the reason when removing fails', async () => {
+    m.api.removeAssistant.mockRejectedValue('read-only')
+    customAssistantsSignal.value = [mine]
+    expect(await removeCustomAssistant('custom-mine')).toBe(false)
+    expect(customAssistantsSignal.value).toEqual([mine])
+    expect(chatSettingsErrorSignal.value).toBe('read-only')
   })
 })
 
@@ -184,6 +263,35 @@ describe('the panel', () => {
     expect(panelOpenSignal.value).toBe(true)
     togglePanel()
     expect(panelOpenSignal.value).toBe(false)
+  })
+
+  it('closing the panel mid-answer stops the answer, and closing an idle one does not', async () => {
+    m.api.assistantCancel.mockResolvedValue(undefined)
+    chatSignal.value = { seq: 2, state: 'ready', items: [] }
+    panelOpenSignal.value = true
+    closePanel()
+    expect(m.api.assistantCancel).not.toHaveBeenCalled()
+    chatSignal.value = { seq: 3, state: 'busy', items: [] }
+    panelOpenSignal.value = true
+    togglePanel()
+    expect(panelOpenSignal.value).toBe(false)
+    expect(m.api.assistantCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('opening twice quickly starts the assistant once', async () => {
+    chatEnabledSignal.value = true
+    chatAgentSignal.value = 'claude'
+    let finish!: () => void
+    m.api.assistantStart.mockReturnValue(new Promise<void>((r) => (finish = r)))
+    const first = startChat()
+    const second = startChat()
+    expect(second).toBe(first)
+    await flush()
+    finish()
+    await first
+    expect(m.api.assistantStart).toHaveBeenCalledTimes(1)
+    await startChat()
+    expect(m.api.assistantStart).toHaveBeenCalledTimes(2)
   })
 
   it('does not start an assistant that is already running', async () => {

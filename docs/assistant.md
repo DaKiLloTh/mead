@@ -11,7 +11,7 @@ Code: `internal/assistant` (protocol and process handling), `internal/app/chat.g
 - The agent gets exactly one tool server: mead's own MCP server (`<mead> --mcp`, the same program as Settings > AI assistants). No other tools are offered.
 - Changes still go through that server: each one asks the user to approve with Touch ID or their password, the Settings switches (per-tool, other taps, master switch) are checked on every call, and a refusal pauses further asks for two minutes. The agent is just another caller, named in the prompt (`because claude-agent-acp asked`) and in History.
 - mead advertises no `fs` and no `terminal` client capability. If an agent asks anyway, mead answers with an error and shows the user what was asked (`refused` event).
-- `session/request_permission` is refused (the reject option is picked, or `cancelled` if there is none) and shown, with one exception: a call to one of mead's own MCP tools (title starting `mcp__mead__`, `mead__`, `mead:` or `mead.`, and not of kind read, edit, delete, move or execute) is allowed once (`allow_once`, never `allow_always`), because mead asks the user for each change itself. The agent's own tools (shell, file edits, web) are refused.
+- `session/request_permission` is refused (the reject option is picked, or `cancelled` if there is none) and shown, with one exception: a call to one of mead's own MCP tools (kind `other`, and a title that is `mcp__mead__<tool>`, `mead__<tool>` or `mead: <tool>`, the way Claude Code's adapter titles MCP calls, where `<tool>` is exactly one of mead's tools from `mcpserver.ReadTools` and `ChangeTools`) is allowed once (`allow_once`, never `allow_always`), because mead asks the user for each change itself. The agent's own tools (shell, file edits, web) are refused.
 - Dry run (`MEAD_DRY_RUN=1`, server build and tests only) holds for everything the assistant triggers: the approval step logs `dry run: would ask for approval to ...` and approves, and the job logs `dry run: would run brew install ...` instead of running it.
 - What leaves the Mac: the conversation, and whatever mead's tools answer, go to the agent's provider. mead sends nothing itself.
 
@@ -36,6 +36,35 @@ mead looks for these programs in `$PATH`, `~/.local/bin`, `~/.npm-global/bin`, `
 Checked December 2026 against the [ACP agent list](https://agentclientprotocol.com/overview/agents) (61 agents listed). Claude Code itself does not speak ACP; it needs the adapter above (`claude` alone is not detected). The adapter needs Node.js 22 or newer and a Claude Code login, and Codex's adapter needs a ChatGPT login or API key. Agents the list gives no launch command for (Cursor, Goose, Cline, Qwen Code and others) are not detected yet. None of these were launched while building this: tests use a fake agent.
 
 An agent that needs a sign-in answers `session/new` with `auth_required`. mead does not sign in for the user; it says to run the agent once in a terminal.
+
+### Agents found in other apps
+
+mead also uses the agents Zed has downloaded, in `~/Library/Application Support/Zed/external_agents/registry/<id>/v_<version>_<hash>/`. It takes the newest version folder of each agent (compared as numbers, so `0.118.1` is newer than `0.12.0`) and runs the program Zed's `registry.json` names for this Mac (`distribution.binary.darwin-aarch64.cmd` or `darwin-x86_64`, with its `args`), or else the file named after the agent. They get the ID `zed-<id>` and show as "Claude Agent (from Zed)" in the picker. Agents Zed starts through `npx` are not used, because running them would download packages. mead never downloads for them and never writes to Zed's folder. The ACP registry's other launch commands (`npx`, `uvx`) are not run either, for the same reason; a program you want from there can be added by hand.
+
+### Adding any other assistant
+
+Settings > Chat with Meadow > **Add an assistant** takes a name, a program (the file chooser, or a name looked up in mead's folders above, or a full path starting `/` or `~/`), arguments (separated by spaces; quotes keep a space in one argument) and optional environment variables (one `NAME=value` per line). They are stored in `store.json` settings (`customAgents`) with the ID `custom-<name>` and listed after the detected ones ("Mine (added by you)"). The program starts with mead's own environment, so it keeps the user's `HOME`, with the environment variables added and mead's PATH extension in front (the PATH the detected adapters get). Edit and Remove are in the list under the picker. Removing the one in use stops the chat and falls back to the first agent.
+
+Saving runs a real check (`assistant.Check`): it starts the program in its own process group, sends `initialize`, then `session/new` with no tools in an empty temporary folder, and stops the whole group again. It waits 15 seconds. The answer is one of:
+
+| Reason | Meaning |
+|---|---|
+| (ok) | It answered `initialize` with a numeric protocol version. |
+| `signin` | It works, but `session/new` said it needs signing in. Saved, with a note. |
+| `notfound` | The path or name doesn't exist in any folder. |
+| `notexecutable` | It is a folder or a file without the run bit, or the system refuses to run it. |
+| `notacp` | It started but exited, printed no JSON-RPC, or answered `initialize` the way an MCP server does (a date, not a number). The last line it wrote to standard error is shown. |
+| `timeout` | No answer in 15 seconds. |
+
+A check that fails saves nothing, unless the user presses "Save anyway" (for a program they will install later). Starting a saved agent that can't run says why, the same way.
+
+### When no assistant is installed
+
+Settings offers one-click installs of the agents Homebrew has a formula for that speak ACP with nothing else to install: Gemini CLI (`gemini-cli`, started with `--acp`) and OpenCode (`opencode`, started with `acp`). The button asks to confirm, then runs the normal `brew install` job (in History like any install; under dry run it only logs `dry run: would run brew install gemini-cli`). Claude Code's adapter is the npm package `@agentclientprotocol/claude-agent-acp`, which needs Node.js 22 or newer. mead doesn't run `npm` itself: the cleanest route is `brew install node` (which mead can do from Search), then `npm install -g @agentclientprotocol/claude-agent-acp` in a terminal, which puts `claude-agent-acp` in Homebrew's bin folder where mead looks. Settings says so.
+
+### Keeping tests away from real agents
+
+`MEAD_ASSISTANT_DIRS` (colon-separated folders) replaces every place mead looks for agents: the PATH, Homebrew's folder, the folders in the home folder and Zed's. Set it, in any build, and only those folders are searched. In dry run (`MEAD_DRY_RUN=1`, server build and tests) without it, nothing is searched and the log says `assistant detection disabled in dry run`. Servers started for tests, screenshots and end to end runs set it to a folder holding only the fake agent, and the tests check `pgrep -fl claude-agent-acp` shows nothing else. A custom assistant given as a full path is still run as written.
 
 ### Why not an SDK
 
@@ -63,13 +92,20 @@ All on the `App` service; bindings are generated into `frontend/bindings/mead/in
 | Method | Returns | Notes |
 |---|---|---|
 | `ChatSettings()` | `{enabled: boolean, agent: string}` | Default `{false, ""}`. Stored in `store.json` settings (`assistantOn`, `assistantAgent`). |
-| `SetChatSettings({enabled, agent})` | error | Turning it off stops the agent. |
-| `AssistantAgents()` | `Agent[]` (`{id, name, path}`) | Installed agents, never null. Empty means none found. |
-| `AssistantStart(agent)` | error | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. |
+| `SetChatSettings({enabled, agent})` | error | Turning it off stops the agent and forgets the conversation, so turning it on again starts with an empty chat. Choosing a different agent stops the one running; the panel starts the new one (at once if it is open, otherwise when it is next opened). |
+| `AssistantAgents()` | `Agent[]` (`{id, name, path, source}`) | Installed agents, never null. `source` is blank, `zed` or `custom`. Empty means none found. |
+| `CustomAssistants()` | `CustomAgent[]` (`{id, name, command, args, env}`) | What the user added, for editing. |
+| `CheckAssistant(a)` | `CheckResult` (`{ok, reason, name, detail}`) | The check above. Saves nothing. |
+| `SaveAssistant(a, force)` | `{saved, id, check}` | Checks, then saves (new `custom-` ID if `a.id` is blank). Not saved when the check fails unless `force`. |
+| `RemoveAssistant(id)` | error | Custom IDs only. |
+| `PickAssistantProgram()` | path | The file chooser; blank if cancelled. |
+| `AssistantInstallOptions()` | `{id, name, formula}[]` | What can be installed with one click. |
+| `InstallAssistant(id)` | job ID | A normal install job. |
+| `AssistantStart(agent)` | error | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. Starts and stops take turns: a Start that is replaced or stopped by a later Start or Stop while it is starting kills its agent and returns without an error, so two Starts at once leave one agent. |
 | `AssistantSend(text)` | error | Fails if not `ready`, empty, or off. The reply arrives as events. |
 | `AssistantCancel()` | | Ends the current turn. |
-| `AssistantStop()` | | Ends the agent and everything it started. |
-| `AssistantChat()` | `Chat` | The whole conversation (last 500 events), for a panel opened after it began. |
+| `AssistantStop()` | | Ends the agent and everything it started. Also cancels an agent that is still starting. |
+| `AssistantChat()` | `Chat` | The conversation, for a panel opened after it began. Consecutive reply or reasoning chunks are kept as one event (the event stream still has every chunk), and at most 500 events and 256 KB of text are kept. The oldest go first, and the user's own messages stay as long as anything else can go. |
 
 `Chat` is `{state, agent, agentName, events}`. `state` is `off`, `starting`, `ready` or `busy`.
 
@@ -108,13 +144,13 @@ Events arrive in order. After `AssistantStart` resolves, `state` is `ready`.
 
 ## The panel
 
-Frontend: `context/AssistantChatSignal.ts` (settings, open state and the conversation as signals; follows `assistant:event` and reloads with `AssistantChat()` when it is opened later or an event went missing), `lib/assistantChat.ts` (the reducer that folds events into items, and the markdown-light parser), `components/AssistantPanel.tsx`, `ChatSetting.tsx` (Settings, off by default, says what leaves the Mac, lists `AssistantAgents()` and explains how to get an agent when there is none), `ChatButton.tsx` and a command in the palette. The avatar is `PixelBee.tsx`; see docs/design-language.md. The panel starts the agent (`AssistantStart`) the first time it is opened while the chat is `off`, using the saved agent or the first one found. Closing the panel leaves the agent running; turning the chat off in Settings stops it. Settings is its own window on macOS, so the main window re-reads the settings when it gets focus.
+Frontend: `context/AssistantChatSignal.ts` (settings, open state and the conversation as signals; follows `assistant:event` and reloads with `AssistantChat()` when it is opened later or an event went missing), `lib/assistantChat.ts` (the reducer that folds events into items), `lib/chatMarkdown.ts` (the markdown parser: headings, paragraphs, fenced code, nested lists that keep their start number, tables, rules, `code`, **bold** and links; a link is only an http or https address and opens in the browser, and everything is drawn as text nodes, never HTML), `components/AssistantPanel.tsx`, `ChatSetting.tsx` (Settings, off by default, says what leaves the Mac, lists `AssistantAgents()` and explains how to get an agent when there is none), `ChatButton.tsx` and a command in the palette. The avatar is `PixelBee.tsx`; see docs/design-language.md. The panel starts the agent (`AssistantStart`) the first time it is opened while the chat is `off`, using the saved agent or the first one found. Closing the panel while the assistant is answering cancels that answer (the agent stays running, so reopening is quick); turning the chat off in Settings stops it. Settings is its own window on macOS, so the main window re-reads the settings when it gets focus.
 
 ## Tests
 
-- `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
+- `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), a program that isn't an agent (`testdata/notacp`) and one that never answers (`testdata/hang`) for the check, and a fake copy of Zed's folder in a temporary home, including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
 - `internal/app/chat_test.go`: App plus the fake agent plus mead's real MCP server and bridge in dry run. The fake agent calls `search` and `install` over MCP; install reaches the approval prompt and the job logs `dry run: would run brew install wget`. Also: declined approval, switches off, refusals.
-- Frontend: `lib/assistantChat.test.ts` (reducer and markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
-- End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and the fake agent named `claude-agent-acp` first on PATH, driving the bound methods from the browser console.
+- Frontend: `lib/assistantChat.test.ts` (reducer), `lib/chatMarkdown.test.ts` and `components/ChatMarkdown.test.tsx` (markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
+- End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and `MEAD_ASSISTANT_DIRS` set to a folder holding the fake agent named `claude-agent-acp`, driving the Settings page and the bound methods with Playwright.
 
 The fake agent's script is chosen by the first word of the user's message: `hello`, `search NAME`, `install NAME`, `plan`, `permission`, `mcpperm`, `fs`, `terminal`, `slow`, `stubborn`, `fail`, `crash`, `child`. Never run a real agent in a test: it spends the user's account and could act on their Mac.

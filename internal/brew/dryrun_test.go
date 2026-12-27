@@ -16,10 +16,9 @@ func fakeBrewBin(t *testing.T) (marker string) {
 	if err := os.WriteFile(path, []byte("#!/bin/sh\necho \"$@\" >> '"+marker+"'\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	realPath, realErr := brewPath, brewPathErr
-	t.Cleanup(func() { brewPath, brewPathErr = realPath, realErr })
-	brewPath, brewPathErr = path, nil
-	brewPathOnce.Do(func() {})
+	realPath := brewPath
+	t.Cleanup(func() { brewPath = realPath })
+	brewPath = path
 	return marker
 }
 

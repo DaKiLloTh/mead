@@ -118,7 +118,8 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           {t('common.updateHomebrew')}
         </button>
         <ChatButton />
-        <span className="flex items-center gap-1 text-base-content/70" aria-hidden="true">
+        {/* The hint goes first when the bar is short, so the page title keeps its room. */}
+        <span className="hidden @2xl:flex items-center gap-1 text-base-content/70" aria-hidden="true">
           <kbd className="kbd kbd-sm keycap">{primaryShortcutModifierLabel(capabilities)}</kbd>
           <kbd className="kbd kbd-sm keycap">K</kbd>
         </span>

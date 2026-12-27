@@ -171,7 +171,11 @@ func (c *rpc) dispatch(line []byte) {
 		ch := c.pending[string(m.ID)]
 		c.mu.Unlock()
 		if ch != nil {
-			ch <- m
+			// Never block the reader: a second answer to the same ID is dropped.
+			select {
+			case ch <- m:
+			default:
+			}
 		}
 	}
 }

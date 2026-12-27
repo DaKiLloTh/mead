@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -357,5 +358,87 @@ func TestAssistantSettingsDefaultOffAndPersist(t *testing.T) {
 	}
 	if on, agent := s.Assistant(); !on || agent != "gemini" {
 		t.Errorf("saved = %v, %q", on, agent)
+	}
+}
+
+func TestCustomAgentsSaveEditRemove(t *testing.T) {
+	s := NewInMemory()
+	if got := s.CustomAgents(); got == nil || len(got) != 0 {
+		t.Fatalf("default = %#v", got)
+	}
+	a := CustomAgent{ID: "custom-one", Name: "One", Command: "/bin/one", Args: []string{"--acp"}, Env: map[string]string{"K": "v"}}
+	if err := s.SaveCustomAgent(a); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SaveCustomAgent(CustomAgent{ID: "custom-two", Name: "Two", Command: "two"}); err != nil {
+		t.Fatal(err)
+	}
+	// Editing replaces in place and keeps the order.
+	a.Name, a.Args = "Uno", nil
+	if err := s.SaveCustomAgent(a); err != nil {
+		t.Fatal(err)
+	}
+	got := s.CustomAgents()
+	if len(got) != 2 || got[0].Name != "Uno" || len(got[0].Args) != 0 || got[0].Env["K"] != "v" || got[1].ID != "custom-two" {
+		t.Fatalf("agents = %+v", got)
+	}
+	// What the caller gets is a copy.
+	got[0].Env["K"] = "changed"
+	if s.CustomAgents()[0].Env["K"] != "v" {
+		t.Error("the stored agent shares its map with the caller")
+	}
+	if ok, err := s.RemoveCustomAgent("custom-one"); !ok || err != nil {
+		t.Fatalf("remove = %v, %v", ok, err)
+	}
+	if ok, _ := s.RemoveCustomAgent("custom-one"); ok {
+		t.Error("removed twice")
+	}
+	if got := s.CustomAgents(); len(got) != 1 || got[0].ID != "custom-two" {
+		t.Errorf("agents = %+v", got)
+	}
+}
+
+func TestUnreadableStoreIsMovedAsideAndReportedOnce(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "store.json")
+	bad := `{"favorites":{"formula:wget":true},"notes":{"formula:wget":"keep me"},"history":[{"time":5}]}`
+	if err := os.WriteFile(path, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := &Store{path: path, data: newUserData()}
+	s.load()
+	moved := s.TakeDamaged()
+	if !strings.HasPrefix(moved, path+".broken-") {
+		t.Fatalf("moved to %q", moved)
+	}
+	if got, _ := os.ReadFile(moved); string(got) != bad {
+		t.Errorf("the damaged file was changed: %s", got)
+	}
+	if s.TakeDamaged() != "" {
+		t.Error("reported twice")
+	}
+	// The next save writes a fresh file and leaves the broken one alone.
+	if err := s.ToggleFavorite("formula:x"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(moved); string(got) != bad {
+		t.Error("the broken copy was overwritten")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Errorf("no fresh store.json: %v", err)
+	}
+}
+
+func TestReadableStoreIsNotMoved(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "store.json")
+	os.WriteFile(path, []byte(`{"favorites":{"formula:a":true}}`), 0o600)
+	s := &Store{path: path, data: newUserData()}
+	s.load()
+	if s.TakeDamaged() != "" {
+		t.Error("a good file was moved")
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Errorf("%d files", len(entries))
 	}
 }

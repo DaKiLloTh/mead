@@ -6,8 +6,8 @@ import { chatSettingsErrorSignal, resetChatForTests } from '../context/Assistant
 import { expectNoA11yViolations } from '../test/axe'
 
 const agents = [
-  { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp' },
-  { id: 'gemini', name: 'Gemini CLI', path: '/opt/homebrew/bin/gemini' },
+  { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp', source: '' },
+  { id: 'gemini', name: 'Gemini CLI', path: '/opt/homebrew/bin/gemini', source: '' },
 ]
 
 const meta: Meta<typeof ChatSetting> = {
@@ -73,6 +73,119 @@ export const NoAgents: Story = {
       expect.stringContaining('claude-agent-acp')
     )
     await expectNoA11yViolations(canvasElement)
+  },
+}
+
+const mine = { id: 'custom-mine', name: 'Mine', command: '/opt/homebrew/bin/mine', args: ['--acp'], env: {} }
+const withSources = [
+  ...agents,
+  { id: 'zed-claude-acp', name: 'Claude Agent', path: '/Users/me/Library/Application Support/Zed/x', source: 'zed' },
+  { id: 'custom-mine', name: 'Mine', path: '/opt/homebrew/bin/mine', source: 'custom' },
+]
+const long = {
+  ...mine,
+  id: 'custom-two',
+  name: 'Another assistant with a long name',
+  command: '/Users/someone/very/long/path/to/some/agent/program',
+}
+
+/** Assistants found in Zed's folder and ones the user added sit in the same picker, with where they came from. */
+export const FromZedAndAddedByYou: Story = {
+  parameters: {
+    backend: {
+      'app.App.ChatSettings': () => ({ enabled: true, agent: 'zed-claude-acp' }),
+      'app.App.AssistantAgents': () => withSources,
+      'app.App.CustomAssistants': () => [mine],
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const select = await canvas.findByLabelText('Assistant')
+    await waitFor(() => expect(select).toHaveValue('zed-claude-acp'))
+    await expect(canvas.getByRole('option', { name: 'Claude Agent (from Zed)' })).toBeInTheDocument()
+    await expect(canvas.getByRole('option', { name: 'Mine (added by you)' })).toBeInTheDocument()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** The list of what the user added, with Edit and Remove. */
+export const AddedAssistants: Story = {
+  parameters: {
+    backend: { 'app.App.AssistantAgents': () => withSources, 'app.App.CustomAssistants': () => [mine, long] },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const list = await canvas.findByTestId('custom-assistants')
+    await expect(list).toHaveTextContent('/opt/homebrew/bin/mine')
+    await expect(canvas.getByRole('button', { name: 'Edit: Mine' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Remove: Another assistant with a long name' })).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const AddOpensTheForm: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Add an assistant' }))
+    await expect(await canvas.findByRole('dialog', { name: 'Add an assistant' })).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
+  },
+}
+
+export const EditOpensTheForm: Story = {
+  parameters: { backend: { 'app.App.AssistantAgents': () => withSources, 'app.App.CustomAssistants': () => [mine] } },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Edit: Mine' }))
+    await expect(await canvas.findByRole('dialog', { name: 'Edit Mine' })).toBeInTheDocument()
+    await waitFor(() => expect(canvas.getByLabelText('Program')).toHaveValue('/opt/homebrew/bin/mine'))
+  },
+}
+
+/** Storybook confirms by itself, so Remove goes straight through. */
+export const RemovesOne: Story = {
+  parameters: {
+    backend: {
+      'app.App.AssistantAgents': () => withSources,
+      'app.App.CustomAssistants': () => [mine],
+      'app.App.RemoveAssistant': () => undefined,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Remove: Mine' }))
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove: Mine' })).toBeVisible())
+  },
+}
+
+export const RemoveFails: Story = {
+  parameters: {
+    backend: {
+      'app.App.AssistantAgents': () => withSources,
+      'app.App.CustomAssistants': () => [mine],
+      'app.App.RemoveAssistant': fails('settings file is read-only'),
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Remove: Mine' }))
+    await expect(await canvas.findByText(/settings file is read-only/)).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** Nothing found: install one from Homebrew in a click, or add one. */
+export const NoAgentsOffersInstalls: Story = {
+  parameters: { backend: { 'app.App.AssistantAgents': () => [], 'app.App.InstallAssistant': () => 'story-job' } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('button', { name: 'Install Gemini CLI' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Install OpenCode' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Add an assistant' })).toBeVisible()
+    await expect(canvas.getByText(/npm install -g @agentclientprotocol\/claude-agent-acp/)).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const InstallsOne: Story = {
+  parameters: { backend: { 'app.App.AssistantAgents': () => [], 'app.App.InstallAssistant': () => 'story-job' } },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Install Gemini CLI' }))
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Install Gemini CLI' })).toBeEnabled())
   },
 }
 

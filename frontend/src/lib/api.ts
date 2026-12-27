@@ -17,6 +17,10 @@ import type { ChatEvent } from './assistantChat'
 const App = adapt(bindings)
 
 export type ChatAgent = Plain<assistant.Agent>
+export type CustomAgent = Plain<store.CustomAgent>
+export type CheckResult = Plain<assistant.CheckResult>
+export type AssistantSaveResult = Plain<app.AssistantSaveResult>
+export type AssistantInstall = Plain<app.AssistantInstall>
 export type ChatSettings = Plain<app.ChatSettings>
 export type BrewSettings = Plain<brew.Settings>
 export type Greedy = Plain<brew.Greedy>
@@ -114,6 +118,7 @@ export const api = {
   upgradeAll: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.UpgradeAll(greedy),
   intelNotice: () => App.IntelNotice(),
   dismissIntelNotice: () => App.DismissIntelNotice(),
+  damagedStore: () => App.DamagedStore(),
   discover: (kind: 'popular' | 'trending') => App.Discover(kind),
   searchPopularity: () => App.SearchPopularity(),
   discoverEnabled: () => App.DiscoverEnabled(),
@@ -138,6 +143,13 @@ export const api = {
   chatSettings: () => App.ChatSettings(),
   setChatSettings: (s: ChatSettings) => App.SetChatSettings(s),
   assistantAgents: async (): Promise<ChatAgent[]> => (await App.AssistantAgents()) ?? [],
+  customAssistants: async (): Promise<CustomAgent[]> => (await App.CustomAssistants()) ?? [],
+  pickAssistantProgram: () => App.PickAssistantProgram(),
+  checkAssistant: (a: CustomAgent) => App.CheckAssistant(a),
+  saveAssistant: (a: CustomAgent, force: boolean) => App.SaveAssistant(a, force),
+  removeAssistant: (id: string) => App.RemoveAssistant(id),
+  assistantInstallOptions: async (): Promise<AssistantInstall[]> => (await App.AssistantInstallOptions()) ?? [],
+  installAssistant: (id: string) => App.InstallAssistant(id),
   assistantStart: (agent: string) => App.AssistantStart(agent),
   assistantSend: (text: string) => App.AssistantSend(text),
   assistantCancel: () => App.AssistantCancel(),

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -61,7 +62,11 @@ func askedText(in any) string {
 	home, _ := os.UserHomeDir()
 	s := tildeHome(string(raw), home)
 	if len(s) > maxAsked {
-		s = s[:maxAsked] + "…"
+		cut := maxAsked
+		for cut > 0 && !utf8.RuneStart(s[cut]) {
+			cut-- // not in the middle of a character
+		}
+		s = s[:cut] + "…"
 	}
 	return s
 }
@@ -80,12 +85,44 @@ func RecordActivity(path string, a Activity) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
+	// Several mead processes (the app and one per assistant) write this file,
+	// so the whole read, add and replace happens under a lock on a file of its
+	// own, and the log is replaced in one step: a reader never sees half of it.
+	unlock, err := lockFile(path + ".lock")
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	old, _ := os.ReadFile(path)
 	lines := append(splitLines(old), string(line))
 	if len(lines) > keepActivity {
 		lines = lines[len(lines)-keepActivity:]
 	}
-	return os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o600)
+	return writeAtomic(path, []byte(strings.Join(lines, "\n")+"\n"))
+}
+
+// writeAtomic writes a file by writing a copy next to it and renaming that
+// over it.
+func writeAtomic(path string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	_, err = tmp.Write(data)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(name, 0o600)
+	}
+	if err == nil {
+		err = os.Rename(name, path)
+	}
+	if err != nil {
+		_ = os.Remove(name)
+	}
+	return err
 }
 
 func splitLines(raw []byte) []string {
@@ -118,6 +155,9 @@ func ReadActivity(path string) []Activity {
 func ClearActivity(path string) error {
 	activityMu.Lock()
 	defer activityMu.Unlock()
+	if unlock, err := lockFile(path + ".lock"); err == nil {
+		defer unlock()
+	}
 	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return err
 	}

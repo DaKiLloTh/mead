@@ -84,6 +84,7 @@ func newChatEnv(t *testing.T, perms mcpserver.Permissions) *chatEnv {
 		t.Fatal(err)
 	}
 	a.chat.dirs = func() []string { return []string{e.agents} }
+	a.chat.home = func() string { return home }
 	a.chat.dir = func() string { return filepath.Join(home, "work") }
 	a.chat.emit = func(ev assistant.Event) { e.mu.Lock(); e.events = append(e.events, ev); e.mu.Unlock() }
 	a.chat.mcp = func() assistant.MCPServer {
@@ -313,6 +314,53 @@ func TestTurningTheChatOffStopsTheAssistant(t *testing.T) {
 	}
 	if c := e.app.AssistantChat(); c.State != assistant.StateOff {
 		t.Errorf("state = %q", c.State)
+	}
+}
+
+func TestTurningTheChatOffAndOnStartsFromAnEmptyChat(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	e.send(t, "hello")
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: false, Agent: "claude"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: true, Agent: "claude"}); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.app.AssistantChat(); len(c.Events) != 0 || c.State != assistant.StateOff {
+		t.Errorf("chat after turning it off and on = %+v", c)
+	}
+}
+
+func TestChoosingAnotherAssistantStopsTheOneRunning(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	data, _ := os.ReadFile(fakeAgentBin)
+	if err := os.WriteFile(filepath.Join(e.agents, "gemini"), data, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantStart("claude"); err != nil {
+		t.Fatal(err)
+	}
+	// The same choice again changes nothing.
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: true, Agent: "claude"}); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.app.AssistantChat(); c.State != assistant.StateReady || c.Agent != "claude" {
+		t.Fatalf("chat = %+v", c)
+	}
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: true, Agent: "gemini"}); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.app.AssistantChat(); c.State != assistant.StateOff || c.Agent != "" {
+		t.Errorf("chat = %+v", c)
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.app.AssistantChat(); c.Agent != "gemini" {
+		t.Errorf("started %q", c.Agent)
 	}
 }
 

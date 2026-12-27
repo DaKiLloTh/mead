@@ -15,7 +15,9 @@ import (
 	"time"
 )
 
-var fakeBin string
+// The fake programs, built once: an ACP agent, a program that is not one and
+// one that never answers.
+var fakeBin, notACPBin, hangBin string
 
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "fakeagent")
@@ -23,8 +25,12 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	fakeBin = filepath.Join(dir, "fakeagent")
-	if out, err := exec.Command("go", "build", "-o", fakeBin, "./testdata/fakeagent").CombinedOutput(); err != nil {
-		panic(string(out))
+	notACPBin = filepath.Join(dir, "notacp")
+	hangBin = filepath.Join(dir, "hang")
+	for bin, src := range map[string]string{fakeBin: "fakeagent", notACPBin: "notacp", hangBin: "hang"} {
+		if out, err := exec.Command("go", "build", "-o", bin, "./testdata/"+src).CombinedOutput(); err != nil {
+			panic(string(out))
+		}
 	}
 	code := m.Run()
 	os.RemoveAll(dir)
@@ -224,18 +230,30 @@ func TestReplyStreamsAsMessageEvents(t *testing.T) {
 	if len(done) != 1 || done[0].StopReason != "end_turn" {
 		t.Errorf("done = %+v", done)
 	}
-	// Events are numbered in order.
-	for i, e := range c.Events {
-		if e.Seq != i+1 {
-			t.Fatalf("event %d has seq %d", i, e.Seq)
+	// Events are numbered in order. The two chunks of the reply are kept as
+	// one event, numbered as its last chunk.
+	prev := 0
+	for _, e := range c.Events {
+		if e.Seq <= prev {
+			t.Fatalf("seq %d after %d", e.Seq, prev)
 		}
+		prev = e.Seq
 	}
-	// The emitter saw the same events.
+	if n := len(find(c, EventMessage)); n != 1 {
+		t.Errorf("%d message events kept, want the 2 chunks joined", n)
+	}
+	// The emitter saw every event, including each chunk.
 	r.mu.Lock()
 	n := len(r.events)
+	emitted := 0
+	for _, e := range r.events {
+		if e.Type == EventMessage {
+			emitted++
+		}
+	}
 	r.mu.Unlock()
-	if n != len(c.Events) {
-		t.Errorf("emitted %d, kept %d", n, len(c.Events))
+	if emitted != 2 || n != len(c.Events)+1 {
+		t.Errorf("emitted %d events with %d chunks, kept %d", n, emitted, len(c.Events))
 	}
 	if !strings.Contains(r.agentLog(), "preamble") {
 		t.Error("the first message had no preamble")
@@ -556,7 +574,7 @@ func TestStartingAgainReplacesTheConversation(t *testing.T) {
 func TestEventsAreCapped(t *testing.T) {
 	m := NewManager(Options{})
 	for i := 0; i < maxEvents+50; i++ {
-		m.emit(Event{Type: EventMessage, Text: "x"})
+		m.emit(Event{Type: EventTool, Tool: &Tool{ID: "t"}})
 	}
 	c := m.Snapshot()
 	if len(c.Events) != maxEvents || c.Events[len(c.Events)-1].Seq != maxEvents+50 {

@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
-import { api, type ChatAgent } from '../lib/api'
+import { api, type ChatAgent, type CustomAgent } from '../lib/api'
 import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatModel } from '../lib/assistantChat'
 
 // The assistant chat (docs/assistant.md): Settings, the panel's open state and the conversation.
@@ -10,6 +10,8 @@ import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatMod
 export const chatEnabledSignal = signal(false)
 export const chatAgentSignal = signal('')
 export const chatAgentsSignal = signal<ChatAgent[] | null>(null)
+/** The assistants the user added (docs/assistant.md), with what is needed to edit them. */
+export const customAssistantsSignal = signal<CustomAgent[]>([])
 export const chatSettingsErrorSignal = signal<string | null>(null)
 export const panelOpenSignal = signal(false)
 export const chatSignal = signal<ChatModel>(emptyChat)
@@ -37,6 +39,34 @@ export async function loadAgents() {
   }
 }
 
+export async function loadCustomAssistants() {
+  try {
+    customAssistantsSignal.value = await api.customAssistants()
+  } catch (e) {
+    chatSettingsErrorSignal.value = String(e)
+  }
+}
+
+/** Re-reads what was found, what the user added and the choice, after any of them changed. */
+export async function reloadAssistants() {
+  await Promise.all([loadAgents(), loadCustomAssistants(), loadChatSettings()])
+}
+
+/** Forgets an assistant the user added. Returns false, with the error shown in Settings, if it failed. */
+export async function removeCustomAssistant(id: string) {
+  chatSettingsErrorSignal.value = null
+  try {
+    await api.removeAssistant(id)
+  } catch (e) {
+    chatSettingsErrorSignal.value = String(e)
+    return false
+  }
+  // Removing the one in use stops the chat, so the panel's copy of it goes too.
+  void loadChat()
+  await reloadAssistants()
+  return true
+}
+
 export async function saveChatSettings(enabled: boolean, agent: string) {
   const before = { enabled: chatEnabledSignal.peek(), agent: chatAgentSignal.peek() }
   chatEnabledSignal.value = enabled
@@ -48,6 +78,14 @@ export async function saveChatSettings(enabled: boolean, agent: string) {
       panelOpenSignal.value = false
       chatSignal.value = emptyChat
       chatErrorSignal.value = null
+      agentNameSignal.value = ''
+    } else if (before.enabled && agent && agent !== before.agent) {
+      // The Go side stopped the old assistant. An open panel starts the one chosen now; a closed one does
+      // that when it is opened.
+      chatErrorSignal.value = null
+      agentNameSignal.value = ''
+      if (panelOpenSignal.peek()) void startChat()
+      else void loadChat()
     }
   } catch (e) {
     chatEnabledSignal.value = before.enabled
@@ -110,17 +148,26 @@ export function startAssistantEvents() {
   })
 }
 
-/** Starts the agent when the chat is on but not running. */
-export async function startChat() {
-  chatErrorSignal.value = null
-  try {
-    if (chatAgentsSignal.peek() === null) await loadAgents()
-    // Settings may have no agent saved yet: the first one found is the default.
-    await api.assistantStart(chatAgentSignal.peek() || chatAgentsSignal.peek()?.[0]?.id || '')
-  } catch (e) {
-    chatErrorSignal.value = String(e)
-  }
-  await loadChat()
+let starting: Promise<void> | null = null
+
+/**
+ * Starts the agent when the chat is on but not running. A start already under way is joined, not repeated:
+ * a second start would replace the first one.
+ */
+export function startChat(): Promise<void> {
+  if (starting) return starting
+  starting = (async () => {
+    chatErrorSignal.value = null
+    try {
+      if (chatAgentsSignal.peek() === null) await loadAgents()
+      // Settings may have no agent saved yet: the first one found is the default.
+      await api.assistantStart(chatAgentSignal.peek() || chatAgentsSignal.peek()?.[0]?.id || '')
+    } catch (e) {
+      chatErrorSignal.value = String(e)
+    }
+    await loadChat()
+  })().finally(() => (starting = null))
+  return starting
 }
 
 export function openPanel() {
@@ -131,8 +178,10 @@ export function openPanel() {
   })
 }
 
+/** Hides the panel. An answer still being written is stopped, so nothing goes on asking for approval unseen. */
 export function closePanel() {
   panelOpenSignal.value = false
+  if (chatSignal.peek().state === 'busy') cancelTurn()
 }
 
 export function togglePanel() {
@@ -163,6 +212,7 @@ export function resetChatForTests() {
   chatEnabledSignal.value = false
   chatAgentSignal.value = ''
   chatAgentsSignal.value = null
+  customAssistantsSignal.value = []
   chatErrorSignal.value = null
   chatSettingsErrorSignal.value = null
   agentNameSignal.value = ''

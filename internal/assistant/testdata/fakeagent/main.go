@@ -15,6 +15,11 @@
 //	crash          exits
 //	child          starts a sleeping child and writes its pid to $FAKEAGENT_PIDFILE
 //
+// With FAKEAGENT_MCP set it answers "initialize" like an MCP server (a date
+// as the protocol version), to test that mead can tell it from an ACP agent.
+// With FAKEAGENT_ENV set to NAME it logs the value of that variable, and with
+// FAKEAGENT_PWD it logs HOME.
+//
 // It writes what it was asked to $FAKEAGENT_LOG, one line each, if that is set.
 package main
 
@@ -25,6 +30,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -101,6 +107,11 @@ func ask(method string, params any) msg {
 
 func main() {
 	logLine("started " + strings.Join(os.Args[1:], " "))
+	if n := os.Getenv("FAKEAGENT_ENV"); n != "" {
+		logLine("env " + n + "=" + os.Getenv(n))
+	}
+	logLine("home " + os.Getenv("HOME"))
+	logLine("path " + os.Getenv("PATH"))
 	r := bufio.NewReaderSize(os.Stdin, 1<<16)
 	for {
 		line, err := r.ReadBytes('\n')
@@ -128,6 +139,15 @@ func handle(m msg) {
 		}
 	case m.Method == "initialize":
 		logLine("initialize " + string(m.Params))
+		if os.Getenv("FAKEAGENT_MCP") != "" {
+			reply(m, map[string]any{"protocolVersion": "2024-11-05", "serverInfo": map[string]string{"name": "mcp"}})
+			return
+		}
+		if d := os.Getenv("FAKEAGENT_INIT_DELAY"); d != "" {
+			if dur, err := time.ParseDuration(d); err == nil {
+				time.Sleep(dur)
+			}
+		}
 		reply(m, map[string]any{
 			"protocolVersion":   1,
 			"agentCapabilities": map[string]any{"promptCapabilities": map[string]bool{}},
@@ -192,6 +212,12 @@ func prompt(m msg) {
 	case "hello":
 		text("Hello ")
 		text("from the fake agent.")
+		end(m, "end_turn")
+	case "long":
+		n, _ := strconv.Atoi(arg)
+		for i := 0; i < n; i++ {
+			text("tok ")
+		}
 		end(m, "end_turn")
 	case "search", "install":
 		tool(m, word, arg)

@@ -3,7 +3,10 @@ package assistant
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
+
+	"mead/internal/mcpserver"
 )
 
 type contentBlock struct {
@@ -117,8 +120,8 @@ func describeRefused(method string, params json.RawMessage) string {
 	if q.Command != "" {
 		what = strings.TrimSpace(q.Command + " " + strings.Join(q.Args, " "))
 	}
-	if len(what) > 200 {
-		what = what[:200] + "…"
+	if r := []rune(what); len(r) > 200 {
+		what = string(r[:200]) + "…"
 	}
 	switch {
 	case method == "fs/read_text_file":
@@ -142,21 +145,24 @@ type permissionParams struct {
 	} `json:"options"`
 }
 
-// meadToolPrefixes are how agents name tools from the MCP server called "mead".
-var meadToolPrefixes = []string{"mcp__mead__", "mead__", "mead:", "mead."}
+// meadToolNames is every tool mead's MCP server offers.
+func meadToolNames() []string {
+	return slices.Concat(mcpserver.ReadTools, mcpserver.ChangeTools)
+}
 
 // isMeadTool is whether a tool call is one of mead's own tools, which asks for
-// approval itself. Reading, editing and running things are never mead's tools,
-// whatever their title says.
+// approval itself. Agents title a call to the MCP server called "mead" as
+// "mcp__mead__<tool>", or "mead: <tool>" (Claude Code's adapter), so the title
+// has to be one of those with the name of a tool mead really has. Reading,
+// editing and running things are never mead's tools, whatever their title says.
 func isMeadTool(title, kind string) bool {
-	switch kind {
-	case "read", "edit", "delete", "move", "execute":
+	if kind != "other" && kind != "" {
 		return false
 	}
 	t := strings.ToLower(strings.TrimSpace(title))
-	for _, p := range meadToolPrefixes {
-		if strings.HasPrefix(t, p) {
-			return true
+	for _, prefix := range []string{"mcp__mead__", "mead__", "mead: "} {
+		if name, ok := strings.CutPrefix(t, prefix); ok {
+			return slices.Contains(meadToolNames(), name)
 		}
 	}
 	return false
