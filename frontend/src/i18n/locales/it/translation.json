@@ -751,7 +751,16 @@
     "groupGeneral": "Generali",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Privacy e connessioni",
-    "groupData": "I tuoi dati"
+    "groupData": "I tuoi dati",
+    "chatTitle": "Chatta con {{name}}",
+    "chatDescription": "Fai domande sui tuoi pacchetti in un pannello accanto alla pagina. {{name}} usa un programma assistente che hai già, con il tuo account. Può usare solo gli strumenti di mead e ogni modifica chiede comunque la tua approvazione.",
+    "chatPrivacy": "Cosa lascia il tuo Mac: la tua conversazione e le risposte degli strumenti di mead vanno al fornitore dell'assistente. mead non invia nulla da solo. Disattivato finché non lo attivi.",
+    "chatEnabled": "Attiva {{name}}",
+    "chatAgent": "Assistente",
+    "chatNoAgentTitle": "Nessun programma assistente trovato",
+    "chatNoAgentBody": "Installane uno che parla l'Agent Client Protocol, come claude-agent-acp per Claude Code, poi riapri le Impostazioni.",
+    "chatNoAgentLink": "Tutti gli agenti compatibili con Agent Client Protocol",
+    "chatFailed": "Impossibile salvare le impostazioni della chat"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",
@@ -1029,5 +1038,56 @@
     "installs": "{{count}} installazioni",
     "installsTooltip": "Installazioni negli ultimi 30 giorni",
     "turnOnFailedTitle": "Impossibile attivare Scopri"
+  },
+  "assistant": {
+    "toolbarLabel": "Chatta con {{name}}",
+    "paletteLabel": "Chatta con {{name}}",
+    "panelLabel": "{{name}}, assistente chat",
+    "close": "Chiudi {{name}}",
+    "conversation": "Conversazione",
+    "offTitle": "{{name}} è disattivato",
+    "offBody": "Attivalo in Impostazioni, sotto Privacy e connessioni.",
+    "noAgentTitle": "Nessun programma assistente trovato",
+    "noAgentBody": "mead chatta tramite un programma assistente che hai già. Installane uno che parla l'Agent Client Protocol, come claude-agent-acp per Claude Code, poi riapri questo pannello.",
+    "noAgentLink": "Agenti compatibili con mead",
+    "starting": "Avvio di {{agent}}…",
+    "emptyTitle": "Chiedi a {{name}}",
+    "emptyBody": "{{name}} può cercare in Homebrew, controllare cosa è obsoleto o vulnerabile e spiegare cosa hai installato. Tutto ciò che cambia il tuo Mac chiede comunque la tua approvazione.",
+    "starters": {
+      "pdf": "Cosa mi serve per lavorare con i PDF?",
+      "vulnerable": "Qualcosa di ciò che ho è vulnerabile?"
+    },
+    "working": "Al lavoro…",
+    "thinking": "Sta pensando",
+    "plan": "Piano",
+    "planStatus": {
+      "pending": "Non iniziato",
+      "in_progress": "In corso",
+      "completed": "Fatto"
+    },
+    "toolStatus": {
+      "pending": "In attesa",
+      "in_progress": "In esecuzione",
+      "completed": "Fatto",
+      "failed": "Non riuscito"
+    },
+    "refused": "Rifiutato:",
+    "refusedNote": "mead lo ha rifiutato.",
+    "allowedOnce": "Consentito una volta:",
+    "allowedNote": "mead chiede comunque la tua approvazione.",
+    "end": {
+      "cancelled": "Interrotto.",
+      "refusal": "{{name}} ha rifiutato di rispondere.",
+      "max_tokens": "La risposta ha raggiunto il limite di lunghezza.",
+      "max_turn_requests": "Interrotto dopo troppi passaggi."
+    },
+    "errorTitle": "{{name}} ha avuto un problema",
+    "startFailed": "{{name}} non è riuscito ad avviarsi",
+    "inputLabel": "Messaggio per {{name}}",
+    "placeholder": "Chiedi a {{name}} dei tuoi pacchetti",
+    "send": "Invia",
+    "stop": "Interrompi",
+    "privacy": "La tua conversazione va a {{provider}}. mead non invia nulla da solo.",
+    "providerFallback": "il fornitore dell'assistente"
   }
 }

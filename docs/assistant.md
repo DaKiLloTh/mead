@@ -106,10 +106,15 @@ One Wails event name. Payload `Event`:
 
 Events arrive in order. After `AssistantStart` resolves, `state` is `ready`.
 
+## The panel
+
+Frontend: `context/AssistantChatSignal.ts` (settings, open state and the conversation as signals; follows `assistant:event` and reloads with `AssistantChat()` when it is opened later or an event went missing), `lib/assistantChat.ts` (the reducer that folds events into items, and the markdown-light parser), `components/AssistantPanel.tsx`, `ChatSetting.tsx` (Settings, off by default, says what leaves the Mac, lists `AssistantAgents()` and explains how to get an agent when there is none), `ChatButton.tsx` and a command in the palette. The avatar is `PixelBee.tsx`; see docs/design-language.md. The panel starts the agent (`AssistantStart`) the first time it is opened while the chat is `off`, using the saved agent or the first one found. Closing the panel leaves the agent running; turning the chat off in Settings stops it. Settings is its own window on macOS, so the main window re-reads the settings when it gets focus.
+
 ## Tests
 
 - `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
 - `internal/app/chat_test.go`: App plus the fake agent plus mead's real MCP server and bridge in dry run. The fake agent calls `search` and `install` over MCP; install reaches the approval prompt and the job logs `dry run: would run brew install wget`. Also: declined approval, switches off, refusals.
+- Frontend: `lib/assistantChat.test.ts` (reducer and markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
 - End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and the fake agent named `claude-agent-acp` first on PATH, driving the bound methods from the browser console.
 
 The fake agent's script is chosen by the first word of the user's message: `hello`, `search NAME`, `install NAME`, `plan`, `permission`, `mcpperm`, `fs`, `terminal`, `slow`, `stubborn`, `fail`, `crash`, `child`. Never run a real agent in a test: it spends the user's account and could act on their Mac.

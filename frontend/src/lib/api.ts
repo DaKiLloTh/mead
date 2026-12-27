@@ -1,5 +1,6 @@
 import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
+import type * as assistant from '../../bindings/mead/internal/assistant/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
@@ -11,9 +12,12 @@ import type * as store from '../../bindings/mead/internal/store/models'
 import type * as toolbar from '../../bindings/mead/internal/toolbar/models'
 import type * as touchid from '../../bindings/mead/internal/touchid/models'
 import { adapt, type Plain } from './bindings'
+import type { ChatEvent } from './assistantChat'
 
 const App = adapt(bindings)
 
+export type ChatAgent = Plain<assistant.Agent>
+export type ChatSettings = Plain<app.ChatSettings>
 export type BrewSettings = Plain<brew.Settings>
 export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
@@ -130,6 +134,17 @@ export const api = {
   tapCore: () => App.TapCore(),
   untapCore: () => App.UntapCore(),
   installVersion: (name: string, version: string) => App.InstallVersion(name, version),
+  chatSettings: () => App.ChatSettings(),
+  setChatSettings: (s: ChatSettings) => App.SetChatSettings(s),
+  assistantAgents: async (): Promise<ChatAgent[]> => (await App.AssistantAgents()) ?? [],
+  assistantStart: (agent: string) => App.AssistantStart(agent),
+  assistantSend: (text: string) => App.AssistantSend(text),
+  assistantCancel: () => App.AssistantCancel(),
+  assistantStop: () => App.AssistantStop(),
+  assistantChat: async () => {
+    const c = await App.AssistantChat()
+    return { ...c, events: (c.events ?? []) as unknown as ChatEvent[] }
+  },
   assistantSetup: () => App.AssistantSetup(),
   setAssistantPermissions: (p: AssistantSetup['permissions']) => App.SetAssistantPermissions(p),
   assistantActivity: async (): Promise<AssistantActivity[]> => (await App.AssistantActivity()) ?? [],

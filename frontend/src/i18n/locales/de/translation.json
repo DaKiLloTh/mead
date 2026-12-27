@@ -737,7 +737,16 @@
     "groupGeneral": "Allgemein",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Datenschutz und Verbindungen",
-    "groupData": "Deine Daten"
+    "groupData": "Deine Daten",
+    "chatTitle": "Mit {{name}} chatten",
+    "chatDescription": "Frag in einem Fenster neben der Seite nach deinen Paketen. {{name}} nutzt ein Assistenten-Programm, das du schon hast und bei dem du mit deinem eigenen Konto angemeldet bist. Es kann nur die Werkzeuge von mead nutzen, und jede Änderung braucht weiterhin deine Freigabe.",
+    "chatPrivacy": "Was deinen Mac verlässt: deine Unterhaltung und die Antworten der mead-Werkzeuge gehen an den Anbieter des Assistenten. mead selbst sendet nichts. Aus, bis du es einschaltest.",
+    "chatEnabled": "{{name}} einschalten",
+    "chatAgent": "Assistent",
+    "chatNoAgentTitle": "Kein Assistenten-Programm gefunden",
+    "chatNoAgentBody": "Installiere eines, das das Agent Client Protocol spricht, etwa claude-agent-acp für Claude Code, und öffne die Einstellungen dann erneut.",
+    "chatNoAgentLink": "Alle Agenten mit Agent Client Protocol",
+    "chatFailed": "Die Chat-Einstellungen konnten nicht gespeichert werden"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
@@ -1014,5 +1023,56 @@
     "installs": "{{count}} Installationen",
     "installsTooltip": "Installationen in den letzten 30 Tagen",
     "turnOnFailedTitle": "Entdecken konnte nicht eingeschaltet werden"
+  },
+  "assistant": {
+    "toolbarLabel": "Mit {{name}} chatten",
+    "paletteLabel": "Mit {{name}} chatten",
+    "panelLabel": "{{name}}, Chat-Assistent",
+    "close": "{{name}} schließen",
+    "conversation": "Unterhaltung",
+    "offTitle": "{{name}} ist aus",
+    "offBody": "Schalte es in den Einstellungen unter „Datenschutz und Verbindungen“ ein.",
+    "noAgentTitle": "Kein Assistenten-Programm gefunden",
+    "noAgentBody": "mead chattet über ein Assistenten-Programm, das du schon hast. Installiere eines, das das Agent Client Protocol spricht, etwa claude-agent-acp für Claude Code, und öffne dieses Fenster dann erneut.",
+    "noAgentLink": "Agenten, die mit mead funktionieren",
+    "starting": "{{agent}} wird gestartet …",
+    "emptyTitle": "Frag {{name}}",
+    "emptyBody": "{{name}} kann Homebrew durchsuchen, prüfen, was veraltet oder angreifbar ist, und erklären, was du installiert hast. Alles, was deinen Mac verändert, braucht weiterhin deine Freigabe.",
+    "starters": {
+      "pdf": "Was brauche ich, um mit PDFs zu arbeiten?",
+      "vulnerable": "Ist etwas von dem, was ich habe, angreifbar?"
+    },
+    "working": "Arbeitet …",
+    "thinking": "Denkt nach",
+    "plan": "Plan",
+    "planStatus": {
+      "pending": "Nicht begonnen",
+      "in_progress": "In Arbeit",
+      "completed": "Erledigt"
+    },
+    "toolStatus": {
+      "pending": "Wartet",
+      "in_progress": "Läuft",
+      "completed": "Erledigt",
+      "failed": "Fehlgeschlagen"
+    },
+    "refused": "Abgelehnt:",
+    "refusedNote": "mead hat das abgelehnt.",
+    "allowedOnce": "Einmal erlaubt:",
+    "allowedNote": "mead fragt trotzdem nach deiner Freigabe.",
+    "end": {
+      "cancelled": "Gestoppt.",
+      "refusal": "{{name}} hat die Antwort verweigert.",
+      "max_tokens": "Die Antwort hat die Längengrenze erreicht.",
+      "max_turn_requests": "Nach zu vielen Schritten gestoppt."
+    },
+    "errorTitle": "{{name}} hatte ein Problem",
+    "startFailed": "{{name}} konnte nicht starten",
+    "inputLabel": "Nachricht an {{name}}",
+    "placeholder": "Frag {{name}} zu deinen Paketen",
+    "send": "Senden",
+    "stop": "Stopp",
+    "privacy": "Deine Unterhaltung geht an {{provider}}. mead selbst sendet nichts.",
+    "providerFallback": "den Anbieter des Assistenten"
   }
 }

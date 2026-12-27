@@ -14,7 +14,9 @@ import { languageSignal } from '../i18n'
 import { navItems, type ViewKey } from './Sidebar'
 import PackageDetailModal, { type DetailTarget } from './PackageDetailModal'
 import TypeBadge from './TypeBadge'
-import { PackageIcon, SearchIcon } from './Icons'
+import { ChatIcon, PackageIcon, SearchIcon } from './Icons'
+import { chatEnabledSignal, openPanel } from '../context/AssistantChatSignal'
+import { ASSISTANT_NAME } from '../lib/assistantName'
 import { HoldToolbar } from '../context/ToolbarSignal'
 import { useModalDialog } from '../lib/useModalDialog'
 
@@ -39,6 +41,7 @@ type ResultRow =
       icon: (p: { className?: string }) => VNode
       view: ViewKey
     }
+  | { kind: 'assistant'; rowKey: string; label: string }
   | { kind: 'package'; rowKey: string; label: string; name: string; isCask: boolean }
 
 /**
@@ -131,12 +134,24 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
       name: p.name,
       isCask: p.isCask,
     }))
-    return [...navRows, ...pkgRows]
+    // The chat panel is a command, not a page, so it is listed beside the pages once it is turned on.
+    const label = t('assistant.paletteLabel', { name: ASSISTANT_NAME })
+    const q = query.value.trim().toLowerCase()
+    const chatRows: ResultRow[] =
+      chatEnabledSignal.value && (q === '' || label.toLowerCase().includes(q) || 'assistant chat'.includes(q))
+        ? [{ kind: 'assistant', rowKey: 'assistant:chat', label }]
+        : []
+    return [...navRows, ...chatRows, ...pkgRows]
   })
 
   function selectRow(row: ResultRow) {
     if (row.kind === 'nav') {
       onNavigate(row.view)
+    } else if (row.kind === 'assistant') {
+      // After the palette has closed and given focus back, so the panel's own focus is not overwritten.
+      setOpen(false)
+      setTimeout(openPanel, 0)
+      return
     } else {
       detail.value = { name: row.name, isCask: row.isCask }
     }
@@ -226,6 +241,8 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
               >
                 {row.kind === 'nav' ? (
                   <row.icon className="size-4 shrink-0 opacity-70" />
+                ) : row.kind === 'assistant' ? (
+                  <ChatIcon className="size-4 shrink-0 opacity-70" />
                 ) : (
                   <PackageIcon className="size-4 shrink-0 opacity-70" />
                 )}

@@ -3,11 +3,14 @@ import { useSignal, useSignalEffect } from '@preact/signals'
 import { useSignalRef } from '@preact/signals/utils'
 import { useTranslation } from 'react-i18next'
 import brandBee from '../assets/brand-bee.svg'
+import { chatEnabledSignal, panelOpenSignal, togglePanel } from '../context/AssistantChatSignal'
+import { ASSISTANT_NAME } from '../lib/assistantName'
 import { fullscreenSignal } from '../context/FullscreenSignal'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import { visibleNavItems } from '../lib/navCapabilities'
 import {
   AppWindowIcon,
+  ChatIcon,
   ClockIcon,
   DashboardIcon,
   GearIcon,
@@ -206,6 +209,21 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
         />
       </div>
       <ul className="menu p-2 gap-0.5 shrink-0 w-full">
+        {/* The window's own toolbar on macOS has no room for the chat button, so it sits here. */}
+        {capabilities.hasNativeToolbar && chatEnabledSignal.value && (
+          <li>
+            <button
+              type="button"
+              className={`${navButton} ${panelOpenSignal.value ? navButtonActive : ''}`}
+              aria-expanded={panelOpenSignal.value}
+              aria-controls="assistant-panel"
+              onClick={togglePanel}
+            >
+              <ChatIcon className="size-4" />
+              {ASSISTANT_NAME}
+            </button>
+          </li>
+        )}
         <li>
           <button
             type="button"

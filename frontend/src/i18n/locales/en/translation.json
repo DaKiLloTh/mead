@@ -737,7 +737,16 @@
     "groupGeneral": "General",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Privacy and connections",
-    "groupData": "Your data"
+    "groupData": "Your data",
+    "chatTitle": "Chat with {{name}}",
+    "chatDescription": "Ask about your packages in a panel beside the page. {{name}} uses an assistant program you already have, signed in with your own account. It can only use mead's tools, and every change still asks for your approval.",
+    "chatPrivacy": "What leaves your Mac: your conversation, and whatever mead's tools answer, goes to the assistant's provider. mead sends nothing itself. Off until you turn it on.",
+    "chatEnabled": "Turn on {{name}}",
+    "chatAgent": "Assistant",
+    "chatNoAgentTitle": "No assistant program found",
+    "chatNoAgentBody": "Install one that speaks the Agent Client Protocol, such as claude-agent-acp for Claude Code, then open Settings again.",
+    "chatNoAgentLink": "All agents that work with the Agent Client Protocol",
+    "chatFailed": "Could not save the chat settings"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",
@@ -1014,5 +1023,56 @@
     "installs": "{{count}} installs",
     "installsTooltip": "Installs in the last 30 days",
     "turnOnFailedTitle": "Couldn't turn on Discover"
+  },
+  "assistant": {
+    "toolbarLabel": "Chat with {{name}}",
+    "paletteLabel": "Chat with {{name}}",
+    "panelLabel": "{{name}}, chat assistant",
+    "close": "Close {{name}}",
+    "conversation": "Conversation",
+    "offTitle": "{{name}} is off",
+    "offBody": "Turn it on in Settings, under Privacy and connections.",
+    "noAgentTitle": "No assistant program found",
+    "noAgentBody": "mead chats through an assistant program you already have. Install one that speaks the Agent Client Protocol, such as claude-agent-acp for Claude Code, then open this panel again.",
+    "noAgentLink": "Agents that work with mead",
+    "starting": "Starting {{agent}}…",
+    "emptyTitle": "Ask {{name}}",
+    "emptyBody": "{{name}} can search Homebrew, check what is outdated or vulnerable and explain what you have installed. Anything that changes your Mac still asks for your approval.",
+    "starters": {
+      "pdf": "What do I need to work with PDFs?",
+      "vulnerable": "Is anything I have vulnerable?"
+    },
+    "working": "Working…",
+    "thinking": "Thinking",
+    "plan": "Plan",
+    "planStatus": {
+      "pending": "Not started",
+      "in_progress": "In progress",
+      "completed": "Done"
+    },
+    "toolStatus": {
+      "pending": "Waiting",
+      "in_progress": "Running",
+      "completed": "Done",
+      "failed": "Failed"
+    },
+    "refused": "Refused:",
+    "refusedNote": "mead refused this.",
+    "allowedOnce": "Allowed once:",
+    "allowedNote": "mead still asks you to approve it.",
+    "end": {
+      "cancelled": "Stopped.",
+      "refusal": "{{name}} declined to answer.",
+      "max_tokens": "The answer reached its length limit.",
+      "max_turn_requests": "Stopped after too many steps."
+    },
+    "errorTitle": "{{name}} ran into a problem",
+    "startFailed": "{{name}} could not start",
+    "inputLabel": "Message to {{name}}",
+    "placeholder": "Ask {{name}} about your packages",
+    "send": "Send",
+    "stop": "Stop",
+    "privacy": "Your conversation goes to {{provider}}. mead sends nothing itself.",
+    "providerFallback": "the assistant's provider"
   }
 }

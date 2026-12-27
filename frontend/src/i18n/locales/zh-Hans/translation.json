@@ -723,7 +723,16 @@
     "groupGeneral": "常规",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "隐私与连接",
-    "groupData": "你的数据"
+    "groupData": "你的数据",
+    "chatTitle": "与{{name}}聊天",
+    "chatDescription": "在页面旁的面板中询问你的软件包。{{name}}使用你已有的助手程序，登录你自己的账户。它只能使用 mead 的工具，每一项更改仍需要你批准。",
+    "chatPrivacy": "离开你 Mac 的内容：你的对话和 mead 工具的回答会发送给助手的提供方。mead 自己不发送任何内容。在你打开之前保持关闭。",
+    "chatEnabled": "打开{{name}}",
+    "chatAgent": "助手",
+    "chatNoAgentTitle": "未找到助手程序",
+    "chatNoAgentBody": "请安装一个支持 Agent Client Protocol 的程序，例如用于 Claude Code 的 claude-agent-acp，然后重新打开设置。",
+    "chatNoAgentLink": "所有支持 Agent Client Protocol 的代理",
+    "chatFailed": "无法保存聊天设置"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",
@@ -998,5 +1007,56 @@
     "installs": "{{count}} 次安装",
     "installsTooltip": "过去 30 天的安装次数",
     "turnOnFailedTitle": "无法开启“发现”"
+  },
+  "assistant": {
+    "toolbarLabel": "与{{name}}聊天",
+    "paletteLabel": "与{{name}}聊天",
+    "panelLabel": "{{name}}，聊天助手",
+    "close": "关闭{{name}}",
+    "conversation": "对话",
+    "offTitle": "{{name}}已关闭",
+    "offBody": "在“设置”的“隐私与连接”中打开。",
+    "noAgentTitle": "未找到助手程序",
+    "noAgentBody": "mead 通过你已有的助手程序聊天。请安装一个支持 Agent Client Protocol 的程序，例如用于 Claude Code 的 claude-agent-acp，然后重新打开此面板。",
+    "noAgentLink": "可与 mead 配合的代理",
+    "starting": "正在启动{{agent}}…",
+    "emptyTitle": "问问{{name}}",
+    "emptyBody": "{{name}}可以搜索 Homebrew，检查哪些已过时或存在漏洞，并解释你装了什么。任何会改动你 Mac 的操作仍需要你批准。",
+    "starters": {
+      "pdf": "处理 PDF 需要什么？",
+      "vulnerable": "我装的东西有存在漏洞的吗？"
+    },
+    "working": "处理中…",
+    "thinking": "思考中",
+    "plan": "计划",
+    "planStatus": {
+      "pending": "未开始",
+      "in_progress": "进行中",
+      "completed": "完成"
+    },
+    "toolStatus": {
+      "pending": "等待中",
+      "in_progress": "运行中",
+      "completed": "完成",
+      "failed": "失败"
+    },
+    "refused": "已拒绝：",
+    "refusedNote": "mead 拒绝了这个请求。",
+    "allowedOnce": "已允许一次：",
+    "allowedNote": "mead 仍会请你批准。",
+    "end": {
+      "cancelled": "已停止。",
+      "refusal": "{{name}}拒绝回答。",
+      "max_tokens": "回答已达到长度上限。",
+      "max_turn_requests": "步骤过多，已停止。"
+    },
+    "errorTitle": "{{name}}遇到了问题",
+    "startFailed": "{{name}}无法启动",
+    "inputLabel": "发给{{name}}的消息",
+    "placeholder": "向{{name}}询问你的软件包",
+    "send": "发送",
+    "stop": "停止",
+    "privacy": "你的对话会发送给{{provider}}。mead 自己不发送任何内容。",
+    "providerFallback": "助手的提供方"
   }
 }

@@ -18,6 +18,8 @@ import { ensureAppStoreLoaded } from './context/AppStoreSignal'
 import Sidebar, { type ViewKey } from './components/Sidebar'
 import AppMenu from './components/AppMenu'
 import Toolbar from './components/Toolbar'
+import AssistantPanel from './components/AssistantPanel'
+import { panelOpenSignal, startAssistantEvents, chatEnabledSignal } from './context/AssistantChatSignal'
 import JobConsole from './components/JobConsole'
 import Toasts from './components/Toasts'
 import RestartBanner from './components/RestartBanner'
@@ -106,6 +108,7 @@ function AppShell() {
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
       startIntelNoticeLoad()
+      startAssistantEvents()
       void startWindowSync()
     })
   )
@@ -281,33 +284,43 @@ function AppShell() {
           {!capabilities.hasNativeToolbar && restartBanner}
           <Toolbar titleKey={titleKey} updating={updating} onUpdate={runHeaderUpdate} />
           {capabilities.hasNativeToolbar && restartBanner}
-          <main className="flex-1 min-h-0 overflow-y-auto">
-            <div className="mx-auto max-w-7xl">
-              {view.value === 'dashboard' && (
-                <Dashboard
-                  onNavigate={changeView}
-                  onNavigateInstalled={navigateToInstalled}
-                  onSearch={navigateToSearch}
-                />
-              )}
-              {view.value === 'installed' && (
-                <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
-              )}
-              {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
-              {view.value === 'discover' && <Discover />}
-              {view.value === 'collections' && <Collections />}
-              {view.value === 'updates' && <Updates />}
-              {view.value === 'applications' && <Applications />}
-              {view.value === 'taps' && <Taps />}
-              {view.value === 'services' && <Services />}
-              {view.value === 'adopt' && <Adopt />}
-              {view.value === 'appstore' && <AppStore />}
-              {view.value === 'security' && <Security />}
-              {view.value === 'maintenance' && <Maintenance />}
-              {view.value === 'history' && <History />}
-              {view.value === 'settings' && <Settings />}
-            </div>
-          </main>
+          <div className="relative flex-1 min-h-0 flex">
+            <main className="flex-1 min-w-0 min-h-0 overflow-y-auto">
+              <div className="mx-auto max-w-7xl">
+                {view.value === 'dashboard' && (
+                  <Dashboard
+                    onNavigate={changeView}
+                    onNavigateInstalled={navigateToInstalled}
+                    onSearch={navigateToSearch}
+                  />
+                )}
+                {view.value === 'installed' && (
+                  <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
+                )}
+                {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
+                {view.value === 'discover' && <Discover />}
+                {view.value === 'collections' && <Collections />}
+                {view.value === 'updates' && <Updates />}
+                {view.value === 'applications' && <Applications />}
+                {view.value === 'taps' && <Taps />}
+                {view.value === 'services' && <Services />}
+                {view.value === 'adopt' && <Adopt />}
+                {view.value === 'appstore' && <AppStore />}
+                {view.value === 'security' && <Security />}
+                {view.value === 'maintenance' && <Maintenance />}
+                {view.value === 'history' && <History />}
+                {view.value === 'settings' && <Settings />}
+              </div>
+            </main>
+            {panelOpenSignal.value && chatEnabledSignal.value && (
+              <div
+                id="assistant-panel"
+                className="flex min-h-0 w-[24rem] shrink-0 max-[1100px]:absolute max-[1100px]:inset-y-0 max-[1100px]:right-0 max-[1100px]:z-20 max-[1100px]:w-[min(24rem,100%)]"
+              >
+                <AssistantPanel />
+              </div>
+            )}
+          </div>
           <JobConsole />
         </div>
       </div>

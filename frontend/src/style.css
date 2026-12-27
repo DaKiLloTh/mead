@@ -779,3 +779,93 @@ body {
   border-bottom-width: 2px;
   color: var(--color-base-content);
 }
+
+/* The assistant's pixel bee (components/PixelBee.tsx). Whole-pixel art, so it is drawn with crisp edges.
+   Idle flaps its wings, busy flaps and bobs, grumpy is still with its wings down. */
+:root {
+  --px-ink: #2a1a06;
+  --px-gold: var(--honey-bottom);
+  --px-gold-hi: var(--honey-top);
+  --px-wing: color-mix(in srgb, var(--color-secondary) 45%, white);
+  --px-cheek: #f0764a;
+  --px-anger: #d93a25;
+}
+.pixel-bee {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+.pixel-bee .px-o {
+  fill: var(--bee-edge);
+}
+.pixel-bee .px-g {
+  fill: var(--px-gold);
+}
+.pixel-bee .px-h {
+  fill: var(--px-gold-hi);
+}
+.pixel-bee .px-s,
+.pixel-bee .px-p,
+.pixel-bee .px-m {
+  fill: var(--px-ink);
+}
+.pixel-bee .px-w {
+  fill: var(--px-wing);
+}
+.pixel-bee .px-e {
+  fill: #fff;
+}
+.pixel-bee .px-c {
+  fill: var(--px-cheek);
+}
+.pixel-bee .px-r {
+  fill: var(--px-anger);
+}
+.pixel-bee .px-wings-down {
+  visibility: hidden;
+}
+.pixel-bee-idle .px-wings-up,
+.pixel-bee-busy .px-wings-up {
+  animation: px-wing-up 0.5s steps(1, end) infinite;
+}
+.pixel-bee-idle .px-wings-down,
+.pixel-bee-busy .px-wings-down {
+  animation: px-wing-down 0.5s steps(1, end) infinite;
+}
+.pixel-bee-busy .px-wings-up,
+.pixel-bee-busy .px-wings-down {
+  animation-duration: 0.18s;
+}
+.pixel-bee-busy .px-all {
+  animation: px-bob 0.9s steps(1, end) infinite;
+}
+.pixel-bee-grumpy .px-wings-up {
+  visibility: hidden;
+}
+.pixel-bee-grumpy .px-wings-down {
+  visibility: visible;
+}
+@keyframes px-wing-up {
+  50% {
+    visibility: hidden;
+  }
+}
+@keyframes px-wing-down {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}
+@keyframes px-bob {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-bee .px-all,
+  .pixel-bee .px-wings-up,
+  .pixel-bee .px-wings-down {
+    animation: none !important;
+  }
+}

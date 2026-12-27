@@ -723,7 +723,16 @@
     "groupGeneral": "一般",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "隱私與連線",
-    "groupData": "你的資料"
+    "groupData": "你的資料",
+    "chatTitle": "與{{name}}聊天",
+    "chatDescription": "在頁面旁的面板中詢問你的套件。{{name}}使用你已有的助理程式，登入你自己的帳號。它只能使用 mead 的工具，每一項更動仍需要你核准。",
+    "chatPrivacy": "離開你 Mac 的內容：你的對話和 mead 工具的回答會傳送給助理的提供者。mead 本身不會傳送任何內容。在你開啟之前保持關閉。",
+    "chatEnabled": "開啟{{name}}",
+    "chatAgent": "助理",
+    "chatNoAgentTitle": "找不到助理程式",
+    "chatNoAgentBody": "請安裝一個支援 Agent Client Protocol 的程式，例如供 Claude Code 使用的 claude-agent-acp，然後重新開啟設定。",
+    "chatNoAgentLink": "所有支援 Agent Client Protocol 的代理",
+    "chatFailed": "無法儲存聊天設定"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -998,5 +1007,56 @@
     "installs": "{{count}} 次安裝",
     "installsTooltip": "過去 30 天的安裝次數",
     "turnOnFailedTitle": "無法開啟「探索」"
+  },
+  "assistant": {
+    "toolbarLabel": "與{{name}}聊天",
+    "paletteLabel": "與{{name}}聊天",
+    "panelLabel": "{{name}}，聊天助理",
+    "close": "關閉{{name}}",
+    "conversation": "對話",
+    "offTitle": "{{name}}已關閉",
+    "offBody": "在「設定」的「隱私與連線」中開啟。",
+    "noAgentTitle": "找不到助理程式",
+    "noAgentBody": "mead 透過你已有的助理程式聊天。請安裝一個支援 Agent Client Protocol 的程式，例如供 Claude Code 使用的 claude-agent-acp，然後重新開啟此面板。",
+    "noAgentLink": "可與 mead 搭配的代理",
+    "starting": "正在啟動{{agent}}…",
+    "emptyTitle": "問問{{name}}",
+    "emptyBody": "{{name}}可以搜尋 Homebrew，檢查哪些已過時或有漏洞，並說明你安裝了什麼。任何會更動你 Mac 的操作仍需要你核准。",
+    "starters": {
+      "pdf": "處理 PDF 需要什麼？",
+      "vulnerable": "我安裝的東西有存在漏洞的嗎？"
+    },
+    "working": "處理中…",
+    "thinking": "思考中",
+    "plan": "計畫",
+    "planStatus": {
+      "pending": "未開始",
+      "in_progress": "進行中",
+      "completed": "完成"
+    },
+    "toolStatus": {
+      "pending": "等待中",
+      "in_progress": "執行中",
+      "completed": "完成",
+      "failed": "失敗"
+    },
+    "refused": "已拒絕：",
+    "refusedNote": "mead 拒絕了這個請求。",
+    "allowedOnce": "已允許一次：",
+    "allowedNote": "mead 仍會請你核准。",
+    "end": {
+      "cancelled": "已停止。",
+      "refusal": "{{name}}拒絕回答。",
+      "max_tokens": "回答已達長度上限。",
+      "max_turn_requests": "步驟過多，已停止。"
+    },
+    "errorTitle": "{{name}}遇到了問題",
+    "startFailed": "{{name}}無法啟動",
+    "inputLabel": "傳給{{name}}的訊息",
+    "placeholder": "向{{name}}詢問你的套件",
+    "send": "傳送",
+    "stop": "停止",
+    "privacy": "你的對話會傳送給{{provider}}。mead 本身不會傳送任何內容。",
+    "providerFallback": "助理的提供者"
   }
 }

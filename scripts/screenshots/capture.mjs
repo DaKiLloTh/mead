@@ -125,6 +125,37 @@ async function captureTheme(browser, theme, outDir) {
     }
   }
 
+  // The chat panel. It needs an assistant on the machine: the workflow puts the test agent
+  // (internal/assistant/testdata/fakeagent) on the server's PATH as claude-agent-acp. Without one the switch in
+  // Settings stays off and this is skipped. Nothing here changes the Mac: it only asks to search.
+  try {
+    await clickNavItem(page, 'Settings')
+    const sw = page.getByRole('checkbox', { name: 'Turn on Meadow', exact: true })
+    await sw.waitFor({ timeout: 15_000 })
+    await page.waitForTimeout(1_000)
+    if (await sw.isDisabled()) throw new Error('no assistant program found')
+    if (!(await sw.isChecked())) await sw.click()
+    await clickNavItem(page, 'Dashboard')
+    await page.getByRole('button', { name: 'Chat with Meadow' }).click()
+    const box = page.getByLabel('Message to Meadow')
+    // The second theme finds the conversation the first one started: the server keeps it.
+    await page.waitForSelector('[data-testid=chat-empty], [data-testid=chat-tool]', { timeout: 30_000 })
+    if (await page.getByTestId('chat-empty').count()) {
+      for (const [word, done] of [
+        ['plan', () => page.getByRole('region', { name: 'Plan' }).waitFor()],
+        ['search wget', () => page.getByTestId('chat-tool').first().waitFor()],
+      ]) {
+        await box.fill(word)
+        await box.press('Enter')
+        await done()
+        await page.waitForFunction(() => !document.querySelector('[data-testid=chat-busy]'), null, { timeout: 30_000 })
+      }
+    }
+    await shoot(page, `${outDir}/assistant${suffix}.png`)
+  } catch (err) {
+    console.warn(`skipping the assistant panel (${theme}): ${err.message}`)
+  }
+
   await context.close()
 }
 

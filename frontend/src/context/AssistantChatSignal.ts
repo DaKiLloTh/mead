@@ -1,0 +1,169 @@
+import { signal } from '@preact/signals'
+import { Events } from '@wailsio/runtime'
+import { api, type ChatAgent } from '../lib/api'
+import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatModel } from '../lib/assistantChat'
+
+// The assistant chat (docs/assistant.md): Settings, the panel's open state and the conversation.
+// The Go side keeps the conversation, so a panel opened later asks for it (loadChat) and then
+// follows the assistant:event stream.
+
+export const chatEnabledSignal = signal(false)
+export const chatAgentSignal = signal('')
+export const chatAgentsSignal = signal<ChatAgent[] | null>(null)
+export const chatSettingsErrorSignal = signal<string | null>(null)
+export const panelOpenSignal = signal(false)
+export const chatSignal = signal<ChatModel>(emptyChat)
+/** A failure of Start or Send that did not come as an event. Shown in the panel. */
+export const chatErrorSignal = signal<string | null>(null)
+export const agentNameSignal = signal('')
+
+export async function loadChatSettings() {
+  try {
+    const s = await api.chatSettings()
+    chatEnabledSignal.value = s.enabled
+    chatAgentSignal.value = s.agent
+    if (!s.enabled) panelOpenSignal.value = false
+  } catch (e) {
+    console.error('Failed to load the chat settings:', e)
+  }
+}
+
+export async function loadAgents() {
+  try {
+    chatAgentsSignal.value = await api.assistantAgents()
+  } catch (e) {
+    chatSettingsErrorSignal.value = String(e)
+    chatAgentsSignal.value = []
+  }
+}
+
+export async function saveChatSettings(enabled: boolean, agent: string) {
+  const before = { enabled: chatEnabledSignal.peek(), agent: chatAgentSignal.peek() }
+  chatEnabledSignal.value = enabled
+  chatAgentSignal.value = agent
+  chatSettingsErrorSignal.value = null
+  try {
+    await api.setChatSettings({ enabled, agent })
+    if (!enabled) {
+      panelOpenSignal.value = false
+      chatSignal.value = emptyChat
+      chatErrorSignal.value = null
+    }
+  } catch (e) {
+    chatEnabledSignal.value = before.enabled
+    chatAgentSignal.value = before.agent
+    chatSettingsErrorSignal.value = String(e)
+  }
+}
+
+// Events that arrive while the conversation is being fetched wait here, so none is applied twice
+// or out of order. The model drops any event it has seen.
+let loading = false
+let waiting: ChatEvent[] = []
+
+/** Replaces the model with the conversation the Go side holds. */
+export async function loadChat() {
+  loading = true
+  try {
+    const chat = await api.assistantChat()
+    agentNameSignal.value = chat.agentName ?? ''
+    let model = reduceAll(chat.events)
+    model = { ...model, state: asState(chat.state) }
+    chatSignal.value = model
+  } catch (e) {
+    console.error('Failed to load the conversation:', e)
+  } finally {
+    loading = false
+    const queued = waiting
+    waiting = []
+    queued.forEach(onEvent)
+  }
+}
+
+function onEvent(ev: ChatEvent) {
+  if (loading) {
+    waiting.push(ev)
+    return
+  }
+  const model = chatSignal.peek()
+  // A gap means a missed event: fetch the whole conversation again.
+  if (ev.seq > model.seq + 1 && model.seq > 0) {
+    waiting.push(ev)
+    void loadChat()
+    return
+  }
+  chatSignal.value = reduceChat(model, ev)
+}
+
+let started = false
+/** Follows the conversation for the life of the app. Starts once. */
+export function startAssistantEvents() {
+  if (started) return
+  started = true
+  Events.On('assistant:event', (e: { data: ChatEvent }) => onEvent(e.data))
+  void loadChatSettings()
+  void loadChat()
+  // On macOS Settings is its own window, so a change made there is picked up when this one is used again.
+  window.addEventListener('focus', () => {
+    void loadChatSettings()
+    void loadChat()
+  })
+}
+
+/** Starts the agent when the chat is on but not running. */
+export async function startChat() {
+  chatErrorSignal.value = null
+  try {
+    if (chatAgentsSignal.peek() === null) await loadAgents()
+    // Settings may have no agent saved yet: the first one found is the default.
+    await api.assistantStart(chatAgentSignal.peek() || chatAgentsSignal.peek()?.[0]?.id || '')
+  } catch (e) {
+    chatErrorSignal.value = String(e)
+  }
+  await loadChat()
+}
+
+export function openPanel() {
+  if (!chatEnabledSignal.peek()) return
+  panelOpenSignal.value = true
+  void loadChat().then(() => {
+    if (chatSignal.peek().state === 'off') void startChat()
+  })
+}
+
+export function closePanel() {
+  panelOpenSignal.value = false
+}
+
+export function togglePanel() {
+  if (panelOpenSignal.peek()) closePanel()
+  else openPanel()
+}
+
+export async function sendMessage(text: string) {
+  const t = text.trim()
+  if (!t) return false
+  chatErrorSignal.value = null
+  try {
+    await api.assistantSend(t)
+    return true
+  } catch (e) {
+    chatErrorSignal.value = String(e)
+    return false
+  }
+}
+
+export function cancelTurn() {
+  void api.assistantCancel().catch((e) => console.error('Failed to stop the assistant:', e))
+}
+
+export function resetChatForTests() {
+  chatSignal.value = emptyChat
+  panelOpenSignal.value = false
+  chatEnabledSignal.value = false
+  chatAgentSignal.value = ''
+  chatAgentsSignal.value = null
+  chatErrorSignal.value = null
+  chatSettingsErrorSignal.value = null
+  agentNameSignal.value = ''
+}
