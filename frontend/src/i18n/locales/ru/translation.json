@@ -604,7 +604,13 @@
     "confirmClearTitle": "Очистить историю действий?",
     "confirmClearLabel": "Очистить",
     "caskBadge": "cask",
-    "viaAssistant": "по запросу: {{name}}"
+    "viaAssistant": "по запросу: {{name}}",
+    "previousButton": "Установить предыдущую версию ({{version}})",
+    "previousHint": "Обновлено с {{from}} до {{to}}. Устанавливает {{from}} рядом с текущей версией.",
+    "previousConfirmTitle": "Установить {{name}} {{version}}?",
+    "previousConfirmBody": "Это устанавливает {{name}}@{{version}} рядом с текущей версией. Он собирается из исходников и не получает обновлений. Команда {{name}} по-прежнему запускает текущую версию. Старую запускайте из её собственной папки, например $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "Также закрепить {{name}}, чтобы он больше не обновлялся",
+    "previousCaskNote": "Homebrew не умеет откатывать cask, поэтому у приложений, обновлённых здесь, нет предыдущей версии для установки."
   },
   "settings": {
     "title": "Настройки",

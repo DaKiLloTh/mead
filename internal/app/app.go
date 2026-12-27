@@ -115,6 +115,34 @@ func (a *App) record(action, name string, isCask bool) func(success bool) {
 	}
 }
 
+// installedVersion reads a formula's installed version. A variable so tests
+// can fake Homebrew.
+var installedVersion = brew.InstalledVersion
+
+// recordUpgrade is record for upgrading one formula, noting the version
+// before and after so History can offer to undo it. If mead can't read a
+// version, or the version didn't change, the entry carries no versions.
+func (a *App) recordUpgrade(name, from string) func(success bool) {
+	return func(success bool) {
+		entry := store.HistoryEntry{Time: time.Now().Format(time.RFC3339), Action: "upgrade", Name: name, Success: success}
+		if success && from != "" {
+			if to, err := installedVersion(a.ctx, name); err == nil && to != "" && to != from {
+				entry.From, entry.To = from, to
+			}
+		}
+		a.store.AppendHistory(entry)
+	}
+}
+
+// versionBefore is a formula's installed version before an upgrade, or blank.
+func (a *App) versionBefore(name string) string {
+	v, err := installedVersion(a.ctx, name)
+	if err != nil {
+		return ""
+	}
+	return v
+}
+
 // ---- read-only queries ----
 
 func (a *App) GetSystemInfo() (*brew.SystemInfo, error) {
@@ -416,11 +444,14 @@ func (a *App) Upgrade(name string, isCask bool) string {
 		return a.jobs.Fail(fmt.Sprintf("Upgrade %s", name), err.Error())
 	}
 	args := []string{"upgrade"}
+	done := a.record("upgrade", name, isCask)
 	if isCask {
 		args = append(args, a.caskFlags()...)
+	} else {
+		done = a.recordUpgrade(name, a.versionBefore(name))
 	}
 	args = append(args, name)
-	return a.jobs.StartTracked(fmt.Sprintf("Upgrade %s", name), a.record("upgrade", name, isCask), args...)
+	return a.jobs.StartTracked(fmt.Sprintf("Upgrade %s", name), done, args...)
 }
 
 // UpgradeFormulae upgrades just the named formulae, in one go.
@@ -430,9 +461,13 @@ func (a *App) UpgradeFormulae(names []string) string {
 	if err != nil {
 		return a.jobs.Fail(title, err.Error())
 	}
+	before := make(map[string]string, len(names))
+	for _, name := range names {
+		before[name] = a.versionBefore(name)
+	}
 	return a.jobs.StartTracked(title, func(success bool) {
 		for _, name := range names {
-			a.record("upgrade", name, false)(success)
+			a.recordUpgrade(name, before[name])(success)
 		}
 	}, args...)
 }

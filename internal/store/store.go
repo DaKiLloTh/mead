@@ -23,6 +23,10 @@ type HistoryEntry struct {
 	Success bool   `json:"success"`
 	// Via names the AI assistant that asked for it, if one did.
 	Via string `json:"via,omitempty"`
+	// From and To are the versions before and after an upgrade of one
+	// formula, when mead could read them. They let History offer to undo it.
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
 }
 
 // Settings holds mead's own app-level preferences (as opposed to Homebrew's,

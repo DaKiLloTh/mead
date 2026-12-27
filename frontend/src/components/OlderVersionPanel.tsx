@@ -1,9 +1,11 @@
-import { useSignal } from '@preact/signals'
+import { useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
-import { api } from '../lib/api'
+import { api, HistoryEntry } from '../lib/api'
+import { installOlderVersion } from '../lib/installOlder'
+import { lastUpgrade } from '../lib/previousVersion'
 import { DownloadIcon } from './Icons'
 
 /** Same rule as the Go side, so the button only lights up for something that could work. */
@@ -16,34 +18,31 @@ export default function OlderVersionPanel({ name, current }: { name: string; cur
   const confirm = useConfirm()
   const version = useSignal('')
   const busy = useSignal(false)
+  const history = useSignal<HistoryEntry[]>([])
+
+  useSignalEffect(() => {
+    void api.getUserData().then((d) => (history.value = d.history ?? []))
+  })
 
   async function install() {
     const v = version.value.trim()
     busy.value = true
     try {
-      const tapped = await api.coreTapped()
-      const { ok } = await confirm({
-        title: t('packageDetail.olderConfirmTitle', { name, version: v }),
-        body: [t('packageDetail.olderConfirmBody'), !tapped && t('packageDetail.olderConfirmHistory')]
-          .filter(Boolean)
-          .join('\n\n'),
-        confirmLabel: t('common.install'),
-      })
-      if (!ok) return
-      if (!tapped && (await runAction(api.tapCore)).status !== 'success') return
-      try {
-        const job = await runAction(() => api.installVersion(name, v))
-        if (job.status === 'success') {
-          notify('success', t('packageDetail.olderInstalled', { name: `${name}@${v}` }))
-          version.value = ''
-        }
-      } finally {
-        if (!tapped) await runAction(api.untapCore)
-        bump()
-      }
-    } catch (e) {
-      notify('error', String(e))
+      if (await installOlderVersion({ confirm, runAction, notify, t }, name, v)) version.value = ''
     } finally {
+      bump()
+      busy.value = false
+    }
+  }
+
+  const previous = lastUpgrade(history.value, name)
+  async function installPrevious() {
+    if (!previous) return
+    busy.value = true
+    try {
+      await installOlderVersion({ confirm, runAction, notify, t }, name, previous.from, true)
+    } finally {
+      bump()
       busy.value = false
     }
   }
@@ -52,6 +51,17 @@ export default function OlderVersionPanel({ name, current }: { name: string; cur
   return (
     <div>
       <div className="font-medium text-xs uppercase text-base-content/50 mb-1">{t('packageDetail.olderTitle')}</div>
+      {previous && (
+        <div className="mb-2">
+          <button className="btn btn-xs btn-outline" disabled={busy.value} onClick={installPrevious}>
+            <DownloadIcon className="size-3.5" />
+            {t('history.previousButton', { version: previous.from })}
+          </button>
+          <p className="text-base-content/50 text-xs mt-1">
+            {t('history.previousHint', { from: previous.from, to: previous.to })}
+          </p>
+        </div>
+      )}
       <form
         className="flex flex-wrap items-center gap-2"
         onSubmit={(e) => {

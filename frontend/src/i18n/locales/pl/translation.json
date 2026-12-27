@@ -604,7 +604,13 @@
     "confirmClearTitle": "Wyczyścić historię aktywności?",
     "confirmClearLabel": "Wyczyść",
     "caskBadge": "cask",
-    "viaAssistant": "na prośbę: {{name}}"
+    "viaAssistant": "na prośbę: {{name}}",
+    "previousButton": "Zainstaluj poprzednią wersję ({{version}})",
+    "previousHint": "Zaktualizowano z {{from}} do {{to}}. Instaluje {{from}} obok bieżącej wersji.",
+    "previousConfirmTitle": "Zainstalować {{name}} {{version}}?",
+    "previousConfirmBody": "To instaluje {{name}}@{{version}} obok bieżącej wersji. Jest budowany ze źródeł i nie dostaje aktualizacji. Polecenie {{name}} nadal uruchamia bieżącą wersję. Starą uruchomisz z jej własnego folderu, na przykład $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "Przypnij też {{name}}, aby nie był dalej aktualizowany",
+    "previousCaskNote": "Homebrew nie potrafi cofnąć cask, więc aplikacje zaktualizowane tutaj nie mają poprzedniej wersji do zainstalowania."
   },
   "settings": {
     "title": "Ustawienia",

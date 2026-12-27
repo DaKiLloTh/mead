@@ -2,7 +2,11 @@ import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api, HistoryEntry } from '../lib/api'
 import { useConfirm } from '../context/ConfirmContext'
-import { CheckIcon, ClockIcon, TrashIcon, XIcon } from '../components/Icons'
+import { CheckIcon, ClockIcon, TrashIcon, DownloadIcon, XIcon } from '../components/Icons'
+import { useJobs } from '../context/JobsContext'
+import { bump } from '../context/RefreshSignal'
+import { installOlderVersion } from '../lib/installOlder'
+import { hasCaskUpgrade, upgradeIndexes } from '../lib/previousVersion'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import PageTitle from '../components/PageTitle'
@@ -10,6 +14,8 @@ import PageTitle from '../components/PageTitle'
 export default function History() {
   const { t } = useTranslation()
   const confirm = useConfirm()
+  const { runAction, notify } = useJobs()
+  const busy = useSignal(false)
   const entries = useSignal<HistoryEntry[] | null>(null)
 
   function load() {
@@ -29,7 +35,20 @@ export default function History() {
     load()
   }
 
-  const sorted = [...(entries.value ?? [])].reverse()
+  async function installPrevious(e: HistoryEntry) {
+    busy.value = true
+    try {
+      await installOlderVersion({ confirm, runAction, notify, t }, e.name, e.from ?? '', true)
+    } finally {
+      bump()
+      load()
+      busy.value = false
+    }
+  }
+
+  const all = entries.value ?? []
+  const previous = upgradeIndexes(all)
+  const sorted = all.map((e, index) => ({ e, index })).reverse()
 
   return (
     <div className="p-6 max-w-3xl">
@@ -37,6 +56,7 @@ export default function History() {
         <div>
           <PageTitle>{t('history.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">{t('history.subtitle')}</p>
+          {hasCaskUpgrade(all) && <p className="text-base-content/50 text-xs mt-1">{t('history.previousCaskNote')}</p>}
         </div>
         {sorted.length > 0 && (
           <button className="btn btn-sm btn-ghost text-error" onClick={clear}>
@@ -51,7 +71,7 @@ export default function History() {
         <EmptyState icon={ClockIcon}>{t('history.noActivity')}</EmptyState>
       ) : (
         <ul className="timeline timeline-vertical timeline-compact">
-          {sorted.map((e, i) => (
+          {sorted.map(({ e, index }, i) => (
             <li key={i}>
               {i > 0 && <hr />}
               <div className="timeline-start text-xs text-base-content/50 whitespace-nowrap">
@@ -64,6 +84,16 @@ export default function History() {
                 <span className="capitalize font-medium">{e.action}</span> {e.name}
                 {e.isCask && (
                   <span className="badge badge-xs badge-secondary badge-outline ml-2">{t('history.caskBadge')}</span>
+                )}
+                {previous.has(index) && (
+                  <button
+                    className="btn btn-xs btn-ghost ml-2"
+                    disabled={busy.value}
+                    title={t('history.previousHint', { from: e.from, to: e.to })}
+                    onClick={() => void installPrevious(e)}
+                  >
+                    <DownloadIcon className="size-3.5" /> {t('history.previousButton', { version: e.from })}
+                  </button>
                 )}
                 {e.via && (
                   <span className="badge badge-xs badge-outline ml-2">

@@ -586,7 +586,13 @@
     "confirmClearTitle": "Cancellare la cronologia delle attività?",
     "confirmClearLabel": "Cancella",
     "caskBadge": "cask",
-    "viaAssistant": "chiesto da {{name}}"
+    "viaAssistant": "chiesto da {{name}}",
+    "previousButton": "Installa la versione precedente ({{version}})",
+    "previousHint": "Aggiornato da {{from}} a {{to}}. Installa {{from}} accanto alla versione attuale.",
+    "previousConfirmTitle": "Installare {{name}} {{version}}?",
+    "previousConfirmBody": "Installa {{name}}@{{version}} accanto alla versione attuale. Viene compilato dai sorgenti e non riceve aggiornamenti. Il comando {{name}} esegue ancora la versione attuale. Per eseguire quella vecchia, usa la sua cartella, ad esempio $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "Blocca anche {{name}} perché non venga più aggiornato",
+    "previousCaskNote": "Homebrew non può ripristinare un cask, quindi le app aggiornate qui non hanno una versione precedente da installare."
   },
   "settings": {
     "title": "Impostazioni",
