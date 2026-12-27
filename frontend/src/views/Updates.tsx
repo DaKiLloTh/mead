@@ -140,7 +140,7 @@ export default function Updates() {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4">
         <div>
           <PageTitle>{t('updates.title')}</PageTitle>
-          <p className="text-base-content/60 text-sm">
+          <p className="text-base-content/60 text-sm" data-testid="updates-summary">
             {error
               ? t('updates.subtitleError')
               : visible.length === 0
@@ -235,9 +235,9 @@ export default function Updates() {
               const open = notesOpen.value === rowKey
               return (
                 <Fragment key={rowKey}>
-                  <tr className="hover:bg-base-200">
+                  <tr className={open ? 'bg-surface-hi' : ''}>
                     <td
-                      className="font-medium cursor-pointer"
+                      className="font-semibold cursor-pointer"
                       onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                     >
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -246,7 +246,7 @@ export default function Updates() {
                         </span>
                         {p.securityFix && (
                           <span
-                            className="badge badge-error badge-sm max-w-full"
+                            className="badge badge-error badge-sm font-semibold max-w-full"
                             title={t('updates.securityFixTooltip')}
                           >
                             <span className="truncate" title={t('updates.securityFix')}>
@@ -256,7 +256,7 @@ export default function Updates() {
                         )}
                         {p.heldDays > 0 && (
                           <span
-                            className="badge badge-warning badge-sm badge-soft max-w-full"
+                            className="badge badge-warning badge-sm badge-outline max-w-full"
                             title={t('updates.heldTooltip')}
                           >
                             <span className="truncate">{t('updates.heldBadge', { count: p.heldDays })}</span>
@@ -270,7 +270,7 @@ export default function Updates() {
                     <td className="font-mono text-xs truncate" title={p.installedVersions.join(', ')}>
                       {p.installedVersions.join(', ')}
                     </td>
-                    <td className="font-mono text-xs text-warning truncate" title={p.currentVersion}>
+                    <td className="font-mono text-xs font-semibold text-primary truncate" title={p.currentVersion}>
                       {p.currentVersion}
                     </td>
                     <td className="text-right">
@@ -328,7 +328,7 @@ export default function Updates() {
                   </tr>
                   {open && (
                     <tr>
-                      <td colSpan={5} className="bg-base-200/50 whitespace-normal">
+                      <td colSpan={5} className="bg-surface-hi whitespace-normal border-t border-base-300">
                         <ReleaseNotes name={p.name} isCask={p.isCask} />
                       </td>
                     </tr>

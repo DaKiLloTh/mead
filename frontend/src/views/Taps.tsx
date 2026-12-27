@@ -202,7 +202,7 @@ export default function Taps() {
       ) : error ? (
         <ErrorAlert title={t('taps.errorTitle')} message={error} onRetry={() => void loadTaps()} />
       ) : (
-        <ul className="menu bg-base-200 rounded-box w-full">
+        <ul className="menu bg-base-200 rounded-box w-full border border-base-300 shadow-card p-0 divide-y divide-base-300 [&_li]:rounded-none">
           {taps.map((tap) => (
             <li key={tap.name}>
               <div className="flex flex-col items-stretch p-0!">

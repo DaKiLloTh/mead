@@ -162,7 +162,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
               <pre
                 ref={logEl}
                 tabIndex={0}
-                className="max-h-64 overflow-y-auto rounded-box bg-base-200 p-3 whitespace-pre-wrap break-all"
+                className="max-h-64 overflow-y-auto rounded-box bg-base-100 border border-base-300 p-3 whitespace-pre-wrap break-all"
               >
                 {log.value.text}
               </pre>

@@ -69,7 +69,8 @@ beforeEach(() => {
 it('opens and closes the details', async () => {
   await show(pg)
   fireEvent.click(screen.getByText('postgres'))
-  await screen.findByText('postgres -D /data')
+  const command = await screen.findByText('postgres -D /data')
+  expect(command.closest('td')?.className).toContain('bg-surface-hi')
   for (const text of ['/data', '/log/pg', '/log/pg-errors', 'services.yes']) screen.getByText(text)
   fireEvent.click(screen.getByText('postgres'))
   await waitFor(() => expect(screen.queryByText('postgres -D /data')).toBeNull())
