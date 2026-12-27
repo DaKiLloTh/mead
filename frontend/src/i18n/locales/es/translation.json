@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Se necesita permiso de administrador",
     "elevateUninstallBody": "Se necesita permiso de administrador para eliminar algunos archivos. ¿Reintentar con permiso?",
     "elevateBulkUninstallBody": "Estos necesitan permiso de administrador para eliminar algunos archivos: {{names}}. ¿Reintentarlos con permiso?",
-    "elevateUninstallConfirmLabel": "Reintentar con permiso"
+    "elevateUninstallConfirmLabel": "Reintentar con permiso",
+    "pinCaskTooltip": "Fijar. Las apps que se actualizan solas pueden seguir actualizándose fuera de Homebrew."
   },
   "search": {
     "title": "Buscar",
@@ -205,7 +206,7 @@
     "subtitleCanUpgrade_other": "Se pueden actualizar {{count}} paquetes",
     "subtitleSnoozedSuffix_one": " · {{count}} pospuesto",
     "subtitleSnoozedSuffix_other": " · {{count}} pospuestos",
-    "includeAutoUpdatingCasks": "Incluir casks con actualización automática",
+    "includeAutoUpdatingCasks": "Incluir apps que se actualizan solas",
     "showActive": "Mostrar activos",
     "showSnoozed": "Mostrar pospuestos ({{count}})",
     "errorTitle": "No se pudieron buscar actualizaciones",
@@ -229,7 +230,8 @@
     "previewSnoozed": "Pospuesto, pero necesario",
     "previewDownload": "Al menos {{size}} por descargar",
     "previewRaw": "mead no pudo interpretar el plan de Homebrew. Este es su texto original.",
-    "previewError": "No se pudo preparar el plan"
+    "previewError": "No se pudo preparar el plan",
+    "includeLatestCasks": "Incluir apps con versión «latest»"
   },
   "applications": {
     "title": "Aplicaciones",
@@ -728,7 +730,8 @@
     "olderConfirmTitle": "¿Instalar {{name}} {{version}}?",
     "olderConfirmBody": "Homebrew busca esta versión en su historial y la compila desde el código fuente, lo que puede tardar. Se instala como paquete aparte y no recibirá correcciones de errores ni de seguridad.",
     "olderConfirmHistory": "Para encontrarla, Homebrew descarga primero todo el historial de fórmulas, unos 1 GB. mead lo elimina después.",
-    "olderInstalled": "{{name}} instalado."
+    "olderInstalled": "{{name}} instalado.",
+    "pinCaskNote": "Las apps que se actualizan solas pueden seguir actualizándose fuera de Homebrew."
   },
   "jobConsole": {
     "activity": "Actividad",

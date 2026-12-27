@@ -102,7 +102,7 @@ const renderInstalled = (props: Partial<Parameters<typeof Installed>[0]> = {}) =
 const row = (name: string) => screen.getByText(name).closest('tr') as HTMLTableRowElement
 const tab = (label: string) => fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^installed\\.${label}`) }))
 const names = () =>
-  [...document.querySelectorAll('tbody tr td:nth-child(2) .font-medium span')].map((e) => e.textContent)
+  [...document.querySelectorAll('tbody tr td:nth-child(2) .font-medium button')].map((e) => e.textContent)
 const check = (name: string) => fireEvent.click(within(row(name)).getAllByRole('checkbox')[0])
 
 beforeEach(() => {
@@ -294,15 +294,29 @@ describe('Installed row actions', () => {
     expect(within(row('wget')).queryByTitle('installed.upgradeTooltip')).toBeNull()
   })
 
-  it('pins and unpins formulae, and offers no pin for a cask', async () => {
-    show(pkg('wget'), pkg('jq', { pinned: true }), pkg('iterm2', { isCask: true }))
+  it('pins and unpins formulae and casks', async () => {
+    show(
+      pkg('wget'),
+      pkg('jq', { pinned: true }),
+      pkg('iterm2', { isCask: true }),
+      pkg('slack', { isCask: true, autoUpdates: true, pinned: true })
+    )
     renderInstalled()
     fireEvent.click(within(row('wget')).getByTitle('installed.pinTooltip'))
-    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget'))
+    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget', false))
     fireEvent.click(within(row('jq')).getByTitle('installed.unpinTooltip'))
-    await waitFor(() => expect(m.api.unpin).toHaveBeenCalledWith('jq'))
-    expect(within(row('iterm2')).queryByTitle('installed.pinTooltip')).toBeNull()
-    await waitFor(() => expect(m.refresh).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(m.api.unpin).toHaveBeenCalledWith('jq', false))
+    fireEvent.click(within(row('iterm2')).getByTitle('installed.pinTooltip'))
+    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('iterm2', true))
+    fireEvent.click(within(row('slack')).getByTitle('installed.unpinTooltip'))
+    await waitFor(() => expect(m.api.unpin).toHaveBeenCalledWith('slack', true))
+    await waitFor(() => expect(m.refresh).toHaveBeenCalledTimes(4))
+  })
+
+  it('warns that a pinned cask that updates itself may still update', () => {
+    show(pkg('slack', { isCask: true, autoUpdates: true }))
+    renderInstalled()
+    expect(within(row('slack')).getByTitle('installed.pinCaskTooltip')).toBeTruthy()
   })
 
   it('does not uninstall when the confirmation is declined', async () => {
@@ -373,15 +387,16 @@ describe('Installed selection and bulk actions', () => {
     await waitFor(() => expect(screen.queryByText(/installed.selectedCount/)).toBeNull())
   })
 
-  it('pins only the selected formulae that are not already pinned', async () => {
+  it('pins only the selected packages that are not already pinned', async () => {
     show(pkg('a'), pkg('b', { pinned: true }), pkg('c', { isCask: true }))
     renderInstalled()
     check('a')
     check('b')
     check('c')
     fireEvent.click(screen.getByText('common.pin'))
-    await waitFor(() => expect(m.api.pin).toHaveBeenCalledTimes(1))
-    expect(m.api.pin).toHaveBeenCalledWith('a')
+    await waitFor(() => expect(m.api.pin).toHaveBeenCalledTimes(2))
+    expect(m.api.pin).toHaveBeenCalledWith('a', false)
+    expect(m.api.pin).toHaveBeenCalledWith('c', true)
     await waitFor(() => expect(m.refresh).toHaveBeenCalled())
   })
 
@@ -474,7 +489,7 @@ describe('Installed right-click menu', () => {
       'common.uninstall',
     ])
     expect(labels('jq')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.unpin', 'common.uninstall'])
-    expect(labels('iterm2')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.uninstall'])
+    expect(labels('iterm2')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.pin', 'common.uninstall'])
   })
 
   it('runs them', async () => {
@@ -488,7 +503,7 @@ describe('Installed right-click menu', () => {
     upgrade.run()
     await waitFor(() => expect(m.api.upgrade).toHaveBeenCalledWith('wget', false))
     pin.run()
-    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget'))
+    await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget', false))
     uninstall.run()
     await waitFor(() => expect(m.api.uninstall).toHaveBeenCalled())
     expect(m.confirm).toHaveBeenCalledOnce()

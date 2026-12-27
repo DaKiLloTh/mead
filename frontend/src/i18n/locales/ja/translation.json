@@ -148,7 +148,8 @@
     "elevateUninstallTitle": "管理者の許可が必要です",
     "elevateUninstallBody": "一部のファイルを削除するには管理者の許可が必要です。許可を得て再試行しますか?",
     "elevateBulkUninstallBody": "一部のファイルを削除するには管理者の許可が必要です: {{names}}。許可を得て再試行しますか?",
-    "elevateUninstallConfirmLabel": "許可を得て再試行"
+    "elevateUninstallConfirmLabel": "許可を得て再試行",
+    "pinCaskTooltip": "固定します。自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
   },
   "search": {
     "title": "検索",
@@ -198,7 +199,7 @@
     "subtitleUpToDate": "すべて最新です。",
     "subtitleCanUpgrade_other": "{{count}}個のパッケージをアップグレードできます",
     "subtitleSnoozedSuffix_other": " · {{count}}件をスヌーズ中",
-    "includeAutoUpdatingCasks": "自動アップデートするCaskを含める",
+    "includeAutoUpdatingCasks": "自動で更新されるアプリを含める",
     "showActive": "有効なものを表示",
     "showSnoozed": "スヌーズ中を表示({{count}})",
     "errorTitle": "アップデートを確認できませんでした",
@@ -222,7 +223,8 @@
     "previewSnoozed": "スヌーズ中ですが必要です",
     "previewDownload": "ダウンロード：{{size}}以上",
     "previewRaw": "Homebrewの出力を読み取れなかったため、そのまま表示しています。",
-    "previewError": "内容を確認できませんでした"
+    "previewError": "内容を確認できませんでした",
+    "includeLatestCasks": "バージョンが latest のアプリを含める"
   },
   "applications": {
     "title": "アプリケーション",
@@ -714,7 +716,8 @@
     "olderConfirmTitle": "{{name}} {{version}} をインストールしますか?",
     "olderConfirmBody": "Homebrew が履歴からこのバージョンを探し、ソースからビルドします。時間がかかることがあります。別のパッケージとしてインストールされ、バグやセキュリティの修正は届きません。",
     "olderConfirmHistory": "探すために、Homebrew はまずフォーミュラの全履歴(約 1 GB)をダウンロードします。終わったら mead が削除します。",
-    "olderInstalled": "{{name}} をインストールしました。"
+    "olderInstalled": "{{name}} をインストールしました。",
+    "pinCaskNote": "自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
   },
   "jobConsole": {
     "activity": "アクティビティ",

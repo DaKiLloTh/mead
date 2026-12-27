@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Administrator permission needed",
     "elevateUninstallBody": "This needs administrator permission to remove some files. Retry with permission?",
     "elevateBulkUninstallBody": "These need administrator permission to remove some files: {{names}}. Retry them with permission?",
-    "elevateUninstallConfirmLabel": "Retry with permission"
+    "elevateUninstallConfirmLabel": "Retry with permission",
+    "pinCaskTooltip": "Pin. Apps that update themselves may still update outside Homebrew."
   },
   "search": {
     "title": "Search",
@@ -205,7 +206,7 @@
     "subtitleCanUpgrade_other": "{{count}} packages can be upgraded",
     "subtitleSnoozedSuffix_one": " · {{count}} snoozed",
     "subtitleSnoozedSuffix_other": " · {{count}} snoozed",
-    "includeAutoUpdatingCasks": "Include auto-updating casks",
+    "includeAutoUpdatingCasks": "Include apps that update themselves",
     "showActive": "Show active",
     "showSnoozed": "Show snoozed ({{count}})",
     "errorTitle": "Couldn't check for updates",
@@ -229,7 +230,8 @@
     "previewSnoozed": "Snoozed, but needed",
     "previewDownload": "At least {{size}} to download",
     "previewRaw": "mead couldn't read Homebrew's plan, so here is its own text.",
-    "previewError": "Couldn't work out the plan"
+    "previewError": "Couldn't work out the plan",
+    "includeLatestCasks": "Include apps marked latest"
   },
   "applications": {
     "title": "Applications",
@@ -728,7 +730,8 @@
     "olderConfirmTitle": "Install {{name}} {{version}}?",
     "olderConfirmBody": "Homebrew finds this version in its history and builds it from source, which can take a while. It installs as its own package and won't get bug or security fixes.",
     "olderConfirmHistory": "To find it, Homebrew first downloads its full formula history, about 1 GB. mead removes that again afterwards.",
-    "olderInstalled": "Installed {{name}}."
+    "olderInstalled": "Installed {{name}}.",
+    "pinCaskNote": "Apps that update themselves may still update outside Homebrew."
   },
   "jobConsole": {
     "activity": "Activity",

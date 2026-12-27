@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Administratorrechte erforderlich",
     "elevateUninstallBody": "Zum Entfernen einiger Dateien sind Administratorrechte erforderlich. Mit Berechtigung erneut versuchen?",
     "elevateBulkUninstallBody": "Zum Entfernen einiger Dateien sind Administratorrechte erforderlich: {{names}}. Mit Berechtigung erneut versuchen?",
-    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen"
+    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen",
+    "pinCaskTooltip": "Fixieren. Apps, die sich selbst aktualisieren, können sich trotzdem außerhalb von Homebrew aktualisieren."
   },
   "search": {
     "title": "Suche",
@@ -205,7 +206,7 @@
     "subtitleCanUpgrade_other": "{{count}} Pakete können aktualisiert werden",
     "subtitleSnoozedSuffix_one": " · {{count}} zurückgestellt",
     "subtitleSnoozedSuffix_other": " · {{count}} zurückgestellt",
-    "includeAutoUpdatingCasks": "Auto-aktualisierende Casks einbeziehen",
+    "includeAutoUpdatingCasks": "Apps einbeziehen, die sich selbst aktualisieren",
     "showActive": "Aktive anzeigen",
     "showSnoozed": "Zurückgestellte anzeigen ({{count}})",
     "errorTitle": "Updates konnten nicht geprüft werden",
@@ -229,7 +230,8 @@
     "previewSnoozed": "Zurückgestellt, aber benötigt",
     "previewDownload": "Mindestens {{size}} herunterzuladen",
     "previewRaw": "mead konnte den Plan von Homebrew nicht lesen. Hier ist der Originaltext.",
-    "previewError": "Plan konnte nicht erstellt werden"
+    "previewError": "Plan konnte nicht erstellt werden",
+    "includeLatestCasks": "Apps mit Version „latest“ einbeziehen"
   },
   "applications": {
     "title": "Anwendungen",
@@ -728,7 +730,8 @@
     "olderConfirmTitle": "{{name}} {{version}} installieren?",
     "olderConfirmBody": "Homebrew sucht diese Version in seiner Historie und baut sie aus dem Quellcode, das kann dauern. Sie wird als eigenes Paket installiert und bekommt keine Fehler- oder Sicherheitskorrekturen.",
     "olderConfirmHistory": "Dafür lädt Homebrew zuerst seine komplette Formel-Historie, etwa 1 GB. mead entfernt sie danach wieder.",
-    "olderInstalled": "{{name}} installiert."
+    "olderInstalled": "{{name}} installiert.",
+    "pinCaskNote": "Apps, die sich selbst aktualisieren, können sich trotzdem außerhalb von Homebrew aktualisieren."
   },
   "jobConsole": {
     "activity": "Aktivität",

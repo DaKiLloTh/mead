@@ -14,6 +14,7 @@ import { adapt, type Plain } from './bindings'
 const App = adapt(bindings)
 
 export type BrewSettings = Plain<brew.Settings>
+export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
 export type UpgradePlan = Plain<brew.UpgradePlan>
 export type ResetTarget = Plain<brew.ResetTarget>
@@ -73,7 +74,7 @@ export const api = {
   getInfo: (name: string, isCask: boolean) => App.GetInfo(name, isCask),
   search: (query: string, desc = false) => App.Search(query, desc),
   providers: (command: string) => App.Providers(command),
-  outdated: (greedy = false) => App.Outdated(greedy),
+  outdated: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.Outdated(greedy),
   missing: () => App.Missing(),
   taps: () => App.Taps(),
   services: () => App.Services(),
@@ -93,8 +94,10 @@ export const api = {
   reinstall: (name: string, isCask: boolean) => App.Reinstall(name, isCask),
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
   upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),
-  upgradeAll: (greedy = false) => App.UpgradeAll(greedy),
-  previewUpgradeAll: (greedy: boolean) => App.PreviewUpgradeAll(greedy),
+  upgradeAll: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.UpgradeAll(greedy),
+  includeCasks: () => App.IncludeCasks(),
+  setIncludeCasks: (greedy: Greedy) => App.SetIncludeCasks(greedy),
+  previewUpgradeAll: (greedy: Greedy) => App.PreviewUpgradeAll(greedy),
   cancelUpgradePreview: () => App.CancelUpgradePreview(),
   update: () => App.Update(),
   updateQuiet: () => App.UpdateQuiet(),
@@ -115,8 +118,8 @@ export const api = {
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
   resetTargets: () => App.ResetTargets(),
   resetHomebrew: (names: string[], discard: boolean) => App.ResetHomebrew(names, discard),
-  pin: (name: string) => App.Pin(name),
-  unpin: (name: string) => App.Unpin(name),
+  pin: (name: string, isCask = false) => App.Pin(name, isCask),
+  unpin: (name: string, isCask = false) => App.Unpin(name, isCask),
   brewSettings: () => App.BrewSettings(),
   setBrewSetting: (name: string, value: string) => App.SetBrewSetting(name, value),
   resetBrewSetting: (name: string) => App.ResetBrewSetting(name),

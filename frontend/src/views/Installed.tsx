@@ -133,7 +133,7 @@ export default function Installed({ initialFilter }: Props) {
 
   async function togglePin(p: BrewPackage) {
     rowBusy.value = p.name
-    await runAction(() => (p.pinned ? api.unpin(p.name) : api.pin(p.name)))
+    await runAction(() => (p.pinned ? api.unpin(p.name, p.isCask) : api.pin(p.name, p.isCask)))
     rowBusy.value = null
     load()
   }
@@ -145,9 +145,7 @@ export default function Installed({ initialFilter }: Props) {
       { label: t('menu.showDetails'), run: () => (detail.value = { name: p.name, isCask: p.isCask }) },
       { label: t('menu.openInNewWindow'), run: () => void api.openPackageWindow(p.name, p.isCask) },
       ...(p.outdated ? [{ label: t('common.upgrade'), disabled, run: () => void quickUpgrade(p) }] : []),
-      ...(p.isCask
-        ? []
-        : [{ label: p.pinned ? t('common.unpin') : t('common.pin'), disabled, run: () => void togglePin(p) }]),
+      { label: p.pinned ? t('common.unpin') : t('common.pin'), disabled, run: () => void togglePin(p) },
       { label: t('common.uninstall'), disabled, run: () => void quickUninstall(p) },
     ])
   }
@@ -191,8 +189,8 @@ export default function Installed({ initialFilter }: Props) {
 
   async function bulkPin() {
     bulkBusy.value = true
-    for (const p of selectedPkgs.filter((p) => !p.isCask && !p.pinned)) {
-      await runAction(() => api.pin(p.name))
+    for (const p of selectedPkgs.filter((p) => !p.pinned)) {
+      await runAction(() => api.pin(p.name, p.isCask))
     }
     bulkBusy.value = false
     selected.value = new Set()
@@ -353,7 +351,16 @@ export default function Installed({ initialFilter }: Props) {
                     <div className="font-medium flex items-center gap-1.5 min-w-0">
                       <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
                       {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
-                      <span className="truncate">{p.name}</span>
+                      <button
+                        type="button"
+                        className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          detail.value = { name: p.name, isCask: p.isCask }
+                        }}
+                      >
+                        {p.name}
+                      </button>
                     </div>
                     {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
                   </td>
@@ -397,16 +404,20 @@ export default function Installed({ initialFilter }: Props) {
                           <ArrowUpCircleIcon className="size-4" />
                         </button>
                       )}
-                      {!p.isCask && (
-                        <button
-                          className="btn btn-xs btn-ghost"
-                          disabled={rowBusy.value === p.name}
-                          onClick={() => togglePin(p)}
-                          title={p.pinned ? t('installed.unpinTooltip') : t('installed.pinTooltip')}
-                        >
-                          <PinIcon className="size-4" />
-                        </button>
-                      )}
+                      <button
+                        className="btn btn-xs btn-ghost"
+                        disabled={rowBusy.value === p.name}
+                        onClick={() => togglePin(p)}
+                        title={
+                          p.pinned
+                            ? t('installed.unpinTooltip')
+                            : p.isCask && p.autoUpdates
+                              ? t('installed.pinCaskTooltip')
+                              : t('installed.pinTooltip')
+                        }
+                      >
+                        <PinIcon className="size-4" />
+                      </button>
                       <button
                         className="btn btn-xs btn-ghost text-error"
                         disabled={rowBusy.value === p.name}

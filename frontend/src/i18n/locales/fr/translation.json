@@ -158,7 +158,8 @@
     "elevateUninstallTitle": "Autorisation administrateur requise",
     "elevateUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers. Réessayer avec l’autorisation ?",
     "elevateBulkUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers de : {{names}}. Les réessayer avec l’autorisation ?",
-    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation"
+    "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation",
+    "pinCaskTooltip": "Épingler. Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
   },
   "search": {
     "title": "Recherche",
@@ -212,7 +213,7 @@
     "subtitleSnoozedSuffix_one": " · {{count}} reporté",
     "subtitleSnoozedSuffix_many": " · {{count}} de reportés",
     "subtitleSnoozedSuffix_other": " · {{count}} reportés",
-    "includeAutoUpdatingCasks": "Inclure les casks à mise à jour automatique",
+    "includeAutoUpdatingCasks": "Inclure les apps qui se mettent à jour toutes seules",
     "showActive": "Afficher les actifs",
     "showSnoozed": "Afficher les reportés ({{count}})",
     "errorTitle": "Impossible de rechercher les mises à jour",
@@ -236,7 +237,8 @@
     "previewSnoozed": "Reporté, mais nécessaire",
     "previewDownload": "Au moins {{size}} à télécharger",
     "previewRaw": "mead n’a pas pu lire le plan de Homebrew. Voici son texte d’origine.",
-    "previewError": "Impossible de préparer le plan"
+    "previewError": "Impossible de préparer le plan",
+    "includeLatestCasks": "Inclure les apps en version « latest »"
   },
   "applications": {
     "title": "Applications",
@@ -742,7 +744,8 @@
     "olderConfirmTitle": "Installer {{name}} {{version}} ?",
     "olderConfirmBody": "Homebrew retrouve cette version dans son historique et la compile depuis les sources, ce qui peut prendre du temps. Elle s'installe comme paquet à part et ne recevra ni correctifs ni mises à jour de sécurité.",
     "olderConfirmHistory": "Pour la trouver, Homebrew télécharge d'abord tout l'historique de ses formules, environ 1 Go. mead le supprime ensuite.",
-    "olderInstalled": "{{name}} installé."
+    "olderInstalled": "{{name}} installé.",
+    "pinCaskNote": "Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
   },
   "jobConsole": {
     "activity": "Activité",

@@ -158,6 +158,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		Homepage:      mGetString(c, "homepage"),
 		Version:       mGetString(c, "version"),
 		Outdated:      mGetBool(c, "outdated"),
+		Pinned:        mGetBool(c, "pinned"),
 		Deprecated:    mGetBool(c, "deprecated"),
 		Disabled:      mGetBool(c, "disabled"),
 		AutoUpdates:   mGetBool(c, "auto_updates"),
@@ -372,11 +373,9 @@ func isSearchNoise(l string) bool {
 }
 
 // Outdated returns outdated formulae and casks.
-func Outdated(ctx context.Context, greedy bool) ([]OutdatedPackage, error) {
+func Outdated(ctx context.Context, greedy Greedy) ([]OutdatedPackage, error) {
 	args := []string{"outdated", "--json=v2"}
-	if greedy {
-		args = append(args, "--greedy")
-	}
+	args = append(args, greedy.Flags()...)
 	out, err := RunBrew(ctx, args...)
 	if err != nil {
 		return nil, err
@@ -931,7 +930,7 @@ func GetSystemInfo(ctx context.Context) (*SystemInfo, error) {
 	}
 
 	pkgs, pkgsErr := ListInstalled(ctx)
-	outdated, outdatedErr := Outdated(ctx, false)
+	outdated, outdatedErr := Outdated(ctx, Greedy{})
 
 	return buildSystemInfo(base, pkgs, pkgsErr, outdated, outdatedErr)
 }

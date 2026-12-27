@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "관리자 권한이 필요합니다",
     "elevateUninstallBody": "일부 파일을 제거하려면 관리자 권한이 필요합니다. 권한을 사용하여 다시 시도하시겠습니까?",
     "elevateBulkUninstallBody": "다음 항목은 일부 파일을 제거하려면 관리자 권한이 필요합니다: {{names}}. 권한을 사용하여 다시 시도하시겠습니까?",
-    "elevateUninstallConfirmLabel": "권한을 사용하여 다시 시도"
+    "elevateUninstallConfirmLabel": "권한을 사용하여 다시 시도",
+    "pinCaskTooltip": "고정합니다. 스스로 업데이트하는 앱은 Homebrew 밖에서 계속 업데이트될 수 있습니다."
   },
   "search": {
     "title": "검색",
@@ -205,7 +206,7 @@
     "subtitleCanUpgrade_other": "패키지 {{count}}개를 업그레이드할 수 있음",
     "subtitleSnoozedSuffix_one": " · {{count}}개 보류됨",
     "subtitleSnoozedSuffix_other": " · {{count}}개 보류됨",
-    "includeAutoUpdatingCasks": "자동 업데이트 캐스크 포함",
+    "includeAutoUpdatingCasks": "스스로 업데이트하는 앱 포함",
     "showActive": "활성 항목 보기",
     "showSnoozed": "보류된 항목 보기 ({{count}})",
     "errorTitle": "업데이트를 확인할 수 없습니다",
@@ -229,7 +230,8 @@
     "previewSnoozed": "다시 알림 설정됨, 하지만 필요함",
     "previewDownload": "다운로드 최소 {{size}}",
     "previewRaw": "Homebrew의 계획을 읽을 수 없어 원문을 그대로 표시합니다.",
-    "previewError": "계획을 세울 수 없습니다"
+    "previewError": "계획을 세울 수 없습니다",
+    "includeLatestCasks": "버전이 latest인 앱 포함"
   },
   "applications": {
     "title": "응용 프로그램",
@@ -728,7 +730,8 @@
     "olderConfirmTitle": "{{name}} {{version}}을(를) 설치할까요?",
     "olderConfirmBody": "Homebrew가 기록에서 이 버전을 찾아 소스에서 빌드하므로 시간이 걸릴 수 있습니다. 별도 패키지로 설치되며 버그나 보안 수정을 받지 않습니다.",
     "olderConfirmHistory": "찾기 위해 Homebrew가 먼저 전체 포뮬러 기록(약 1GB)을 내려받습니다. 끝나면 mead가 다시 지웁니다.",
-    "olderInstalled": "{{name}}을(를) 설치했습니다."
+    "olderInstalled": "{{name}}을(를) 설치했습니다.",
+    "pinCaskNote": "스스로 업데이트하는 앱은 Homebrew 밖에서 계속 업데이트될 수 있습니다."
   },
   "jobConsole": {
     "activity": "활동",

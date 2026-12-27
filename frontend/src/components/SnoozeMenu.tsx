@@ -9,20 +9,19 @@ export const SNOOZE_OPTIONS = [
   { labelKey: 'updates.snoozeOneMonth', days: 30 },
 ]
 
-const MENU_WIDTH = 128
-const MENU_HEIGHT = 112
-
 /**
- * Where to put the menu, in window coordinates: under the button, or above it
- * when there isn't room below, lined up with its right edge and kept on screen.
+ * Where to put a menu of the given measured size, in window coordinates: under
+ * the button, or above it when there isn't room below, lined up with its right
+ * edge and kept on screen.
  */
 export function menuPosition(
   button: { top: number; bottom: number; right: number },
-  viewport: { width: number; height: number }
+  viewport: { width: number; height: number },
+  size: { width: number; height: number }
 ) {
   const below = button.bottom + 4
-  const top = below + MENU_HEIGHT > viewport.height ? Math.max(4, button.top - 4 - MENU_HEIGHT) : below
-  const left = Math.min(Math.max(4, button.right - MENU_WIDTH), viewport.width - MENU_WIDTH - 4)
+  const top = below + size.height > viewport.height ? Math.max(4, button.top - 4 - size.height) : below
+  const left = Math.min(Math.max(4, button.right - size.width), viewport.width - size.width - 4)
   return { top, left }
 }
 
@@ -34,37 +33,78 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
   const { t } = useTranslation()
   const button = useSignalRef<HTMLButtonElement | null>(null)
   const menu = useSignalRef<HTMLUListElement | null>(null)
+  const open = useSignal(false)
   const at = useSignal<{ top: number; left: number } | null>(null)
 
-  function toggle() {
-    const el = button.peek()
-    if (at.peek() || !el) {
-      at.value = null
+  function close(refocus = false) {
+    open.value = false
+    at.value = null
+    if (refocus) button.peek()?.focus()
+  }
+
+  // Once the menu has rendered, measure it, place it and focus the first option.
+  useSignalEffect(() => {
+    const el = menu.value
+    if (!el) return
+    untracked(() => {
+      const btn = button.peek()
+      if (!btn) return
+      const pos = menuPosition(
+        btn.getBoundingClientRect(),
+        { width: window.innerWidth, height: window.innerHeight },
+        { width: el.offsetWidth, height: el.offsetHeight }
+      )
+      at.value = pos
+      // Show it now: a hidden element can't take focus, and the re-render comes later.
+      el.style.top = `${pos.top}px`
+      el.style.left = `${pos.left}px`
+      el.style.visibility = 'visible'
+      el.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    })
+  })
+
+  function onMenuKey(e: KeyboardEvent) {
+    const items = Array.from(menu.peek()?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+    const i = items.indexOf(document.activeElement as HTMLElement)
+    let next = -1
+    if (e.key === 'ArrowDown') next = (i + 1) % items.length
+    else if (e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = items.length - 1
+    else if (e.key === 'Escape') {
+      e.preventDefault()
+      close(true)
+      return
+    } else if (e.key === 'Tab') {
+      close()
       return
     }
-    at.value = menuPosition(el.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight })
+    if (next >= 0) {
+      e.preventDefault()
+      items[next].focus()
+    }
   }
 
   useSignalEffect(() => {
-    if (!at.value) return
+    if (!open.value) return
     return untracked(() => {
-      const close = () => (at.value = null)
+      const closeIt = () => close()
       const onPointer = (e: PointerEvent) => {
         const target = e.target as Node
-        if (!menu.peek()?.contains(target) && !button.peek()?.contains(target)) close()
+        if (!menu.peek()?.contains(target) && !button.peek()?.contains(target)) closeIt()
       }
       const onKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') close()
+        if (e.key === 'Escape') close(true)
       }
       document.addEventListener('pointerdown', onPointer)
       document.addEventListener('keydown', onKey)
-      window.addEventListener('scroll', close, true)
-      window.addEventListener('resize', close)
+      window.addEventListener('scroll', closeIt, true)
+      window.addEventListener('resize', closeIt)
       return () => {
         document.removeEventListener('pointerdown', onPointer)
         document.removeEventListener('keydown', onKey)
-        window.removeEventListener('scroll', close, true)
-        window.removeEventListener('resize', close)
+        window.removeEventListener('scroll', closeIt, true)
+        window.removeEventListener('resize', closeIt)
       }
     })
   })
@@ -77,33 +117,36 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
         className="btn btn-xs btn-ghost"
         title={t('updates.snoozeTooltip')}
         aria-haspopup="menu"
-        aria-expanded={!!at.value}
+        aria-expanded={open.value}
         onClick={(e) => {
           e.stopPropagation()
-          toggle()
+          if (open.peek()) close()
+          else open.value = true
         }}
       >
         <ClockIcon className="size-3.5" />
       </button>
-      {at.value && (
+      {open.value && (
         <ul
           ref={menu}
           role="menu"
           className="menu menu-sm bg-base-100 rounded-box z-50 w-32 p-1 shadow border border-base-300 fixed"
-          style={{ top: at.value.top, left: at.value.left }}
+          onKeyDown={onMenuKey}
+          style={{ top: at.value?.top ?? 0, left: at.value?.left ?? 0, visibility: at.value ? 'visible' : 'hidden' }}
         >
           {SNOOZE_OPTIONS.map((o) => (
             <li key={o.days}>
-              <a
+              <button
+                type="button"
                 role="menuitem"
                 onClick={(e) => {
                   e.stopPropagation()
-                  at.value = null
+                  close(true)
                   onSnooze(o.days)
                 }}
               >
                 {t(o.labelKey)}
-              </a>
+              </button>
             </li>
           ))}
         </ul>

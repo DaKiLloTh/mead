@@ -7,11 +7,11 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 ## Features
 
 - **Dashboard**: what can be upgraded, with a button for each package or all of them, package search, a health summary (vulnerable/deprecated/disabled/pinned packages and failed services) and recent activity
-- **Installed**: browse formulae + casks, filter by type/outdated/favorites, bulk multi-select actions, per-row pin/upgrade/uninstall, and the other versions Homebrew keeps of a package, such as `node@22`, and installing an older version of a formula, such as `jq@1.7` (`brew version-install`, built from source; mead fetches Homebrew's formula history, about 1 GB, for it and removes it again afterwards)
+- **Installed**: browse formulae + casks, filter by type/outdated/favorites, bulk multi-select actions, per-row pin (formulae and casks)/upgrade/uninstall, and the other versions Homebrew keeps of a package, such as `node@22`, and installing an older version of a formula, such as `jq@1.7` (`brew version-install`, built from source; mead fetches Homebrew's formula history, about 1 GB, for it and removes it again afterwards)
 - **Leftover app files** (macOS): for any cask, find the settings, caches and support files its app keeps around the Mac (`brew generate-zap`) and move the ones you pick to the Trash
 - **Search**: live `brew search` across formulae and casks, install inline, and find which package provides a command (`convert` comes from `imagemagick`)
 - **Collections**: curated package bundles (Web Dev, DevOps, Data Science, …) installable in one click
-- **Updates**: per-item or bulk upgrade, a preview of everything Upgrade all would change, snooze updates for a day/week/month (Upgrade all skips them)
+- **Updates**: per-item or bulk upgrade, a preview of everything Upgrade all would change, snooze updates for a day/week/month (Upgrade all skips them), and two saved switches to include apps that update themselves (`--greedy-auto-updates`) and apps whose version is `latest` (`--greedy-latest`)
 - **Taps** / **Services**: add (from GitHub or any git address), remove and trust taps, start (at login, or only for now), stop and restart `brew services`, with their exit codes and logs
 - **Adopt Existing Apps**: scans `/Applications` for apps that match a cask and adopts them via `brew install --cask --adopt`
 - **App Store**: Mac App Store apps via the `mas` CLI, with a one-click `brew install mas` when it's missing

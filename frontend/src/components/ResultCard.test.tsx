@@ -58,4 +58,14 @@ describe('ResultCard', () => {
     fireEvent.click(screen.getByText('1.25.0'))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('makes the title a button that opens the card once, and leaves it plain without onClick', () => {
+    const onClick = vi.fn()
+    const { unmount } = render(<ResultCard title="wget" onClick={onClick} />)
+    fireEvent.click(screen.getByRole('button', { name: 'wget' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    unmount()
+    render(<ResultCard title="wget" />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
 })

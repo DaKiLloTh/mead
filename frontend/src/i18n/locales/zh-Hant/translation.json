@@ -148,7 +148,8 @@
     "elevateUninstallTitle": "需要管理者權限",
     "elevateUninstallBody": "移除部分檔案需要管理者權限。要以權限重試嗎？",
     "elevateBulkUninstallBody": "移除這些項目的部分檔案需要管理者權限：{{names}}。要以權限重試嗎？",
-    "elevateUninstallConfirmLabel": "以權限重試"
+    "elevateUninstallConfirmLabel": "以權限重試",
+    "pinCaskTooltip": "固定。會自動更新的應用程式仍可能在 Homebrew 之外更新。"
   },
   "search": {
     "title": "搜尋",
@@ -198,7 +199,7 @@
     "subtitleUpToDate": "所有項目皆為最新。",
     "subtitleCanUpgrade_other": "有 {{count}} 個套件可以升級",
     "subtitleSnoozedSuffix_other": " · {{count}} 個已延後",
-    "includeAutoUpdatingCasks": "包含會自動更新的 casks",
+    "includeAutoUpdatingCasks": "包含會自動更新的應用程式",
     "showActive": "顯示作用中項目",
     "showSnoozed": "顯示已延後項目（{{count}}）",
     "errorTitle": "無法檢查更新",
@@ -222,7 +223,8 @@
     "previewSnoozed": "已延後，但需要",
     "previewDownload": "至少需下載 {{size}}",
     "previewRaw": "mead 無法讀取 Homebrew 的計畫，以下是其原文。",
-    "previewError": "無法擬定計畫"
+    "previewError": "無法擬定計畫",
+    "includeLatestCasks": "包含版本為 latest 的應用程式"
   },
   "applications": {
     "title": "應用程式",
@@ -714,7 +716,8 @@
     "olderConfirmTitle": "要安裝 {{name}} {{version}} 嗎?",
     "olderConfirmBody": "Homebrew 會在歷史紀錄中找到這個版本並從原始碼建置,可能需要一段時間。它作為獨立的套件安裝,不會收到錯誤或安全性修正。",
     "olderConfirmHistory": "為了找到它,Homebrew 會先下載完整的公式歷史,約 1 GB。完成後 mead 會將其刪除。",
-    "olderInstalled": "已安裝 {{name}}。"
+    "olderInstalled": "已安裝 {{name}}。",
+    "pinCaskNote": "會自動更新的應用程式仍可能在 Homebrew 之外更新。"
   },
   "jobConsole": {
     "activity": "活動",

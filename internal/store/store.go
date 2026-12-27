@@ -29,6 +29,10 @@ type HistoryEntry struct {
 // which live in Homebrew's own config -- see the App's Analytics methods).
 type Settings struct {
 	CaskAppDir string `json:"caskAppDir"` // blank = brew's default (/Applications)
+	// Which casks Updates includes that brew leaves out: ones that update
+	// themselves, and ones whose version is :latest.
+	IncludeAutoUpdatingCasks bool `json:"includeAutoUpdatingCasks"`
+	IncludeLatestCasks       bool `json:"includeLatestCasks"`
 }
 
 // UserData is the small, locally persisted blob of user preferences that
@@ -262,6 +266,22 @@ func (s *Store) SetCaskAppDir(dir string) error {
 	defer s.mu.Unlock()
 	s.data.Settings.CaskAppDir = dir
 	return s.saveLocked()
+}
+
+// SetIncludeCasks saves the two Updates switches.
+func (s *Store) SetIncludeCasks(autoUpdating, latest bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.IncludeAutoUpdatingCasks = autoUpdating
+	s.data.Settings.IncludeLatestCasks = latest
+	return s.saveLocked()
+}
+
+// IncludeCasks returns the two Updates switches.
+func (s *Store) IncludeCasks() (autoUpdating, latest bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.IncludeAutoUpdatingCasks, s.data.Settings.IncludeLatestCasks
 }
 
 func (s *Store) CaskAppDir() string {

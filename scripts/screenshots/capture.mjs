@@ -50,10 +50,10 @@ const EXTRA_VIEWS = [
 ]
 
 async function clickNavItem(page, label) {
-  // Sidebar items are <a> tags with plain text, not routed URLs (App.tsx
+  // Sidebar items are buttons with plain text, not routed URLs (App.tsx
   // keeps the current view in useState) -- clicking by visible text is how a
   // person would navigate, and is what actually exists to click.
-  await page.getByRole('listitem').filter({ hasText: label }).locator('a').click()
+  await page.getByRole('listitem').filter({ hasText: label }).getByRole('button').click()
 }
 
 async function shoot(page, path) {

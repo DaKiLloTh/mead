@@ -338,7 +338,7 @@ func (a *App) watchUpdates(ctx context.Context, tick <-chan time.Time) {
 // updateCheck looks for updates. Its parts are fields so tests can replace them.
 type updateCheck struct {
 	refresh  func(context.Context) error
-	outdated func(context.Context, bool) ([]brew.OutdatedPackage, error)
+	outdated func(context.Context, brew.Greedy) ([]brew.OutdatedPackage, error)
 	snoozed  func(name string, isCask bool) bool
 	notify   func(id, title, body string) error
 }
@@ -353,7 +353,7 @@ func (c updateCheck) run(ctx context.Context, b *menuBar) {
 	if err := c.refresh(ctx); err != nil {
 		log.Printf("menu bar: updating Homebrew: %v", err)
 	}
-	outdated, err := c.outdated(ctx, false)
+	outdated, err := c.outdated(ctx, brew.Greedy{})
 	if err != nil {
 		log.Printf("menu bar: checking for updates: %v", err)
 		b.change(func(b *menuBar) { b.state.failed = true })

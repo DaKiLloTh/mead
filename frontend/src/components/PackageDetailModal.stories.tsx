@@ -142,6 +142,16 @@ export const Cask: Story = {
   },
 }
 
+/** A cask can be pinned, and one that updates itself says it may still update. */
+export const PinnedCask: Story = {
+  args: { name: 'visual-studio-code', isCask: true, dependencies: '', autoUpdates: true, pinned: true },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: /Unpin/ })
+    await waitFor(() => expect(button).toBeVisible())
+    await expect(button.getAttribute('title')).toMatch(/update outside Homebrew/)
+  },
+}
+
 export const ReleaseNotesFromGitHub: Story = {
   args: { homepage: 'https://github.com/homebrew/homebrew-core' },
 }
@@ -188,5 +198,37 @@ export const InstallOlderVersion: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Install' }))
     // The box clears once it's installed.
     await waitFor(() => expect(version).toHaveValue(''))
+  },
+}
+
+/** Tab stays inside the details, and Escape closes them. */
+export const KeyboardFocusAndEscape: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const dialog = (await canvas.findByRole('button', { name: 'Close' })).closest('dialog')!
+    await waitFor(() => expect(dialog).toHaveAttribute('open'))
+    await userEvent.tab()
+    await expect(dialog.contains(document.activeElement)).toBe(true)
+    for (let i = 0; i < 40; i++) {
+      await userEvent.tab()
+      // Past the last control focus can leave for the browser itself (the
+      // body), but never reaches the page behind the dialog.
+      const active = document.activeElement
+      await expect(active === document.body || dialog.contains(active)).toBe(true)
+    }
+    // Synthetic keys don't reach the browser's own Escape handling, so send
+    // the cancel event it raises. The real key is checked against the built app.
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close' })).toBeNull())
+    await expect(canvas.getByRole('button', { name: 'Reopen' })).toBeVisible()
+  },
+}
+
+/** A very long name wraps instead of running under the close button. */
+export const VeryLongName: Story = {
+  args: { name: 'a-package-with-an-extremely-long-name-that-has-no-spaces-to-break-on-at-all-and-keeps-going' },
+  play: async ({ canvas }) => {
+    const title = await canvas.findByRole('heading', { level: 3 })
+    const close = canvas.getByRole('button', { name: 'Close' })
+    await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(close.getBoundingClientRect().left)
   },
 }

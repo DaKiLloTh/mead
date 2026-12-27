@@ -10,7 +10,7 @@ import { installedPackagesSignal } from './InstalledPackagesSignal'
 const POLL_INTERVAL_MS = 60_000
 
 /**
- * Shared cache for the non-greedy outdated list (`api.outdated(false)`),
+ * Shared cache for the non-greedy outdated list (`api.outdated()`),
  * fetched once at app start and kept fresh by a background poll plus an
  * explicit `refresh()` wired into the app's `bump()` signal.
  *
@@ -22,7 +22,7 @@ const POLL_INTERVAL_MS = 60_000
  * issue #124, reported happening even with nothing snoozed). Sharing one
  * fetch removes the race outright rather than trying to time them together.
  *
- * Updates.tsx's greedy toggle is a real different query (`--greedy` pulls
+ * Updates.tsx's greedy toggle is a real different query (`--greedy-*` pulls
  * in a superset Homebrew normally excludes), so it isn't served by this
  * cache -- Updates.tsx does its own supplementary fetch only while that
  * toggle is on, and falls back to this shared, non-greedy cache otherwise.
@@ -35,7 +35,7 @@ export const outdatedSignal = signal<OutdatedState>(initialOutdatedState)
 
 export function refreshOutdated() {
   api
-    .outdated(false)
+    .outdated()
     .then((items) => {
       outdatedSignal.value = applyFetchOutcome(outdatedSignal.value, { ok: true, items })
     })
