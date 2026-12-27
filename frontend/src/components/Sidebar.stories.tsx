@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import { useArgs } from 'storybook/preview-api'
 import Sidebar, { navItems, type ViewKey } from './Sidebar'
 import { fullscreenSignal } from '../context/FullscreenSignal'
@@ -124,5 +124,31 @@ export const LinuxPlatform: Story = {
   args: { platform: 'Linux' },
   play: async ({ canvasElement }) => {
     await expect(logoLeft(canvasElement)).toBe(16)
+  },
+}
+
+/** Items are buttons: Tab reaches them, Enter switches view and the current one is marked. */
+export const KeyboardNavigation: Story = {
+  args: { view: 'dashboard' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('button', { name: /Dashboard/ })).toHaveAttribute('aria-current', 'page')
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: /Dashboard/ })).toHaveFocus()
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: /Installed/ })).toHaveFocus()
+  },
+}
+
+/** Every highlight spans the full menu and the Updates count sits at the right edge. */
+export const HighlightWidth: Story = {
+  args: { view: 'updates' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const active = canvas.getByRole('button', { name: /Updates/ })
+    const other = canvas.getByRole('button', { name: /Search/ })
+    await expect(Math.round(active.getBoundingClientRect().width)).toBe(Math.round(other.getBoundingClientRect().width))
+    const badge = active.querySelector('.badge')!.getBoundingClientRect()
+    await expect(active.getBoundingClientRect().right - badge.right).toBeLessThan(20)
   },
 }

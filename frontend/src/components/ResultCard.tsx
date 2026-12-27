@@ -37,7 +37,23 @@ export default function ResultCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-medium wrap-break-word">{title}</div>
+          <div className="font-medium wrap-break-word">
+            {onClick ? (
+              <button
+                type="button"
+                className="text-left font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                onClick={(e) => {
+                  // The card's own click handler would fire this a second time.
+                  e.stopPropagation()
+                  onClick()
+                }}
+              >
+                {title}
+              </button>
+            ) : (
+              title
+            )}
+          </div>
           {description && <div className="text-xs text-base-content/50 wrap-break-word">{description}</div>}
         </div>
         {headerRight && (
