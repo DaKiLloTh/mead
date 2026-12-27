@@ -907,5 +907,32 @@
     "confirmTitle": "Mover {{old}} para {{name}}?",
     "confirmBody": "Isso executa brew migrate. A versão instalada e as configurações permanecem como estão.",
     "confirmLabel": "Mover"
+  },
+  "keptBrewfile": {
+    "title": "Seu Brewfile",
+    "intro": "Mantenha um Brewfile com o que você usa. O mead adiciona pacotes a ele, remove e mostra como ele difere deste Mac. Nada é instalado ou removido sem perguntar antes.",
+    "file": "Arquivo",
+    "change": "Escolher outro arquivo",
+    "useDefault": "Usar o padrão",
+    "missingNote": "Este arquivo ainda não existe. Adicionar um pacote o cria.",
+    "compare": "Comparar",
+    "matches": "Este Mac corresponde ao seu Brewfile.",
+    "inSync": "{{count}} correspondem a este Mac.",
+    "otherEntries": "Não comparados: {{count}} (apps da App Store, extensões de editor e similares).",
+    "notInstalledTitle": "No arquivo, não instalados",
+    "notInFileTitle": "Instalados, fora do arquivo",
+    "installMissing": "Instalar estes",
+    "addToFile": "Adicionar ao arquivo",
+    "addAll": "Adicionar todos",
+    "removeFromFile": "Remover do arquivo",
+    "confirmInstallTitle": "Instalar {{count}} do seu Brewfile?",
+    "confirmInstallBody": "O mead vai executar brew bundle install em {{file}}. Ele instala: {{names}}",
+    "confirmInstallLabel": "Instalar",
+    "checkVulns": "Verificar vulnerabilidades",
+    "vulnsNote": "Verifica as fórmulas do arquivo. Casks não são cobertos.",
+    "addToBrewfile": "Adicionar ao Brewfile",
+    "removeFromBrewfile": "Remover do Brewfile",
+    "addedToast": "{{name}} adicionado ao seu Brewfile",
+    "removedToast": "{{name}} removido do seu Brewfile"
   }
 }

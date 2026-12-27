@@ -892,5 +892,32 @@
     "confirmTitle": "Move {{old}} to {{name}}?",
     "confirmBody": "This runs brew migrate. Your installed version and settings stay as they are.",
     "confirmLabel": "Move"
+  },
+  "keptBrewfile": {
+    "title": "Your Brewfile",
+    "intro": "Keep one Brewfile that lists what you rely on. mead adds packages to it, removes them, and shows how it differs from this Mac. Nothing is installed or removed without asking you first.",
+    "file": "File",
+    "change": "Choose another file",
+    "useDefault": "Use the default",
+    "missingNote": "This file doesn't exist yet. Adding a package creates it.",
+    "compare": "Compare",
+    "matches": "This Mac matches your Brewfile.",
+    "inSync": "{{count}} match this Mac.",
+    "otherEntries": "Not compared: {{count}} (App Store apps, editor extensions and similar).",
+    "notInstalledTitle": "In the file, not installed",
+    "notInFileTitle": "Installed, not in the file",
+    "installMissing": "Install these",
+    "addToFile": "Add to file",
+    "addAll": "Add all",
+    "removeFromFile": "Remove from file",
+    "confirmInstallTitle": "Install {{count}} from your Brewfile?",
+    "confirmInstallBody": "mead will run brew bundle install on {{file}}. It installs: {{names}}",
+    "confirmInstallLabel": "Install",
+    "checkVulns": "Check for vulnerabilities",
+    "vulnsNote": "Checks the formulae in the file. Casks aren't covered.",
+    "addToBrewfile": "Add to Brewfile",
+    "removeFromBrewfile": "Remove from Brewfile",
+    "addedToast": "Added {{name}} to your Brewfile",
+    "removedToast": "Removed {{name}} from your Brewfile"
   }
 }

@@ -33,6 +33,9 @@ const m = vi.hoisted(() => ({
     pin: vi.fn(),
     unpin: vi.fn(),
     openPackageWindow: vi.fn(),
+    brewfileEntries: vi.fn(),
+    addToBrewfile: vi.fn(),
+    removeFromBrewfile: vi.fn(),
   },
 }))
 
@@ -80,6 +83,7 @@ function pkg(name: string, over: Partial<BrewPackage> = {}): BrewPackage {
   return {
     name,
     fullName: name,
+    tap: 'homebrew/core',
     isCask: false,
     desc: '',
     installedVersion: '1.0',
@@ -117,6 +121,9 @@ beforeEach(() => {
   })
   m.confirm.mockResolvedValue({ ok: true, checked: [false] })
   m.api.leaves.mockResolvedValue([])
+  m.api.brewfileEntries.mockResolvedValue([])
+  m.api.addToBrewfile.mockResolvedValue(undefined)
+  m.api.removeFromBrewfile.mockResolvedValue(undefined)
   const named = (suffix = '') =>
     vi.fn(async (name: string) => {
       m.current = name + suffix
@@ -486,16 +493,29 @@ describe('Installed right-click menu', () => {
       'menu.openInNewWindow',
       'common.upgrade',
       'common.pin',
+      'keptBrewfile.addToBrewfile',
       'common.uninstall',
     ])
-    expect(labels('jq')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.unpin', 'common.uninstall'])
-    expect(labels('iterm2')).toEqual(['menu.showDetails', 'menu.openInNewWindow', 'common.pin', 'common.uninstall'])
+    expect(labels('jq')).toEqual([
+      'menu.showDetails',
+      'menu.openInNewWindow',
+      'common.unpin',
+      'keptBrewfile.addToBrewfile',
+      'common.uninstall',
+    ])
+    expect(labels('iterm2')).toEqual([
+      'menu.showDetails',
+      'menu.openInNewWindow',
+      'common.pin',
+      'keptBrewfile.addToBrewfile',
+      'common.uninstall',
+    ])
   })
 
   it('runs them', async () => {
     show(pkg('wget', { outdated: true }))
     renderInstalled()
-    const [details, openWindow, upgrade, pin, uninstall] = rightClick('wget')
+    const [details, openWindow, upgrade, pin, brewfile, uninstall] = rightClick('wget')
     details.run()
     expect(await screen.findByText('modal:wget')).toBeTruthy()
     openWindow.run()
@@ -504,6 +524,8 @@ describe('Installed right-click menu', () => {
     await waitFor(() => expect(m.api.upgrade).toHaveBeenCalledWith('wget', false))
     pin.run()
     await waitFor(() => expect(m.api.pin).toHaveBeenCalledWith('wget', false))
+    brewfile.run()
+    await waitFor(() => expect(m.api.addToBrewfile).toHaveBeenCalledWith('wget', 'homebrew/core', false))
     uninstall.run()
     await waitFor(() => expect(m.api.uninstall).toHaveBeenCalled())
     expect(m.confirm).toHaveBeenCalledOnce()
@@ -514,6 +536,37 @@ describe('Installed right-click menu', () => {
     m.runAction.mockReturnValue(new Promise(() => {}))
     renderInstalled()
     rightClick('wget')[2].run()
-    await waitFor(() => expect(rightClick('wget').map((a) => !!a.disabled)).toEqual([false, false, true, true, true]))
+    await waitFor(() =>
+      expect(rightClick('wget').map((a) => !!a.disabled)).toEqual([false, false, true, true, false, true])
+    )
+  })
+})
+
+describe('Installed Brewfile button', () => {
+  it('adds a package to the Brewfile and says so', async () => {
+    show(pkg('wget'))
+    renderInstalled()
+    fireEvent.click(within(row('wget')).getByLabelText('keptBrewfile.addToBrewfile'))
+    await waitFor(() => expect(m.api.addToBrewfile).toHaveBeenCalledWith('wget', 'homebrew/core', false))
+    expect(m.notify).toHaveBeenCalledWith('success', 'keptBrewfile.addedToast')
+  })
+
+  it('removes one that is already listed', async () => {
+    m.api.brewfileEntries.mockResolvedValue([{ kind: 'brew', name: 'wget' }])
+    show(pkg('wget'))
+    renderInstalled()
+    const remove = await within(row('wget')).findByLabelText('keptBrewfile.removeFromBrewfile')
+    m.api.brewfileEntries.mockResolvedValue([])
+    fireEvent.click(remove)
+    await waitFor(() => expect(m.api.removeFromBrewfile).toHaveBeenCalledWith('wget', false))
+    expect(m.notify).toHaveBeenCalledWith('success', 'keptBrewfile.removedToast')
+  })
+
+  it('reports a write that fails', async () => {
+    m.api.addToBrewfile.mockRejectedValue('read-only')
+    show(pkg('wget'))
+    renderInstalled()
+    fireEvent.click(within(row('wget')).getByLabelText('keptBrewfile.addToBrewfile'))
+    await waitFor(() => expect(m.notify).toHaveBeenCalledWith('error', 'read-only'))
   })
 })

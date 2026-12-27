@@ -45,6 +45,7 @@ vi.mock('../context/RefreshSignal', () => ({ bump }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
 vi.mock('../components/RepairTab', () => ({ default: () => <div>repairs</div> }))
+vi.mock('../components/KeptBrewfile', () => ({ default: () => <div>kept brewfile</div> }))
 
 import Maintenance from './Maintenance'
 

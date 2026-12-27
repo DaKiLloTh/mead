@@ -876,5 +876,32 @@
     "confirmTitle": "将 {{old}} 迁移到 {{name}}？",
     "confirmBody": "这会运行 brew migrate。已安装的版本和设置保持不变。",
     "confirmLabel": "迁移"
+  },
+  "keptBrewfile": {
+    "title": "你的 Brewfile",
+    "intro": "保留一个列出你所依赖内容的 Brewfile。mead 会向其中添加和移除软件包,并显示它与这台 Mac 的差异。未经你确认,不会安装或移除任何东西。",
+    "file": "文件",
+    "change": "选择其他文件",
+    "useDefault": "使用默认文件",
+    "missingNote": "此文件尚不存在。添加软件包时会创建它。",
+    "compare": "比较",
+    "matches": "这台 Mac 与你的 Brewfile 一致。",
+    "inSync": "{{count}} 项与这台 Mac 一致。",
+    "otherEntries": "未比较:{{count}} 项(App Store 应用、编辑器扩展等)。",
+    "notInstalledTitle": "在文件中,未安装",
+    "notInFileTitle": "已安装,不在文件中",
+    "installMissing": "安装这些",
+    "addToFile": "添加到文件",
+    "addAll": "全部添加",
+    "removeFromFile": "从文件中移除",
+    "confirmInstallTitle": "从你的 Brewfile 安装 {{count}} 项?",
+    "confirmInstallBody": "mead 将对 {{file}} 运行 brew bundle install。将安装:{{names}}",
+    "confirmInstallLabel": "安装",
+    "checkVulns": "检查漏洞",
+    "vulnsNote": "检查文件中的 formula。不包含 cask。",
+    "addToBrewfile": "添加到 Brewfile",
+    "removeFromBrewfile": "从 Brewfile 移除",
+    "addedToast": "已将 {{name}} 添加到你的 Brewfile",
+    "removedToast": "已将 {{name}} 从你的 Brewfile 移除"
   }
 }

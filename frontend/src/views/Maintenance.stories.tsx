@@ -56,3 +56,12 @@ export const DoctorFix: Story = {
     await expect(await canvas.findByRole('button', { name: 'Fix' })).toBeEnabled()
   },
 }
+
+/** The Brewfile tab opens with the Brewfile mead keeps. */
+export const Brewfile: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Brewfile' }))
+    await expect(await canvas.findByText('/Users/me/.Brewfile')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Compare' })).toBeVisible()
+  },
+}

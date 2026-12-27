@@ -876,5 +876,32 @@
     "confirmTitle": "{{old}} を {{name}} に移行しますか?",
     "confirmBody": "brew migrate を実行します。インストール済みのバージョンと設定は変わりません。",
     "confirmLabel": "移行"
+  },
+  "keptBrewfile": {
+    "title": "Brewfile",
+    "intro": "頼りにしているものを載せた Brewfile を1つ保ちます。mead がパッケージを追加・削除し、この Mac との違いを表示します。確認なしにインストールや削除は行いません。",
+    "file": "ファイル",
+    "change": "別のファイルを選ぶ",
+    "useDefault": "既定を使う",
+    "missingNote": "このファイルはまだありません。パッケージを追加すると作成されます。",
+    "compare": "比較",
+    "matches": "この Mac は Brewfile と一致しています。",
+    "inSync": "{{count}} 件がこの Mac と一致しています。",
+    "otherEntries": "比較していない項目: {{count}} 件(App Store アプリ、エディタ拡張など)。",
+    "notInstalledTitle": "ファイルにあり、未インストール",
+    "notInFileTitle": "インストール済みで、ファイルにない",
+    "installMissing": "これらをインストール",
+    "addToFile": "ファイルに追加",
+    "addAll": "すべて追加",
+    "removeFromFile": "ファイルから削除",
+    "confirmInstallTitle": "Brewfile から {{count}} 件をインストールしますか?",
+    "confirmInstallBody": "mead は {{file}} に対して brew bundle install を実行します。インストール対象: {{names}}",
+    "confirmInstallLabel": "インストール",
+    "checkVulns": "脆弱性を確認",
+    "vulnsNote": "ファイル内のフォーミュラを確認します。Cask は対象外です。",
+    "addToBrewfile": "Brewfile に追加",
+    "removeFromBrewfile": "Brewfile から削除",
+    "addedToast": "{{name}} を Brewfile に追加しました",
+    "removedToast": "{{name}} を Brewfile から削除しました"
   }
 }
