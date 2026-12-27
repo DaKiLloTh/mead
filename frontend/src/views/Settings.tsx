@@ -36,7 +36,7 @@ function Group({ title, children }: { title: string; children: ComponentChildren
         {title}
         <span aria-hidden="true" className="h-px flex-1 bg-base-300" />
       </h2>
-      <div className="grid gap-4 max-w-4xl">{children}</div>
+      <div className="grid gap-4">{children}</div>
     </section>
   )
 }
@@ -123,7 +123,7 @@ export default function Settings() {
   return (
     <div className="p-6 space-y-8">
       <div>
-        <PageTitle className="mb-1">{t('settings.title')}</PageTitle>
+        <PageTitle>{t('settings.title')}</PageTitle>
         <p className="text-(--text-muted) text-sm">{t('settings.subtitle')}</p>
       </div>
 

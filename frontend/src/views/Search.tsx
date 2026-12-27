@@ -181,7 +181,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('search.title')}</PageTitle>
+      <PageTitle>{t('search.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">{t('search.subtitle')}</p>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">

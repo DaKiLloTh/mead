@@ -1,4 +1,6 @@
 import type { VNode } from 'preact'
+import { useSignal, useSignalEffect } from '@preact/signals'
+import { useSignalRef } from '@preact/signals/utils'
 import { useTranslation } from 'react-i18next'
 import brandBee from '../assets/brand-bee.svg'
 import { fullscreenSignal } from '../context/FullscreenSignal'
@@ -83,7 +85,8 @@ const groups: NavGroup[] = [
 ]
 
 /** Nav button: rounded, with a gold marker on the sidebar's edge when it is the current view. */
-const navButton = 'relative rounded-field border border-transparent text-base-content/90 hover:bg-surface-hi'
+const navButton =
+  'relative rounded-field [@media(max-height:760px)]:py-1 motion-reduce:transition-none border border-transparent text-base-content/90 hover:bg-surface-hi'
 const navButtonActive =
   'menu-active border-base-300 font-semibold before:absolute before:-left-2 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary'
 
@@ -104,6 +107,27 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
   const { t } = useTranslation()
   const capabilities = useCapabilities()
   const trafficLights = capabilities.hasFloatingTitleBar && !fullscreenSignal.value
+  const listEl = useSignalRef<HTMLDivElement | null>(null)
+  // Whether more items are hidden above or below, for the edge fades.
+  const moreAbove = useSignal(false)
+  const moreBelow = useSignal(false)
+  useSignalEffect(() => {
+    const el = listEl.value
+    if (!el) return
+    const measure = () => {
+      moreAbove.value = el.scrollTop > 2
+      moreBelow.value = el.scrollTop + el.clientHeight < el.scrollHeight - 2
+    }
+    measure()
+    el.addEventListener('scroll', measure, { passive: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(el)
+    if (el.firstElementChild) ro?.observe(el.firstElementChild)
+    return () => {
+      el.removeEventListener('scroll', measure)
+      ro?.disconnect()
+    }
+  })
   return (
     <nav
       aria-label={t('nav.sidebarLabel')}
@@ -121,45 +145,65 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
         <img src={brandBee} alt="" aria-hidden="true" className="size-7 shrink-0" />
         <span className="font-wordmark text-3xl leading-none tracking-tight text-primary">{t('nav.brand')}</span>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        {groups.map((group, gi) => {
-          const items = visibleNavItems(group.items, capabilities)
-          if (items.length === 0) return null
-          return (
-            <ul key={gi} className="menu p-2 gap-0.5 w-full">
-              {group.titleKey && (
-                <li className="menu-title text-[11px] font-semibold uppercase tracking-[0.09em]">
-                  {t(group.titleKey)}
-                </li>
-              )}
-              {items.map((item) => {
-                const Icon = item.icon
-                return (
-                  <li key={item.key}>
-                    <button
-                      type="button"
-                      // The list scrolls when the window is short or the text is big, so an
-                      // active item that is out of view (opened from the palette) is brought in.
-                      ref={(el) => {
-                        if (view === item.key) el?.scrollIntoView?.({ block: 'nearest' })
-                      }}
-                      className={`${navButton} ${view === item.key ? navButtonActive : ''}`}
-                      aria-current={view === item.key ? 'page' : undefined}
-                      onMouseEnter={() => onHover?.(item.key)}
-                      onClick={() => onSelect(item.key)}
-                    >
-                      <Icon className="size-4" />
-                      {t(item.labelKey)}
-                      {item.key === 'updates' && outdatedCount > 0 && (
-                        <span className="badge badge-sm badge-primary font-semibold ml-auto">{outdatedCount}</span>
-                      )}
-                    </button>
+      <div className="relative flex-1 min-h-0">
+        <div
+          aria-hidden="true"
+          data-testid="sidebar-fade-top"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-linear-to-b from-sidebar to-transparent transition-opacity ${
+            moreAbove.value ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <div
+          ref={listEl}
+          className="h-full overflow-y-auto snap-y snap-proximity scroll-py-2"
+          data-testid="sidebar-list"
+        >
+          {groups.map((group, gi) => {
+            const items = visibleNavItems(group.items, capabilities)
+            if (items.length === 0) return null
+            return (
+              <ul key={gi} className="menu p-2 gap-0.5 w-full">
+                {group.titleKey && (
+                  <li className="menu-title text-[11px] font-semibold uppercase tracking-[0.09em]">
+                    {t(group.titleKey)}
                   </li>
-                )
-              })}
-            </ul>
-          )
-        })}
+                )}
+                {items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.key} className="snap-start">
+                      <button
+                        type="button"
+                        // The list scrolls when the window is short or the text is big, so an
+                        // active item that is out of view (opened from the palette) is brought in.
+                        ref={(el) => {
+                          if (view === item.key) el?.scrollIntoView?.({ block: 'nearest' })
+                        }}
+                        className={`${navButton} ${view === item.key ? navButtonActive : ''}`}
+                        aria-current={view === item.key ? 'page' : undefined}
+                        onMouseEnter={() => onHover?.(item.key)}
+                        onClick={() => onSelect(item.key)}
+                      >
+                        <Icon className="size-4" />
+                        {t(item.labelKey)}
+                        {item.key === 'updates' && outdatedCount > 0 && (
+                          <span className="badge badge-sm badge-primary font-semibold ml-auto">{outdatedCount}</span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          data-testid="sidebar-fade-bottom"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8 bg-linear-to-t from-sidebar to-transparent transition-opacity ${
+            moreBelow.value ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       </div>
       <ul className="menu p-2 gap-0.5 shrink-0 w-full">
         <li>

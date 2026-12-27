@@ -14,7 +14,11 @@ export default function PageTitle({ children, className = '' }: Props) {
   const { hasNativeToolbar } = useCapabilities()
   return (
     <h1
-      className={hasNativeToolbar ? 'sr-only' : `text-[30px] leading-[33px] font-bold tracking-[-0.025em] ${className}`}
+      className={
+        hasNativeToolbar
+          ? 'sr-only'
+          : `text-[30px] leading-[33px] font-bold tracking-[-0.025em] mb-1 ${className}`.trim()
+      }
     >
       {children}
     </h1>

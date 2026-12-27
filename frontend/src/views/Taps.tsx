@@ -134,7 +134,7 @@ export default function Taps() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('taps.title')}</PageTitle>
+      <PageTitle>{t('taps.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('taps.subtitle')}</p>
 
       <form onSubmit={addTap} className="mb-6 space-y-2">

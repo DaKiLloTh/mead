@@ -9,7 +9,7 @@ afterEach(cleanup)
 
 function show(hasNativeToolbar: boolean) {
   capabilitiesSignal.value = { caps: { ...defaultCapabilities, hasNativeToolbar }, loading: false, error: null }
-  render(<PageTitle className="mb-1">Installed</PageTitle>)
+  render(<PageTitle>Installed</PageTitle>)
   return screen.getByRole('heading', { level: 1, name: 'Installed' })
 }
 

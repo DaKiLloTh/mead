@@ -71,7 +71,7 @@ export default function Adopt() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('adopt.title')}</PageTitle>
+      <PageTitle>{t('adopt.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">
         <Trans i18nKey="adopt.subtitle" components={{ path: <span className="font-mono" /> } as any} />
       </p>

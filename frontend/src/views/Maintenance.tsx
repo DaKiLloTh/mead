@@ -340,7 +340,7 @@ export default function Maintenance() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('maintenance.title')}</PageTitle>
+      <PageTitle>{t('maintenance.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">{t('maintenance.subtitle')}</p>
 
       <Tabs

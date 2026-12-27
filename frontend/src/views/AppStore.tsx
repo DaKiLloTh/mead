@@ -173,7 +173,7 @@ export default function AppStore() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('appstore.title')}</PageTitle>
+      <PageTitle>{t('appstore.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">
         <Trans i18nKey="appstore.subtitle" components={{ cli: <span className="font-mono" /> } as any} />
       </p>
