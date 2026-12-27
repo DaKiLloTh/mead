@@ -826,5 +826,36 @@
     "openMead": "Abrir mead",
     "updatesAvailable": "Actualizaciones disponibles: {{number}}",
     "checkFailed": "No se pudieron buscar actualizaciones"
+  },
+  "doctor": {
+    "warnings_one": "Homebrew encontró {{count}} problema",
+    "warnings_other": "Homebrew encontró {{count}} problemas",
+    "fix": "Arreglar",
+    "fixConfirmTitle": "¿Arreglar este aviso?",
+    "fixConfirmLabel": "Arreglar",
+    "fixLink": "mead ejecutará brew link en {{names}}. No se sobrescribe nada.",
+    "fixCleanup": "mead ejecutará brew cleanup, que elimina descargas antiguas y enlaces rotos.",
+    "noExplanation": "mead aún no tiene una explicación sencilla para este aviso. Debajo está el texto de Homebrew.",
+    "homebrewSays": "Texto de Homebrew",
+    "error": "No se pudo ejecutar brew doctor",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Algunos paquetes instalados no están enlazados en las carpetas de Homebrew, así que otras herramientas no los encuentran. Enlazarlos suele solucionarlo.",
+      "check_for_broken_symlinks": "Algunos enlaces de las carpetas de Homebrew apuntan a archivos que ya no existen. La limpieza los elimina.",
+      "check_user_path_1": "Los programas de /usr/bin van antes que los de Homebrew en tu PATH, así que se usan las versiones de macOS en lugar de las que instalaste. Mueve la carpeta bin de Homebrew antes en el archivo de inicio de tu shell.",
+      "check_user_path_2": "Tu shell no encuentra los programas de Homebrew porque su carpeta bin no está en el PATH. Añade la línea que muestra Homebrew al archivo de inicio de tu shell, por ejemplo ~/.zshrc.",
+      "check_user_path_3": "La carpeta sbin de Homebrew no está en tu PATH, así que los programas instalados ahí no se pueden ejecutar por nombre. Añádela en el archivo de inicio de tu shell.",
+      "check_brew_path": "Otra copia de brew aparece primero en tu PATH. Puede ser una segunda instalación de Homebrew o un envoltorio. Comprueba cuál quieres usar.",
+      "check_for_duplicate_formulae": "Un tap tiene paquetes con los mismos nombres que los de Homebrew, así que hace falta el nombre completo (tap/nombre) para elegir uno. Suele ser inofensivo.",
+      "check_deprecated_disabled": "Algunos paquetes instalados están obsoletos o deshabilitados: ya no reciben actualizaciones o ya no existen. Busca un reemplazo.",
+      "check_missing_deps": "A algunos paquetes les falta algo de lo que dependen. Instalar las dependencias que faltan, o reinstalar el paquete, lo soluciona.",
+      "check_untrusted_taps": "Homebrew ignora los paquetes de taps en los que aún no confía. Confía en un tap solo si sabes de dónde viene, o quítalo.",
+      "check_tap_git_branch": "Un tap usa un nombre de rama anticuado o no está en su rama predeterminada, así que puede dejar de actualizarse. Actualizar Homebrew o cambiar a la rama predeterminada lo soluciona.",
+      "check_deprecated_official_taps": "Tienes taps oficiales de Homebrew que se retiraron. Ya no se actualizan, así que puedes quitarlos.",
+      "check_git_status": "Un tap de Homebrew tiene cambios locales sin confirmar. Las actualizaciones pueden fallar hasta que los guardes o descartes.",
+      "check_for_unsupported_macos": "Homebrew no admite esta versión de macOS ni este Mac. Puede que los paquetes se compilen desde el código fuente y los problemas no se corrijan. El texto de Homebrew de abajo tiene los detalles.",
+      "check_for_stray_files": "Hay bibliotecas, cabeceras u otros archivos ajenos a Homebrew en una carpeta donde buscan las compilaciones. Pueden causar fallos extraños. Comprueba qué los puso ahí antes de moverlos.",
+      "check_for_unnecessary_core_tap": "Ya no hace falta una copia local de los paquetes principales de Homebrew y ralentiza las actualizaciones. Puedes quitar el tap.",
+      "check_if_supported_sdk_available": "Tus Command Line Tools o Xcode son demasiado antiguos para este macOS. Actualízalos en Actualización de Software o reinstala las Command Line Tools."
+    }
   }
 }

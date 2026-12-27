@@ -1,6 +1,15 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api, BundleCleanupItem, BundleEntryType, CacheInfo, LeftoverItem, LeftoverKind, PackageSize } from '../lib/api'
+import {
+  api,
+  BundleCleanupItem,
+  DoctorWarning,
+  BundleEntryType,
+  CacheInfo,
+  LeftoverItem,
+  LeftoverKind,
+  PackageSize,
+} from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useCapabilities } from '../context/CapabilitiesSignal'
@@ -24,6 +33,8 @@ import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import PageTitle from '../components/PageTitle'
+import DoctorWarnings from '../components/DoctorWarnings'
+import ErrorAlert from '../components/ErrorAlert'
 
 type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'config'
 
@@ -42,7 +53,8 @@ export default function Maintenance() {
   const capabilities = useCapabilities()
   const tab = useSignal<Tab>('doctor')
 
-  const doctorOutput = useSignal<string[] | null>(null)
+  const doctorOutput = useSignal<DoctorWarning[] | null>(null)
+  const doctorError = useSignal<string | null>(null)
   const doctorRunning = useSignal(false)
 
   const cache = useSignal<CacheInfo | null>(null)
@@ -213,9 +225,27 @@ export default function Maintenance() {
   async function runDoctor() {
     doctorRunning.value = true
     doctorOutput.value = null
-    const job = await runAction(() => api.doctor())
-    doctorOutput.value = job.lines.map((l) => l.text)
-    doctorRunning.value = false
+    doctorError.value = null
+    try {
+      doctorOutput.value = await api.doctorWarnings()
+    } catch (e) {
+      doctorError.value = String(e)
+    } finally {
+      doctorRunning.value = false
+    }
+  }
+
+  async function fixDoctor(w: DoctorWarning) {
+    if (!w.fix) return
+    const { ok } = await confirm({
+      title: t('doctor.fixConfirmTitle'),
+      body: t(w.fix.kind === 'link' ? 'doctor.fixLink' : 'doctor.fixCleanup', { names: w.fix.names?.join(', ') }),
+      confirmLabel: t('doctor.fixConfirmLabel'),
+    })
+    if (!ok) return
+    await runAction(() => api.applyDoctorFix(w.fix!.kind, w.fix!.names ?? []))
+    bump()
+    await runDoctor()
   }
 
   async function runCleanup(dryRun: boolean) {
@@ -371,12 +401,14 @@ export default function Maintenance() {
             )}
             {t('maintenance.runDoctor')}
           </button>
-          {doctorOutput.value && (
-            <pre className="mockup-code text-xs overflow-x-auto max-h-96">
-              <code className="whitespace-pre px-4">
-                {doctorOutput.value.join('\n') || t('maintenance.doctorAllGood')}
-              </code>
-            </pre>
+          {doctorError.value && (
+            <ErrorAlert title={t('doctor.error')} message={doctorError.value} className="text-sm" />
+          )}
+          {doctorOutput.value && doctorOutput.value.length === 0 && (
+            <div className="alert alert-success alert-soft text-sm">{t('maintenance.doctorAllGood')}</div>
+          )}
+          {doctorOutput.value && doctorOutput.value.length > 0 && (
+            <DoctorWarnings warnings={doctorOutput.value} busy={doctorRunning.value} onFix={(w) => void fixDoctor(w)} />
           )}
         </div>
       )}

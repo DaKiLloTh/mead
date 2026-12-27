@@ -826,5 +826,35 @@
     "openMead": "mead 열기",
     "updatesAvailable": "사용 가능한 업데이트: {{number}}",
     "checkFailed": "업데이트를 확인할 수 없음"
+  },
+  "doctor": {
+    "warnings_other": "Homebrew가 문제 {{count}}개를 찾았습니다",
+    "fix": "수정",
+    "fixConfirmTitle": "이 경고를 수정할까요?",
+    "fixConfirmLabel": "수정",
+    "fixLink": "{{names}}에 brew link를 실행합니다. 기존 파일은 덮어쓰지 않습니다.",
+    "fixCleanup": "brew cleanup을 실행해 오래된 다운로드와 끊어진 링크를 지웁니다.",
+    "noExplanation": "이 경고에 대한 쉬운 설명이 아직 없습니다. 아래에 Homebrew의 원문이 있습니다.",
+    "homebrewSays": "Homebrew 원문",
+    "error": "brew doctor를 실행할 수 없습니다",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "설치된 일부 패키지가 Homebrew 폴더에 연결되어 있지 않아 다른 도구가 찾지 못합니다. 보통 연결하면 해결됩니다.",
+      "check_for_broken_symlinks": "Homebrew 폴더의 일부 링크가 더 이상 없는 파일을 가리킵니다. 정리하면 지워집니다.",
+      "check_user_path_1": "PATH에서 /usr/bin이 Homebrew보다 앞에 있어 설치한 버전 대신 macOS 기본 버전이 실행됩니다. 셸 시작 파일에서 Homebrew의 bin 폴더를 앞으로 옮기세요.",
+      "check_user_path_2": "Homebrew의 bin 폴더가 PATH에 없어 셸이 Homebrew 프로그램을 찾지 못합니다. Homebrew가 보여 주는 줄을 ~/.zshrc 같은 셸 시작 파일에 추가하세요.",
+      "check_user_path_3": "Homebrew의 sbin 폴더가 PATH에 없어 그곳의 프로그램을 이름으로 실행할 수 없습니다. 셸 시작 파일에 추가하세요.",
+      "check_brew_path": "다른 brew가 PATH에서 먼저 잡힙니다. 두 번째 Homebrew 설치이거나 래퍼일 수 있습니다. 어느 것을 쓸지 확인하세요.",
+      "check_for_duplicate_formulae": "탭에 Homebrew 기본 패키지와 이름이 같은 패키지가 있어, 구분하려면 전체 이름(탭/이름)이 필요합니다. 대개 문제없습니다.",
+      "check_deprecated_disabled": "설치된 일부 패키지는 지원 중단되었거나 비활성화되어 더 이상 업데이트되지 않거나 이미 사라졌습니다. 대체품을 찾아보세요.",
+      "check_missing_deps": "일부 패키지에 필요한 의존성이 없습니다. 빠진 의존성을 설치하거나 패키지를 다시 설치하면 해결됩니다.",
+      "check_untrusted_taps": "Homebrew는 아직 신뢰하지 않는 탭의 패키지를 무시합니다. 출처를 아는 탭만 신뢰하거나 탭을 제거하세요.",
+      "check_tap_git_branch": "탭이 예전 브랜치 이름을 쓰거나 기본 브랜치에 있지 않아 업데이트가 멈출 수 있습니다. Homebrew를 업데이트하거나 기본 브랜치로 바꾸면 해결됩니다.",
+      "check_deprecated_official_taps": "종료된 Homebrew 공식 탭이 있습니다. 더 이상 업데이트되지 않으니 제거해도 됩니다.",
+      "check_git_status": "Homebrew 탭에 커밋되지 않은 로컬 변경이 있습니다. 저장하거나 버리기 전까지 업데이트가 실패할 수 있습니다.",
+      "check_for_unsupported_macos": "Homebrew는 이 macOS 버전이나 이 Mac을 지원하지 않습니다. 패키지를 소스에서 빌드해야 할 수 있고 문제도 수정되지 않습니다. 자세한 내용은 아래 Homebrew 원문을 보세요.",
+      "check_for_stray_files": "Homebrew 외부의 라이브러리, 헤더 등이 빌드가 검색하는 폴더에 있습니다. 이상한 빌드 실패의 원인이 될 수 있습니다. 옮기기 전에 무엇이 설치했는지 확인하세요.",
+      "check_for_unnecessary_core_tap": "Homebrew 핵심 패키지의 로컬 복사본은 더 이상 필요 없고 업데이트를 느리게 합니다. 탭을 제거해도 됩니다.",
+      "check_if_supported_sdk_available": "Command Line Tools 또는 Xcode가 이 macOS에 비해 너무 오래되었습니다. 소프트웨어 업데이트에서 업데이트하거나 Command Line Tools를 다시 설치하세요."
+    }
   }
 }

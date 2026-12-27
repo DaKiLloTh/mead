@@ -172,7 +172,7 @@ func (r *Real) Services(ctx context.Context) ([]ServiceState, error) {
 	return serviceStates(services), nil
 }
 
-func (r *Real) Doctor(ctx context.Context) ([]string, error) {
+func (r *Real) Doctor(ctx context.Context) ([]brew.DoctorWarning, error) {
 	return brew.Doctor(ctx)
 }
 

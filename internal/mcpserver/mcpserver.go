@@ -47,7 +47,7 @@ type Backend interface {
 	Changes(ctx context.Context, since, until time.Time) ([]Change, error)
 	Services(ctx context.Context) ([]ServiceState, error)
 	// Doctor is Homebrew's own warnings.
-	Doctor(ctx context.Context) ([]string, error)
+	Doctor(ctx context.Context) ([]brew.DoctorWarning, error)
 	// Plan is what upgrading everything would do.
 	Plan(ctx context.Context) (*Plan, error)
 	// CheckApp is who signed a cask's app, downloading it if it isn't installed.
@@ -342,7 +342,7 @@ func New(b Backend, version string) *mcp.Server {
 			return answer(b.Services(ctx))
 		})
 	addTool(g, readOnly("run_doctor", "Homebrew's own warnings about its setup, from brew doctor, such as unlinked packages or a wrong PATH. Use it when Homebrew itself misbehaves, or a package is installed but doesn't work. "+
-		"Many warnings are harmless, so only raise one that fits the problem. An empty list means no warnings. Takes a little while."),
+		"Many warnings are harmless, so only raise one that fits the problem. Each warning has its text, the Homebrew check it came from when mead knows it, and a fix (a single safe command, such as link or cleanup) that the user can apply in mead under Maintenance. An empty list means no warnings. Takes a little while."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Doctor(ctx))
 		})

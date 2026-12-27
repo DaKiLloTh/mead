@@ -826,5 +826,36 @@
     "openMead": "Open mead",
     "updatesAvailable": "Updates available: {{number}}",
     "checkFailed": "Couldn't check for updates"
+  },
+  "doctor": {
+    "warnings_one": "Homebrew found {{count}} problem",
+    "warnings_other": "Homebrew found {{count}} problems",
+    "fix": "Fix",
+    "fixConfirmTitle": "Fix this warning?",
+    "fixConfirmLabel": "Fix",
+    "fixLink": "mead will run brew link on {{names}}. Nothing in the way gets overwritten.",
+    "fixCleanup": "mead will run brew cleanup, which removes old downloads and broken links.",
+    "noExplanation": "mead has no plain explanation for this warning yet. Homebrew's own text is below.",
+    "homebrewSays": "Homebrew's text",
+    "error": "Couldn't run brew doctor",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Some installed packages aren't linked into Homebrew's folders, so other tools can't find them. Linking them usually fixes it.",
+      "check_for_broken_symlinks": "Some links in Homebrew's folders point to files that no longer exist. Cleanup removes them.",
+      "check_user_path_1": "Programs in /usr/bin come before Homebrew's in your PATH, so macOS's own versions run instead of the ones you installed. Move Homebrew's bin folder earlier in your shell's startup file.",
+      "check_user_path_2": "Your shell can't find Homebrew's programs because its bin folder isn't in your PATH. Add the line Homebrew shows to your shell's startup file, such as ~/.zshrc.",
+      "check_user_path_3": "Homebrew's sbin folder isn't in your PATH, so programs installed there can't be run by name. Add it in your shell's startup file.",
+      "check_brew_path": "Another copy of brew comes first in your PATH. That can be a second Homebrew install or a wrapper. Check which one you mean to use.",
+      "check_for_duplicate_formulae": "A tap has packages with the same names as Homebrew's own, so Homebrew needs the full name (tap/name) to pick one. Usually harmless.",
+      "check_deprecated_disabled": "Some installed packages are deprecated or disabled, which means they get no more updates or are already gone. Look for a replacement.",
+      "check_missing_deps": "Some packages are missing something they depend on. Installing the missing dependencies, or reinstalling the package, fixes it.",
+      "check_untrusted_taps": "Homebrew is ignoring packages from taps it doesn't trust yet. Trust a tap only if you know where it comes from, or untap it.",
+      "check_tap_git_branch": "A tap uses an outdated branch name or isn't on its default branch, so it may stop updating. Updating Homebrew or checking out the default branch fixes it.",
+      "check_deprecated_official_taps": "You have official Homebrew taps that were retired. They are no longer updated, so you can untap them.",
+      "check_git_status": "A Homebrew tap has local changes that aren't committed. Updates can fail until you save or discard them.",
+      "check_for_unsupported_macos": "Homebrew doesn't support this macOS version or this Mac. Packages may need to build from source and problems won't be fixed. Homebrew's text below has the details.",
+      "check_for_stray_files": "Libraries, headers or other files from outside Homebrew sit in a folder that builds search. They can cause odd build failures. Check what put them there before moving them.",
+      "check_for_unnecessary_core_tap": "A local copy of Homebrew's core packages isn't needed any more and slows updates down. You can untap it.",
+      "check_if_supported_sdk_available": "Your Command Line Tools or Xcode are too old for this macOS. Update them in Software Update, or reinstall the Command Line Tools."
+    }
   }
 }

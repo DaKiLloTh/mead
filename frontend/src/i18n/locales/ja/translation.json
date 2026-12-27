@@ -811,5 +811,35 @@
     "openMead": "meadを開く",
     "updatesAvailable": "利用可能なアップデート: {{number}}",
     "checkFailed": "アップデートを確認できませんでした"
+  },
+  "doctor": {
+    "warnings_other": "Homebrewが{{count}}件の問題を見つけました",
+    "fix": "修正",
+    "fixConfirmTitle": "この警告を修正しますか?",
+    "fixConfirmLabel": "修正",
+    "fixLink": "{{names}}に対してbrew linkを実行します。既存のファイルは上書きされません。",
+    "fixCleanup": "brew cleanupを実行し、古いダウンロードと壊れたリンクを削除します。",
+    "noExplanation": "この警告にはまだ簡単な説明がありません。Homebrewの原文を下に表示します。",
+    "homebrewSays": "Homebrewの原文",
+    "error": "brew doctorを実行できませんでした",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "インストール済みの一部のパッケージがHomebrewのフォルダにリンクされておらず、他のツールから見つかりません。リンクすると通常は解決します。",
+      "check_for_broken_symlinks": "Homebrewのフォルダ内の一部のリンクが、存在しないファイルを指しています。クリーンアップで削除できます。",
+      "check_user_path_1": "PATHで/usr/binがHomebrewより前にあるため、インストールしたものではなくmacOS標準のバージョンが使われます。シェルの起動ファイルでHomebrewのbinフォルダを前に移してください。",
+      "check_user_path_2": "HomebrewのbinフォルダがPATHにないため、シェルがHomebrewのプログラムを見つけられません。Homebrewが表示する行を~/.zshrcなどのシェル起動ファイルに追加してください。",
+      "check_user_path_3": "HomebrewのsbinフォルダがPATHにないため、そこにあるプログラムを名前で実行できません。シェルの起動ファイルに追加してください。",
+      "check_brew_path": "別のbrewがPATHの先頭にあります。2つ目のHomebrewや、ラッパーの可能性があります。どちらを使うか確認してください。",
+      "check_for_duplicate_formulae": "タップにHomebrew本体と同じ名前のパッケージがあるため、Homebrewはフルネーム(tap/名前)で区別する必要があります。通常は問題ありません。",
+      "check_deprecated_disabled": "インストール済みの一部のパッケージは非推奨または無効で、更新が止まっているか、すでに提供されていません。代わりを探してください。",
+      "check_missing_deps": "一部のパッケージで、依存するものが足りません。足りない依存関係をインストールするか、パッケージを再インストールすると解決します。",
+      "check_untrusted_taps": "Homebrewはまだ信頼していないタップのパッケージを無視します。出どころがわかる場合のみ信頼するか、タップを削除してください。",
+      "check_tap_git_branch": "タップが古いブランチ名を使っているか、既定のブランチにないため、更新されなくなる可能性があります。Homebrewを更新するか、既定のブランチに切り替えると解決します。",
+      "check_deprecated_official_taps": "廃止されたHomebrew公式タップがあります。もう更新されないので、削除できます。",
+      "check_git_status": "Homebrewのタップにコミットされていないローカルの変更があります。退避するか破棄するまで、更新が失敗することがあります。",
+      "check_for_unsupported_macos": "HomebrewはこのバージョンのmacOSまたはこのMacをサポートしていません。パッケージはソースからビルドされる場合があり、問題は修正されません。詳細は下のHomebrewの原文を参照してください。",
+      "check_for_stray_files": "Homebrew外のライブラリやヘッダなどが、ビルドが検索するフォルダにあります。ビルドが奇妙な理由で失敗することがあります。移動する前に、何が置いたのか確認してください。",
+      "check_for_unnecessary_core_tap": "Homebrewのコアパッケージのローカルコピーはもう不要で、更新が遅くなります。タップを削除できます。",
+      "check_if_supported_sdk_available": "Command Line ToolsまたはXcodeがこのmacOSには古すぎます。ソフトウェアアップデートで更新するか、Command Line Toolsを再インストールしてください。"
+    }
   }
 }

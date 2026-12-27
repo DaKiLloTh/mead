@@ -841,5 +841,36 @@
     "openMead": "Ouvrir mead",
     "updatesAvailable": "Mises à jour disponibles : {{number}}",
     "checkFailed": "Impossible de rechercher les mises à jour"
+  },
+  "doctor": {
+    "warnings_one": "Homebrew a trouvé {{count}} problème",
+    "warnings_other": "Homebrew a trouvé {{count}} problèmes",
+    "fix": "Corriger",
+    "fixConfirmTitle": "Corriger cet avertissement ?",
+    "fixConfirmLabel": "Corriger",
+    "fixLink": "mead exécutera brew link sur {{names}}. Rien n'est écrasé.",
+    "fixCleanup": "mead exécutera brew cleanup, qui supprime les anciens téléchargements et les liens cassés.",
+    "noExplanation": "mead n'a pas encore d'explication simple pour cet avertissement. Le texte de Homebrew est ci-dessous.",
+    "homebrewSays": "Texte de Homebrew",
+    "error": "Impossible d'exécuter brew doctor",
+    "explain": {
+      "check_for_unlinked_but_not_keg_only": "Certains paquets installés ne sont pas liés dans les dossiers de Homebrew, donc les autres outils ne les trouvent pas. Les lier règle généralement le problème.",
+      "check_for_broken_symlinks": "Certains liens dans les dossiers de Homebrew pointent vers des fichiers qui n'existent plus. Le nettoyage les supprime.",
+      "check_user_path_1": "Les programmes de /usr/bin passent avant ceux de Homebrew dans votre PATH, donc ce sont les versions de macOS qui s'exécutent. Placez le dossier bin de Homebrew plus tôt dans le fichier de démarrage de votre shell.",
+      "check_user_path_2": "Votre shell ne trouve pas les programmes de Homebrew car son dossier bin n'est pas dans le PATH. Ajoutez la ligne indiquée par Homebrew au fichier de démarrage de votre shell, par exemple ~/.zshrc.",
+      "check_user_path_3": "Le dossier sbin de Homebrew n'est pas dans votre PATH, donc les programmes qui y sont installés ne se lancent pas par leur nom. Ajoutez-le dans le fichier de démarrage de votre shell.",
+      "check_brew_path": "Une autre copie de brew arrive en premier dans votre PATH. Ce peut être une seconde installation de Homebrew ou un script enveloppe. Vérifiez laquelle vous voulez utiliser.",
+      "check_for_duplicate_formulae": "Un tap contient des paquets qui portent le même nom que ceux de Homebrew, donc Homebrew a besoin du nom complet (tap/nom) pour choisir. Généralement sans conséquence.",
+      "check_deprecated_disabled": "Certains paquets installés sont obsolètes ou désactivés : ils ne reçoivent plus de mises à jour ou n'existent plus. Cherchez un remplaçant.",
+      "check_missing_deps": "Il manque à certains paquets quelque chose dont ils dépendent. Installer les dépendances manquantes, ou réinstaller le paquet, règle le problème.",
+      "check_untrusted_taps": "Homebrew ignore les paquets des taps auxquels il ne fait pas encore confiance. Ne faites confiance à un tap que si vous savez d'où il vient, ou retirez-le.",
+      "check_tap_git_branch": "Un tap utilise un ancien nom de branche ou n'est pas sur sa branche par défaut, il risque donc de ne plus se mettre à jour. Mettre à jour Homebrew ou passer à la branche par défaut règle le problème.",
+      "check_deprecated_official_taps": "Vous avez des taps officiels de Homebrew qui ont été retirés. Ils ne sont plus mis à jour, vous pouvez les retirer.",
+      "check_git_status": "Un tap Homebrew contient des modifications locales non validées. Les mises à jour peuvent échouer tant que vous ne les avez pas mises de côté ou annulées.",
+      "check_for_unsupported_macos": "Homebrew ne prend pas en charge cette version de macOS ni ce Mac. Les paquets devront peut-être être compilés depuis les sources et les problèmes ne seront pas corrigés. Le texte de Homebrew ci-dessous donne les détails.",
+      "check_for_stray_files": "Des bibliothèques, en-têtes ou autres fichiers extérieurs à Homebrew se trouvent dans un dossier que les compilations parcourent. Ils peuvent provoquer des échecs étranges. Vérifiez ce qui les a mis là avant de les déplacer.",
+      "check_for_unnecessary_core_tap": "Une copie locale des paquets principaux de Homebrew n'est plus nécessaire et ralentit les mises à jour. Vous pouvez la retirer.",
+      "check_if_supported_sdk_available": "Vos Command Line Tools ou Xcode sont trop anciens pour ce macOS. Mettez-les à jour dans Mise à jour de logiciels, ou réinstallez les Command Line Tools."
+    }
   }
 }

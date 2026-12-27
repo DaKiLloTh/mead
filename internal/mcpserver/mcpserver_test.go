@@ -68,7 +68,9 @@ func (f *fake) Changes(_ context.Context, since, until time.Time) ([]Change, err
 func (f *fake) Services(context.Context) ([]ServiceState, error) {
 	return []ServiceState{{Name: "redis", Status: "error"}}, f.err
 }
-func (f *fake) Doctor(context.Context) ([]string, error) { return []string{"Unlinked kegs"}, f.err }
+func (f *fake) Doctor(context.Context) ([]brew.DoctorWarning, error) {
+	return []brew.DoctorWarning{{Text: "Unlinked kegs", Check: "check_for_unlinked_but_not_keg_only"}}, f.err
+}
 func (f *fake) Plan(context.Context) (*Plan, error) {
 	return &Plan{Upgrades: []PlanItem{{Name: "curl", To: "8.1", Advisories: []string{"CVE-2"}}}}, f.err
 }
@@ -175,6 +177,7 @@ func TestTools(t *testing.T) {
 		{"verify_packages", nil, `"verified": 9`},
 		{"find_broken_packages", nil, "libx265.so"},
 		{"homebrew_health", nil, `"homebrew": "5.0.0"`},
+		{"run_doctor", nil, `"check": "check_for_unlinked_but_not_keg_only"`},
 	} {
 		got, isErr := call(t, c, tc.tool, tc.args)
 		if isErr || !strings.Contains(got, tc.want) {
