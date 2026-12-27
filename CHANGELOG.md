@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.0.0](https://github.com/DaKiLloTh/mead/compare/v2.14.1...v3.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* new visual design for 3.0
+
+### Features
+
+* brighter honey palette ([#432](https://github.com/DaKiLloTh/mead/issues/432)) ([fbe401d](https://github.com/DaKiLloTh/mead/commit/fbe401d96bd0cb2b531d3be3f9809e6d2cedac77))
+* dry-run mode for test builds ([#438](https://github.com/DaKiLloTh/mead/issues/438)) ([c5aacf0](https://github.com/DaKiLloTh/mead/commit/c5aacf05248b55b61766b99b080c5c7989fef9cb))
+* honey Adopt, App Store, Security, Maintenance, History and Settings ([#437](https://github.com/DaKiLloTh/mead/issues/437)) ([423e416](https://github.com/DaKiLloTh/mead/commit/423e4163998e8523f0ae52d97d0d0f94e00b3d88))
+* honey Dashboard, Installed, Search, Discover, Collections and Applications ([#434](https://github.com/DaKiLloTh/mead/issues/434)) ([2bf525c](https://github.com/DaKiLloTh/mead/commit/2bf525cd39e822fec86ecece3ccc95dfc3eb6962))
+* honey dialogs, palette, toasts and job console ([#433](https://github.com/DaKiLloTh/mead/issues/433)) ([3e6ed45](https://github.com/DaKiLloTh/mead/commit/3e6ed45b96c5c38da85c1790dddd06fb7e5a81f2))
+* honey shell for 3.0 ([#429](https://github.com/DaKiLloTh/mead/issues/429)) ([7860e8c](https://github.com/DaKiLloTh/mead/commit/7860e8c1fc249fe5bc71e703432f95cfee6a8a76))
+* honey theme for mead 3.0 ([#427](https://github.com/DaKiLloTh/mead/issues/427)) ([89346b3](https://github.com/DaKiLloTh/mead/commit/89346b3191552218ee372ebcbbf59fad2779fc54))
+* honey Updates, Taps and Services ([#435](https://github.com/DaKiLloTh/mead/issues/435)) ([50423f1](https://github.com/DaKiLloTh/mead/commit/50423f106d9ebc6321c9ddd7fe870930bba79ede))
+* the mead bee ([#430](https://github.com/DaKiLloTh/mead/issues/430)) ([84c5b63](https://github.com/DaKiLloTh/mead/commit/84c5b639878e0ee4ba151d2f5e86c96cb10bce3e))
+
+
+### Bug Fixes
+
+* consistent states and narrow layouts for 3.0 ([#440](https://github.com/DaKiLloTh/mead/issues/440)) ([7ec05a9](https://github.com/DaKiLloTh/mead/commit/7ec05a9380668a07569667b2881d1297c91733c4))
+* translations, German register and spacing for 3.0 ([#439](https://github.com/DaKiLloTh/mead/issues/439)) ([98816d6](https://github.com/DaKiLloTh/mead/commit/98816d6189ba32851f3fa60fcbe348165cc7e1b9))
+
 ## [2.14.1](https://github.com/DaKiLloTh/mead/compare/v2.14.0...v2.14.1) (2026-12-27)
 
 
