@@ -1,6 +1,9 @@
 package platform
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 func TestIsIntelMac(t *testing.T) {
 	for _, tc := range []struct {
@@ -26,5 +29,8 @@ func TestIsIntelMac(t *testing.T) {
 // Whatever this machine is, asking must not panic and must agree with the
 // pure rule applied to it.
 func TestRunningOnIntelMacMatchesRule(t *testing.T) {
-	_ = RunningOnIntelMac()
+	want := IsIntelMac(runtime.GOOS, runtime.GOARCH, processTranslated())
+	if got := RunningOnIntelMac(); got != want {
+		t.Errorf("RunningOnIntelMac() = %v, the rule says %v", got, want)
+	}
 }

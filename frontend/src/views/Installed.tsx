@@ -66,7 +66,7 @@ export default function Installed({ initialFilter }: Props) {
   useRefreshEffect(() => void loadBrewfileEntries())
 
   async function toggleBrewfile(p: BrewPackage) {
-    const listed = isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+    const listed = isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
     try {
       await toggleInBrewfile(p.name, p.tap, p.isCask)
       notify('success', t(listed ? 'keptBrewfile.removedToast' : 'keptBrewfile.addedToast', { name: p.name }))
@@ -167,7 +167,7 @@ export default function Installed({ initialFilter }: Props) {
       ...(p.outdated ? [{ label: t('common.upgrade'), disabled, run: () => void quickUpgrade(p) }] : []),
       { label: p.pinned ? t('common.unpin') : t('common.pin'), disabled, run: () => void togglePin(p) },
       {
-        label: isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+        label: isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
           ? t('keptBrewfile.removeFromBrewfile')
           : t('keptBrewfile.addToBrewfile'),
         run: () => void toggleBrewfile(p),
@@ -434,18 +434,18 @@ export default function Installed({ initialFilter }: Props) {
                         className="btn btn-xs btn-ghost"
                         onClick={() => void toggleBrewfile(p)}
                         title={
-                          isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+                          isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
                             ? t('keptBrewfile.removeFromBrewfile')
                             : t('keptBrewfile.addToBrewfile')
                         }
                         aria-label={
-                          isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+                          isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
                             ? t('keptBrewfile.removeFromBrewfile')
                             : t('keptBrewfile.addToBrewfile')
                         }
                       >
                         <BrewfileIcon
-                          filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask)}
+                          filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)}
                           className="size-4"
                         />
                       </button>

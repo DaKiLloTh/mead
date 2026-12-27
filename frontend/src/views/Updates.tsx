@@ -150,7 +150,7 @@ export default function Updates() {
             {!error && snoozed.length > 0 && t('updates.subtitleSnoozedSuffix', { count: snoozed.length })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <label className="label cursor-pointer gap-2 text-sm">
             <input
               type="checkbox"
@@ -228,23 +228,32 @@ export default function Updates() {
                 <Fragment key={rowKey}>
                   <tr className="hover:bg-base-200">
                     <td
-                      className="font-medium truncate cursor-pointer"
+                      className="font-medium cursor-pointer"
                       onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                     >
-                      {p.name}
-                      {p.securityFix && (
-                        <span className="badge badge-error badge-sm ml-2" title={t('updates.securityFixTooltip')}>
-                          {t('updates.securityFix')}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="truncate max-w-full" title={p.name}>
+                          {p.name}
                         </span>
-                      )}
-                      {p.heldDays > 0 && (
-                        <span
-                          className="badge badge-warning badge-sm badge-soft ml-2 whitespace-nowrap"
-                          title={t('updates.heldTooltip')}
-                        >
-                          {t('updates.heldBadge', { count: p.heldDays })}
-                        </span>
-                      )}
+                        {p.securityFix && (
+                          <span
+                            className="badge badge-error badge-sm max-w-full"
+                            title={t('updates.securityFixTooltip')}
+                          >
+                            <span className="truncate" title={t('updates.securityFix')}>
+                              {t('updates.securityFix')}
+                            </span>
+                          </span>
+                        )}
+                        {p.heldDays > 0 && (
+                          <span
+                            className="badge badge-warning badge-sm badge-soft max-w-full"
+                            title={t('updates.heldTooltip')}
+                          >
+                            <span className="truncate">{t('updates.heldBadge', { count: p.heldDays })}</span>
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="hidden lg:table-cell">
                       <TypeBadge isCask={p.isCask} />

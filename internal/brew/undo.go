@@ -32,3 +32,32 @@ func InstalledVersion(ctx context.Context, name string) (string, error) {
 	}
 	return versions[len(versions)-1], nil
 }
+
+// InstalledVersions reads the installed version of each named formula with a
+// single brew call, keyed by the name brew prints. With no names it reads
+// every formula. A formula that isn't installed is left out.
+func InstalledVersions(ctx context.Context, names []string) (map[string]string, error) {
+	args := []string{"list", "--formula", "--versions"}
+	for _, n := range names {
+		if err := ValidName(n); err != nil {
+			return nil, err
+		}
+	}
+	out, err := RunBrew(ctx, append(args, names...)...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVersionsByName(out), nil
+}
+
+// ParseVersionsByName reads `brew list --versions` output, which has a line
+// per formula, into its last version by name.
+func ParseVersionsByName(out string) map[string]string {
+	m := map[string]string{}
+	for line := range strings.SplitSeq(out, "\n") {
+		if f := strings.Fields(line); len(f) >= 2 {
+			m[f[0]] = f[len(f)-1]
+		}
+	}
+	return m
+}

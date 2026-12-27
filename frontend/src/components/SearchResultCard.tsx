@@ -57,7 +57,7 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
           >
             <TapIcon className="size-3.5" />
           </ExternalLink>
-          <TypeBadge isCask={r.isCask} />
+          <TypeBadge isCask={r.isCask} className="min-w-16 justify-center" />
         </>
       }
       footerLeft={
@@ -96,7 +96,7 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
       }
       footerRight={
         installed ? (
-          <span className="badge badge-success badge-outline shrink-0 gap-1">
+          <span className="badge badge-sm badge-success badge-outline shrink-0 gap-1">
             <BadgeInstalledIcon className="size-3" />
             {t('common.badgeInstalled')}
           </span>

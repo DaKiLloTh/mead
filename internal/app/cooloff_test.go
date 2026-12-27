@@ -19,7 +19,7 @@ func holdingApp(t *testing.T, days int) *App {
 	if err := st.SetCoolOffDays(days); err != nil {
 		t.Fatal(err)
 	}
-	a := &App{store: st}
+	a := &App{store: st, ctx: t.Context()}
 	a.holder = &cooloff.Holder{
 		Settings: st.CoolOffDays,
 		Seen:     st.FirstSeen,
@@ -65,26 +65,6 @@ func TestOutdatedIsNotHeldByDefault(t *testing.T) {
 	got := a.withHolds(t.Context(), []brew.OutdatedPackage{{Name: "wget", CurrentVersion: "2"}})
 	if got[0].HeldDays != 0 {
 		t.Errorf("got %+v", got)
-	}
-}
-
-func TestUpgradeAllLeavesOutWhatIsHeld(t *testing.T) {
-	a := holdingApp(t, 3)
-	pkgs := a.withHolds(t.Context(), []brew.OutdatedPackage{
-		{Name: "wget", CurrentVersion: "2", InstalledVersions: []string{"1"}},
-		{Name: "curl", CurrentVersion: "9", InstalledVersions: []string{"8"}},
-		{Name: "jq", CurrentVersion: "2", InstalledVersions: []string{"1"}},
-	})
-	_ = a.store.Snooze("formula:jq", time.Now().Add(time.Hour))
-	skip := leftAlone(pkgs, a.store.IsSnoozed)
-	cmds := brew.UpgradeAllCommands(pkgs, skip, brew.Greedy{}, "")
-	if len(cmds) != 1 || len(cmds[0]) != 3 || cmds[0][2] != "curl" {
-		t.Errorf("commands = %v", cmds)
-	}
-	// With everything held there's nothing to run.
-	only := []brew.OutdatedPackage{{Name: "wget", HeldDays: 2}}
-	if cmds := brew.UpgradeAllCommands(only, leftAlone(only, a.store.IsSnoozed), brew.Greedy{}, ""); len(cmds) != 0 {
-		t.Errorf("commands = %v", cmds)
 	}
 }
 

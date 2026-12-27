@@ -3,7 +3,6 @@ package brew
 import (
 	"fmt"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -19,6 +18,9 @@ type BrewfileEntry struct {
 	// Start and End are the entry's first and last line, counting from 0.
 	Start int `json:"-"`
 	End   int `json:"-"`
+	// Unclear is true when the entry's last line couldn't be found, such as
+	// a bracket that never closes. mead won't edit a file with one.
+	Unclear bool `json:"-"`
 }
 
 // BrewfileRef names an installed package.
@@ -59,14 +61,20 @@ func ParseBrewfile(text string) []BrewfileEntry {
 		if name == "" {
 			name = m[3]
 		}
-		e := BrewfileEntry{Kind: m[1], Name: strings.TrimSpace(name), Start: i, End: i}
-		for e.End+1 < len(lines) && continuesOnNextLine(lines[e.End]) {
-			e.End++
-		}
+		e := BrewfileEntry{Kind: m[1], Name: strings.TrimSpace(name), Start: i}
+		e.End, e.Unclear = brewfileEntryEnd(lines, i)
 		entries = append(entries, e)
 		i = e.End
 	}
 	return entries
+}
+
+// brewfileEOL is the line ending the file uses, going by its first line.
+func brewfileEOL(text string) string {
+	if i := strings.Index(text, "\n"); i > 0 && text[i-1] == '\r' {
+		return "\r\n"
+	}
+	return "\n"
 }
 
 func splitBrewfileLines(text string) []string {
@@ -78,35 +86,113 @@ func splitBrewfileLines(text string) []string {
 	return strings.Split(text, "\n")
 }
 
-// continuesOnNextLine is true when a line ends with a comma, which in a
-// Brewfile means its options carry on below.
-func continuesOnNextLine(line string) bool {
-	return strings.HasSuffix(strings.TrimRight(stripBrewfileComment(line), " \t"), ",")
+// brewfileScan tracks what is still open while an entry's lines are read.
+type brewfileScan struct {
+	depth int  // brackets and do-blocks that haven't closed
+	quote rune // the quote of a string that carries on to the next line
 }
 
-// stripBrewfileComment cuts a trailing # comment, leaving any # inside quotes.
-func stripBrewfileComment(line string) string {
-	var quote rune
-	for i, r := range line {
-		switch {
-		case quote != 0:
-			if r == quote {
-				quote = 0
-			}
-		case r == '"' || r == '\'':
-			quote = r
-		case r == '#':
-			return line[:i]
+// brewfileEntryEnd finds the last line of the entry that starts at line
+// start. An entry carries on while a line ends with a comma, or a bracket,
+// brace or do-block is still open. The bool is true when the end can't be
+// told, such as a string or bracket still open at the end of the file.
+func brewfileEntryEnd(lines []string, start int) (int, bool) {
+	var st brewfileScan
+	for i := start; i < len(lines); i++ {
+		comma := st.scan(lines[i])
+		if st.quote == 0 && st.depth <= 0 && !comma {
+			return i, st.depth < 0
 		}
 	}
-	return line
+	return len(lines) - 1, true
 }
 
-// sameBrewfileName reports whether a Brewfile entry names the package: either
-// the full name or the short name, so "homebrew/core/wget" matches "wget".
+// scan reads one line, skipping strings and comments, and says whether the
+// code on it ends with a comma.
+func (st *brewfileScan) scan(line string) (endsWithComma bool) {
+	rs := []rune(line)
+	for i := 0; i < len(rs); i++ {
+		r := rs[i]
+		if st.quote != 0 {
+			switch {
+			case r == '\\' && i+1 < len(rs):
+				i++
+			case r == st.quote:
+				st.quote = 0
+			}
+			endsWithComma = false
+			continue
+		}
+		switch {
+		case r == '"' || r == '\'':
+			st.quote = r
+			endsWithComma = false
+		case r == '#':
+			return endsWithComma
+		case r == '{' || r == '[' || r == '(':
+			st.depth++
+			endsWithComma = false
+		case r == '}' || r == ']' || r == ')':
+			st.depth--
+			endsWithComma = false
+		case r == ',':
+			endsWithComma = true
+		case r == ' ' || r == '\t':
+		case unicode.IsLetter(r) || r == '_':
+			j := i
+			for j < len(rs) && (unicode.IsLetter(rs[j]) || unicode.IsDigit(rs[j]) || rs[j] == '_' || rs[j] == '?' || rs[j] == '!') {
+				j++
+			}
+			word := string(rs[i:j])
+			isKey := j < len(rs) && rs[j] == ':'
+			isMethod := i > 0 && (rs[i-1] == '.' || rs[i-1] == ':')
+			if !isKey && !isMethod {
+				switch word {
+				case "do":
+					st.depth++
+				case "end":
+					st.depth--
+				}
+			}
+			i = j - 1
+			endsWithComma = false
+		default:
+			endsWithComma = false
+		}
+	}
+	return endsWithComma
+}
+
+// officialPrefixes are the tap prefixes brew accepts but doesn't need.
+var officialPrefixes = []string{"homebrew/core/", "homebrew/cask/", "homebrew/homebrew-core/", "homebrew/homebrew-cask/"}
+
+// normalBrewfileName lowercases a name and drops an official tap prefix, so
+// "homebrew/core/wget" and "wget" are the same, and "hashicorp/tap/terraform"
+// stays apart from a plain "terraform".
+func normalBrewfileName(name string) string {
+	name = strings.ToLower(strings.TrimSpace(name))
+	for _, p := range officialPrefixes {
+		if rest, ok := strings.CutPrefix(name, p); ok {
+			return rest
+		}
+	}
+	return name
+}
+
+// QualifiedName is a package's name as a Brewfile writes it: the short name
+// for homebrew's own taps, and tap/name for any other tap.
+func QualifiedName(name, tap string) string {
+	if tap == "" || tap == "homebrew/core" || tap == "homebrew/cask" || strings.HasPrefix(name, tap+"/") {
+		return name
+	}
+	return tap + "/" + name
+}
+
+// sameBrewfileName reports whether a Brewfile entry names the package. Both
+// are compared in full: a tap's package only matches the same tap's, and the
+// official tap prefixes are optional.
 func sameBrewfileName(entry, name string) bool {
-	entry, name = strings.ToLower(entry), strings.ToLower(name)
-	return entry == name || path.Base(entry) == path.Base(name)
+	return normalBrewfileName(entry) == normalBrewfileName(name)
 }
 
 // DiffBrewfile compares a Brewfile's entries with what's installed and tapped.
@@ -126,7 +212,7 @@ func DiffBrewfile(entries []BrewfileEntry, pkgs []BrewPackage, taps []string) Br
 			}
 		case "brew", "cask":
 			if slices.ContainsFunc(pkgs, func(p BrewPackage) bool {
-				return p.IsCask == (e.Kind == "cask") && (sameBrewfileName(e.Name, p.Name) || sameBrewfileName(e.Name, p.FullName))
+				return p.IsCask == (e.Kind == "cask") && sameBrewfileName(e.Name, QualifiedName(p.Name, p.Tap))
 			}) {
 				d.InSync++
 			} else {
@@ -145,7 +231,7 @@ func DiffBrewfile(entries []BrewfileEntry, pkgs []BrewPackage, taps []string) Br
 			kind = "cask"
 		}
 		if !slices.ContainsFunc(entries, func(e BrewfileEntry) bool {
-			return e.Kind == kind && (sameBrewfileName(e.Name, p.Name) || sameBrewfileName(e.Name, p.FullName))
+			return e.Kind == kind && sameBrewfileName(e.Name, QualifiedName(p.Name, p.Tap))
 		}) {
 			d.NotInFile = append(d.NotInFile, BrewfileRef{Name: p.Name, IsCask: p.IsCask, Tap: p.Tap})
 		}
@@ -186,11 +272,15 @@ func AddToBrewfile(text, kind, name string) (string, bool, error) {
 		return text, false, fmt.Errorf("unknown Brewfile entry type %q", kind)
 	}
 	entries := ParseBrewfile(text)
+	if err := checkClear(entries); err != nil {
+		return text, false, err
+	}
 	for _, e := range entries {
-		if e.Kind == kind && strings.EqualFold(e.Name, name) {
+		if e.Kind == kind && sameBrewfileName(e.Name, name) {
 			return text, false, nil
 		}
 	}
+	eol := brewfileEOL(text)
 	lines := splitBrewfileLines(text)
 	line := fmt.Sprintf("%s %q", kind, name)
 	at := len(lines)
@@ -203,7 +293,7 @@ func AddToBrewfile(text, kind, name string) (string, bool, error) {
 		// A new tap goes above the first entry, as taps come first.
 		at = entries[0].Start
 		lines = slices.Insert(lines, at, line, "")
-		return strings.Join(lines, "\n") + "\n", true, nil
+		return strings.Join(lines, eol) + eol, true, nil
 	}
 	if at == len(lines) && len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) != "" {
 		if len(entries) == 0 || entries[len(entries)-1].Kind != kind {
@@ -212,14 +302,30 @@ func AddToBrewfile(text, kind, name string) (string, bool, error) {
 		}
 	}
 	lines = slices.Insert(lines, at, line)
-	return strings.Join(lines, "\n") + "\n", true, nil
+	return strings.Join(lines, eol) + eol, true, nil
 }
 
-// RemoveFromBrewfile removes the entry's lines, and nothing else. The bool is
-// false when the file doesn't list it.
-func RemoveFromBrewfile(text, kind, name string) (string, bool) {
+// checkClear refuses to edit a Brewfile when an entry's end can't be found,
+// since cutting a guess could leave a file brew can't read.
+func checkClear(entries []BrewfileEntry) error {
+	for _, e := range entries {
+		if e.Unclear {
+			return fmt.Errorf("mead couldn't tell where the %s %q entry ends (line %d), so it left the Brewfile alone", e.Kind, e.Name, e.Start+1)
+		}
+	}
+	return nil
+}
+
+// RemoveFromBrewfile removes the lines of the entry for the package, and
+// nothing else. The name is matched in full, so "node" leaves "a/b/node"
+// alone. The bool is false when the file doesn't list it.
+func RemoveFromBrewfile(text, kind, name string) (string, bool, error) {
 	lines := splitBrewfileLines(text)
 	entries := ParseBrewfile(text)
+	if err := checkClear(entries); err != nil {
+		return text, false, err
+	}
+	eol := brewfileEOL(text)
 	removed := false
 	for _, e := range slices.Backward(entries) {
 		if e.Kind == kind && sameBrewfileName(e.Name, name) {
@@ -228,12 +334,12 @@ func RemoveFromBrewfile(text, kind, name string) (string, bool) {
 		}
 	}
 	if !removed {
-		return text, false
+		return text, false, nil
 	}
 	if len(lines) == 0 {
-		return "", true
+		return "", true, nil
 	}
-	return strings.Join(lines, "\n") + "\n", true
+	return strings.Join(lines, eol) + eol, true, nil
 }
 
 // BrewfileHas reports whether the entries list the package.
@@ -243,17 +349,20 @@ func BrewfileHas(entries []BrewfileEntry, name string, isCask bool) bool {
 }
 
 // DefaultBrewfilePath is the Brewfile mead keeps when you haven't chosen one.
-// It follows `brew bundle --global`: $HOMEBREW_BUNDLE_FILE, then
-// $HOMEBREW_BUNDLE_FILE_GLOBAL, then ${XDG_CONFIG_HOME}/homebrew/Brewfile,
+// It follows `brew bundle --global`: $HOMEBREW_BUNDLE_FILE_GLOBAL, then
+// $HOMEBREW_USER_CONFIG_HOME/Brewfile, ${XDG_CONFIG_HOME}/homebrew/Brewfile,
 // ~/.homebrew/Brewfile and ~/.Brewfile, taking the first that exists and
 // otherwise the one brew would create.
 func DefaultBrewfilePath(getenv func(string) string, home string, exists func(string) bool) string {
-	for _, v := range []string{"HOMEBREW_BUNDLE_FILE", "HOMEBREW_BUNDLE_FILE_GLOBAL"} {
-		if p := strings.TrimSpace(getenv(v)); p != "" {
-			return expandHome(p, home)
-		}
+	// brew --global ignores $HOMEBREW_BUNDLE_FILE (it refuses to run with it
+	// set), so mead does too.
+	if p := strings.TrimSpace(getenv("HOMEBREW_BUNDLE_FILE_GLOBAL")); p != "" {
+		return expandHome(p, home)
 	}
 	var candidates []string
+	if cfg := strings.TrimSpace(getenv("HOMEBREW_USER_CONFIG_HOME")); cfg != "" {
+		candidates = append(candidates, filepath.Join(expandHome(cfg, home), "Brewfile"))
+	}
 	if xdg := getenv("XDG_CONFIG_HOME"); xdg != "" {
 		candidates = append(candidates, filepath.Join(xdg, "homebrew", "Brewfile"))
 	}
@@ -263,7 +372,7 @@ func DefaultBrewfilePath(getenv func(string) string, home string, exists func(st
 			return c
 		}
 	}
-	if getenv("XDG_CONFIG_HOME") != "" {
+	if getenv("HOMEBREW_USER_CONFIG_HOME") != "" || getenv("XDG_CONFIG_HOME") != "" {
 		return candidates[0]
 	}
 	return filepath.Join(home, ".Brewfile")

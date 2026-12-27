@@ -171,7 +171,7 @@ export default function AppStore() {
   const outdatedIds = new Set(outdated.map((o) => o.id))
 
   return (
-    <div className="p-6 max-w-3xl">
+    <div className="p-6">
       <PageTitle className="mb-1">{t('appstore.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">
         <Trans i18nKey="appstore.subtitle" components={{ cli: <span className="font-mono" /> } as any} />
