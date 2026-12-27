@@ -13,6 +13,7 @@ import (
 	"mead/internal/brew"
 	"mead/internal/cooloff"
 	"mead/internal/platform"
+	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/store"
 )
@@ -112,6 +113,21 @@ func (r *Real) Search(ctx context.Context, query string) ([]Package, error) {
 		return nil, err
 	}
 	return searchResults(found), nil
+}
+
+func (r *Real) ReleaseNotes(ctx context.Context, name string, cask bool) (*releasenotes.Notes, error) {
+	if err := brew.ValidName(name); err != nil {
+		return nil, err
+	}
+	p, err := brew.GetInfo(ctx, name, cask)
+	if err != nil {
+		return nil, err
+	}
+	notes, err := releasenotes.Default.ForPackage(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	return &notes, nil
 }
 
 func (r *Real) Info(ctx context.Context, name string, cask bool) (*Details, error) {

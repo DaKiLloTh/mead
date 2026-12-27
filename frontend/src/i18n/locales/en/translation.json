@@ -667,7 +667,8 @@
       "list_collections": "Collections",
       "make_brewfile": "Make a Brewfile",
       "check_brewfile": "Check a Brewfile",
-      "job_log": "Job output (to explain failures)"
+      "job_log": "Job output (to explain failures)",
+      "release_notes": "Release notes"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
@@ -933,5 +934,16 @@
     "removeFromBrewfile": "Remove from Brewfile",
     "addedToast": "Added {{name}} to your Brewfile",
     "removedToast": "Removed {{name}} from your Brewfile"
+  },
+  "releaseNotes": {
+    "loading": "Fetching the release notes…",
+    "none": "No release notes were found for this update.",
+    "notOnGitHub": "This package doesn't publish release notes on GitHub.",
+    "noText": "No notes were written for this release.",
+    "failed": "Couldn't get the release notes: {{error}}",
+    "openOnGitHub": "Read more on GitHub",
+    "openHomepage": "Open the homepage",
+    "toggle": "What's new in {{name}}",
+    "toggleTitle": "What's new"
   }
 }

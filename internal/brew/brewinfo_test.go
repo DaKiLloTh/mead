@@ -709,3 +709,19 @@ func TestCaskToPackage_Pinned(t *testing.T) {
 		t.Error("an unpinned cask should not be Pinned")
 	}
 }
+
+func TestSourceURL(t *testing.T) {
+	f := formulaToPackage(map[string]any{
+		"name": "jq",
+		"urls": map[string]any{"stable": map[string]any{"url": "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-1.8.1.tar.gz"}, "head": map[string]any{"url": "https://github.com/jqlang/jq.git"}},
+	})
+	if f.SourceURL != "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-1.8.1.tar.gz" {
+		t.Errorf("formula source = %q", f.SourceURL)
+	}
+	if c := caskToPackage(map[string]any{"token": "firefox", "url": "https://download.example.com/firefox.dmg"}); c.SourceURL != "https://download.example.com/firefox.dmg" {
+		t.Errorf("cask source = %q", c.SourceURL)
+	}
+	if none := formulaToPackage(map[string]any{"name": "x"}); none.SourceURL != "" {
+		t.Errorf("no urls = %q", none.SourceURL)
+	}
+}

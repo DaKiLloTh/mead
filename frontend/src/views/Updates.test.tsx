@@ -3,6 +3,9 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+vi.mock('../components/ReleaseNotes', () => ({
+  default: (p: { name: string; isCask: boolean }) => <div>notes for {p.name}</div>,
+}))
 const { api } = vi.hoisted(() => ({
   api: { outdated: vi.fn(), upgradeAll: vi.fn(), includeCasks: vi.fn(), setIncludeCasks: vi.fn() },
 }))
@@ -128,4 +131,20 @@ it('marks an update that skipped the wait because it fixes a vulnerability', () 
   render(<Updates />)
   expect(screen.getByText('updates.securityFix')).toBeTruthy()
   expect(screen.getByText('common.upgradeAll')).toBeTruthy()
+})
+
+it('opens the release notes of one package at a time, and closes them again', () => {
+  outdatedSignal.value = { items: [item('a'), item('b')], loading: false, error: null }
+  render(<Updates />)
+  const [toggleA, toggleB] = screen.getAllByRole('button', { name: /releaseNotes.toggle/ })
+  expect(screen.queryByText(/notes for/)).toBeNull()
+  expect(toggleA.getAttribute('aria-expanded')).toBe('false')
+  fireEvent.click(toggleA)
+  expect(screen.getByText('notes for a')).toBeTruthy()
+  expect(toggleA.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.click(toggleB)
+  expect(screen.queryByText('notes for a')).toBeNull()
+  expect(screen.getByText('notes for b')).toBeTruthy()
+  fireEvent.click(screen.getAllByRole('button', { name: /releaseNotes.toggle/ })[1])
+  expect(screen.queryByText(/notes for/)).toBeNull()
 })

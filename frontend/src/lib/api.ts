@@ -4,6 +4,7 @@ import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
+import type * as releasenotes from '../../bindings/mead/internal/releasenotes/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
 import type * as security from '../../bindings/mead/internal/security/models'
 import type * as store from '../../bindings/mead/internal/store/models'
@@ -25,6 +26,8 @@ export type ServiceEnv = Plain<brew.ServiceEnv>
 export type BrewPackage = Plain<brew.BrewPackage>
 export type CacheInfo = Plain<brew.CacheInfo>
 export type OutdatedPackage = Plain<brew.OutdatedPackage>
+export type ReleaseNotes = Plain<releasenotes.Notes>
+export type Release = Plain<releasenotes.Release>
 export type SearchResult = Plain<brew.SearchResult>
 export type Service = Plain<brew.Service>
 export type SystemInfo = Plain<brew.SystemInfo>
@@ -80,6 +83,7 @@ export const api = {
   getInfo: (name: string, isCask: boolean) => App.GetInfo(name, isCask),
   search: (query: string, desc = false) => App.Search(query, desc),
   providers: (command: string) => App.Providers(command),
+  releaseNotes: (name: string, isCask: boolean) => App.ReleaseNotes(name, isCask),
   outdated: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.Outdated(greedy),
   missing: () => App.Missing(),
   taps: () => App.Taps(),

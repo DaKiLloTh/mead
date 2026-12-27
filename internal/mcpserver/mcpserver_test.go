@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"mead/internal/brew"
+	"mead/internal/releasenotes"
 	"os"
 	"path/filepath"
 	"slices"
@@ -50,6 +51,9 @@ func (f *fake) Search(_ context.Context, q string) ([]Package, error) {
 }
 func (f *fake) Info(_ context.Context, name string, cask bool) (*Details, error) {
 	return &Details{Package: Package{Name: name, Cask: cask}, Note: "keep on 1.x"}, f.err
+}
+func (f *fake) ReleaseNotes(_ context.Context, name string, cask bool) (*releasenotes.Notes, error) {
+	return &releasenotes.Notes{Repo: "o/" + name, URL: "https://github.com/o/" + name + "/releases", Releases: []releasenotes.Release{{Tag: "v2", Body: "Fixes a bug."}}}, f.err
 }
 func (f *fake) Vulnerable(context.Context) ([]Vulnerable, error) {
 	return []Vulnerable{{Name: "curl", Advisory: []string{"CVE-1 (high)"}}}, f.err
@@ -160,7 +164,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -288,7 +292,7 @@ func TestOtherTaps(t *testing.T) {
 	f := newFake()
 	f.perms.OtherTaps = false
 	c := connect(t, f)
-	for _, tool := range []string{"install", "package_info"} {
+	for _, tool := range []string{"install", "package_info", "release_notes"} {
 		got, isErr := call(t, c, tool, map[string]any{"name": "someone/tools/thing"})
 		if !isErr || !strings.Contains(got, "Packages from other taps") {
 			t.Errorf("%s from another tap: %s, %v", tool, got, isErr)
@@ -481,5 +485,23 @@ func TestBrewfileTools(t *testing.T) {
 	}
 	if _, isErr := call(t, c, "make_brewfile", nil); isErr {
 		t.Error("no tag needs no sharing")
+	}
+}
+
+func TestReleaseNotesTool(t *testing.T) {
+	f := newFake()
+	c := connect(t, f)
+	got, isErr := call(t, c, "release_notes", map[string]any{"name": "jq"})
+	if isErr || !strings.Contains(got, `"repo": "o/jq"`) || !strings.Contains(got, "Fixes a bug.") {
+		t.Errorf("release_notes = %s, %v", got, isErr)
+	}
+	f.err = errors.New("GitHub said no")
+	if got, isErr := call(t, c, "release_notes", map[string]any{"name": "jq"}); !isErr || !strings.Contains(got, "GitHub said no") {
+		t.Errorf("error = %s, %v", got, isErr)
+	}
+	f.err = nil
+	f.perms.Tools["release_notes"] = false
+	if names := toolNames(t, connect(t, f)); strings.Contains(" "+names+" ", " release_notes ") {
+		t.Error("release_notes offered after it was turned off")
 	}
 }

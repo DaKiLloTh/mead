@@ -15,7 +15,7 @@ var ReadTools = []string{
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
-	"list_collections", "make_brewfile", "check_brewfile", JobLog,
+	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog,
 }
 
 // PrivateTools only look, but say more about the user than about Homebrew,

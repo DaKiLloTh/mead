@@ -681,7 +681,8 @@
       "list_collections": "Coleções",
       "make_brewfile": "Criar um Brewfile",
       "check_brewfile": "Verificar um Brewfile",
-      "job_log": "Saída das tarefas (para explicar falhas)"
+      "job_log": "Saída das tarefas (para explicar falhas)",
+      "release_notes": "Notas da versão"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",
@@ -948,5 +949,16 @@
     "removeFromBrewfile": "Remover do Brewfile",
     "addedToast": "{{name}} adicionado ao seu Brewfile",
     "removedToast": "{{name}} removido do seu Brewfile"
+  },
+  "releaseNotes": {
+    "loading": "Buscando as notas da versão…",
+    "none": "Nenhuma nota da versão foi encontrada para esta atualização.",
+    "notOnGitHub": "Este pacote não publica notas da versão no GitHub.",
+    "noText": "Nenhuma nota foi escrita para esta versão.",
+    "failed": "Não foi possível obter as notas da versão: {{error}}",
+    "openOnGitHub": "Ler mais no GitHub",
+    "openHomepage": "Abrir o site",
+    "toggle": "Novidades de {{name}}",
+    "toggleTitle": "Novidades"
   }
 }

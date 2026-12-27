@@ -114,6 +114,22 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
     { name: 'firefox', isCask: true, installedVersions: ['140.0'], currentVersion: '141.0', pinned: false },
   ],
+  'app.App.ReleaseNotes': (...args: unknown[]) => {
+    const name = String(args[0])
+    return {
+      repo: `example/${name}`,
+      url: `https://github.com/example/${name}/releases`,
+      releases: [
+        {
+          tag: 'v24.2.0',
+          name: 'Node 24.2.0',
+          body: 'Notable changes\n- Faster startup\n- Fixes a crash when reading large files',
+          url: `https://github.com/example/${name}/releases/tag/v24.2.0`,
+          published: '2026-12-02T10:00:00Z',
+        },
+      ],
+    }
+  },
   'app.App.CoolOffDays': () => 0,
   'app.App.SetCoolOffDays': () => undefined,
   'app.App.PreviewUpgradeAll': () => ({
@@ -216,6 +232,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'make_brewfile',
       'check_brewfile',
       'job_log',
+      'release_notes',
       'homebrew_health',
     ],
     changeTools: [

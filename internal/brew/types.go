@@ -41,6 +41,9 @@ type BrewPackage struct {
 	RenamedFrom string `json:"renamedFrom"`
 	// OldNames are the names Homebrew has renamed this package from.
 	OldNames []string `json:"-"`
+	// SourceURL is where Homebrew downloads it from. Only release notes use it,
+	// to find a GitHub repository when the homepage isn't one.
+	SourceURL string `json:"-"`
 	// InstalledAt is when this version was installed, as a Unix time, or 0.
 	// Only assistants are told it (see internal/mcpserver).
 	InstalledAt int64 `json:"-"`
