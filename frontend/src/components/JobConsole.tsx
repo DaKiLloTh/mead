@@ -6,6 +6,7 @@ import { duration } from '../lib/format'
 import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
 import { tapsSignal } from '../context/TapsSignal'
+import { ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
 
@@ -116,6 +117,7 @@ export default function JobConsole() {
         <button
           className="flex items-center gap-2 flex-1 min-w-0 h-full hover:bg-base-200 transition-colors -mx-3 px-3"
           onClick={() => setConsoleOpen(!consoleOpen)}
+          aria-expanded={consoleOpen}
         >
           <span className="font-medium">{t('jobConsole.activity')}</span>
           {activeCount > 0 && (
@@ -123,15 +125,18 @@ export default function JobConsole() {
           )}
           <span className="flex-1" />
           {selected && <span className="text-base-content/60 truncate max-w-xs">{selected.title}</span>}
-          <span className="text-base-content/50">{consoleOpen ? '▾' : '▴'}</span>
+          <span className="text-base-content/50" aria-hidden="true">
+            {consoleOpen ? <ChevronDownIcon className="size-4" /> : <ChevronUpIcon className="size-4" />}
+          </span>
         </button>
         {activeCount === 0 && (
           <button
             className="btn btn-ghost btn-xs btn-circle shrink-0"
             title={t('jobConsole.closeTooltip')}
+            aria-label={t('jobConsole.closeTooltip')}
             onClick={clearFinishedJobs}
           >
-            ✕
+            <XIcon className="size-4" />
           </button>
         )}
       </div>
@@ -184,14 +189,20 @@ export default function JobConsole() {
             <div ref={bodyEl} className="flex-1 overflow-y-auto bg-neutral text-neutral-content font-mono text-xs p-3">
               {selected?.lines.length ? (
                 selected.lines.map((l, i) => (
-                  <div key={i} className={l.stream === 'stderr' ? 'text-error-content/90' : ''}>
+                  <div
+                    key={i}
+                    className={`whitespace-pre-wrap break-words ${l.stream === 'stderr' ? 'text-error font-semibold' : ''}`}
+                    data-stream={l.stream}
+                  >
                     {l.text}
                   </div>
                 ))
               ) : (
                 <div className="opacity-50">{t('jobConsole.waitingForOutput')}</div>
               )}
-              {selected?.error && <div className="text-warning mt-1">{selected.error}</div>}
+              {selected?.error && (
+                <div className="text-warning mt-1 whitespace-pre-wrap break-words">{selected.error}</div>
+              )}
             </div>
             {selected?.interactive && selected.status === 'running' && (
               <div className="border-t border-base-300 p-2">

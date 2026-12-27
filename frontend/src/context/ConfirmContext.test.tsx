@@ -49,4 +49,18 @@ describe('confirm', () => {
     fireEvent.click(screen.getByText('confirmDialog.cancel'))
     await expect(result).resolves.toEqual({ ok: false, checked: [] })
   })
+
+  it('opens as a modal and cancels on Escape', async () => {
+    const { container } = render(<ConfirmDialog />)
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.open).toBe(false)
+    let result: Promise<{ ok: boolean; checked: boolean[] }> | undefined
+    await act(async () => {
+      result = confirm({ title: 'Sure?' })
+    })
+    await vi.waitFor(() => expect(dialog.open).toBe(true))
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    await expect(result).resolves.toEqual({ ok: false, checked: [] })
+    await vi.waitFor(() => expect(dialog.open).toBe(false))
+  })
 })
