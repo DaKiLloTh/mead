@@ -256,8 +256,16 @@
 .modal-box {
   box-shadow: var(--shadow-card);
 }
+/* Dialogs: surface-hi, the card shadow and a soft honey glow edge. */
 .modal-box {
   background-color: var(--surface-hi);
+  border: 1px solid color-mix(in oklab, var(--honey-bottom) 35%, var(--color-base-300));
+  box-shadow:
+    var(--shadow-card),
+    0 0 28px -8px color-mix(in oklab, var(--honey-bottom) 40%, transparent);
+}
+.modal-backdrop {
+  background-color: color-mix(in oklab, var(--sidebar) 70%, transparent);
 }
 .alert-soft.alert-warning {
   background-color: var(--warn-bg);

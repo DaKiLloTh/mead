@@ -462,7 +462,11 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
       {!loading && pkg && (
         <>
           <div className={`flex items-start gap-3 ${inWindow ? '' : 'pr-18'}`}>
-            <PackageIcon name={viewTarget.value.name} isCask={viewTarget.value.isCask} className="size-10 mt-0.5" />
+            <PackageIcon
+              name={viewTarget.value.name}
+              isCask={viewTarget.value.isCask}
+              className="size-12 mt-0.5 rounded-xl ring-1 ring-primary/40 shadow-card"
+            />
             <button
               type="button"
               className="btn btn-sm btn-circle btn-ghost mt-0.5"
