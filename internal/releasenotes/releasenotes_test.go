@@ -28,6 +28,8 @@ func TestRepo(t *testing.T) {
 		{"an owner alone", []string{"https://github.com/foo"}, "", ""},
 		{"not a repository", []string{"https://github.com/orgs/foo/people", "https://github.com/sponsors/foo"}, "", ""},
 		{"nonsense", []string{"", "::", "ftp://github.com/a/b"}, "", ""},
+		{"dot paths", []string{"https://github.com/../x", "https://github.com/x/..", "https://github.com/./x", "https://github.com/x/."}, "", ""},
+		{"dot path then a real one", []string{"https://github.com/../x", "https://github.com/a/b"}, "a", "b"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -198,5 +200,33 @@ func TestNotesErrors(t *testing.T) {
 	offline := &Client{BaseURL: "http://127.0.0.1:1"}
 	if _, err := offline.Notes(t.Context(), "https://github.com/o/r", "", "1", "2"); err == nil || !strings.Contains(err.Error(), "couldn't reach GitHub") {
 		t.Errorf("offline = %v", err)
+	}
+}
+
+func TestWebURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://example.com/tool": "https://example.com/tool",
+		" http://example.com ":     "http://example.com",
+		"smb://host/share":         "",
+		"vnc://host":               "",
+		"ssh://host":               "",
+		"x-apple.systempreferences:com.apple.preference.security": "",
+		"javascript:alert(1)": "",
+		"file:///etc/passwd":  "",
+		"https://":            "",
+		"example.com":         "",
+		"":                    "",
+	} {
+		if got := WebURL(in); got != want {
+			t.Errorf("WebURL(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestNotesDropsAHomepageThatIsNotWeb(t *testing.T) {
+	c := fakeGitHub(t, 404, `{}`, new(atomic.Int32), nil)
+	n, err := c.Notes(t.Context(), "smb://host/share", "https://example.com/t.tar.gz", "1", "2")
+	if err != nil || n.URL != "" {
+		t.Errorf("smb homepage: %+v, %v", n, err)
 	}
 }

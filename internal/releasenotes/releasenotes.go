@@ -55,6 +55,21 @@ const (
 
 var githubPath = regexp.MustCompile(`^/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/|$)`)
 
+// isDots is true for "." and "..", which are paths, not owners or repositories.
+func isDots(s string) bool { return s == "." || s == ".." }
+
+// WebURL returns raw if it's an http or https link, and "" for anything
+// else. A formula's homepage is third-party text, and a link such as
+// smb://host/share or vnc:// would open another program when clicked.
+func WebURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" {
+		return ""
+	}
+	return raw
+}
+
 // Repo finds the GitHub repository in the first of urls that's on github.com,
 // as owner and name. Gists, the site's own pages and anything else that isn't
 // a repository don't count.
@@ -68,7 +83,7 @@ func Repo(urls ...string) (owner, name string, ok bool) {
 			continue
 		}
 		m := githubPath.FindStringSubmatch(u.Path)
-		if m == nil || githubReserved[strings.ToLower(m[1])] {
+		if m == nil || githubReserved[strings.ToLower(m[1])] || isDots(m[1]) || isDots(m[2]) {
 			continue
 		}
 		return m[1], m[2], true
@@ -239,7 +254,7 @@ func (c *Client) get(ctx context.Context, owner, name string) ([]Release, error)
 func (c *Client) Notes(ctx context.Context, homepage, source, installed, latest string) (Notes, error) {
 	owner, name, ok := Repo(homepage, source)
 	if !ok {
-		return Notes{Releases: []Release{}, URL: homepage}, nil
+		return Notes{Releases: []Release{}, URL: WebURL(homepage)}, nil
 	}
 	notes := Notes{Repo: owner + "/" + name, URL: fmt.Sprintf("https://github.com/%s/%s/releases", owner, name), Releases: []Release{}}
 	releases, err := c.get(ctx, owner, name)

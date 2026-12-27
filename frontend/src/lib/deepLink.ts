@@ -16,7 +16,12 @@ export function parseLinkCommand(id: string): LinkAction | null {
   if (!id.startsWith(PREFIX)) return null
   const rest = id.slice(PREFIX.length)
   if (rest === 'updates') return { kind: 'updates' }
-  if (rest.startsWith('search:')) return { kind: 'search', query: rest.slice('search:'.length) }
+  if (rest.startsWith('search:')) {
+    const query = rest.slice('search:'.length)
+    // Search text that starts with "-" could be read as an option by brew.
+    if (query.trim().startsWith('-')) return null
+    return { kind: 'search', query }
+  }
   const [kind, type, ...nameParts] = rest.split(':')
   const name = nameParts.join(':')
   if (kind !== 'package' && kind !== 'install') return null

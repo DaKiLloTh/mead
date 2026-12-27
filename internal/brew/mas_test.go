@@ -129,13 +129,21 @@ func withFakeMas(t *testing.T, script string) {
 }
 
 func TestMasSearchRunsFakeMasWithPriceFlag(t *testing.T) {
-	withFakeMas(t, `if [ "$1 $2 $3 $4" = "search --price Some Term" ] || [ "$1 $2 $3" = "search --price Some Term" ]; then echo '123  Fake One  (1.0)  Free'; echo '456  Fake Two  (2.0)  $4.99'; else echo "bad args: $@"; exit 2; fi`)
+	withFakeMas(t, `if [ "$1 $2 $3 $4" = "search --price -- Some Term" ]; then echo '123  Fake One  (1.0)  Free'; echo '456  Fake Two  (2.0)  $4.99'; else echo "bad args: $@"; exit 2; fi`)
 	got, err := MasSearch(context.Background(), "Some Term")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(got) != 2 || !got[0].Free || got[1].Price != "$4.99" {
 		t.Errorf("got %+v", got)
+	}
+}
+
+func TestMasSearchEndsOptionsBeforeTheTerm(t *testing.T) {
+	withFakeMas(t, `if [ "$3" = "--" ] && [ "$4" = "--help" ]; then echo '1  Safe  (1.0)  Free'; else echo "bad args: $@"; exit 2; fi`)
+	got, err := MasSearch(context.Background(), "--help")
+	if err != nil || len(got) != 1 {
+		t.Errorf("got %+v, %v", got, err)
 	}
 }
 

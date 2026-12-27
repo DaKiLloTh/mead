@@ -665,7 +665,7 @@
       "list_collections": "合集",
       "make_brewfile": "生成 Brewfile",
       "check_brewfile": "检查 Brewfile",
-      "job_log": "任务输出(用于解释失败原因)",
+      "job_log": "任务输出(隐私:需手动开启,默认关闭)",
       "release_notes": "发行说明"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",

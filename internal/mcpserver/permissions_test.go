@@ -1,6 +1,38 @@
 package mcpserver
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestJobLogStartsOff(t *testing.T) {
+	if DefaultPermissions().Allows(JobLog) {
+		t.Error("job_log is on by default")
+	}
+	if got := DefaultPermissions().WithDefaults().Tools[JobLog]; got {
+		t.Error("Settings would show job_log on")
+	}
+}
+
+func TestOldJobLogSwitchIsReset(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "assistants.json")
+	// Saved by Settings before job_log became opt-in: the switch is on
+	// though the user never chose it.
+	_ = os.WriteFile(path, []byte(`{"enabled":true,"tools":{"job_log":true,"search":true,"install":true}}`), 0o600)
+	p := LoadPermissions(path)
+	if p.Allows(JobLog) || !p.Allows("install") || !p.Allows("search") {
+		t.Errorf("old file = %+v", p)
+	}
+	// A choice saved since then is kept.
+	p.Tools[JobLog] = true
+	if err := SavePermissions(path, p); err != nil {
+		t.Fatal(err)
+	}
+	if !LoadPermissions(path).Allows(JobLog) {
+		t.Error("a new choice was reset")
+	}
+}
 
 func TestPrivateToolsStartOff(t *testing.T) {
 	p := DefaultPermissions()

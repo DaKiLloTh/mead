@@ -1,6 +1,10 @@
 package mcpserver
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
 
 func TestAppName(t *testing.T) {
 	for exe, want := range map[string]string{
@@ -33,6 +37,9 @@ func TestCallerName(t *testing.T) {
 		{"1 /opt/homebrew/bin/claude", "claude-code", "claude (claude-code)"},
 		{"", "cursor-vscode", "cursor-vscode"},
 		{"", "", "an AI assistant"},
+		{"1 /usr/bin/node", "Claude\n\nApprove? (Touch ID)", "node (ClaudeApprove? (Touch ID))"},
+		{"1 /usr/bin/node", "\x1b[2Jbad\u202egnp.exe\u200b", "node ([2Jbadgnp.exe)"},
+		{"", "\u202e\n", "an AI assistant"},
 		{"1 /usr/bin/node", "a name that goes on far too long to show in a prompt", "node (a name that goes on far too long to show)"},
 	} {
 		processLine = func(int) string { return tc.ps }
@@ -43,5 +50,12 @@ func TestCallerName(t *testing.T) {
 	processLine = real
 	if got := CallerName("x"); got == "" {
 		t.Error("CallerName is empty")
+	}
+}
+
+func TestCleanClientNameKeepsRunesWhole(t *testing.T) {
+	got := cleanClientName(strings.Repeat("é", 60))
+	if utf8.RuneCountInString(got) != 40 || !utf8.ValidString(got) {
+		t.Errorf("got %q", got)
 	}
 }

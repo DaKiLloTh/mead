@@ -356,8 +356,9 @@ func Search(ctx context.Context, query string, desc bool) ([]SearchResult, error
 		formulaArgs = append(formulaArgs, "--desc")
 		caskArgs = append(caskArgs, "--desc")
 	}
-	formulaArgs = append(formulaArgs, q)
-	caskArgs = append(caskArgs, q)
+	// "--" ends the options, so search text that starts with "-" is text.
+	formulaArgs = append(formulaArgs, "--", q)
+	caskArgs = append(caskArgs, "--", q)
 
 	if lines, err := runBrewLines(ctx, formulaArgs...); err == nil {
 		add(lines, false)

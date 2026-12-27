@@ -240,7 +240,12 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.AssistantSetup': () => ({
     path: '/Applications/mead.app/Contents/MacOS/mead',
     command: '/Applications/mead.app/Contents/MacOS/mead --mcp',
-    permissions: { enabled: true, tools: {}, shareNotes: true, otherTaps: false },
+    permissions: {
+      enabled: true,
+      tools: { list_leftovers: false, job_log: false },
+      shareNotes: true,
+      otherTaps: false,
+    },
     readTools: [
       'list_installed',
       'list_updates',

@@ -103,7 +103,7 @@ func Parse(raw string) (Action, error) {
 			return Action{}, err
 		}
 		text := strings.TrimSpace(query.Get("q"))
-		if len(query["q"]) > 1 || utf8.RuneCountInString(text) > maxQueryLength || hasControl(text) {
+		if len(query["q"]) > 1 || utf8.RuneCountInString(text) > maxQueryLength || hasControl(text) || strings.HasPrefix(text, "-") {
 			return Action{}, invalid("bad search text")
 		}
 		return Action{Kind: Search, Query: text}, nil

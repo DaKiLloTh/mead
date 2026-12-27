@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // BrewfileEntry is one entry of a Brewfile: a tap, brew, cask, mas, vscode or
@@ -166,8 +167,20 @@ func BrewfileKind(isCask bool) string {
 // is false when the file already lists it.
 func AddToBrewfile(text, kind, name string) (string, bool, error) {
 	name = strings.TrimSpace(name)
-	if name == "" || strings.ContainsAny(name, "\"\n\r") {
+	// A Brewfile is Ruby: "#{...}" in a string runs code, and "\" and "$"
+	// start escapes and variables, so none of them can go in a name.
+	if name == "" || strings.ContainsAny(name, "\"\n\r#\\$") || strings.ContainsFunc(name, unicode.IsControl) {
 		return text, false, fmt.Errorf("%q isn't a name a Brewfile can list", name)
+	}
+	switch kind {
+	case "tap":
+		if err := ValidTap(name); err != nil {
+			return text, false, err
+		}
+	case "brew", "cask":
+		if err := ValidName(name); err != nil {
+			return text, false, err
+		}
 	}
 	if !brewfileEntryRe.MatchString(kind + ` "x"`) {
 		return text, false, fmt.Errorf("unknown Brewfile entry type %q", kind)
@@ -269,9 +282,15 @@ func expandHome(p, home string) string {
 // WriteBrewfileAtomic writes the file through a temporary file in the same
 // folder, then renames it into place, so a crash never leaves half a Brewfile.
 // A symlinked Brewfile (as dotfile managers make) keeps its link, and the
-// file keeps its permissions.
+// file keeps its permissions. A link that points nowhere is refused, because
+// writing would either replace the link or create a file somewhere the user
+// can't see.
 func WriteBrewfileAtomic(file, content string) error {
-	if real, err := filepath.EvalSymlinks(file); err == nil {
+	if info, err := os.Lstat(file); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		real, err := filepath.EvalSymlinks(file)
+		if err != nil {
+			return fmt.Errorf("%s is a link to a file that isn't there, so mead won't write it", file)
+		}
 		file = real
 	}
 	mode := os.FileMode(0o644)

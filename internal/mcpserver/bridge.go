@@ -32,6 +32,9 @@ type ChangeRequest struct {
 	Days int      `json:"days,omitempty"`
 	// Count is for job_log: how many recent jobs.
 	Count int `json:"count,omitempty"`
+	// FailedOnly is for job_log: look through every kept job and return the
+	// failed ones, up to Count.
+	FailedOnly bool `json:"failedOnly,omitempty"`
 	// Version is for install_version.
 	Version string `json:"version,omitempty"`
 }

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -604,8 +605,67 @@ func TestAssistantOlderVersionWhenMeadQuits(t *testing.T) {
 	}
 }
 
-func TestAssistantJobLog(t *testing.T) {
+func TestAssistantJobLogIsOffByDefault(t *testing.T) {
 	e := newAssistantEnv(t, allowInstall())
+	e.app.jobs = jobs.NewManager()
+	if res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog}); res.Done || res.Message == "" {
+		t.Errorf("job_log answered without being turned on: %+v", res)
+	}
+	if setup := e.app.AssistantSetup(); setup.Permissions.Tools[mcpserver.JobLog] {
+		t.Error("Settings shows job_log on for a user who never turned it on")
+	}
+}
+
+func TestAssistantJobLogFailedOnlySearchesEveryKeptJob(t *testing.T) {
+	p := allowInstall()
+	p.Tools[mcpserver.JobLog] = true
+	e := newAssistantEnv(t, p)
+	e.app.jobs = jobs.NewManager()
+	l := e.app.jobs.Log()
+	// The only failures are older than the last three jobs.
+	for i, ok := range []bool{false, false, true, true, true, true} {
+		id := fmt.Sprintf("j%d", i)
+		l.Record("job:start", jobs.StartEvent{ID: id, Title: "Job " + id})
+		l.Record("job:done", jobs.DoneEvent{ID: id, Success: ok, ExitCode: 1})
+	}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog, FailedOnly: true})
+	if len(res.Jobs) != 2 || res.Jobs[0].Title != "Job j1" || res.Jobs[1].Title != "Job j0" {
+		t.Errorf("failed only: %+v", res.Jobs)
+	}
+	res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog, FailedOnly: true, Count: 1})
+	if len(res.Jobs) != 1 || res.Jobs[0].Title != "Job j1" {
+		t.Errorf("count 1: %+v", res.Jobs)
+	}
+	// Without the filter, only the last three show, and none of them failed.
+	res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
+	if len(res.Jobs) != 3 || res.Jobs[0].Status != "succeeded" {
+		t.Errorf("without the filter: %+v", res.Jobs)
+	}
+}
+
+func TestAssistantJobLogCleansOutput(t *testing.T) {
+	p := allowInstall()
+	p.Tools[mcpserver.JobLog] = true
+	e := newAssistantEnv(t, p)
+	e.app.jobs = jobs.NewManager()
+	l := e.app.jobs.Log()
+	l.Record("job:start", jobs.StartEvent{ID: "a", Title: "Job a"})
+	l.Record("job:output", jobs.OutputEvent{ID: "a", Line: "\x1b[31mfetch https://bob:hunter2@example.com/x ghp_abcdefghijklmnopqrstuvwxyz0123456789\x1b[0m\x07"})
+	l.Record("job:done", jobs.DoneEvent{ID: "a", Success: false, ExitCode: 1})
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
+	if !res.Done || len(res.Jobs) != 1 {
+		t.Fatalf("result = %+v", res)
+	}
+	got := res.Jobs[0].Output[0]
+	if strings.ContainsAny(got, "\x1b\x07") || strings.Contains(got, "hunter2") || strings.Contains(got, "ghp_") {
+		t.Errorf("output not cleaned: %q", got)
+	}
+}
+
+func TestAssistantJobLog(t *testing.T) {
+	jobLogOn := allowInstall()
+	jobLogOn.Tools[mcpserver.JobLog] = true
+	e := newAssistantEnv(t, jobLogOn)
 	e.app.jobs = jobs.NewManager()
 	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
 	if !res.Done || len(res.Jobs) != 0 {

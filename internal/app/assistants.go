@@ -491,10 +491,24 @@ func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResul
 	}
 	count = min(count, 10)
 	jobs := []mcpserver.JobRecord{}
-	for _, e := range a.jobs.Recent(count) {
+	// A failed-only request looks through every kept job, not just the last few.
+	recent := a.jobs.Recent(count)
+	if req.FailedOnly {
+		recent = recent[:0:0]
+		for _, e := range a.jobs.Recent(1 << 20) {
+			if e.Status == "failed" && len(recent) < count {
+				recent = append(recent, e)
+			}
+		}
+	}
+	for _, e := range recent {
+		out := make([]string, len(e.Output))
+		for i, l := range e.Output {
+			out[i] = mcpserver.CleanJobText(l)
+		}
 		jobs = append(jobs, mcpserver.JobRecord{
-			Title: e.Title, Started: e.Started, Status: e.Status, ExitCode: e.ExitCode,
-			Error: e.Error, Output: e.Output, Trimmed: e.Trimmed,
+			Title: mcpserver.CleanJobText(e.Title), Started: e.Started, Status: e.Status, ExitCode: e.ExitCode,
+			Error: mcpserver.CleanJobText(e.Error), Output: out, Trimmed: e.Trimmed,
 		})
 	}
 	return mcpserver.ChangeResult{Done: true, Jobs: jobs}
