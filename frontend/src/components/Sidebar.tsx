@@ -114,26 +114,25 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           const items = visibleNavItems(group.items, capabilities)
           if (items.length === 0) return null
           return (
-            <ul key={gi} className="menu p-2 gap-0.5">
+            <ul key={gi} className="menu p-2 gap-0.5 w-full">
               {group.titleKey && <li className="menu-title">{t(group.titleKey)}</li>}
               {items.map((item) => {
                 const Icon = item.icon
                 return (
                   <li key={item.key}>
-                    <a
+                    <button
+                      type="button"
                       className={view === item.key ? 'menu-active' : ''}
+                      aria-current={view === item.key ? 'page' : undefined}
                       onMouseEnter={() => onHover?.(item.key)}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        onSelect(item.key)
-                      }}
+                      onClick={() => onSelect(item.key)}
                     >
                       <Icon className="size-4" />
                       {t(item.labelKey)}
                       {item.key === 'updates' && outdatedCount > 0 && (
                         <span className="badge badge-sm badge-warning ml-auto">{outdatedCount}</span>
                       )}
-                    </a>
+                    </button>
                   </li>
                 )
               })}
@@ -141,18 +140,17 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           )
         })}
       </div>
-      <ul className="menu p-2 gap-0.5 shrink-0">
+      <ul className="menu p-2 gap-0.5 shrink-0 w-full">
         <li>
-          <a
+          <button
+            type="button"
             className={view === 'settings' ? 'menu-active' : ''}
-            onClick={(e) => {
-              e.preventDefault()
-              onSelect('settings')
-            }}
+            aria-current={view === 'settings' ? 'page' : undefined}
+            onClick={() => onSelect('settings')}
           >
             <settingsItem.icon className="size-4" />
             {t(settingsItem.labelKey)}
-          </a>
+          </button>
         </li>
       </ul>
     </div>

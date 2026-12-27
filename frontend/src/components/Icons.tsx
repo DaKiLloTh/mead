@@ -161,6 +161,14 @@ export function ChevronDownIcon(p: IconProps) {
   )
 }
 
+export function ChevronUpIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M6 15l6-6 6 6" />
+    </svg>
+  )
+}
+
 export function ExternalLinkIcon(p: IconProps) {
   return (
     <svg {...base} {...p}>

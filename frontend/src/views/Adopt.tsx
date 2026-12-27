@@ -102,6 +102,7 @@ export default function Adopt() {
                     key={c.appPath}
                     title={c.appName}
                     description={c.caskDesc}
+                    onClick={() => (detail.value = { name: c.caskToken, isCask: true })}
                     headerRight={
                       <>
                         {c.matchConfidence === 'possible' ? (

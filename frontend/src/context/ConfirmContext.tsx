@@ -1,5 +1,6 @@
-import { signal } from '@preact/signals'
+import { signal, useComputed } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
+import { useModalDialog } from '../lib/useModalDialog'
 import { HoldToolbar } from './ToolbarSignal'
 
 interface ConfirmCheckbox {
@@ -52,8 +53,10 @@ export function useConfirm() {
 
 export function ConfirmDialog() {
   const { t } = useTranslation()
+  const isOpen = useComputed(() => pending.value !== null)
+  const { ref: dialogRef, onCancel } = useModalDialog(() => close(false), isOpen)
   return (
-    <dialog className={`modal ${pending.value ? 'modal-open' : ''}`}>
+    <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
       {pending.value && <HoldToolbar />}
       <div className="modal-box">
         <h3 className="font-bold text-lg">{pending.value?.title}</h3>
