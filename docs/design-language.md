@@ -1,142 +1,140 @@
 # mead design language
 
-This document captures the visual identity adopted in the "honey/mead visual
-identity" pass (GitHub issue #95). It is a first pass, not a finished spec:
-the owner asked for a real attempt to react to, and expects follow-up rounds
-after actually looking at it. Treat the values below as the current state,
-not as permanently fixed.
+mead 3.0 is a bold, dark-first honey design: deep honey-brown surfaces, honey-gold
+gradient fills with a soft glow on the primary action, and cream, white and
+deep-amber for the light theme. Dark is designed first and light mirrors its
+structure. The app follows the system light/dark setting; there is no in-app toggle.
 
-It exists for two reasons: it is the reference for a marketing site planned
-separately (issue #96, which wants to reuse this identity once it settles),
-and it is the reference for anyone extending the mead UI later, so the
-identity does not drift one component at a time.
+The tokens below are the source for the app (`frontend/src/style.css`) and for the
+marketing site, which reuses them.
 
 ## Direction
 
-Honey, mead, and bar tones specifically: honey amber, aged wood, glass,
-taproom warmth. Not a generic warm/earthy palette, the actual drink and the
-setting it is served in.
+Honey and mead, the drink and the room it is served in, drawn with confidence:
+warm near-black browns, gold that glows, hairline borders and generous radii.
+Working views stay calm. The personality (the bee, honeycomb texture, glow) lives
+in the hero, empty states, errors and the "up to date" moment. Honey drips are for
+the website only, never in the app.
 
 ## Color tokens
 
-Source of truth: the design handoff at
-`docs/design_handoff_mead_icons/README.md` (already used for the app icon in
-#87). The values below are exactly those tokens, mapped onto daisyUI 5's
-theme slots in `frontend/src/style.css`.
+Two daisyUI 5 custom themes, `light` and `dark`, defined with `@plugin "daisyui/theme"`
+blocks in `frontend/src/style.css`. The theme names did not change. Tokens that
+daisyUI has no slot for are CSS variables on `:root`, overridden in the
+`prefers-color-scheme: dark` block.
 
-### Base tokens (from the handoff)
+| Token                       | Dark                  | Light                 | CSS variable                                     |
+| --------------------------- | --------------------- | --------------------- | ------------------------------------------------ |
+| bg (page)                   | `#0B0806`             | `#FBF4E2`             | `--color-base-100`                               |
+| floor                       | `#120D08`             | `#F5EBD0`             | `--floor` (`bg-floor`)                           |
+| surface (card)              | `#1A130C`             | `#FFFFFF`             | `--color-base-200`                               |
+| surface high                | `#251B10`             | `#FFF8E6`             | `--surface-hi` (`bg-surface-hi`); dialogs use it |
+| sidebar                     | `#0F0A06`             | `#F6EBCF`             | `--sidebar` (`bg-sidebar`)                       |
+| line                        | `#3A2C1A`             | `#E6D6AE`             | `--color-base-300`                               |
+| control border              | `#8C7650`             | `#8A7549`             | `--ctl`                                          |
+| text                        | `#F6ECD8`             | `#2B1F0E`             | `--color-base-content`                           |
+| muted text                  | `#BBAB8E`             | `#63563D`             | `--text-muted`                                   |
+| gold (text)                 | `#F2BE5A`             | `#7A4F00`             | `--text-primary`, `--focus-ring`                 |
+| honey gradient top / bottom | `#FFD98A` / `#EFA52B` | `#FFD27A` / `#EBA52B` | `--honey-top`, `--honey-bottom`                  |
+| text on honey               | `#1C1305`             | `#2B1A02`             | `--on-honey`                                     |
+| teal                        | `#6CCBDA`             | `#17606C`             | `--text-secondary`                               |
+| success                     | `#6FD39A`             | `#25674A`             | `--text-success`                                 |
+| error text                  | `#FF8F78`             | `#A23A28`             | `--text-error`                                   |
+| error fill                  | `#C1503D`             | `#B8452F`             | `--color-error`                                  |
+| nav active bg / text        | `#2E2111` / `#FFD98A` | `#FBE3A6` / `#4A2F00` | `--nav-active-bg`, `--nav-active-text`           |
+| warning callout bg          | `#2B1F0C`             | `#FFF0C9`             | `--warn-bg`                                      |
 
-| Token | Light | Dark |
-|---|---|---|
-| Accent (honey amber) | `#D4A24C` | `#D4A24C` |
-| Accent dark | `#8B6224` | `#8B6224` |
-| Accent darker | `#6B4B1B` | `#6B4B1B` |
-| Accent soft / cream | `#F6E7CC` | `#F6E7CC` |
-| Success green | `#4E9B6E` | `#4E9B6E` |
-| Error red | `#C1503D` | `#C1503D` |
-| Background | `#F7F1E6` | `#17130F` |
-| Card | `#FFFFFF` | `#211B15` |
-| Border | `#E9E0CE` | `#3A3126` |
-| Text | `#241C13` | `#F3EADA` |
-| Muted text | `#847A67` | `#AFA28A` |
-
-The accent/success/error tones are the same hex values in both themes (the
-handoff only gives one value for each); only the base surface and text
-tokens differ between light and dark.
+Also: `--glow` (primary button glow: `0 6px 18px` at 35% gold), `--shadow-card` (card
+and dialog shadow with a 1px top highlight) and `--page-glow` (a faint radial honey
+glow at the top right of the page, decoration only).
 
 ### daisyUI slot mapping
 
-Defined as two custom daisyUI 5 themes (`light`, `dark`) via
-`@plugin "daisyui/theme"` blocks in `frontend/src/style.css`, replacing
-daisyUI's built-in `light`/`dark` themes entirely.
+| Slot                       | Dark                              | Light                             | Content colour (dark / light)        |
+| -------------------------- | --------------------------------- | --------------------------------- | ------------------------------------ |
+| `base-100` / `200` / `300` | `#0B0806` / `#1A130C` / `#3A2C1A` | `#FBF4E2` / `#FFFFFF` / `#E6D6AE` | `base-content` `#F6ECD8` / `#2B1F0E` |
+| `primary`                  | `#EFA52B`                         | `#EBA52B`                         | `#1C1305` / `#2B1A02`                |
+| `secondary`                | `#6CCBDA`                         | `#17606C`                         | `#0B0806` / `#FFFFFF`                |
+| `accent`                   | `#FFD98A`                         | `#7A4F00`                         | `#1C1305` / `#FFF8E6`                |
+| `neutral`                  | `#2E2111`                         | `#4A2F00`                         | `#FFD98A` / `#FBE3A6`                |
+| `success`                  | `#6FD39A`                         | `#25674A`                         | `#0B0806` / `#FFFFFF`                |
+| `warning`                  | `#F2BE5A`                         | `#EBA52B`                         | `#1C1305` / `#2B1A02`                |
+| `error`                    | `#C1503D`                         | `#B8452F`                         | `#FFFFFF`                            |
+| `info`                     | `#BBAB8E`                         | `#63563D`                         | `#0B0806` / `#FFFFFF`                |
 
-| daisyUI slot | Light value | Dark value | Reasoning |
-|---|---|---|---|
-| `base-100` | `#F7F1E6` | `#17130F` | Page background (handoff's `bg` token). |
-| `base-200` | `#FFFFFF` | `#211B15` | Card/panel surface (handoff's `card` token). Lighter than `base-100` in both themes, matching how the app already renders the sidebar and cards as a translucent panel floating over the page (see `Sidebar.tsx`'s `bg-base-200/70` backdrop blur): a bright glass panel over a warmer floor in light mode, a warm-lit panel over a near-black floor in dark mode. |
-| `base-300` | `#E9E0CE` | `#3A3126` | Borders/dividers (handoff's `border` token). |
-| `base-content` | `#241C13` | `#F3EADA` | Body text (handoff's `text` token). |
-| `primary` | `#D4A24C` | `#D4A24C` | The honey amber accent itself, the drink's own color, so it's the app's main interactive color (primary buttons, active states, links). |
-| `primary-content` | `#241C13` | `#17130F` | Text/icon color on top of primary-colored surfaces. White-on-amber measures roughly 2.3:1 contrast (fails WCAG AA); the theme's own dark text/background color measures 7:1+ against the same amber, so dark text was used instead of white. |
-| `secondary` | `#4FB6C6` | `#4FB6C6` | Glass teal, the handoff's fourth pillar. Matched to primary's lightness and saturation on purpose: earlier bronze values (`#8B6224`, then `#6B4B1B`) made the cask badge look disabled next to the amber formula badge. Used for the cask side of the cask/formula badge pair. |
-| `secondary-content` | `#241C13` | `#17130F` | The theme's own dark color on the teal fill (7:1+). |
-| `accent` (daisyUI's third slot, distinct from "the accent amber" token) | `#6B4B1B` | `#6B4B1B` | Accent darker: a deeper wood tone, chosen so daisyUI's `accent` reads as visibly different from `primary` rather than a lighter/darker copy of the same amber. Currently unused for badges (cask badges use `secondary`); kept for lower-emphasis chrome. |
-| `accent-content` | `#F6E7CC` | `#F6E7CC` | Cream, ~6.5:1 contrast against `#6B4B1B`. |
-| `neutral` | `#6B4B1B` | `#6B4B1B` | Accent darker again, kept identical across both themes (mirrors how daisyUI's own built-in themes keep `neutral` constant between light and dark). Used for e.g. the active sidebar nav item background. |
-| `neutral-content` | `#F6E7CC` | `#F6E7CC` | Cream. |
-| `success` | `#4E9B6E` | `#4E9B6E` | Handoff's success green, unchanged. |
-| `success-content` | `#241C13` | `#17130F` | The theme's own dark color; better contrast (~5:1 light, better in dark) than white on this green (~3.4:1). |
-| `warning` | `#D4A24C` | `#D4A24C` | Reuses the amber accent. This matches the handoff's own `badge-outdated.svg`, which uses the accent color for its up-arrow glyph, so "warning" and "the brand's honey color" are deliberately the same thing here. |
-| `warning-content` | `#241C13` | `#17130F` | Same reasoning as `primary-content`. |
-| `error` | `#C1503D` | `#C1503D` | Handoff's error red, unchanged. |
-| `error-content` | `#FFFFFF` | `#FFFFFF` | White, ~4.7:1 contrast against this red in both themes. |
-| `info` | `#847A67` | `#AFA28A` | The handoff has no dedicated info color. This reuses the muted-text token as a background rather than inventing a new hue. `info` is rarely hit in the app today (one fallback branch in `Services.tsx` for an unrecognized service status), so a low-emphasis neutral tone was judged an acceptable stand-in for a first pass. |
-| `info-content` | `#241C13` | `#17130F` | The theme's own dark color. |
+Shape: `--radius-box: 1rem` (cards, dialogs), `--radius-field: 0.625rem` (buttons,
+inputs, nav items), `--radius-selector: 999px` (badges, chips, toggles). Checkboxes
+and `btn-xs` use 0.375rem. `--border: 1px`, `--depth: 1`, `--noise: 0`. Spacing steps
+are 4, 8, 12, 16, 24 and 32px.
 
-Radius/size/border/depth/noise values were left at daisyUI's stock
-defaults (`--radius-selector: 0.5rem`, `--radius-field: 0.25rem`,
-`--radius-box: 0.5rem`, `--size-selector: 0.25rem`, `--size-field: 0.25rem`,
-`--border: 1px`, `--depth: 1`, `--noise: 0`) in both themes, so this pass is
-a color and typography change only, not a shape change.
+### Honey gradient
+
+Solid `btn-primary` and `btn-warning` buttons and solid `badge-primary` and
+`badge-warning` badges are drawn with `linear-gradient(180deg, honey-top, honey-bottom)`
+in `style.css`, with `--on-honey` text and (for buttons) the glow. Views do not
+change: the classes are the daisyUI ones. Outline, soft, ghost, link and disabled
+variants keep their own look. `.bg-honey`, `.shadow-glow`, `.shadow-card` and
+`.nav-active` are available for new markup. The sidebar and menu active item uses
+`--nav-active-bg` and `--nav-active-text`.
 
 ### Text-safe tones (WCAG AA)
 
-The brand colors are fills. Used as text on the light surfaces they fail
-4.5:1 (amber 2.06, teal 2.11, green 2.99, error red 4.17 on `#F7F1E6`), so
-`frontend/src/style.css` defines `--text-primary`, `--text-secondary`,
-`--text-success` and `--text-error`, and applies them to `text-primary`,
-`text-warning`, `text-secondary`, `text-success`, `text-error`, and the
-outline and soft badge and soft alert variants of those colors. Dark mode
-keeps the brand tones except error, which is lightened.
+Fills are for backgrounds. Text uses the `--text-*` variables, which
+`style.css` applies to `text-primary`, `text-warning`, `text-secondary`,
+`text-success`, `text-error`, `text-accent`, `text-neutral`, `text-info`, and the outline
+and soft variants of those badges, alerts and buttons.
+`text-base-content/40`, `/50` and `/60` are drawn in the muted tone in both themes.
+New code should use `text-base-content/70` or `--text-muted`.
 
-| Text token | Light | Dark | Ratio, light on `#F7F1E6` / `#FFFFFF` | Ratio, dark on `#17130F` / `#211B15` |
-|---|---|---|---|---|
-| `--text-primary` (amber, warning) | `#7D5810` | `#D4A24C` | 5.70 / 6.41 | 7.98 / 7.36 |
-| `--text-secondary` (teal) | `#1B6874` | `#4FB6C6` | 5.70 / 6.40 | 7.78 / 7.17 |
-| `--text-success` (green) | `#2F7050` | `#4E9B6E` | 5.26 / 5.91 | 5.49 / 5.06 |
-| `--text-error` (red) | `#A53F2E` | `#E8715D` | 5.58 / 6.27 | 6.12 / 5.64 |
+`frontend/src/test/themeContrast.test.ts` parses `style.css` and fails when a pair
+below drops under 4.5:1 (text) or 3:1 (UI parts), in both themes. Ratios:
 
-More text-safe tokens (all in `style.css`, ratios on `#F7F1E6` / `#FFFFFF` in light and `#17130F` / `#211B15` in dark):
+| Pair                                          | Dark                          | Light                         |
+| --------------------------------------------- | ----------------------------- | ----------------------------- |
+| text on page / card / surface high / sidebar  | 17.03 / 15.68 / 14.41 / 16.79 | 14.67 / 16.09 / 15.19 / 13.56 |
+| muted on page / card / surface high / sidebar | 8.87 / 8.17 / 7.51 / 8.75     | 6.53 / 7.17 / 6.77 / 6.04     |
+| gold text on page / card / surface high       | 11.69 / 10.76 / 9.89          | 6.50 / 7.13 / 6.73            |
+| on-honey on gradient top / bottom             | 13.58 / 8.81                  | 11.79 / 7.95                  |
+| nav active text on nav active bg              | 11.58                         | 9.80                          |
+| teal text on card                             | 9.80                          | 7.18                          |
+| success text on card                          | 10.03                         | 6.74                          |
+| error text on card / page                     | 8.27 / 8.99                   | 6.62 / 6.03                   |
+| white on error fill                           | 4.69                          | 5.34                          |
+| control border on page / card (3:1)           | 4.59 / 4.22                   | 4.05 / 4.45                   |
+| gold focus ring on page / card (3:1)          | 11.69 / 10.76                 | 6.50 / 7.13                   |
+| text on warning bg                            | 13.73                         | 14.22                         |
 
-| Token | Light | Dark | Light ratio | Dark ratio | Used by |
-|---|---|---|---|---|---|
-| `--text-accent` | `#6B4B1B` | `#D9B27A` | 7.06 / 8.0 | 9.33 / 8.60 | `text-accent`, `text-neutral`, outline and soft `badge-accent` / `badge-neutral` (was 2.33 in dark) |
-| `--text-info` | `#6E654F` | `#AFA28A` | 5.14 / 5.77 | 7.35 / 6.78 | `text-info`, outline and soft `badge-info`, soft `alert-info` |
-| `--text-muted` | 70% mix | 60% mix | 5.87 | 6.15 / 5.90 | Muted text, see below |
-| `--field-border` | `#857A68` | `#8A7F6D` | 3.75 / 4.22 | 4.70 / 4.33 | Border of `input`, `select`, `textarea`, `checkbox`, `toggle`, `radio`, `file-input` (was 1.2 to 1.8:1) |
-| `--checked-border` | `#7D5810` | `#D4A24C` | 5.70 / 6.41 | 7.98 / 7.36 | Border of a checked checkbox, toggle or radio (the amber fill alone was 2.06 to 2.31:1) |
+`--field-border` is the control border (`input`, `select`, `textarea`, `checkbox`, `toggle`,
+`radio`, `file-input`); `--checked-border` is the gold text tone, so a checked box or
+toggle outline reaches 3:1.
 
-The theme `info` colour is `#6E654F` in light with `#F7F1E6` content (5.14:1; the old `#847A67` with dark text was 3.97:1).
+Translucent surfaces (the sidebar blur) are checked against their opaque fallback. The
+nav active marker, glow and page glow are decoration. Honeycomb is never behind text.
 
 `btn-outline` with `btn-primary`, `btn-warning` or `btn-error` uses the text-safe tone for its label at rest. On hover and press daisyUI's own filled style applies.
 
-Job console: the output pane is a dark terminal surface in both themes (`.console-pane`, `--console-bg` `#1E1913`, text `#F3EADA` 14.62:1). Error lines use `--console-error` `#FF9C88` (8.61:1) and the job error message uses `--console-warning` `#F0B84F` (9.70:1). The brown `neutral` fill is for the sidebar active item, not the console. The pane has `role="log"`, and the job list shows a check, an X or a spinner with a text label, never colour alone.
+Job console: the output pane is a dark terminal surface in both themes (`.console-pane`,
+`--console-bg` `#120D08`, text `#F6ECD8`). Error lines use `--console-error` `#FF8F78`
+and the job error message uses `--console-warning` `#F2BE5A`. The pane has `role="log"`,
+and the job list shows a check, an X or a spinner with a text label, never colour alone.
 
-Menu active item: `--menu-active-bg` and `--menu-active-fg`. Light uses `neutral` (`#6B4B1B` with `#F6E7CC`). Dark uses `#8A6322` with `#FFF6E0` (label 5.02:1, 3.23:1 against the sidebar, was 2.2:1).
+Disabled buttons keep a quiet look (8% text-colour fill) with the muted text tone for the label.
 
-Disabled buttons keep a quiet look (8% text-colour fill) but the label is the muted text tone: 5.02:1 in light, 5.12:1 in dark (was 1.5 to 1.8:1).
+Keyboard focus: every focusable control gets a 2px solid gold ring (`--focus-ring`,
+the gold text tone) with a 2px offset. A zero specificity rule in `style.css` covers
+buttons, links, summaries and `tabindex` elements (stat cards, health rows); `btn`,
+`tab`, `toggle`, `radio`, `checkbox` and fields take the same colour (daisyUI would draw
+the control's own colour, which fails 3:1 for gold on cream). Sidebar and menu items draw
+it inside the item (`outline-offset: -2px`).
 
-Muted text: in light mode `text-base-content/40`, `/50` and `/60` are drawn
-at the `/70` level (5.87:1 on cream) through `--text-muted`. In dark mode
-`/40` and `/50` are drawn at the `/60` level (6.15:1 on `#17130F`, 5.90:1 on
-`#211B15`). Plain `/50` measured 4.49:1 there. New code should use `/70` for
-muted text.
+Motion: under `prefers-reduced-motion: reduce` all transitions and animations are cut to near zero, scroll is not smoothed and the button hover brightening is off. Spinners (`.loading`, `.animate-spin`) keep turning at 2.5s a turn so a loading state still shows.
 
-Keyboard focus: every focusable control gets a 2px solid `base-content` outline. A zero specificity rule in `style.css` covers buttons, links, summaries and `tabindex` elements (stat cards, health rows), daisyUI draws its own for `btn`, `tab` and inputs, and sidebar and menu items draw it inside the item (`outline-offset: -2px`).
-
-Motion: under `prefers-reduced-motion: reduce` all transitions and animations are cut to near zero and scroll is not smoothed. Spinners (`.loading`, `.animate-spin`) keep turning at 2.5s a turn so a loading state still shows.
-
-Sizing: use `rem` for heights that hold text (the job console is `17.5rem` open and `2.5rem` collapsed) so they follow the text size setting. `checkbox-xs` stays 16px to the eye and gets a 24px hit area through a transparent pseudo element.
-
-Checkboxes use a 0.25rem radius. daisyUI's `--radius-selector` (0.5rem) would
-turn them into circles.
+Sizing: use `rem` for heights that hold text (the job console is `17.5rem` open and `2.5rem` collapsed) so they follow the text size setting. `checkbox-xs` stays 16px to the eye and gets a 24px hit area through a transparent border.
 
 Command palette: the selected row uses `bg-primary/25` with a 2px primary left border, and is scrolled into view with the arrow keys.
 
-Muted text in body copy still uses opacity modifiers on `base-content`
-(e.g. `text-base-content/70`, `/50`) rather than a dedicated muted color
-token, which is how the app already worked before this pass and remains
-the pattern to use going forward.
+Package icon fallback: `frontend/src/lib/monogram.ts` keeps its fixed palette of
+background and letter pairs, each at 4.5:1 or better (checked by `monogram.test.ts`).
 
 ## Typography
 
@@ -261,7 +259,7 @@ When adding a new UI element in this identity:
   `text-base-content`, `badge-success`, etc), never a raw hex value.
   Every slot is themed via the tokens above and updates automatically for
   light/dark. If an existing slot doesn't fit, don't invent a new color;
-  either reuse the closest token from the "Base tokens" table above, or
+  either reuse the closest token from the "Color tokens" table above, or
   raise it as a deliberate new mapping decision (and update this doc).
 - **Font**: plain UI text needs no explicit font class (Manrope is the
   `body` default). Only use `.font-wordmark` for the literal "mead"
@@ -273,8 +271,8 @@ When adding a new UI element in this identity:
     `currentColor`, so it inherits whatever text/button color it's
     placed in.
   - A small self-colored illustration (a tinted tile or status circle,
-    matching the handoff's sidebar-*/badge-* style): use fixed hex
-    values from the "Base tokens" table above, not `currentColor`, and
+    matching the handoff's sidebar-_/badge-_ style): use fixed hex
+    values from the "Color tokens" table above, not `currentColor`, and
     say in a comment which handoff token each fill/stroke came from.
   - If a handoff icon doesn't have a genuine, non-disruptive call site,
     add it to `Icons.tsx` anyway (so it's discoverable and ready) but
