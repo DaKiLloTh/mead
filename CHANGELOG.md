@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.13.0](https://github.com/DaKiLloTh/mead/compare/v2.12.1...v2.13.0) (2026-12-27)
+
+
+### Features
+
+* choose which auto-updating casks to include ([#391](https://github.com/DaKiLloTh/mead/issues/391)) ([66c47fb](https://github.com/DaKiLloTh/mead/commit/66c47fbb96ba037955c739282434a09defd6b5a9))
+* discover popular packages ([427d9e5](https://github.com/DaKiLloTh/mead/commit/427d9e5de6788fd39058f0b066a8d5a1d2c390f1))
+* edit a service's environment ([5be6217](https://github.com/DaKiLloTh/mead/commit/5be6217e6010e07d1185b2afbd28886343efd9bd))
+* explain doctor warnings and offer fixes ([#403](https://github.com/DaKiLloTh/mead/issues/403)) ([3d693a3](https://github.com/DaKiLloTh/mead/commit/3d693a3a7d9115a7209f3761d47360c36a90e841))
+* hold new versions for a few days before suggesting them ([be810d7](https://github.com/DaKiLloTh/mead/commit/be810d7700db44245d4c6fd8ea09a04d5336dc92))
+* install the version before an upgrade ([50ffd14](https://github.com/DaKiLloTh/mead/commit/50ffd14d5ddc0c0494a2637d6e85aaf4c0f48c58))
+* job logs and an audit prompt for assistants ([#400](https://github.com/DaKiLloTh/mead/issues/400)) ([e7d51e7](https://github.com/DaKiLloTh/mead/commit/e7d51e7cbfc6849e47fd793896aada7e2545926b))
+* keep a Brewfile up to date ([6aa4e8e](https://github.com/DaKiLloTh/mead/commit/6aa4e8e334c1ca52435b6401be0d09716dbbcc14))
+* mirror and proxy settings ([e4c81ae](https://github.com/DaKiLloTh/mead/commit/e4c81ae208d03e10f7cf0da80d3a6d81ec1da3a3))
+* more service controls ([#396](https://github.com/DaKiLloTh/mead/issues/396)) ([d45fb5d](https://github.com/DaKiLloTh/mead/commit/d45fb5dd5e97a952bbd8a09986a9daa8e6f23d0d))
+* move renamed packages to their new name ([#402](https://github.com/DaKiLloTh/mead/issues/402)) ([e05a8bd](https://github.com/DaKiLloTh/mead/commit/e05a8bd38d9c2bd96d6d21fc6676b3d169cc97fb))
+* open mead from links ([9e5d604](https://github.com/DaKiLloTh/mead/commit/9e5d6049fad8ba242ff04e7bd6ed006158c1eb24))
+* pin casks ([#387](https://github.com/DaKiLloTh/mead/issues/387)) ([5da8336](https://github.com/DaKiLloTh/mead/commit/5da833663864169f3cf4ea3d4e2ecaa127da00dd))
+* search, install and remove App Store apps ([#398](https://github.com/DaKiLloTh/mead/issues/398)) ([8f9e5fa](https://github.com/DaKiLloTh/mead/commit/8f9e5fab79398e95f8a696471f0c865237919ff5))
+* show what's new in each update ([c52c03e](https://github.com/DaKiLloTh/mead/commit/c52c03e3fb86838f153b524bcff53e946885ca1e))
+* tell Intel Mac users Homebrew is ending support ([#399](https://github.com/DaKiLloTh/mead/issues/399)) ([3be39dd](https://github.com/DaKiLloTh/mead/commit/3be39ddaf3cc62a931aa38187d149ca30b9aebfc))
+
+
+### Bug Fixes
+
+* keep headers, tables and labels tidy in every language ([#392](https://github.com/DaKiLloTh/mead/issues/392)) ([0264923](https://github.com/DaKiLloTh/mead/commit/0264923d32caee602c64ec77f823d2f0af808d9d))
+* keep the snooze menu open when a scroll leaves its button in place ([#401](https://github.com/DaKiLloTh/mead/issues/401)) ([546db93](https://github.com/DaKiLloTh/mead/commit/546db938046822973547cc5e437dc1916858df2e))
+* make dialogs, toasts and the job console keyboard and screen reader friendly ([#386](https://github.com/DaKiLloTh/mead/issues/386)) ([f80d3cd](https://github.com/DaKiLloTh/mead/commit/f80d3cd4ced716b5fe6a93423318da6d1dd2b908))
+* make the sidebar, snooze menu and package cards work with the keyboard ([#385](https://github.com/DaKiLloTh/mead/issues/385)) ([f4a90a8](https://github.com/DaKiLloTh/mead/commit/f4a90a86e2b3d44baa03dfde5101a401c49c80be))
+* meet contrast standards in light mode ([#390](https://github.com/DaKiLloTh/mead/issues/390)) ([fe55f3d](https://github.com/DaKiLloTh/mead/commit/fe55f3d42dd68a1824625bf7badab91b551d859f))
+* trap focus in the command palette and keep toasts clear of the console ([#395](https://github.com/DaKiLloTh/mead/issues/395)) ([e17001d](https://github.com/DaKiLloTh/mead/commit/e17001d3ed9c11e8c77ef845b28bec6f215a1f58))
+
 ## [2.12.1](https://github.com/DaKiLloTh/mead/compare/v2.12.0...v2.12.1) (2026-12-26)
 
 
