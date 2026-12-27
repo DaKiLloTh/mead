@@ -14,7 +14,7 @@ import {
 import { reduceAll, type ChatEvent, type ChatState } from '../lib/assistantChat'
 import { expectNoA11yViolations } from '../test/axe'
 
-const claude = { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp' }
+const claude = { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp', source: '' }
 
 const ev = (seq: number, e: Omit<ChatEvent, 'seq'>): ChatEvent => ({ seq, ...e })
 

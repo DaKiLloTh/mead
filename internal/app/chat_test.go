@@ -84,6 +84,7 @@ func newChatEnv(t *testing.T, perms mcpserver.Permissions) *chatEnv {
 		t.Fatal(err)
 	}
 	a.chat.dirs = func() []string { return []string{e.agents} }
+	a.chat.home = func() string { return home }
 	a.chat.dir = func() string { return filepath.Join(home, "work") }
 	a.chat.emit = func(ev assistant.Event) { e.mu.Lock(); e.events = append(e.events, ev); e.mu.Unlock() }
 	a.chat.mcp = func() assistant.MCPServer {

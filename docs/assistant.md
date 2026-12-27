@@ -37,6 +37,35 @@ Checked December 2026 against the [ACP agent list](https://agentclientprotocol.c
 
 An agent that needs a sign-in answers `session/new` with `auth_required`. mead does not sign in for the user; it says to run the agent once in a terminal.
 
+### Agents found in other apps
+
+mead also uses the agents Zed has downloaded, in `~/Library/Application Support/Zed/external_agents/registry/<id>/v_<version>_<hash>/`. It takes the newest version folder of each agent (compared as numbers, so `0.118.1` is newer than `0.12.0`) and runs the program Zed's `registry.json` names for this Mac (`distribution.binary.darwin-aarch64.cmd` or `darwin-x86_64`, with its `args`), or else the file named after the agent. They get the ID `zed-<id>` and show as "Claude Agent (from Zed)" in the picker. Agents Zed starts through `npx` are not used, because running them would download packages. mead never downloads for them and never writes to Zed's folder. The ACP registry's other launch commands (`npx`, `uvx`) are not run either, for the same reason; a program you want from there can be added by hand.
+
+### Adding any other assistant
+
+Settings > Chat with Meadow > **Add an assistant** takes a name, a program (the file chooser, or a name looked up in mead's folders above, or a full path starting `/` or `~/`), arguments (separated by spaces; quotes keep a space in one argument) and optional environment variables (one `NAME=value` per line). They are stored in `store.json` settings (`customAgents`) with the ID `custom-<name>` and listed after the detected ones ("Mine (added by you)"). The program starts with mead's own environment, so it keeps the user's `HOME`, with the environment variables added and mead's PATH extension in front (the PATH the detected adapters get). Edit and Remove are in the list under the picker. Removing the one in use stops the chat and falls back to the first agent.
+
+Saving runs a real check (`assistant.Check`): it starts the program in its own process group, sends `initialize`, then `session/new` with no tools in an empty temporary folder, and stops the whole group again. It waits 15 seconds. The answer is one of:
+
+| Reason | Meaning |
+|---|---|
+| (ok) | It answered `initialize` with a numeric protocol version. |
+| `signin` | It works, but `session/new` said it needs signing in. Saved, with a note. |
+| `notfound` | The path or name doesn't exist in any folder. |
+| `notexecutable` | It is a folder or a file without the run bit, or the system refuses to run it. |
+| `notacp` | It started but exited, printed no JSON-RPC, or answered `initialize` the way an MCP server does (a date, not a number). The last line it wrote to standard error is shown. |
+| `timeout` | No answer in 15 seconds. |
+
+A check that fails saves nothing, unless the user presses "Save anyway" (for a program they will install later). Starting a saved agent that can't run says why, the same way.
+
+### When no assistant is installed
+
+Settings offers one-click installs of the agents Homebrew has a formula for that speak ACP with nothing else to install: Gemini CLI (`gemini-cli`, started with `--acp`) and OpenCode (`opencode`, started with `acp`). The button asks to confirm, then runs the normal `brew install` job (in History like any install; under dry run it only logs `dry run: would run brew install gemini-cli`). Claude Code's adapter is the npm package `@agentclientprotocol/claude-agent-acp`, which needs Node.js 22 or newer. mead doesn't run `npm` itself: the cleanest route is `brew install node` (which mead can do from Search), then `npm install -g @agentclientprotocol/claude-agent-acp` in a terminal, which puts `claude-agent-acp` in Homebrew's bin folder where mead looks. Settings says so.
+
+### Keeping tests away from real agents
+
+`MEAD_ASSISTANT_DIRS` (colon-separated folders) replaces every place mead looks for agents: the PATH, Homebrew's folder, the folders in the home folder and Zed's. Set it, in any build, and only those folders are searched. In dry run (`MEAD_DRY_RUN=1`, server build and tests) without it, nothing is searched and the log says `assistant detection disabled in dry run`. Servers started for tests, screenshots and end to end runs set it to a folder holding only the fake agent, and the tests check `pgrep -fl claude-agent-acp` shows nothing else. A custom assistant given as a full path is still run as written.
+
 ### Why not an SDK
 
 [coder/acp-go-sdk](https://github.com/coder/acp-go-sdk) exists (Apache-2.0, v0.20.0, schema 1.25) and is a fair choice. mead does not use it: it is pre-1.0, about 26,000 lines of generated code including unstable methods, and mead needs eight methods. The client is about 300 lines (`rpc.go`, `session.go`, `handlers.go`) and ignores fields it does not know, so a newer agent does not break it. Revisit if mead needs more of the protocol (load session, elicitation).
@@ -64,7 +93,14 @@ All on the `App` service; bindings are generated into `frontend/bindings/mead/in
 |---|---|---|
 | `ChatSettings()` | `{enabled: boolean, agent: string}` | Default `{false, ""}`. Stored in `store.json` settings (`assistantOn`, `assistantAgent`). |
 | `SetChatSettings({enabled, agent})` | error | Turning it off stops the agent. |
-| `AssistantAgents()` | `Agent[]` (`{id, name, path}`) | Installed agents, never null. Empty means none found. |
+| `AssistantAgents()` | `Agent[]` (`{id, name, path, source}`) | Installed agents, never null. `source` is blank, `zed` or `custom`. Empty means none found. |
+| `CustomAssistants()` | `CustomAgent[]` (`{id, name, command, args, env}`) | What the user added, for editing. |
+| `CheckAssistant(a)` | `CheckResult` (`{ok, reason, name, detail}`) | The check above. Saves nothing. |
+| `SaveAssistant(a, force)` | `{saved, id, check}` | Checks, then saves (new `custom-` ID if `a.id` is blank). Not saved when the check fails unless `force`. |
+| `RemoveAssistant(id)` | error | Custom IDs only. |
+| `PickAssistantProgram()` | path | The file chooser; blank if cancelled. |
+| `AssistantInstallOptions()` | `{id, name, formula}[]` | What can be installed with one click. |
+| `InstallAssistant(id)` | job ID | A normal install job. |
 | `AssistantStart(agent)` | error | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. |
 | `AssistantSend(text)` | error | Fails if not `ready`, empty, or off. The reply arrives as events. |
 | `AssistantCancel()` | | Ends the current turn. |
@@ -112,9 +148,9 @@ Frontend: `context/AssistantChatSignal.ts` (settings, open state and the convers
 
 ## Tests
 
-- `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
+- `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), a program that isn't an agent (`testdata/notacp`) and one that never answers (`testdata/hang`) for the check, and a fake copy of Zed's folder in a temporary home, including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
 - `internal/app/chat_test.go`: App plus the fake agent plus mead's real MCP server and bridge in dry run. The fake agent calls `search` and `install` over MCP; install reaches the approval prompt and the job logs `dry run: would run brew install wget`. Also: declined approval, switches off, refusals.
 - Frontend: `lib/assistantChat.test.ts` (reducer and markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
-- End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and the fake agent named `claude-agent-acp` first on PATH, driving the bound methods from the browser console.
+- End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and `MEAD_ASSISTANT_DIRS` set to a folder holding the fake agent named `claude-agent-acp`, driving the Settings page and the bound methods with Playwright.
 
 The fake agent's script is chosen by the first word of the user's message: `hello`, `search NAME`, `install NAME`, `plan`, `permission`, `mcpperm`, `fs`, `terminal`, `slow`, `stubborn`, `fail`, `crash`, `child`. Never run a real agent in a test: it spends the user's account and could act on their Mac.

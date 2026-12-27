@@ -33,6 +33,11 @@ type Options struct {
 	Dir func() string
 	// Dirs is where agents are found and the PATH they get.
 	Dirs func() []string
+	// Home is the user's home folder, where other apps keep agents they
+	// downloaded. Blank looks nowhere.
+	Home func() string
+	// Custom is the assistants the user added.
+	Custom func() []Agent
 	// Version is mead's version, for the agent to see.
 	Version string
 }
@@ -113,7 +118,22 @@ func (t *tail) String() string {
 }
 
 // Agents lists the agents installed.
-func (m *Manager) Agents() []Agent { return Detect(m.opts.Dirs()) }
+func (m *Manager) Agents() []Agent {
+	dirs := m.opts.Dirs()
+	agents := Detect(dirs)
+	if m.opts.Home != nil {
+		agents = append(agents, DetectZed(m.opts.Home())...)
+	}
+	if m.opts.Custom != nil {
+		for _, c := range m.opts.Custom() {
+			agents = append(agents, ResolveCustom(c, dirs))
+		}
+	}
+	return agents
+}
+
+// Dirs is where agents are looked for, and the PATH they get.
+func (m *Manager) Dirs() []string { return m.opts.Dirs() }
 
 // Snapshot is the conversation so far.
 func (m *Manager) Snapshot() Chat {
@@ -206,17 +226,13 @@ func lastLine(s string) string {
 	return strings.TrimSpace(lines[len(lines)-1])
 }
 
-// launch starts the program and does the ACP handshake.
-func (m *Manager) launch(ctx context.Context, a Agent) (*proc, error) {
-	dirs := m.opts.Dirs()
-	cwd := m.opts.Dir()
-	if err := os.MkdirAll(cwd, 0o700); err != nil {
-		return nil, err
-	}
-	// The agent outlives the request that started it, so it isn't tied to ctx.
+// startProc starts the program in its own process group and begins reading
+// what it says. The handlers are set before the first line is read.
+func startProc(a Agent, dirs []string, cwd string, onRequest func(*proc, string, json.RawMessage) (any, *rpcError), onNotify func(*proc, string, json.RawMessage)) (*proc, error) {
+	// The agent outlives the request that started it, so it isn't tied to a context.
 	cmd := exec.Command(a.Path, a.Args...)
 	cmd.Dir = cwd
-	cmd.Env = append(os.Environ(), "PATH="+childPath(dirs, os.Getenv("PATH")))
+	cmd.Env = agentEnv(a, dirs)
 	ownGroup(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -232,23 +248,52 @@ func (m *Manager) launch(ctx context.Context, a Agent) (*proc, error) {
 		return nil, fmt.Errorf("couldn't start %s: %v", a.Name, err)
 	}
 	p.rpc = newRPC(stdin)
-	p.rpc.onRequest = func(method string, params json.RawMessage) (any, *rpcError) {
-		return m.handleRequest(p, method, params)
+	p.rpc.onRequest = func(method string, params json.RawMessage) (any, *rpcError) { return onRequest(p, method, params) }
+	if onNotify != nil {
+		p.rpc.onNotify = func(method string, params json.RawMessage) { onNotify(p, method, params) }
 	}
-	p.rpc.onNotify = func(method string, params json.RawMessage) { m.handleNotify(p, method, params) }
 	go p.rpc.serve(stdout)
 	go func() {
 		<-p.rpc.done
 		// The agent closed its output. Make sure it's gone.
-		m.kill(p)
+		killProc(p)
 	}()
 	go func() {
 		_ = cmd.Wait()
 		close(p.exited)
 	}()
+	return p, nil
+}
 
+// agentEnv is the environment an agent starts with: mead's own, so HOME and
+// the user's other variables are kept, then the agent's own settings, and a
+// PATH with the folders adapters need first.
+func agentEnv(a Agent, dirs []string) []string {
+	env := os.Environ()
+	current := os.Getenv("PATH")
+	for k, v := range a.Env {
+		if k == "PATH" {
+			current = v
+			continue
+		}
+		env = append(env, k+"="+v)
+	}
+	return append(env, "PATH="+childPath(dirs, current))
+}
+
+// launch starts the program and does the ACP handshake.
+func (m *Manager) launch(ctx context.Context, a Agent) (*proc, error) {
+	dirs := m.opts.Dirs()
+	cwd := m.opts.Dir()
+	if err := os.MkdirAll(cwd, 0o700); err != nil {
+		return nil, err
+	}
+	p, err := startProc(a, dirs, cwd, m.handleRequest, m.handleNotify)
+	if err != nil {
+		return nil, err
+	}
 	fail := func(err error) (*proc, error) {
-		m.kill(p)
+		killProc(p)
 		if s := p.stderr.String(); s != "" {
 			err = fmt.Errorf("%v (%s)", err, lastLine(s))
 		}
@@ -262,16 +307,7 @@ func (m *Manager) launch(ctx context.Context, a Agent) (*proc, error) {
 			Title string `json:"title"`
 		} `json:"agentInfo"`
 	}
-	err = p.rpc.call(hctx, "initialize", map[string]any{
-		"protocolVersion": ProtocolVersion,
-		// mead advertises nothing: the agent can't read or write files or run
-		// commands through mead.
-		"clientCapabilities": map[string]any{
-			"fs":       map[string]bool{"readTextFile": false, "writeTextFile": false},
-			"terminal": false,
-		},
-		"clientInfo": map[string]string{"name": "mead", "title": "mead", "version": m.opts.Version},
-	}, &init)
+	err = p.rpc.call(hctx, "initialize", initializeParams(m.opts.Version), &init)
 	if err != nil {
 		return fail(fmt.Errorf("%s didn't start a chat: %v", a.Name, err))
 	}
@@ -306,6 +342,19 @@ func (m *Manager) launch(ctx context.Context, a Agent) (*proc, error) {
 	return p, nil
 }
 
+// initializeParams is mead's side of the handshake. mead advertises nothing:
+// the agent can't read or write files or run commands through mead.
+func initializeParams(version string) map[string]any {
+	return map[string]any{
+		"protocolVersion": ProtocolVersion,
+		"clientCapabilities": map[string]any{
+			"fs":       map[string]bool{"readTextFile": false, "writeTextFile": false},
+			"terminal": false,
+		},
+		"clientInfo": map[string]string{"name": "mead", "title": "mead", "version": version},
+	}
+}
+
 func nonNil(s []string) []string {
 	if s == nil {
 		return []string{}
@@ -314,7 +363,7 @@ func nonNil(s []string) []string {
 }
 
 // kill stops the agent's whole process group, politely and then for good.
-func (m *Manager) kill(p *proc) {
+func killProc(p *proc) {
 	select {
 	case <-p.exited:
 		// The leader is gone. Helpers it started may not be.
@@ -342,7 +391,7 @@ func (m *Manager) Stop() {
 	}
 	m.mu.Unlock()
 	if p != nil {
-		m.kill(p)
+		killProc(p)
 		<-p.exited
 		// The watcher clears the state; wait for it so Stop is complete.
 		for i := 0; i < 200; i++ {

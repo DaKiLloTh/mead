@@ -25,8 +25,9 @@ workflow at `.github/workflows/screenshots.yml`.
 
 The last step captures the chat panel (`assistant.webp`). It needs an
 assistant, so the workflow builds the test agent
-(`internal/assistant/testdata/fakeagent`) as `claude-agent-acp` and puts it on
-the server's PATH. It answers from a script and never calls a model. The step
+(`internal/assistant/testdata/fakeagent`) as `claude-agent-acp` and starts the
+server with `MEAD_ASSISTANT_DIRS` set to its folder, which makes that the only
+place mead looks for assistants (in dry run without it, mead finds none). It answers from a script and never calls a model. The step
 is skipped with a warning when no assistant is found, for example when running
 the script against your own build.
 
