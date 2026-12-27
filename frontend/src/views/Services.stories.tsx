@@ -87,9 +87,9 @@ export const ExistingEnvironment: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByText('redis'))
     await userEvent.click(await canvas.findByRole('button', { name: 'Environment' }))
-    await expect(await canvas.findByRole('textbox', { name: 'Environment' })).toHaveValue(
-      '# cache size\nMAXMEMORY=256mb\nTZ=Europe/London\n'
-    )
+    const box = await canvas.findByRole('textbox', { name: 'Environment' })
+    // The text arrives once the file has loaded.
+    await waitFor(() => expect(box).toHaveValue('# cache size\nMAXMEMORY=256mb\nTZ=Europe/London\n'))
     await expect(canvas.getByText(/redis\.env/)).toBeVisible()
   },
 }
