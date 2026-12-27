@@ -22,19 +22,19 @@ export default function IntelNotice({ exporting = false, onExport, onDismiss }: 
     <div
       role="region"
       aria-label={t('app.intelNotice.message')}
-      className="alert alert-warning rounded-none gap-3 py-2 shrink-0"
+      className="alert alert-warning drag-region rounded-none gap-3 py-2 shrink-0"
     >
       <span className="text-sm flex-1 min-w-0 wrap-anywhere">
         {t('app.intelNotice.message')}{' '}
-        <ExternalLink href={HOMEBREW_7_POST} className="link font-medium">
+        <ExternalLink href={HOMEBREW_7_POST} className="link font-medium no-drag">
           {t('app.intelNotice.learnMore')}
         </ExternalLink>
       </span>
-      <button className="btn btn-sm shrink-0 whitespace-nowrap" onClick={onExport} disabled={exporting}>
+      <button className="btn btn-sm no-drag shrink-0 whitespace-nowrap" onClick={onExport} disabled={exporting}>
         {exporting ? t('app.intelNotice.exporting') : t('app.intelNotice.exportButton')}
       </button>
       <button
-        className="btn btn-ghost btn-sm btn-circle shrink-0"
+        className="btn btn-ghost btn-sm btn-circle no-drag shrink-0"
         aria-label={t('app.intelNotice.dismiss')}
         title={t('app.intelNotice.dismiss')}
         onClick={onDismiss}

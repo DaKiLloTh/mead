@@ -136,3 +136,59 @@ export const NarrowWindow: Story = {
     await expect(canvas.getByText('Type')).not.toBeVisible()
   },
 }
+
+// At the smallest window the header controls wrap onto another line and the
+// primary action stays inside the page.
+export const NarrowHeader: Story = {
+  globals: { viewport: { value: 'smallest' } },
+  parameters: {
+    viewport: { options: { smallest: { name: 'Smallest window', styles: { width: '820px', height: '560px' } } } },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 597 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const upgradeAll = await canvas.findByRole('button', { name: 'Upgrade all' })
+    await waitFor(() => {
+      const r = upgradeAll.getBoundingClientRect()
+      expect(r.right).toBeLessThanOrEqual(597)
+      expect(r.left).toBeGreaterThanOrEqual(0)
+    })
+    await expect(canvas.getByRole('button', { name: 'Preview' })).toBeVisible()
+  },
+}
+
+// The badges wrap under a long name instead of being clipped away.
+export const NarrowBadges: Story = {
+  globals: { viewport: { value: 'smallest' } },
+  parameters: {
+    viewport: { options: { smallest: { name: 'Smallest window', styles: { width: '820px', height: '560px' } } } },
+    backend: {
+      'app.App.Outdated': () => [
+        held('a-package-with-a-very-long-name-that-keeps-going-and-going', 7, { securityFix: true }),
+      ],
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 597 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const fix = await canvas.findByText('Security fix')
+    const hold = canvas.getByText('Held: 7 days left')
+    await expect(fix).toBeVisible()
+    await expect(hold).toBeVisible()
+    const cell = fix.closest('td')!.getBoundingClientRect()
+    await expect(hold.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
+    const name = canvas.getByTitle('a-package-with-a-very-long-name-that-keeps-going-and-going')
+    await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth)
+    await expect(name.clientWidth).toBeGreaterThan(100)
+  },
+}

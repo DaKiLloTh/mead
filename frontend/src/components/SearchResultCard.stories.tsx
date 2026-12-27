@@ -38,6 +38,12 @@ export const NotInstalled: Story = {}
 
 export const Installed: Story = {
   args: { installed: true },
+  play: async ({ canvas }) => {
+    // The pill matches the size of the type badge beside the title.
+    const installed = await canvas.findByText('installed')
+    await expect(installed.closest('.badge')).toHaveClass('badge-sm')
+    await expect(canvas.getByText('formula')).toHaveClass('badge-sm')
+  },
 }
 
 export const InstallInProgress: Story = {
