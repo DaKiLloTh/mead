@@ -1,0 +1,120 @@
+package jobs
+
+import (
+	"sync"
+	"time"
+)
+
+const (
+	// keepJobs is how many finished jobs the log remembers.
+	keepJobs = 20
+	// keepLines is how many output lines it keeps for each job. A long job
+	// keeps its last lines, which is where a failure shows.
+	keepLines = 200
+	// maxLineLen cuts a line that's longer than a person would read.
+	maxLineLen = 500
+)
+
+// LogEntry is one job in the log.
+type LogEntry struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Started is when the job began, in RFC 3339.
+	Started string `json:"started"`
+	// Status is "running", "succeeded" or "failed".
+	Status   string `json:"status"`
+	ExitCode int    `json:"exitCode,omitempty"`
+	Error    string `json:"error,omitempty"`
+	// Output is the last lines of what the job printed.
+	Output []string `json:"output"`
+	// Trimmed says earlier lines were dropped.
+	Trimmed bool `json:"trimmed,omitempty"`
+}
+
+// Log remembers the output of recent jobs in memory, so an assistant can
+// explain a failure after the job console has been closed. It is empty when
+// mead starts, and nothing is written to disk.
+type Log struct {
+	mu      sync.Mutex
+	entries []*LogEntry // oldest first
+	now     func() time.Time
+}
+
+// NewLog makes an empty log.
+func NewLog() *Log { return &Log{now: time.Now} }
+
+// Record takes an event the way the job manager emits it. It ignores events
+// it doesn't know.
+func (l *Log) Record(name string, data ...any) {
+	if len(data) == 0 {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	switch ev := data[0].(type) {
+	case StartEvent:
+		if name != eventJobStart {
+			return
+		}
+		l.entries = append(l.entries, &LogEntry{ID: ev.ID, Title: ev.Title, Started: l.now().Format(time.RFC3339), Status: "running", Output: []string{}})
+		l.dropOld()
+	case OutputEvent:
+		if e := l.find(ev.ID); e != nil && name == eventJobOutput {
+			line := ev.Line
+			if len(line) > maxLineLen {
+				line = line[:maxLineLen] + "..."
+			}
+			e.Output = append(e.Output, line)
+			if len(e.Output) > keepLines {
+				e.Output = e.Output[len(e.Output)-keepLines:]
+				e.Trimmed = true
+			}
+		}
+	case DoneEvent:
+		if e := l.find(ev.ID); e != nil && name == eventJobDone {
+			e.Status, e.ExitCode, e.Error = "failed", ev.ExitCode, ev.Error
+			if ev.Success {
+				e.Status = "succeeded"
+			}
+		}
+	}
+}
+
+func (l *Log) find(id string) *LogEntry {
+	for i := len(l.entries) - 1; i >= 0; i-- {
+		if l.entries[i].ID == id {
+			return l.entries[i]
+		}
+	}
+	return nil
+}
+
+// dropOld forgets the oldest finished jobs beyond keepJobs.
+func (l *Log) dropOld() {
+	for len(l.entries) > keepJobs {
+		drop := -1
+		for i, e := range l.entries {
+			if e.Status != "running" {
+				drop = i
+				break
+			}
+		}
+		if drop < 0 {
+			return
+		}
+		l.entries = append(l.entries[:drop], l.entries[drop+1:]...)
+	}
+}
+
+// Recent is the last n jobs, newest first, as copies.
+func (l *Log) Recent(n int) []LogEntry {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := []LogEntry{}
+	for i := len(l.entries) - 1; i >= 0 && len(out) < n; i-- {
+		e := *l.entries[i]
+		e.Output = append([]string{}, e.Output...)
+		out = append(out, e)
+	}
+	return out
+}

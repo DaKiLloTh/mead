@@ -649,7 +649,8 @@
       "install_version": "Versiones anteriores",
       "list_collections": "Colecciones",
       "make_brewfile": "Crear un Brewfile",
-      "check_brewfile": "Comprobar un Brewfile"
+      "check_brewfile": "Comprobar un Brewfile",
+      "job_log": "Salida de tareas (para explicar fallos)"
     },
     "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió.",
     "assistantsActivityTitle": "Lo que han pedido los asistentes",
@@ -657,7 +658,8 @@
     "assistantsActivityEmpty": "Nada todavía.",
     "assistantsActivityClear": "Borrar",
     "assistantsActivityFailed": "falló",
-    "assistantsActivityOff": "desactivado"
+    "assistantsActivityOff": "desactivado",
+    "assistantsHomebrewServer": "El servidor MCP de Homebrew (brew mcp-server) también está configurado en {{assistants}}. Puede cambiar cosas sin tu aprobación y los interruptores de arriba no se aplican a él. Quítalo de los ajustes de esa app si quieres que cada cambio espere tu aprobación."
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",

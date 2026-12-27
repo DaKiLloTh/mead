@@ -649,7 +649,8 @@
       "install_version": "Eski sürümler",
       "list_collections": "Koleksiyonlar",
       "make_brewfile": "Brewfile oluştur",
-      "check_brewfile": "Brewfile denetle"
+      "check_brewfile": "Brewfile denetle",
+      "job_log": "İş çıktısı (hataları açıklamak için)"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -657,7 +658,8 @@
     "assistantsActivityEmpty": "Henüz bir şey yok.",
     "assistantsActivityClear": "Temizle",
     "assistantsActivityFailed": "başarısız",
-    "assistantsActivityOff": "kapalı"
+    "assistantsActivityOff": "kapalı",
+    "assistantsHomebrewServer": "Homebrew'un kendi MCP sunucusu (brew mcp-server) {{assistants}} içinde de kurulu. Onayınız olmadan değişiklik yapabilir ve yukarıdaki anahtarlar onun için geçerli değildir. Her değişikliğin onayınızı beklemesini istiyorsanız onu o uygulamanın ayarlarından kaldırın."
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",

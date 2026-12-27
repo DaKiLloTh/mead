@@ -190,6 +190,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'list_collections',
       'make_brewfile',
       'check_brewfile',
+      'job_log',
       'homebrew_health',
     ],
     changeTools: [
@@ -204,6 +205,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'snooze',
       'unsnooze',
     ],
+    homebrewServer: [],
   }),
   'app.App.SetAssistantPermissions': () => undefined,
   'app.App.CopyText': () => true,

@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"mead/internal/approve"
+	"mead/internal/jobs"
 	"mead/internal/mcpserver"
 	"mead/internal/store"
 )
@@ -599,5 +601,55 @@ func TestAssistantOlderVersionWhenMeadQuits(t *testing.T) {
 	e.tapped = true
 	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7"}); !strings.Contains(res.Message, "quit") {
 		t.Errorf("quit during the build = %+v", res)
+	}
+}
+
+func TestAssistantJobLog(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	e.app.jobs = jobs.NewManager()
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
+	if !res.Done || len(res.Jobs) != 0 {
+		t.Errorf("no jobs yet: %+v", res)
+	}
+	l := e.app.jobs.Log()
+	for _, id := range []string{"a", "b", "c", "d"} {
+		l.Record("job:start", jobs.StartEvent{ID: id, Title: "Job " + id})
+		l.Record("job:output", jobs.OutputEvent{ID: id, Line: "out " + id})
+		l.Record("job:done", jobs.DoneEvent{ID: id, Success: id != "d", ExitCode: 1})
+	}
+	res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog, Count: 2})
+	if len(res.Jobs) != 2 || res.Jobs[0].Title != "Job d" || res.Jobs[0].Status != "failed" || res.Jobs[0].Output[0] != "out d" {
+		t.Errorf("newest two: %+v", res.Jobs)
+	}
+	if res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog, Count: 99}); len(res.Jobs) != 4 {
+		t.Errorf("a big count is capped at 10, so all 4 show: got %d", len(res.Jobs))
+	}
+	// It asks for no approval, even right after a refusal.
+	lastRefusal = time.Now()
+	if res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog}); !res.Done || len(e.reasons) != 0 {
+		t.Errorf("after a refusal: %+v, asked %v", res, e.reasons)
+	}
+	// And it follows the switch in Settings.
+	p := allowInstall()
+	p.Tools[mcpserver.JobLog] = false
+	if err := mcpserver.SavePermissions(mcpserver.PermissionsFile(), p); err != nil {
+		t.Fatal(err)
+	}
+	if res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog}); res.Done || res.Message == "" {
+		t.Errorf("turned off: %+v", res)
+	}
+}
+
+func TestAssistantSetupWarnsAboutHomebrewServer(t *testing.T) {
+	newAssistantEnv(t, mcpserver.DefaultPermissions())
+	home, _ := os.UserHomeDir()
+	if got := (&App{}).AssistantSetup().HomebrewServer; len(got) != 0 {
+		t.Errorf("nothing set up: %v", got)
+	}
+	path := filepath.Join(home, ".cursor", "mcp.json")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
+	_ = os.WriteFile(path, []byte(`{"mcpServers":{"h":{"command":"brew","args":["mcp-server"]}}}`), 0o600)
+	if got := (&App{}).AssistantSetup().HomebrewServer; len(got) != 1 || got[0] != "Cursor" {
+		t.Errorf("got %v", got)
 	}
 }

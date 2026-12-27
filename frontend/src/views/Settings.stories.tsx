@@ -23,3 +23,24 @@ export const AnalyticsOn: Story = {
     await waitFor(() => expect(toggle).toBeChecked())
   },
 }
+
+export const HomebrewServerWarning: Story = {
+  parameters: {
+    backend: {
+      'app.App.AssistantSetup': () => ({
+        path: '/Applications/mead.app/Contents/MacOS/mead',
+        command: '/Applications/mead.app/Contents/MacOS/mead --mcp',
+        permissions: { enabled: true, tools: {}, shareNotes: true, otherTaps: false },
+        readTools: ['search', 'job_log'],
+        changeTools: ['install'],
+        homebrewServer: ['Claude Desktop', 'Cursor'],
+      }),
+    },
+  },
+  play: async ({ canvas }) => {
+    const alert = await canvas.findByRole('alert')
+    await expect(alert).toHaveTextContent('Claude Desktop, Cursor')
+    await expect(alert).toHaveTextContent('brew mcp-server')
+    await expect(await canvas.findByText('Job output (to explain failures)')).toBeVisible()
+  },
+}

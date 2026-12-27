@@ -649,7 +649,8 @@
       "install_version": "이전 버전",
       "list_collections": "컬렉션",
       "make_brewfile": "Brewfile 만들기",
-      "check_brewfile": "Brewfile 확인"
+      "check_brewfile": "Brewfile 확인",
+      "job_log": "작업 출력 (실패 원인 설명용)"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -657,7 +658,8 @@
     "assistantsActivityEmpty": "아직 없습니다.",
     "assistantsActivityClear": "지우기",
     "assistantsActivityFailed": "실패",
-    "assistantsActivityOff": "꺼짐"
+    "assistantsActivityOff": "꺼짐",
+    "assistantsHomebrewServer": "Homebrew 자체 MCP 서버(brew mcp-server)가 {{assistants}}에도 설정되어 있습니다. 승인 없이 변경할 수 있고 위의 스위치가 적용되지 않습니다. 모든 변경이 승인을 기다리게 하려면 해당 앱의 설정에서 제거하세요."
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
