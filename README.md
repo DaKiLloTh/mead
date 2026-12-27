@@ -22,6 +22,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
 - **Mac menus**: every page and main command in the menu bar with a shortcut, and a right-click menu on installed packages
+- **Renamed packages**: when Homebrew has renamed a package but it's still installed under the old name, the Dashboard lists it with a "Move to new name" button that asks first and then runs `brew migrate`
 - **Separate windows** (macOS): Settings opens in its own window, and so can any package
 - **Notifications** (macOS): tells you when an upgrade or other job finishes while you're in another app
 - **Dock icon**: shows how many updates are waiting, leaving out snoozed ones

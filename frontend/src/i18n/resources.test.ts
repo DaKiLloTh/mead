@@ -160,6 +160,7 @@ describe('en translation resource file', () => {
       'confirmDialog',
       'commandPalette',
       'doctor',
+      'renamed',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

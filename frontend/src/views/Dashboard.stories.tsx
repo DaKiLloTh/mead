@@ -3,6 +3,7 @@ import { expect, waitFor } from 'storybook/test'
 import { outdatedSignal } from '../context/OutdatedSignal'
 import { userDataSignal } from '../context/UserDataContext'
 import Dashboard from './Dashboard'
+import { fakePackage } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof Dashboard> = {
   title: 'Views/Dashboard',
@@ -56,5 +57,16 @@ export const Narrow: Story = {
     await canvas.findByText('1.2 GB')
     const page = canvasElement.querySelector('[class*="@container"]')!
     await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth)
+  },
+}
+
+/** A package Homebrew renamed, still installed under the old name. */
+export const RenamedPackage: Story = {
+  parameters: {
+    backend: { 'app.App.ListInstalled': () => [fakePackage('certifi', false, { renamedFrom: 'python-certifi' })] },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('heading', { name: 'Renamed packages' })).toBeVisible()
+    await expect(await canvas.findByRole('button', { name: 'Move python-certifi to certifi' })).toBeEnabled()
   },
 }

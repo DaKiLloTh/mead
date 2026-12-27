@@ -29,6 +29,7 @@ export function fakePackage(name: string, isCask: boolean, overrides: Partial<Br
     artifacts: isCask ? [`${name}.app`] : [],
     appPaths: [],
     linked: true,
+    renamedFrom: '',
     conflictsWith: [],
     otherVersions: name === 'node' ? ['node@24', 'node@22'] : [],
     zapTrashPaths: [],

@@ -36,6 +36,11 @@ type BrewPackage struct {
 	// HasSetup is set for a formula with a step Homebrew runs after installing
 	// it, which `brew postinstall` can run again.
 	HasSetup bool `json:"hasSetup"`
+	// RenamedFrom is the old name this package is still installed under when
+	// Homebrew renamed it and `brew migrate` hasn't moved it yet, or "".
+	RenamedFrom string `json:"renamedFrom"`
+	// OldNames are the names Homebrew has renamed this package from.
+	OldNames []string `json:"-"`
 	// InstalledAt is when this version was installed, as a Unix time, or 0.
 	// Only assistants are told it (see internal/mcpserver).
 	InstalledAt int64 `json:"-"`

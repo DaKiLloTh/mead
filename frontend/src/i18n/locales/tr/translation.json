@@ -857,5 +857,15 @@
       "check_for_unnecessary_core_tap": "Homebrew çekirdek paketlerinin yerel kopyasına artık gerek yok ve güncellemeleri yavaşlatıyor. Tap'i kaldırabilirsiniz.",
       "check_if_supported_sdk_available": "Command Line Tools veya Xcode bu macOS için çok eski. Yazılım Güncelleme'den güncelleyin ya da Command Line Tools'u yeniden yükleyin."
     }
+  },
+  "renamed": {
+    "title": "Adı değişen paketler",
+    "body": "Homebrew bu paketlerin adını değiştirdi ama hâlâ eski adla kurulu. Güncellenmeye devam etmeleri için yeni ada taşıyın.",
+    "installedAs": "{{old}} olarak kurulu",
+    "move": "Yeni ada taşı",
+    "moveAria": "{{old}} paketini {{name}} adına taşı",
+    "confirmTitle": "{{old}}, {{name}} adına taşınsın mı?",
+    "confirmBody": "brew migrate çalıştırılır. Kurulu sürüm ve ayarlar olduğu gibi kalır.",
+    "confirmLabel": "Taşı"
   }
 }

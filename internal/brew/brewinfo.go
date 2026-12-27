@@ -111,6 +111,7 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		Dependencies:  mGetStringSlice(f, "dependencies"),
 		ConflictsWith: mGetStringSlice(f, "conflicts_with"),
 		OtherVersions: mGetStringSlice(f, "versioned_formulae"),
+		OldNames:      mGetStringSlice(f, "oldnames"),
 		HasSetup:      mGetBool(f, "post_install_defined") || len(mGetArr(f, "post_install_steps")) > 0,
 	}
 	if reason := mGetMap(f, "keg_only_reason"); reason != nil {
@@ -165,6 +166,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		Dependencies:  []string{},
 		ConflictsWith: []string{},
 		OtherVersions: []string{},
+		OldNames:      mGetStringSlice(c, "old_tokens"),
 	}
 	if names := mGetStringSlice(c, "name"); len(names) > 0 && strings.TrimSpace(names[0]) != "" {
 		p.FullName = names[0]
@@ -267,6 +269,9 @@ func ListInstalled(ctx context.Context) ([]BrewPackage, error) {
 	sort.Slice(pkgs, func(i, j int) bool {
 		return strings.ToLower(pkgs[i].Name) < strings.ToLower(pkgs[j].Name)
 	})
+	if _, cellar, caskroom, err := cellarAndCaskroomPaths(ctx); err == nil {
+		markRenamed(pkgs, cellar, caskroom)
+	}
 	return pkgs, nil
 }
 
