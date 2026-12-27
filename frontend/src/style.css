@@ -20,27 +20,27 @@
   default: true;
   color-scheme: light;
 
-  --color-base-100: #fbf4e2;
+  --color-base-100: #fff4cc;
   --color-base-200: #ffffff;
-  --color-base-300: #e6d6ae;
-  --color-base-content: #2b1f0e;
+  --color-base-300: #efc864;
+  --color-base-content: #2a1c06;
 
-  --color-primary: #eba52b;
-  --color-primary-content: #2b1a02;
-  --color-secondary: #17606c;
+  --color-primary: #ffb11f;
+  --color-primary-content: #2a1700;
+  --color-secondary: #0a6e7c;
   --color-secondary-content: #ffffff;
-  --color-accent: #7a4f00;
-  --color-accent-content: #fff8e6;
-  --color-neutral: #4a2f00;
-  --color-neutral-content: #fbe3a6;
+  --color-accent: #8a5300;
+  --color-accent-content: #fffbef;
+  --color-neutral: #4a2d00;
+  --color-neutral-content: #ffe08a;
 
-  --color-info: #63563d;
+  --color-info: #1f5fd6;
   --color-info-content: #ffffff;
-  --color-success: #25674a;
+  --color-success: #0f7a3c;
   --color-success-content: #ffffff;
-  --color-warning: #eba52b;
-  --color-warning-content: #2b1a02;
-  --color-error: #b8452f;
+  --color-warning: #ffb11f;
+  --color-warning-content: #2a1700;
+  --color-error: #d93a25;
   --color-error-content: #ffffff;
 
   --radius-selector: 999px;
@@ -58,27 +58,27 @@
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-100: #0b0806;
-  --color-base-200: #1a130c;
-  --color-base-300: #3a2c1a;
-  --color-base-content: #f6ecd8;
+  --color-base-100: #120a03;
+  --color-base-200: #2c1c0a;
+  --color-base-300: #5c3f19;
+  --color-base-content: #fff3dc;
 
-  --color-primary: #efa52b;
-  --color-primary-content: #1c1305;
-  --color-secondary: #6ccbda;
-  --color-secondary-content: #0b0806;
-  --color-accent: #ffd98a;
-  --color-accent-content: #1c1305;
-  --color-neutral: #2e2111;
-  --color-neutral-content: #ffd98a;
+  --color-primary: #ffa81f;
+  --color-primary-content: #1f1200;
+  --color-secondary: #3dd9e6;
+  --color-secondary-content: #06161a;
+  --color-accent: #ffd36b;
+  --color-accent-content: #1f1200;
+  --color-neutral: #3d2808;
+  --color-neutral-content: #ffd36b;
 
-  --color-info: #bbab8e;
-  --color-info-content: #0b0806;
-  --color-success: #6fd39a;
-  --color-success-content: #0b0806;
-  --color-warning: #f2be5a;
-  --color-warning-content: #1c1305;
-  --color-error: #c1503d;
+  --color-info: #6ab0ff;
+  --color-info-content: #071428;
+  --color-success: #3ddc84;
+  --color-success-content: #04170c;
+  --color-warning: #ffc53d;
+  --color-warning-content: #1f1200;
+  --color-error: #d93a25;
   --color-error-content: #ffffff;
 
   --radius-selector: 999px;
@@ -97,30 +97,41 @@
  * every surface the app puts text on: the fills above are for backgrounds.
  */
 :root {
-  --floor: #f5ebd0;
-  --surface-hi: #fff8e6;
-  --sidebar: #f6ebcf;
-  --ctl: #8a7549;
-  --honey-top: #ffd27a;
-  --honey-bottom: #eba52b;
-  --on-honey: #2b1a02;
-  --glow: 0 6px 18px rgba(235, 165, 43, 0.35);
-  --shadow-card: 0 1px 0 #fff inset, 0 8px 24px rgba(122, 79, 0, 0.1);
-  --nav-active-bg: #fbe3a6;
-  --nav-active-text: #4a2f00;
-  --warn-bg: #fff0c9;
-  --page-glow: radial-gradient(60rem 28rem at 85% -10%, rgba(235, 165, 43, 0.14), transparent 70%);
+  --floor: #ffe9a8;
+  --surface-hi: #fffaea;
+  --sidebar: #ffedb5;
+  --ctl: #8a7040;
+  --honey-top: #ffd23d;
+  --honey-bottom: #ffa117;
+  --on-honey: #2a1700;
+  --glow: 0 6px 20px rgba(255, 161, 23, 0.5);
+  --shadow-card: 0 1px 0 #fff inset, 0 8px 24px rgba(138, 83, 0, 0.14);
+  --nav-active-bg: #ffd966;
+  --nav-active-text: #4a2d00;
+  --nav-glow: 0 0 0 1px rgba(255, 161, 23, 0.55), 0 4px 14px rgba(255, 161, 23, 0.35);
+  --warn-bg: #ffeab0;
+  --page-glow: radial-gradient(60rem 28rem at 85% -10%, rgba(255, 177, 31, 0.4), transparent 70%);
 
-  --text-primary: #7a4f00;
-  --text-secondary: #17606c;
-  --text-success: #25674a;
-  --text-error: #a23a28;
-  --text-accent: #7a4f00;
-  --text-info: #63563d;
-  --text-muted: #63563d;
+  --text-primary: #8a5300;
+  --text-secondary: #0a6e7c;
+  --text-success: #0f7a3c;
+  --text-error: #c2301b;
+  --text-accent: #8a5300;
+  --text-info: #1f5fd6;
+  --text-berry: #b01f63;
+  --text-muted: #65552f;
   --field-border: var(--ctl);
-  --checked-border: #7a4f00;
-  --focus-ring: #7a4f00;
+  --checked-border: #8a5300;
+  --focus-ring: #8a5300;
+  /* Tinted fills for badges and soft alerts: the hue at low strength, with the text-safe tone on top. */
+  --tint-primary: #ffe9b0;
+  --tint-secondary: #d3f2f6;
+  --tint-success: #d9f5e3;
+  --tint-error: #ffe0d9;
+  --tint-info: #dde9ff;
+  --tint-berry: #ffdcec;
+  /* Second accent, used sparingly: "new" and favourites. */
+  --berry: #e0357f;
   /* Job console: a dark terminal surface in both themes. */
   --console-bg: #120d08;
   --console-fg: #f6ecd8;
@@ -129,29 +140,38 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --floor: #120d08;
-    --surface-hi: #251b10;
-    --sidebar: #0f0a06;
-    --ctl: #8c7650;
-    --honey-top: #ffd98a;
-    --honey-bottom: #efa52b;
-    --on-honey: #1c1305;
-    --glow: 0 6px 18px rgba(242, 190, 90, 0.35);
-    --shadow-card: 0 1px 0 rgba(255, 217, 138, 0.06) inset, 0 10px 30px rgba(0, 0, 0, 0.45);
-    --nav-active-bg: #2e2111;
-    --nav-active-text: #ffd98a;
-    --warn-bg: #2b1f0c;
-    --page-glow: radial-gradient(60rem 28rem at 85% -10%, rgba(242, 190, 90, 0.1), transparent 70%);
+    --floor: #1d1206;
+    --surface-hi: #3d290f;
+    --sidebar: #0c0702;
+    --ctl: #9a8052;
+    --honey-top: #ffcb3d;
+    --honey-bottom: #ff9a14;
+    --on-honey: #1f1200;
+    --glow: 0 6px 22px rgba(255, 159, 28, 0.5);
+    --shadow-card: 0 1px 0 rgba(255, 197, 61, 0.1) inset, 0 10px 30px rgba(0, 0, 0, 0.5);
+    --nav-active-bg: #4a2f06;
+    --nav-active-text: #ffd36b;
+    --nav-glow: 0 0 0 1px rgba(255, 159, 28, 0.5), 0 4px 16px rgba(255, 159, 28, 0.3);
+    --warn-bg: #33210a;
+    --page-glow: radial-gradient(60rem 28rem at 85% -10%, rgba(255, 159, 28, 0.32), transparent 70%);
 
-    --text-primary: #f2be5a;
-    --text-secondary: #6ccbda;
-    --text-success: #6fd39a;
-    --text-error: #ff8f78;
-    --text-accent: #ffd98a;
-    --text-info: #bbab8e;
-    --text-muted: #bbab8e;
-    --checked-border: #f2be5a;
-    --focus-ring: #f2be5a;
+    --text-primary: #ffc53d;
+    --text-secondary: #4fdfeb;
+    --text-success: #3ddc84;
+    --text-error: #ff7a66;
+    --text-accent: #ffd36b;
+    --text-info: #6ab0ff;
+    --text-berry: #ff7ab6;
+    --text-muted: #c9b591;
+    --checked-border: #ffc53d;
+    --focus-ring: #ffc53d;
+    --tint-primary: #45300a;
+    --tint-secondary: #08343a;
+    --tint-success: #0f3320;
+    --tint-error: #45160e;
+    --tint-info: #112b52;
+    --tint-berry: #4a1631;
+    --berry: #ff5fa2;
   }
 }
 
@@ -161,6 +181,7 @@
   --color-surface-hi: var(--surface-hi);
   --color-sidebar: var(--sidebar);
   --color-warn-bg: var(--warn-bg);
+  --color-berry: var(--berry);
 }
 
 /* The warm glow behind the page. Decoration only; nothing is drawn behind text that matters. */
@@ -183,6 +204,10 @@
 .nav-active {
   background-color: var(--nav-active-bg);
   color: var(--nav-active-text);
+  box-shadow: var(--nav-glow);
+}
+.text-berry {
+  color: var(--text-berry);
 }
 
 /*
@@ -292,6 +317,68 @@
   color: var(--text-info);
 }
 
+/*
+ * Badges and type pills: a tinted fill of the hue with the strong text tone
+ * and a hairline in the same hue, instead of a grey outline. Solid primary
+ * and warning badges keep the honey gradient above.
+ */
+.badge:is(.badge-outline, .badge-soft, .badge-dash) {
+  border-width: 1px;
+}
+.badge-outline.badge-primary,
+.badge-outline.badge-warning,
+.badge-soft.badge-primary,
+.badge-soft.badge-warning,
+.badge-outline.badge-accent,
+.badge-outline.badge-neutral,
+.badge-soft.badge-accent,
+.badge-soft.badge-neutral {
+  background-color: var(--tint-primary);
+  border-color: color-mix(in oklab, var(--text-primary) 55%, transparent);
+}
+.badge-outline.badge-secondary,
+.badge-soft.badge-secondary {
+  background-color: var(--tint-secondary);
+  border-color: color-mix(in oklab, var(--text-secondary) 55%, transparent);
+}
+.badge-outline.badge-success,
+.badge-soft.badge-success {
+  background-color: var(--tint-success);
+  border-color: color-mix(in oklab, var(--text-success) 55%, transparent);
+}
+.badge-outline.badge-error,
+.badge-soft.badge-error {
+  background-color: var(--tint-error);
+  border-color: color-mix(in oklab, var(--text-error) 55%, transparent);
+}
+.badge-outline.badge-info,
+.badge-soft.badge-info {
+  background-color: var(--tint-info);
+  border-color: color-mix(in oklab, var(--text-info) 55%, transparent);
+}
+.badge-outline:not(
+  .badge-primary,
+  .badge-secondary,
+  .badge-accent,
+  .badge-neutral,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+) {
+  background-color: var(--surface-hi);
+  border-color: var(--ctl);
+}
+.alert-soft.alert-success {
+  background-color: var(--tint-success);
+}
+.alert-soft.alert-error {
+  background-color: var(--tint-error);
+}
+.alert-soft.alert-info {
+  background-color: var(--tint-info);
+}
+
 /* daisyUI's own muted text: inactive tabs, sidebar group titles, table headings, form labels. */
 .tab:not(.tab-active, [aria-selected='true'], :checked),
 .menu-title,
@@ -366,6 +453,7 @@
 .menu-active:not(.btn) {
   background-color: var(--menu-active-bg);
   color: var(--menu-active-fg);
+  box-shadow: var(--nav-glow);
 }
 
 /* Status icons on the selected row use the active label colour (the shape carries the state). */
