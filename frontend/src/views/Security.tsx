@@ -205,6 +205,7 @@ export default function Security() {
 
       <Tabs
         idBase="security"
+        guide="security-tabs"
         value={tab.value}
         onChange={(id) => (tab.value = id)}
         items={[
@@ -261,7 +262,7 @@ export default function Security() {
               }
               actions={
                 <>
-                  <button
+                  <button data-guide="security-scan"
                     type="button"
                     className="btn btn-sm btn-primary"
                     disabled={busy !== null}
@@ -275,7 +276,7 @@ export default function Security() {
                     {t('security.scanFormulae')}
                   </button>
                   {affected.some((v) => v.upgrade.state === 'available' || v.upgrade.state === 'snoozed') && (
-                    <button
+                    <button data-guide="security-upgrade-vulnerable"
                       type="button"
                       className="btn btn-sm"
                       disabled={busy !== null}
@@ -450,7 +451,7 @@ export default function Security() {
         {tab.value === 'duplicates' && (
           <div className="space-y-3">
             <p className="text-sm text-base-content/70">{t('security.duplicatesDescription')}</p>
-            <button type="button" className="btn btn-sm btn-primary" disabled={dupesLoading.value} onClick={scanDupes}>
+            <button data-guide="security-scan-duplicates" type="button" className="btn btn-sm btn-primary" disabled={dupesLoading.value} onClick={scanDupes}>
               {dupesLoading.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -500,7 +501,7 @@ export default function Security() {
         {tab.value === 'missing' && (
           <div className="space-y-3">
             <p className="text-sm text-base-content/70">{t('security.missingDescription')}</p>
-            <button
+            <button data-guide="security-scan-missing"
               type="button"
               className="btn btn-sm btn-primary"
               disabled={missingLoading.value}

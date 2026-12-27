@@ -102,7 +102,7 @@ export default function Discover() {
       {enabled.value === false ? (
         <EmptyState icon={TrendingIcon}>
           <p className="mb-3">{t('discover.disabled')}</p>
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
+          <button data-guide="discover-turn-on" type="button" className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
             {t('discover.turnOn')}
           </button>
           {turnOnError.value && (
@@ -118,6 +118,7 @@ export default function Discover() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
             <Tabs
               idBase="discover"
+              guide="discover-list-tabs"
               label={t('discover.listLabel')}
               value={tab.value}
               onChange={(id) => {
@@ -131,6 +132,7 @@ export default function Discover() {
             />
             <Tabs
               idBase="discover-kind"
+              guide="discover-kind-tabs"
               panelId="discover-panel"
               label={t('discover.kindLabel')}
               value={kind.value}

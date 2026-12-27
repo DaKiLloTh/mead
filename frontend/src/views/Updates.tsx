@@ -164,7 +164,7 @@ export default function Updates() {
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <label className="label cursor-pointer gap-2 text-sm">
-            <input
+            <input data-guide="updates-auto-casks"
               type="checkbox"
               className="checkbox checkbox-sm"
               checked={autoUpdating.value}
@@ -173,7 +173,7 @@ export default function Updates() {
             <span className="text-base-content">{t('updates.includeAutoUpdatingCasks')}</span>
           </label>
           <label className="label cursor-pointer gap-2 text-sm">
-            <input
+            <input data-guide="updates-latest-casks"
               type="checkbox"
               className="checkbox checkbox-sm"
               checked={latest.value}
@@ -182,7 +182,7 @@ export default function Updates() {
             <span className="text-base-content">{t('updates.includeLatestCasks')}</span>
           </label>
           {snoozed.length > 0 && (
-            <button
+            <button data-guide="updates-snoozed"
               type="button"
               className="btn btn-sm btn-ghost"
               onClick={() => (showSnoozed.value = !showSnoozed.value)}
@@ -192,7 +192,7 @@ export default function Updates() {
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button
+            <button data-guide="updates-preview"
               type="button"
               className="btn btn-sm"
               disabled={upgradingAll.value}
@@ -202,7 +202,7 @@ export default function Updates() {
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button type="button" className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
+            <button data-guide="updates-upgrade-all" type="button" className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
               {upgradingAll.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -291,7 +291,7 @@ export default function Updates() {
                     <td className="text-right">
                       <div className="flex justify-end gap-1">
                         {!showSnoozed.value && (
-                          <button
+                          <button data-guide="updates-row-notes"
                             type="button"
                             className="btn btn-xs btn-ghost btn-square"
                             aria-expanded={open}
@@ -320,8 +320,8 @@ export default function Updates() {
                           <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
                         ) : (
                           <>
-                            <SnoozeMenu onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
-                            <button
+                            <SnoozeMenu guide="updates-row-snooze" onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
+                            <button data-guide="updates-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-primary"
                               disabled={rowBusy.value === p.name}

@@ -104,7 +104,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
             </div>
           </div>
         )}
-        <button
+        <button data-guide="toolbar-update"
           type="button"
           className="btn btn-sm btn-outline no-drag whitespace-nowrap"
           disabled={updating.value}

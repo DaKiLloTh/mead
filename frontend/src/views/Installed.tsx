@@ -266,7 +266,7 @@ export default function Installed({ initialFilter }: Props) {
         </div>
         <label className="input input-sm w-64">
           <SearchIcon className="size-4 opacity-50" />
-          <input
+          <input data-guide="installed-filter"
             type="text"
             placeholder={t('installed.filterPlaceholder')}
             value={query.value}
@@ -278,6 +278,7 @@ export default function Installed({ initialFilter }: Props) {
       <div className="flex items-center justify-between mb-4 gap-4 flex-wrap">
         <Tabs
           idBase="installed"
+          guide="installed-tabs"
           value={filter.value}
           onChange={(id) => (filter.value = id)}
           items={[
@@ -333,7 +334,7 @@ export default function Installed({ initialFilter }: Props) {
               <thead>
                 <tr>
                   <th>
-                    <input
+                    <input data-guide="installed-select-all"
                       type="checkbox"
                       className="checkbox checkbox-xs"
                       aria-label={t('installed.selectAllRows')}
@@ -398,7 +399,7 @@ export default function Installed({ initialFilter }: Props) {
                       <td>
                         <div className="flex justify-end gap-1">
                           {p.outdated && (
-                            <button
+                            <button data-guide="installed-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-ghost text-warning"
                               disabled={rowBusy.value === p.name}
@@ -408,7 +409,7 @@ export default function Installed({ initialFilter }: Props) {
                               <ArrowUpCircleIcon className="size-4" />
                             </button>
                           )}
-                          <button
+                          <button data-guide="installed-row-brewfile"
                             type="button"
                             className="btn btn-xs btn-ghost"
                             onClick={() => void toggleBrewfile(p)}
@@ -428,7 +429,7 @@ export default function Installed({ initialFilter }: Props) {
                               className="size-4"
                             />
                           </button>
-                          <button
+                          <button data-guide="installed-row-pin"
                             type="button"
                             className="btn btn-xs btn-ghost"
                             disabled={rowBusy.value === p.name}
@@ -443,7 +444,7 @@ export default function Installed({ initialFilter }: Props) {
                           >
                             <PinIcon className="size-4" />
                           </button>
-                          <button
+                          <button data-guide="installed-row-uninstall"
                             type="button"
                             className="btn btn-xs btn-ghost text-error"
                             disabled={rowBusy.value === p.name}

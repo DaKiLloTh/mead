@@ -37,7 +37,7 @@ export default function AnalyticsSetting() {
 
   return (
     <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
+      <div data-guide="settings-analytics" className="card-body">
         <h3 className="card-title text-[15px] font-semibold">{t('settings.privacyTitle')}</h3>
         <p className="text-sm text-base-content/70">
           <Trans i18nKey="settings.privacyDescription" components={{ path: <span className="font-mono" /> } as any} />

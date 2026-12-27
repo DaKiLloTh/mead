@@ -156,7 +156,7 @@ export default function JobConsole() {
       style={{ height: consoleOpen ? '17.5rem' : '2.5rem' }}
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">
-        <button
+        <button data-guide="job-console"
           type="button"
           className="flex items-center gap-2 flex-1 min-w-0 h-full hover:bg-base-200 transition-colors -mx-3 px-3"
           onClick={() => setConsoleOpen(!consoleOpen)}

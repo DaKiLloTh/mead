@@ -29,7 +29,7 @@ export function menuPosition(
  * The clock button on an update row and its snooze choices. The menu is fixed
  * to the window, so the table's scrolling box can't cut it off on the last rows.
  */
-export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => void }) {
+export default function SnoozeMenu({ onSnooze, guide }: { onSnooze: (days: number) => void; guide?: string }) {
   const { t } = useTranslation()
   const button = useSignalRef<HTMLButtonElement | null>(null)
   const menu = useSignalRef<HTMLUListElement | null>(null)
@@ -131,6 +131,7 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
       <button
         ref={button}
         type="button"
+        data-guide={guide}
         className="btn btn-xs btn-ghost"
         title={t('updates.snoozeTooltip')}
         aria-haspopup="menu"

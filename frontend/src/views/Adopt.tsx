@@ -142,7 +142,7 @@ export default function Adopt() {
                       </div>
                     }
                     footerRight={
-                      <button
+                      <button data-guide="adopt-row-adopt"
                         type="button"
                         className="btn btn-xs btn-primary shrink-0"
                         disabled={adopting.value === c.caskToken}

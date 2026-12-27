@@ -203,7 +203,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
         <div className="modal-box max-w-lg p-0 overflow-hidden border-primary/50">
           <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">
             <SearchIcon className="size-4 opacity-50" />
-            <input
+            <input data-guide="command-palette"
               ref={inputEl}
               type="text"
               role="combobox"

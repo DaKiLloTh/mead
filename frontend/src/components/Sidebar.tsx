@@ -177,6 +177,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
                     <li key={item.key} className="snap-start">
                       <button
                         type="button"
+                        data-guide={`nav-${item.key}`}
                         // The list scrolls when the window is short or the text is big, so an
                         // active item that is out of view (opened from the palette) is brought in.
                         ref={(el) => {
@@ -212,7 +213,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
         {/* The window's own toolbar on macOS has no room for the chat button, so it sits here. */}
         {capabilities.hasNativeToolbar && chatEnabledSignal.value && (
           <li>
-            <button
+            <button data-guide="nav-assistant"
               type="button"
               className={`${navButton} ${panelOpenSignal.value ? navButtonActive : ''}`}
               aria-expanded={panelOpenSignal.value}
@@ -227,6 +228,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
         <li>
           <button
             type="button"
+            data-guide="nav-settings"
             className={`${navButton} ${view === 'settings' ? navButtonActive : ''}`}
             aria-current={view === 'settings' ? 'page' : undefined}
             onClick={() => onSelect('settings')}

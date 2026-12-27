@@ -95,7 +95,7 @@ export default function ChatSetting() {
 
   return (
     <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
+      <div data-guide="settings-chat" className="card-body">
         <h3 className="card-title text-[15px] font-semibold">{t('settings.chatTitle', { name: ASSISTANT_NAME })}</h3>
         <p className="text-sm text-base-content/70">{t('settings.chatDescription', { name: ASSISTANT_NAME })}</p>
         <p className="text-sm text-base-content/70" data-testid="chat-privacy">

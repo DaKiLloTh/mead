@@ -65,7 +65,7 @@ export default function History() {
           {hasCaskUpgrade(all) && <p className="text-base-content/50 text-xs mt-1">{t('history.previousCaskNote')}</p>}
         </div>
         {sorted.length > 0 && (
-          <button type="button" className="btn btn-sm btn-error" onClick={clear}>
+          <button data-guide="history-clear" type="button" className="btn btn-sm btn-error" onClick={clear}>
             <TrashIcon className="size-4" /> {t('history.clearButton')}
           </button>
         )}
@@ -94,7 +94,7 @@ export default function History() {
                   <span className="badge badge-xs badge-secondary badge-outline ml-2">{t('history.caskBadge')}</span>
                 )}
                 {previous.has(index) && (
-                  <button
+                  <button data-guide="history-previous"
                     type="button"
                     className="btn btn-xs btn-ghost ml-2"
                     disabled={busy.value}
