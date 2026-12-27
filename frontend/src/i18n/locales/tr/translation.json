@@ -484,7 +484,10 @@
     "statChecked": "Denetlenen",
     "statAffected": "Etkilenen",
     "statPatched": "Yamalanan",
-    "statUnchecked": "Denetlenmeyen"
+    "statUnchecked": "Denetlenmeyen",
+    "focusShowing": "Yalnızca {{name}} gösteriliyor.",
+    "focusShowAll": "Tümünü göster",
+    "focusNoneOpen": "{{name}} için son taramada açık bildirim yok."
   },
   "maintenance": {
     "title": "Bakım",
@@ -787,7 +790,17 @@
     "chatInstallConfirmTitle": "{{name}} kurulsun mu?",
     "chatInstallConfirmBody": "mead, {{formula}} Homebrew paketini kuracak. Sonra {{name}} oturumunu kendin açarsın.",
     "chatInstallConfirmLabel": "Kur",
-    "chatClaudeHint": "Claude Code için Node.js kur, terminalde npm install -g @agentclientprotocol/claude-agent-acp komutunu çalıştır ve Ayarlar'ı yeniden aç."
+    "chatClaudeHint": "Claude Code için Node.js kur, terminalde npm install -g @agentclientprotocol/claude-agent-acp komutunu çalıştır ve Ayarlar'ı yeniden aç.",
+    "vulnWatchTitle": "Yeni güvenlik açıklarını bildir",
+    "vulnWatchDescription": "Yeni yayımlanan bir bildirimin kurulu bir formülü etkileyip etkilemediğini belirli aralıklarla denetler ve paketi ile önem derecesini içeren bir bildirim gönderir. Tıklamak Güvenlik'i o pakette açar. mead yalnızca haber verir, hiçbir şeyi yükseltmez. Her bildirim bir kez anılır ve ilk denetim yalnızca zaten bilinenleri kaydeder. Başka bir uygulamada olmanızı bekler; gösterilip gösterilmeyeceğine macOS bildirim ve Odak ayarları karar verir.",
+    "vulnWatchPrivacy": "Mac'inizden çıkanlar: kurulu formüllerin adları ve sürümleri, Homebrew'un brew vulns komutuyla OSV.dev'e gönderilir; Güvenlik sayfasıyla aynı denetim. Başka bir şey gönderilmez. Siz açana kadar kapalıdır.",
+    "vulnWatchToggle": "Yeni güvenlik açıklarını bildir",
+    "vulnWatchEvery": "Denetle",
+    "vulnWatchDaily": "Her gün",
+    "vulnWatchWeekly": "Her hafta",
+    "vulnWatchSixHours": "6 saatte bir",
+    "vulnWatchTwelveHours": "12 saatte bir",
+    "vulnWatchFailedTitle": "Bu ayar kaydedilemedi"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -959,7 +972,16 @@
     "openInNewWindow": "Yeni Pencerede Aç",
     "openMead": "mead'i Aç",
     "updatesAvailable": "Mevcut güncellemeler: {{number}}",
-    "checkFailed": "Güncellemeler denetlenemedi"
+    "checkFailed": "Güncellemeler denetlenemedi",
+    "vulnerabilities": "Yeni güvenlik açıkları: {{number}}",
+    "vulnTitle": "{{name}} içinde yeni güvenlik açığı",
+    "vulnTitleMany": "{{number}} pakette yeni güvenlik açıkları",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "Kritik önem",
+    "vulnSeverityHigh": "Yüksek önem",
+    "vulnSeverityMedium": "Orta önem",
+    "vulnSeverityLow": "Düşük önem",
+    "vulnSeverityUnknown": "Bilinmeyen önem"
   },
   "doctor": {
     "warnings_one": "Homebrew {{count}} sorun buldu",

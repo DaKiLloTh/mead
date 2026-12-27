@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
+import { securityFocusSignal } from '../context/SecurityFocusSignal'
+import { vulnScanSignal, initialVulnScanState } from '../context/VulnScanSignal'
 import Security from './Security'
 
 const meta: Meta<typeof Security> = {
@@ -80,5 +82,62 @@ export const Banner: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /scan/i }))
     await expect(await canvas.findByRole('heading', { name: 'Known vulnerabilities found' })).toBeVisible()
     await expect(canvas.getByText('Affected')).toBeVisible()
+  },
+}
+
+const two = [
+  {
+    name: 'wget',
+    isCask: false,
+    version: '1.24',
+    skipped: false,
+    patched: [],
+    open: [{ id: 'CVE-2026-1111', severity: 'critical', summary: '', aliases: [], fixedVersions: [] }],
+  },
+  {
+    name: 'openssl@3',
+    isCask: false,
+    version: '3.5.0',
+    skipped: false,
+    patched: [],
+    open: [{ id: 'CVE-2026-0001', severity: 'high', summary: '', aliases: [], fixedVersions: [] }],
+  },
+]
+
+/** Opened from a notification: scans by itself and shows the one package, with a way back to all. */
+export const FocusedFromNotification: Story = {
+  parameters: { backend: { 'app.App.ScanVulnerabilities': () => two } },
+  beforeEach: () => {
+    vulnScanSignal.value = initialVulnScanState
+    securityFocusSignal.value = 'wget'
+    return () => {
+      securityFocusSignal.value = null
+      vulnScanSignal.value = initialVulnScanState
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText('CVE-2026-1111', { exact: false })).toBeVisible()
+    await expect(canvas.queryByText('openssl@3')).toBeNull()
+    await expect(canvas.getByTestId('security-focus')).toHaveTextContent('Showing wget only.')
+    const all = canvas.getByRole('button', { name: 'Show all' })
+    all.focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(await canvas.findByText('openssl@3')).toBeVisible()
+  },
+}
+
+/** The package was upgraded since the notification. */
+export const FocusedNothingOpen: Story = {
+  parameters: { backend: { 'app.App.ScanVulnerabilities': () => [{ ...two[0], open: [] }] } },
+  beforeEach: () => {
+    vulnScanSignal.value = initialVulnScanState
+    securityFocusSignal.value = 'wget'
+    return () => {
+      securityFocusSignal.value = null
+      vulnScanSignal.value = initialVulnScanState
+    }
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('wget has no open advisories in the last scan.')).toBeVisible()
   },
 }

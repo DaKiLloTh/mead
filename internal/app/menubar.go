@@ -47,6 +47,16 @@ type MenuBarLabels struct {
 	UpgradeAll  string `json:"upgradeAll"`
 	Open        string `json:"open"`
 	Quit        string `json:"quit"`
+	// Vulnerabilities has {number} where the count goes.
+	Vulnerabilities string `json:"vulnerabilities"`
+	// VulnTitle has {name}, VulnTitleMany has {number} and VulnBody has
+	// {severity} and {ids}: the notification about new vulnerabilities.
+	VulnTitle     string `json:"vulnTitle"`
+	VulnTitleMany string `json:"vulnTitleMany"`
+	VulnBody      string `json:"vulnBody"`
+	// VulnSeverity is the words for each severity, by its name in Go
+	// (critical, high, medium, low, unknown).
+	VulnSeverity map[string]string `json:"vulnSeverity"`
 }
 
 var englishLabels = MenuBarLabels{
@@ -57,10 +67,26 @@ var englishLabels = MenuBarLabels{
 	UpgradeAll:  "Upgrade all",
 	Open:        "Open mead",
 	Quit:        "Quit mead",
+
+	Vulnerabilities: "New vulnerabilities: {number}",
+	VulnTitle:       "New vulnerability in {name}",
+	VulnTitleMany:   "New vulnerabilities in {number} packages",
+	VulnBody:        "{severity}: {ids}",
+	VulnSeverity: map[string]string{
+		"critical": "Critical severity",
+		"high":     "High severity",
+		"medium":   "Medium severity",
+		"low":      "Low severity",
+		"unknown":  "Unknown severity",
+	},
 }
 
 func (l MenuBarLabels) available(count int) string {
 	return strings.ReplaceAll(l.Available, "{number}", strconv.Itoa(count))
+}
+
+func (l MenuBarLabels) vulnerabilities(count int) string {
+	return strings.ReplaceAll(l.Vulnerabilities, "{number}", strconv.Itoa(count))
 }
 
 // menuBarState is what the menu bar item knows. The last good count is kept when
@@ -70,6 +96,9 @@ type menuBarState struct {
 	checked  bool
 	checking bool
 	failed   bool
+	// vulns is how many packages have new vulnerabilities the user hasn't
+	// looked at yet (see vulnwatch).
+	vulns int
 }
 
 // menuBarView is what the item shows.
@@ -84,6 +113,7 @@ const (
 	menuOpen       = "open"
 	menuUpgradeAll = "upgradeAll"
 	menuQuit       = "quit"
+	menuSecurity   = "security"
 )
 
 func (s menuBarState) view(l MenuBarLabels) menuBarView {
@@ -99,9 +129,15 @@ func (s menuBarState) view(l MenuBarLabels) menuBarView {
 		header = l.Checking
 	}
 	waiting := s.checked && s.count > 0
-	v := menuBarView{alert: waiting, items: []menus.Item{{Label: header, Disabled: true}}}
-	if waiting {
+	v := menuBarView{alert: waiting || s.vulns > 0, items: []menus.Item{{Label: header, Disabled: true}}}
+	switch {
+	case waiting:
 		v.badge = strconv.Itoa(s.count)
+	case s.vulns > 0:
+		v.badge = "!"
+	}
+	if s.vulns > 0 {
+		v.items = append(v.items, menus.Item{ID: menuSecurity, Label: l.vulnerabilities(s.vulns)})
 	}
 	if s.checked && s.failed {
 		v.items = append(v.items, menus.Item{Label: l.CheckFailed, Disabled: true})
@@ -188,6 +224,23 @@ func (b *menuBar) setUpdates(names []string) (news []string) {
 	return news
 }
 
+// setVulns shows how many packages have new vulnerabilities to look at. Zero
+// clears it.
+func (b *menuBar) setVulns(count int) {
+	if b == nil {
+		return
+	}
+	b.change(func(b *menuBar) { b.state.vulns = count })
+}
+
+// addVulns adds to what setVulns shows.
+func (b *menuBar) addVulns(count int) {
+	if b == nil {
+		return
+	}
+	b.change(func(b *menuBar) { b.state.vulns += count })
+}
+
 // tray draws the menu bar item with Wails.
 type tray struct {
 	clicked func(id string)
@@ -254,6 +307,12 @@ func (a *App) startMenuBar(ctx context.Context) {
 	go a.watchUpdates(ctx, time.Tick(checkInterval))
 }
 
+// startVulnWatch begins the vulnerability watch. It runs whether or not the
+// menu bar item is on.
+func (a *App) startVulnWatch(ctx context.Context) {
+	go a.watchVulnerabilities(ctx, a.vulnWatcher(), time.Tick(vulnTick))
+}
+
 // MenuBarStatus reports whether this build can have the menu bar item, and
 // whether it's on.
 func (a *App) MenuBarStatus() menubar.Status {
@@ -298,6 +357,9 @@ func (a *App) menuBarClicked(id string) {
 	case menuUpgradeAll:
 		// In the window, so its progress and any password question can be seen.
 		a.openMain(menuUpgradeAll)
+	case menuSecurity:
+		a.menuBar.setVulns(0)
+		a.openMain("go:security")
 	case menuQuit:
 		application.Get().Quit()
 	}

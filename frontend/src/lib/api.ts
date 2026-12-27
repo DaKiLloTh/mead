@@ -291,6 +291,9 @@ export const api = {
 
   // settings
   setCaskAppDir: (dir: string) => App.SetCaskAppDir(dir),
+  vulnWatch: () => App.VulnWatch(),
+  setVulnWatch: (on: boolean, hours: number) => App.SetVulnWatch(on, hours),
+  clearVulnAlerts: () => App.ClearVulnAlerts(),
   coolOffDays: () => App.CoolOffDays(),
   setCoolOffDays: (days: number) => App.SetCoolOffDays(days),
   clearAllData: () => App.ClearAllData(),

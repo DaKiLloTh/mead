@@ -187,6 +187,9 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       ],
     }
   },
+  'app.App.VulnWatch': () => ({ on: false, hours: 24, choices: [6, 12, 24, 168] }),
+  'app.App.SetVulnWatch': () => undefined,
+  'app.App.ClearVulnAlerts': () => undefined,
   'app.App.CoolOffDays': () => 0,
   'app.App.SetCoolOffDays': () => undefined,
   'app.App.PreviewUpgradeAll': () => ({

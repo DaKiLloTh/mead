@@ -504,7 +504,10 @@
     "statChecked": "Проверено",
     "statAffected": "Затронуто",
     "statPatched": "Исправлено",
-    "statUnchecked": "Не проверено"
+    "statUnchecked": "Не проверено",
+    "focusShowing": "Показан только {{name}}.",
+    "focusShowAll": "Показать все",
+    "focusNoneOpen": "В {{name}} нет открытых уязвимостей по последней проверке."
   },
   "maintenance": {
     "title": "Обслуживание",
@@ -821,7 +824,17 @@
     "chatInstallConfirmTitle": "Установить {{name}}?",
     "chatInstallConfirmBody": "mead установит пакет Homebrew {{formula}}. После этого вы сами входите в {{name}}.",
     "chatInstallConfirmLabel": "Установить",
-    "chatClaudeHint": "Для Claude Code установите Node.js, выполните в терминале npm install -g @agentclientprotocol/claude-agent-acp и снова откройте настройки."
+    "chatClaudeHint": "Для Claude Code установите Node.js, выполните в терминале npm install -g @agentclientprotocol/claude-agent-acp и снова откройте настройки.",
+    "vulnWatchTitle": "Сообщать о новых уязвимостях",
+    "vulnWatchDescription": "По расписанию проверяет, затрагивает ли недавно опубликованное уведомление об уязвимости установленную формулу, и показывает уведомление с пакетом и степенью опасности. Нажатие открывает «Безопасность» на этом пакете. mead только сообщает и ничего не обновляет. О каждой уязвимости сообщается один раз, а первая проверка лишь запоминает уже известные. Она ждёт, пока вы в другом приложении, а показ зависит от настроек уведомлений и фокусирования macOS.",
+    "vulnWatchPrivacy": "Что уходит с вашего Mac: названия и версии установленных формул, которые brew vulns из Homebrew отправляет в OSV.dev, та же проверка, что на странице «Безопасность». Больше ничего. Выключено, пока вы не включите.",
+    "vulnWatchToggle": "Сообщать о новых уязвимостях",
+    "vulnWatchEvery": "Проверять",
+    "vulnWatchDaily": "Каждый день",
+    "vulnWatchWeekly": "Каждую неделю",
+    "vulnWatchSixHours": "Каждые 6 часов",
+    "vulnWatchTwelveHours": "Каждые 12 часов",
+    "vulnWatchFailedTitle": "Не удалось сохранить настройку"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
@@ -997,7 +1010,16 @@
     "openInNewWindow": "Открыть в новом окне",
     "openMead": "Открыть mead",
     "updatesAvailable": "Доступно обновлений: {{number}}",
-    "checkFailed": "Не удалось проверить обновления"
+    "checkFailed": "Не удалось проверить обновления",
+    "vulnerabilities": "Новые уязвимости: {{number}}",
+    "vulnTitle": "Новая уязвимость в {{name}}",
+    "vulnTitleMany": "Новые уязвимости в пакетах: {{number}}",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "Критическая степень",
+    "vulnSeverityHigh": "Высокая степень",
+    "vulnSeverityMedium": "Средняя степень",
+    "vulnSeverityLow": "Низкая степень",
+    "vulnSeverityUnknown": "Степень неизвестна"
   },
   "doctor": {
     "warnings_one": "Homebrew нашёл {{count}} проблему",

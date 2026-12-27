@@ -484,7 +484,10 @@
     "statChecked": "검사함",
     "statAffected": "영향받음",
     "statPatched": "패치됨",
-    "statUnchecked": "검사 안 됨"
+    "statUnchecked": "검사 안 됨",
+    "focusShowing": "{{name}}만 표시 중입니다.",
+    "focusShowAll": "모두 표시",
+    "focusNoneOpen": "{{name}}은(는) 마지막 검사에서 미해결 권고가 없습니다."
   },
   "maintenance": {
     "title": "유지 관리",
@@ -787,7 +790,17 @@
     "chatInstallConfirmTitle": "{{name}}을(를) 설치할까요?",
     "chatInstallConfirmBody": "mead가 Homebrew 패키지 {{formula}}을(를) 설치합니다. 이후 {{name}}에는 직접 로그인합니다.",
     "chatInstallConfirmLabel": "설치",
-    "chatClaudeHint": "Claude Code를 쓰려면 Node.js를 설치하고 터미널에서 npm install -g @agentclientprotocol/claude-agent-acp를 실행한 뒤 설정을 다시 여세요."
+    "chatClaudeHint": "Claude Code를 쓰려면 Node.js를 설치하고 터미널에서 npm install -g @agentclientprotocol/claude-agent-acp를 실행한 뒤 설정을 다시 여세요.",
+    "vulnWatchTitle": "새 취약점 알림",
+    "vulnWatchDescription": "새로 공개된 권고가 설치된 포뮬러에 영향을 주는지 일정에 따라 확인하고, 패키지와 심각도를 알림으로 보냅니다. 알림을 클릭하면 해당 패키지의 보안 화면이 열립니다. mead는 알려 주기만 하며 아무것도 업그레이드하지 않습니다. 각 권고는 한 번만 알리고, 첫 확인에서는 이미 알려진 것만 기록합니다. 다른 앱을 사용 중일 때까지 기다리며, 표시 여부는 macOS 알림 및 집중 모드 설정에 따릅니다.",
+    "vulnWatchPrivacy": "Mac에서 나가는 정보: 설치된 포뮬러의 이름과 버전만 Homebrew의 brew vulns가 OSV.dev로 보냅니다. 보안 페이지와 같은 확인입니다. 그 외에는 없습니다. 켜기 전까지 꺼져 있습니다.",
+    "vulnWatchToggle": "새 취약점 알림 받기",
+    "vulnWatchEvery": "확인",
+    "vulnWatchDaily": "매일",
+    "vulnWatchWeekly": "매주",
+    "vulnWatchSixHours": "6시간마다",
+    "vulnWatchTwelveHours": "12시간마다",
+    "vulnWatchFailedTitle": "이 설정을 저장하지 못했습니다"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
@@ -959,7 +972,16 @@
     "openInNewWindow": "새로운 윈도우에서 열기",
     "openMead": "mead 열기",
     "updatesAvailable": "사용 가능한 업데이트: {{number}}",
-    "checkFailed": "업데이트를 확인할 수 없음"
+    "checkFailed": "업데이트를 확인할 수 없음",
+    "vulnerabilities": "새 취약점: {{number}}",
+    "vulnTitle": "{{name}}에 새 취약점",
+    "vulnTitleMany": "패키지 {{number}}개에 새 취약점",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "심각도: 치명적",
+    "vulnSeverityHigh": "심각도: 높음",
+    "vulnSeverityMedium": "심각도: 보통",
+    "vulnSeverityLow": "심각도: 낮음",
+    "vulnSeverityUnknown": "심각도: 알 수 없음"
   },
   "doctor": {
     "warnings_other": "Homebrew가 문제 {{count}}개를 찾았습니다",

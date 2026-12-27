@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { parseLinkCommand, resolveLinkTarget } from './deepLink'
+import { parseLinkCommand, parseSecurityCommand, resolveLinkTarget } from './deepLink'
 
 it('reads what Go sends', () => {
   expect(parseLinkCommand('link:updates')).toEqual({ kind: 'updates' })
@@ -66,4 +66,14 @@ it('prefers what is installed, then a formula, then a cask', async () => {
   expect(await resolveLinkTarget({ name: 'firefox', type: '' }, [], lookup)).toEqual({ name: 'firefox', isCask: true })
   expect(await resolveLinkTarget({ name: 'wget', type: '' }, [], lookup)).toEqual({ name: 'wget', isCask: false })
   expect(lookup).toHaveBeenCalledWith('wget', false)
+})
+
+it('reads the command a vulnerability notification opens Security with', () => {
+  expect(parseSecurityCommand('security:wget')).toBe('wget')
+  expect(parseSecurityCommand('security:node@22')).toBe('node@22')
+  expect(parseSecurityCommand('security:')).toBeNull()
+  expect(parseSecurityCommand('security:user/tap/wget')).toBeNull()
+  expect(parseSecurityCommand('security:-rf')).toBeNull()
+  expect(parseSecurityCommand('security:a..b')).toBeNull()
+  expect(parseSecurityCommand('go:security')).toBeNull()
 })

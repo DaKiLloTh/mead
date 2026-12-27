@@ -504,7 +504,10 @@
     "statChecked": "Sprawdzone",
     "statAffected": "Dotknięte",
     "statPatched": "Załatane",
-    "statUnchecked": "Niesprawdzone"
+    "statUnchecked": "Niesprawdzone",
+    "focusShowing": "Pokazano tylko {{name}}.",
+    "focusShowAll": "Pokaż wszystko",
+    "focusNoneOpen": "{{name}} nie ma otwartych zaleceń w ostatnim skanowaniu."
   },
   "maintenance": {
     "title": "Porządki",
@@ -821,7 +824,17 @@
     "chatInstallConfirmTitle": "Zainstalować {{name}}?",
     "chatInstallConfirmBody": "mead zainstaluje pakiet Homebrew {{formula}}. Potem sam logujesz się do {{name}}.",
     "chatInstallConfirmLabel": "Zainstaluj",
-    "chatClaudeHint": "Dla Claude Code zainstaluj Node.js, uruchom w terminalu npm install -g @agentclientprotocol/claude-agent-acp i otwórz Ustawienia ponownie."
+    "chatClaudeHint": "Dla Claude Code zainstaluj Node.js, uruchom w terminalu npm install -g @agentclientprotocol/claude-agent-acp i otwórz Ustawienia ponownie.",
+    "vulnWatchTitle": "Powiadamiaj o nowych podatnościach",
+    "vulnWatchDescription": "Według harmonogramu sprawdza, czy nowo opublikowane zalecenie dotyczy zainstalowanej formuły, i wysyła powiadomienie z pakietem i jego wagą. Kliknięcie otwiera Bezpieczeństwo dla tego pakietu. mead tylko informuje i niczego nie aktualizuje. Każde zalecenie jest zgłaszane raz, a pierwsze sprawdzenie tylko zapisuje to, co już znane. Czeka, aż będziesz w innej aplikacji, a o wyświetleniu decydują ustawienia powiadomień i Skupienia w macOS.",
+    "vulnWatchPrivacy": "Co opuszcza Twojego Maca: nazwy i wersje zainstalowanych formuł, wysyłane do OSV.dev przez brew vulns z Homebrew, to samo sprawdzenie co na stronie Bezpieczeństwo. Nic więcej. Wyłączone, dopóki tego nie włączysz.",
+    "vulnWatchToggle": "Powiadamiaj o nowych podatnościach",
+    "vulnWatchEvery": "Sprawdzaj",
+    "vulnWatchDaily": "Codziennie",
+    "vulnWatchWeekly": "Co tydzień",
+    "vulnWatchSixHours": "Co 6 godzin",
+    "vulnWatchTwelveHours": "Co 12 godzin",
+    "vulnWatchFailedTitle": "Nie udało się zapisać tego ustawienia"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",
@@ -997,7 +1010,16 @@
     "openInNewWindow": "Otwórz w nowym oknie",
     "openMead": "Otwórz mead",
     "updatesAvailable": "Dostępne aktualizacje: {{number}}",
-    "checkFailed": "Nie udało się sprawdzić aktualizacji"
+    "checkFailed": "Nie udało się sprawdzić aktualizacji",
+    "vulnerabilities": "Nowe podatności: {{number}}",
+    "vulnTitle": "Nowa podatność w {{name}}",
+    "vulnTitleMany": "Nowe podatności w pakietach: {{number}}",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "Waga krytyczna",
+    "vulnSeverityHigh": "Waga wysoka",
+    "vulnSeverityMedium": "Waga średnia",
+    "vulnSeverityLow": "Waga niska",
+    "vulnSeverityUnknown": "Waga nieznana"
   },
   "doctor": {
     "warnings_one": "Homebrew znalazł {{count}} problem",

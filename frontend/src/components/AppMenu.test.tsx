@@ -4,6 +4,7 @@ import { act, cleanup, render } from '@testing-library/preact'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
 import { defaultCapabilities } from '../context/capabilitiesCache'
+import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { textSizeSignal } from '../context/TextSizeSignal'
 import { languageSignal } from '../i18n'
 import type { MenuItem } from '../lib/api'
@@ -152,4 +153,25 @@ it('opens the link the window was made for', async () => {
   await show()
   expect(onLink).toHaveBeenCalledExactlyOnceWith({ kind: 'updates' })
   thisWindow.run = undefined
+})
+
+it('opens Security on the package a vulnerability notification was about', async () => {
+  await show()
+  choose('security:wget')
+  expect(securityFocusSignal.value).toBe('wget')
+  expect(onNavigate).toHaveBeenLastCalledWith('security')
+  expect(focus).toHaveBeenCalledWith('main')
+  onNavigate.mockClear()
+  choose('security:user/tap/wget') // not a name mead opens
+  expect(onNavigate).not.toHaveBeenCalled()
+  securityFocusSignal.value = null
+})
+
+it('gives the menu bar item its vulnerability texts', async () => {
+  await show()
+  await vi.waitFor(() => expect(setMenuBarLabels).toHaveBeenCalled())
+  expect(setMenuBarLabels.mock.lastCall![0]).toMatchObject({
+    vulnerabilities: 'en:menu.vulnerabilities',
+    vulnSeverity: { critical: 'en:menu.vulnSeverityCritical', unknown: 'en:menu.vulnSeverityUnknown' },
+  })
 })
