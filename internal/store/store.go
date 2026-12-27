@@ -415,9 +415,15 @@ const seenKeepDays = 90
 func (s *Store) NoteVersions(latest []SeenVersion, now time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	listed := make(map[string]bool, len(latest))
+	for _, v := range latest {
+		listed[v.Key] = true
+	}
+	// Only what's no longer listed is forgotten after a while. A package that
+	// stays outdated keeps its first-seen time however long that is.
 	next := make(map[string]SeenVersion, len(latest))
 	for key, old := range s.data.FirstSeen {
-		if t, err := time.Parse(time.RFC3339, old.At); err == nil && now.Sub(t) < seenKeepDays*24*time.Hour {
+		if t, err := time.Parse(time.RFC3339, old.At); listed[key] || (err == nil && now.Sub(t) < seenKeepDays*24*time.Hour) {
 			next[key] = old
 		}
 	}

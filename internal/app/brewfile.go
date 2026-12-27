@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"mead/internal/brew"
 )
@@ -98,6 +99,10 @@ func diffBrewfileAt(path string, pkgs []brew.BrewPackage, taps []string) (*brew.
 	return &d, nil
 }
 
+// brewfileEdit makes the read, edit and write of the Brewfile one step, so two
+// quick edits can't each start from the old text and lose one of them.
+var brewfileEdit sync.Mutex
+
 // AddToBrewfile adds an installed package to the kept Brewfile, and its tap if
 // it comes from one other than homebrew's own.
 func (a *App) AddToBrewfile(name, tap string, isCask bool) error {
@@ -115,6 +120,8 @@ func addToBrewfileAt(path, name, tap string, isCask bool) error {
 			return err
 		}
 	}
+	brewfileEdit.Lock()
+	defer brewfileEdit.Unlock()
 	text, err := readBrewfile(path)
 	if err != nil {
 		return err
@@ -147,11 +154,20 @@ func (a *App) RemoveFromBrewfile(name string, isCask bool) error {
 }
 
 func removeFromBrewfileAt(path, name string, isCask bool) error {
+	return removeEntryAt(path, brew.BrewfileKind(isCask), name)
+}
+
+func removeEntryAt(path, kind, name string) error {
+	brewfileEdit.Lock()
+	defer brewfileEdit.Unlock()
 	text, err := readBrewfile(path)
 	if err != nil {
 		return err
 	}
-	out, changed := brew.RemoveFromBrewfile(text, brew.BrewfileKind(isCask), name)
+	out, changed, err := brew.RemoveFromBrewfile(text, kind, name)
+	if err != nil {
+		return err
+	}
 	if !changed {
 		return fmt.Errorf("%s isn't in %s", name, path)
 	}
@@ -160,16 +176,7 @@ func removeFromBrewfileAt(path, name string, isCask bool) error {
 
 // RemoveEntryFromBrewfile takes any entry, such as a tap, out of the kept Brewfile.
 func (a *App) RemoveEntryFromBrewfile(kind, name string) error {
-	path := a.brewfilePath()
-	text, err := readBrewfile(path)
-	if err != nil {
-		return err
-	}
-	out, changed := brew.RemoveFromBrewfile(text, kind, name)
-	if !changed {
-		return fmt.Errorf("%s isn't in %s", name, path)
-	}
-	return brew.WriteBrewfileAtomic(path, out)
+	return removeEntryAt(a.brewfilePath(), kind, name)
 }
 
 // BundleInstall installs what the kept Brewfile lists. The frontend asks

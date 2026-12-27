@@ -81,7 +81,7 @@ func Apply(ctx context.Context, pkgs []brew.OutdatedPackage, days int, now time.
 		return out
 	}
 	for i, p := range out {
-		if out[i].HeldDays > 0 && fixes[p.Name] {
+		if out[i].HeldDays > 0 && !out[i].IsCask && fixes[p.Name] {
 			out[i].HeldDays = 0
 			out[i].SecurityFix = true
 		}
@@ -114,11 +114,18 @@ type Holder struct {
 
 type known struct {
 	vulnerable bool
-	at         time.Time
+	// failed is true when the check couldn't answer, so there's no answer to reuse.
+	failed bool
+	at     time.Time
 }
 
 // vulnTTL is how long a vulnerability answer is reused.
 const vulnTTL = time.Hour
+
+// failedTTL is how long mead waits before asking again about a package that
+// couldn't be checked, so a missing `brew vulns`, a tap formula it can't look
+// up or no network doesn't mean a scan on every refresh.
+const failedTTL = 30 * time.Minute
 
 // Apply is Apply with this holder's settings and checks.
 func (h *Holder) Apply(ctx context.Context, pkgs []brew.OutdatedPackage) []brew.OutdatedPackage {
@@ -135,29 +142,46 @@ func (h *Holder) vulnerable(ctx context.Context, pkgs []brew.OutdatedPackage) (m
 	}
 	for _, p := range pkgs {
 		installed := lastVersion(p)
-		if k, ok := h.known[p.Name+"@"+installed]; ok && now.Sub(k.at) < vulnTTL {
-			found[p.Name] = k.vulnerable
-			continue
+		if k, ok := h.known[p.Name+"@"+installed]; ok {
+			if k.failed && now.Sub(k.at) < failedTTL {
+				continue // couldn't be checked a moment ago
+			}
+			if !k.failed && now.Sub(k.at) < vulnTTL {
+				found[p.Name] = k.vulnerable
+				continue
+			}
 		}
-		ask = append(ask, brew.BrewPackage{Name: p.Name, Installed: true, InstalledVersion: installed})
+		// The outdated list names a tap's formula in full, as brew vulns does.
+		ask = append(ask, brew.BrewPackage{Name: p.Name, FullName: p.Name, Installed: true, InstalledVersion: installed})
 	}
 	h.mu.Unlock()
 	if len(ask) == 0 {
 		return found, nil
 	}
 	results, err := h.Scan(ctx, ask)
-	if err != nil {
-		return nil, err
-	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if err != nil {
+		for _, p := range ask {
+			h.known[p.Name+"@"+p.InstalledVersion] = known{failed: true, at: now}
+		}
+		return nil, err
+	}
+	answered := map[string]bool{}
 	for _, r := range results {
+		answered[r.Name] = true
 		if r.Error != "" || r.Skipped {
-			continue // not known either way, so ask again next time
+			h.known[r.Name+"@"+r.Version] = known{failed: true, at: now}
+			continue // not known either way
 		}
 		bad := len(r.Open) > 0
 		found[r.Name] = bad
 		h.known[r.Name+"@"+r.Version] = known{vulnerable: bad, at: now}
+	}
+	for _, p := range ask {
+		if !answered[p.Name] {
+			h.known[p.Name+"@"+p.InstalledVersion] = known{failed: true, at: now}
+		}
 	}
 	return found, nil
 }

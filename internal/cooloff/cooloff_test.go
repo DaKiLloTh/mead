@@ -181,12 +181,89 @@ func TestHolderAsksOnceAndLeavesOutErrors(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 	h.Apply(t.Context(), pkgs)
-	if calls != 2 { // the second time only the one that couldn't be checked
+	if calls != 1 { // the one that couldn't be checked waits a while before it's asked again
+		t.Errorf("scanned %d times", calls)
+	}
+	now = now.Add(failedTTL + time.Minute)
+	h.Apply(t.Context(), pkgs)
+	if calls != 2 { // only the one that failed
 		t.Errorf("scanned %d times", calls)
 	}
 	now = now.Add(2 * time.Hour) // an answer is only good for a while
 	h.Apply(t.Context(), pkgs)
 	if calls != 3 {
 		t.Errorf("scanned %d times", calls)
+	}
+}
+
+// A formula named like a cask must not lend it its vulnerability.
+func TestApplyLeavesAKeyedCaskAloneWhenAFormulaHasTheSameName(t *testing.T) {
+	pkgs := []brew.OutdatedPackage{
+		{Name: "x", CurrentVersion: "2"},
+		{Name: "x", IsCask: true, CurrentVersion: "2"},
+	}
+	got := Apply(t.Context(), pkgs, 3, day0, seenAt(nil), func(context.Context, []brew.OutdatedPackage) (map[string]bool, error) {
+		return map[string]bool{"x": true}, nil
+	})
+	if got[0].HeldDays != 0 || !got[0].SecurityFix {
+		t.Errorf("formula: %+v", got[0])
+	}
+	if got[1].HeldDays != 3 || got[1].SecurityFix {
+		t.Errorf("cask: %+v", got[1])
+	}
+}
+
+// brew vulns reports a tap's formula by its full name, so that's what the
+// scan is given, and the answer matches the outdated list's name for it.
+func TestHolderChecksTapFormulaeByFullName(t *testing.T) {
+	h := &Holder{
+		Settings: func() int { return 3 },
+		Seen:     seenAt(nil),
+		Now:      func() time.Time { return day0 },
+		Scan: func(_ context.Context, pkgs []brew.BrewPackage) ([]security.VulnResult, error) {
+			var out []security.VulnResult
+			for _, p := range pkgs {
+				open := []security.Vulnerability{}
+				if p.FullName == "hashicorp/tap/terraform" {
+					open = append(open, security.Vulnerability{ID: "CVE-2"})
+				}
+				out = append(out, security.VulnResult{Name: p.Name, Version: p.InstalledVersion, Open: open})
+			}
+			return out, nil
+		},
+	}
+	got := h.Apply(t.Context(), []brew.OutdatedPackage{{Name: "hashicorp/tap/terraform", CurrentVersion: "2", InstalledVersions: []string{"1"}}})
+	if got[0].HeldDays != 0 || !got[0].SecurityFix {
+		t.Errorf("got %+v", got[0])
+	}
+}
+
+// A scan that fails outright isn't repeated on every refresh.
+func TestHolderDoesNotRepeatAFailedScan(t *testing.T) {
+	now := day0
+	calls := 0
+	h := &Holder{
+		Settings: func() int { return 3 },
+		Seen:     seenAt(nil),
+		Now:      func() time.Time { return now },
+		Scan: func(context.Context, []brew.BrewPackage) ([]security.VulnResult, error) {
+			calls++
+			return nil, errors.New("no brew vulns")
+		},
+	}
+	pkgs := []brew.OutdatedPackage{{Name: "jq", CurrentVersion: "2", InstalledVersions: []string{"1"}}}
+	for range 5 {
+		now = now.Add(time.Minute)
+		if got := h.Apply(t.Context(), pkgs); got[0].HeldDays != 3 {
+			t.Fatalf("a failed scan lifted the hold: %+v", got[0])
+		}
+	}
+	if calls != 1 {
+		t.Errorf("scanned %d times in 5 minutes", calls)
+	}
+	now = now.Add(failedTTL)
+	h.Apply(t.Context(), pkgs)
+	if calls != 2 {
+		t.Errorf("scanned %d times after the wait", calls)
 	}
 }

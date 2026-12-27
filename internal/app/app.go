@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -71,6 +72,23 @@ type App struct {
 	// Replaced in tests: where release notes come from and how a package is looked up.
 	releases *releasenotes.Client
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
+	// runner stands in for the job manager in tests of the upgrade calls.
+	runner jobRunner
+}
+
+// jobRunner is the part of the job manager the upgrade calls use.
+type jobRunner interface {
+	Fail(title, errMsg string) string
+	StartTracked(title string, onDone func(success bool), args ...string) string
+	StartSequence(title string, onDone func(success bool), cmds ...[]string) string
+}
+
+// job is what runs the upgrade jobs: the job manager, unless a test replaced it.
+func (a *App) job() jobRunner {
+	if a.runner != nil {
+		return a.runner
+	}
+	return a.jobs
 }
 
 // New creates a new App application struct. background starts it with only its
@@ -118,32 +136,63 @@ func (a *App) record(action, name string, isCask bool) func(success bool) {
 	}
 }
 
-// installedVersion reads a formula's installed version. A variable so tests
-// can fake Homebrew.
-var installedVersion = brew.InstalledVersion
+// installedVersions reads the installed versions of formulae in one brew
+// call. A variable so tests can fake Homebrew.
+var installedVersions = brew.InstalledVersions
 
-// recordUpgrade is record for upgrading one formula, noting the version
-// before and after so History can offer to undo it. If mead can't read a
-// version, or the version didn't change, the entry carries no versions.
-func (a *App) recordUpgrade(name, from string) func(success bool) {
-	return func(success bool) {
-		entry := store.HistoryEntry{Time: time.Now().Format(time.RFC3339), Action: "upgrade", Name: name, Success: success}
-		if success && from != "" {
-			if to, err := installedVersion(a.ctx, name); err == nil && to != "" && to != from {
-				entry.From, entry.To = from, to
-			}
-		}
-		a.store.AppendHistory(entry)
-	}
-}
-
-// versionBefore is a formula's installed version before an upgrade, or blank.
-func (a *App) versionBefore(name string) string {
-	v, err := installedVersion(a.ctx, name)
+// versionsBefore is the installed versions of formulae before an upgrade, by
+// name. It's empty if mead can't read them.
+func (a *App) versionsBefore(names ...string) map[string]string {
+	v, err := installedVersions(a.ctx, names)
 	if err != nil {
-		return ""
+		return map[string]string{}
 	}
 	return v
+}
+
+// versionBefore is one formula's installed version before an upgrade, or blank.
+func (a *App) versionBefore(name string) string {
+	return a.versionsBefore(name)[name]
+}
+
+// upgradeEntry is the History entry for upgrading a formula, with the version
+// before and after so History can offer to undo it. If the version didn't
+// change or mead can't tell, the entry carries no versions.
+func upgradeEntry(name string, success bool, from, to string) store.HistoryEntry {
+	entry := store.HistoryEntry{Time: time.Now().Format(time.RFC3339), Action: "upgrade", Name: name, Success: success}
+	if success && from != "" && to != "" && to != from {
+		entry.From, entry.To = from, to
+	}
+	return entry
+}
+
+// recordUpgrade is record for upgrading one formula.
+func (a *App) recordUpgrade(name, from string) func(success bool) {
+	return a.recordUpgrades(map[string]string{name: from}, name)
+}
+
+// recordUpgrades is record for upgrading the named formulae, which reads
+// the versions now with one brew call. With no names it's for upgrading
+// everything: it records the formulae whose version changed since before,
+// which is every formula before holds.
+func (a *App) recordUpgrades(before map[string]string, names ...string) func(success bool) {
+	return func(success bool) {
+		after, err := installedVersions(a.ctx, names)
+		if err != nil {
+			after = map[string]string{}
+		}
+		if len(names) == 0 {
+			for _, name := range slices.Sorted(maps.Keys(after)) {
+				if from := before[name]; from != "" && after[name] != from {
+					a.store.AppendHistory(upgradeEntry(name, true, from, after[name]))
+				}
+			}
+			return
+		}
+		for _, name := range names {
+			a.store.AppendHistory(upgradeEntry(name, success, before[name], after[name]))
+		}
+	}
 }
 
 // ---- read-only queries ----
@@ -444,7 +493,7 @@ func (a *App) MigrateRenamed(oldName string, isCask bool) string {
 
 func (a *App) Upgrade(name string, isCask bool) string {
 	if err := brew.ValidName(name); err != nil {
-		return a.jobs.Fail(fmt.Sprintf("Upgrade %s", name), err.Error())
+		return a.job().Fail(fmt.Sprintf("Upgrade %s", name), err.Error())
 	}
 	args := []string{"upgrade"}
 	done := a.record("upgrade", name, isCask)
@@ -454,7 +503,7 @@ func (a *App) Upgrade(name string, isCask bool) string {
 		done = a.recordUpgrade(name, a.versionBefore(name))
 	}
 	args = append(args, name)
-	return a.jobs.StartTracked(fmt.Sprintf("Upgrade %s", name), done, args...)
+	return a.job().StartTracked(fmt.Sprintf("Upgrade %s", name), done, args...)
 }
 
 // UpgradeFormulae upgrades just the named formulae, in one go.
@@ -462,17 +511,9 @@ func (a *App) UpgradeFormulae(names []string) string {
 	title := "Upgrade " + strings.Join(names, ", ")
 	args, err := buildUpgradeFormulaeArgs(names)
 	if err != nil {
-		return a.jobs.Fail(title, err.Error())
+		return a.job().Fail(title, err.Error())
 	}
-	before := make(map[string]string, len(names))
-	for _, name := range names {
-		before[name] = a.versionBefore(name)
-	}
-	return a.jobs.StartTracked(title, func(success bool) {
-		for _, name := range names {
-			a.recordUpgrade(name, before[name])(success)
-		}
-	}, args...)
+	return a.job().StartTracked(title, a.recordUpgrades(a.versionsBefore(names...), names...), args...)
 }
 
 // buildUpgradeFormulaeArgs refuses an empty list, which brew would take to
@@ -538,15 +579,22 @@ func (a *App) UpgradeAll(greedy brew.Greedy) string {
 	if a.store.HasSnoozes() || a.store.CoolOffDays() > 0 {
 		var err error
 		if outdated, err = a.outdatedHeld(a.ctx, greedy); err != nil {
-			return a.jobs.Fail(title, err.Error())
+			return a.job().Fail(title, err.Error())
 		}
 	}
 	skip := leftAlone(outdated, a.store.IsSnoozed)
 	cmds := brew.UpgradeAllCommands(outdated, skip, greedy, a.store.CaskAppDir())
 	if len(cmds) == 0 {
-		return a.jobs.Fail(title, nothingToUpgrade)
+		return a.job().Fail(title, nothingToUpgrade)
 	}
-	return a.jobs.StartSequence(title, a.record("upgrade", "all packages", false), cmds...)
+	// Formulae that change are noted one by one too, with their versions, so
+	// History can offer to put one back.
+	before := a.versionsBefore()
+	summary, perFormula := a.record("upgrade", "all packages", false), a.recordUpgrades(before)
+	return a.job().StartSequence(title, func(success bool) {
+		summary(success)
+		perFormula(success)
+	}, cmds...)
 }
 
 // PreviewUpgradeAll works out what UpgradeAll would do, without doing it. A
