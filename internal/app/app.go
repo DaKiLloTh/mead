@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"maps"
 	"os"
 	"path/filepath"
@@ -24,6 +25,7 @@ import (
 	"mead/internal/brew"
 	"mead/internal/cooloff"
 	"mead/internal/discover"
+	"mead/internal/dryrun"
 	"mead/internal/jobs"
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
@@ -108,6 +110,9 @@ func New(background bool) *App {
 func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	a.ctx = ctx
 	a.jobs.SetContext(ctx)
+	if dryrun.Enabled() {
+		log.Println("dry run is on: commands that change Homebrew, the App Store, services or this Mac are logged, not run")
+	}
 	a.notify = newNotifier(ctx, a.openNotification)
 	a.startMenuBar(ctx)
 	a.startAssistantBridge(ctx)
@@ -284,6 +289,9 @@ func (a *App) ExportDependencyGraphPNG(name string, pngDataURL string) (string, 
 	}
 	if path == "" {
 		return "", nil // user cancelled
+	}
+	if dryrun.Skip("write " + path) {
+		return path, nil
 	}
 	if err := os.WriteFile(path, raw, 0644); err != nil {
 		return "", err
@@ -1142,6 +1150,9 @@ func (a *App) ExportUserDataToFile() (string, error) {
 	if path == "" {
 		return "", nil // user cancelled
 	}
+	if dryrun.Skip("write " + path) {
+		return path, nil
+	}
 	if err := os.WriteFile(path, raw, 0644); err != nil {
 		return "", err
 	}
@@ -1644,6 +1655,9 @@ func (a *App) ExportBrewfileToFile(without []string) (string, error) {
 	}
 	if path == "" {
 		return "", nil // user cancelled
+	}
+	if dryrun.Skip("write " + path) {
+		return path, nil
 	}
 	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
 		return "", err

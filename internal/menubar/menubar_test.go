@@ -171,3 +171,17 @@ func TestNewAgent(t *testing.T) {
 		t.Errorf("agent = %+v", a)
 	}
 }
+
+func TestDryRunLeavesTheLoginItemAlone(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "1")
+	a, calls := newTestAgent(t)
+	if err := a.SetEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if a.Status().Enabled {
+		t.Error("the login item was written in a dry run")
+	}
+	if len(*calls) != 0 {
+		t.Errorf("launchctl calls = %v", *calls)
+	}
+}

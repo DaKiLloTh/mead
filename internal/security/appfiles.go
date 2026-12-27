@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"mead/internal/brew"
+	"mead/internal/dryrun"
 )
 
 // AppFile is a file or folder an app keeps outside its own bundle, such as its
@@ -142,6 +143,9 @@ func TrashAppFiles(ctx context.Context, cask string, paths []string) error {
 	for _, p := range paths {
 		if !allowed[p] {
 			errs = append(errs, fmt.Sprintf("%s: not one of %s's files in your home folder", p, cask))
+			continue
+		}
+		if dryrun.Skip("move " + p + " to the Trash") {
 			continue
 		}
 		if err := moveToTrash(p); err != nil {

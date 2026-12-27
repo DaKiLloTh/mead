@@ -104,7 +104,14 @@ wails3 dev -config build/config.yml
 
 Runs mead with hot reload. To use it from a regular browser tab and its
 devtools, run `wails3 task serve` and open `http://localhost:8080`: it's the
-same app and the same Homebrew, without the window.
+same app and the same Homebrew, without the window. `serve` runs in dry run
+mode: every command that would change Homebrew, the App Store, a service or the
+Mac (install, upgrade, uninstall, pin, services, writing `brew.env` or a
+Brewfile, moving files to the Trash) writes `dry run: would run ...` to the
+job's output and reports success without running, while commands that only
+read still run. Set `MEAD_DRY_RUN=0` to make real changes from the browser.
+The variable only works in this server build (`-tags server`) and in tests; the
+shipped app ignores it.
 
 mead also runs on Linux, but only from source for now. See
 [docker/linux-build](docker/linux-build/README.md) to build and try it from a

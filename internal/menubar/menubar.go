@@ -17,6 +17,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
+
+	"mead/internal/dryrun"
 )
 
 // Label is the LaunchAgent's launchd label, and its plist's file name.
@@ -67,6 +70,9 @@ func NewAgent(executable string) (*Agent, error) {
 		executable:      executable,
 		uid:             os.Getuid(),
 		launchctl: func(args ...string) error {
+			if dryrun.Skip("run launchctl " + strings.Join(args, " ")) {
+				return nil
+			}
 			out, err := exec.Command("/bin/launchctl", args...).CombinedOutput()
 			if err != nil {
 				return fmt.Errorf("launchctl %v: %v: %s", args, err, bytes.TrimSpace(out))
@@ -96,6 +102,9 @@ func (a *Agent) Status() Status {
 // SetEnabled turns starting at login on or off. Neither stops mead itself, which
 // launchd may have started. Safe to call when nothing changes.
 func (a *Agent) SetEnabled(on bool) error {
+	if dryrun.Skip("turn the menu bar item at login on or off") {
+		return nil
+	}
 	if a.executable == "" {
 		return errors.New("this build of mead can't show a menu bar item")
 	}

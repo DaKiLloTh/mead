@@ -440,3 +440,19 @@ func TestAddPlistNames(t *testing.T) {
 		t.Errorf("an app without a plist gave %v", empty)
 	}
 }
+
+func TestDryRunDeleteLeftoversRemovesNothing(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("MEAD_DRY_RUN", "1")
+	dir := filepath.Join(home, "Library", "Application Support", "OldApp")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := DeleteLeftovers(t.Context(), []string{dir}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); err != nil {
+		t.Error("the folder was removed in a dry run")
+	}
+}

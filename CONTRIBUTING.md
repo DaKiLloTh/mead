@@ -44,6 +44,13 @@ wails3 dev -config build/config.yml
 `wails3 dev` opens the app with hot reload. See the [README](README.md#development)
 for more.
 
+To test in a browser, use the server build (`wails3 task serve`, or
+`go build -tags server`). Always start it with `MEAD_DRY_RUN=1` when a script
+or an agent will click around: every changing command then only logs
+`dry run: would run ...` and reports success, so a stray click on Upgrade
+can't change your Homebrew, App Store apps, services or Mac. `task serve` sets
+it by default.
+
 ## Before you push
 
 ```sh

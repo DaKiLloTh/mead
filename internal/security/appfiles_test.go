@@ -155,3 +155,20 @@ func TestTrashItemPutsAFileInTheTrash(t *testing.T) {
 		t.Error("want an error for a missing file")
 	}
 }
+
+func TestDryRunTrashAppFilesMovesNothing(t *testing.T) {
+	home := fakeHome(t)
+	fakeZap(t, zapStanza, nil)
+	t.Setenv("MEAD_DRY_RUN", "1")
+	var trashed []string
+	real := moveToTrash
+	t.Cleanup(func() { moveToTrash = real })
+	moveToTrash = func(path string) error { trashed = append(trashed, path); return nil }
+	demo := filepath.Join(home, "Library/Application Support/Demo")
+	if err := TrashAppFiles(context.Background(), "demo", []string{demo}); err != nil {
+		t.Fatal(err)
+	}
+	if len(trashed) != 0 {
+		t.Errorf("trashed %v in a dry run", trashed)
+	}
+}

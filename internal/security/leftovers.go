@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"mead/internal/brew"
+	"mead/internal/dryrun"
 )
 
 // leftoverLocation describes one of the well-known, narrowly-scoped
@@ -408,6 +409,9 @@ func DeleteLeftovers(ctx context.Context, paths []string) error {
 		clean := filepath.Clean(p)
 		if !isWithinLeftoverLocation(clean, libraryDir) {
 			errs = append(errs, fmt.Sprintf("%s: refusing to remove a path outside the well-known leftover locations", p))
+			continue
+		}
+		if dryrun.Skip("delete " + clean) {
 			continue
 		}
 		if err := os.RemoveAll(clean); err != nil {

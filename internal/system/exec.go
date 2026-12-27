@@ -9,7 +9,10 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"log"
 	"os/exec"
+
+	"mead/internal/dryrun"
 )
 
 // RunCmd executes an arbitrary local binary (not brew) and returns its
@@ -19,6 +22,11 @@ func RunCmd(ctx context.Context, name string, args ...string) (string, error) {
 	path, err := exec.LookPath(name)
 	if err != nil {
 		return "", fmt.Errorf("%s not found on this system", name)
+	}
+	if dryrun.Enabled() && dryrun.Changes(path, args) {
+		line := dryrun.Message(dryrun.Command(path, args))
+		log.Println(line)
+		return line + "\n", nil
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
 	var out bytes.Buffer

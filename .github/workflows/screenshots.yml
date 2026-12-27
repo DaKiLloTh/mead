@@ -97,7 +97,7 @@ jobs:
       - name: Start mead
         run: |
           wails3 task build:server
-          nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
+          MEAD_DRY_RUN=1 nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/mead.pid"
           for i in $(seq 1 30); do
             curl -sf http://localhost:8080 >/dev/null && exit 0

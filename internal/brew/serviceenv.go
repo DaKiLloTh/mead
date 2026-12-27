@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"mead/internal/dryrun"
 )
 
 // ServiceEnv is the extra environment a user gave a service. Homebrew reads
@@ -94,6 +96,9 @@ func WriteServiceEnv(name, text string) error {
 func writeServiceEnv(path, text string) error {
 	if err := CheckServiceEnv(text); err != nil {
 		return err
+	}
+	if dryrun.Skip("write " + path) {
+		return nil
 	}
 	if strings.TrimSpace(text) == "" {
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {

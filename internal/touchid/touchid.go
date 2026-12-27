@@ -22,6 +22,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"mead/internal/dryrun"
 )
 
 const (
@@ -121,6 +123,9 @@ func BuildTerminalScript() string { return terminalScript }
 // sudo password. It returns as soon as Terminal is opened; the caller
 // watches GetStatus to learn whether the change happened.
 func OpenSetupInTerminal() error {
+	if dryrun.Skip("open the Touch ID setup in Terminal") {
+		return nil
+	}
 	dir := filepath.Join(os.TempDir(), "mead-touchid")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err

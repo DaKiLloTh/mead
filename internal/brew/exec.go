@@ -9,11 +9,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"regexp"
 	"strings"
 	"sync"
+
+	"mead/internal/dryrun"
 )
 
 func baseEnv() []string {
@@ -180,6 +183,11 @@ func runBrewWithEnv(ctx context.Context, env []string, args ...string) (string, 
 	path, err := ResolveBrewPath()
 	if err != nil {
 		return "", err
+	}
+	if dryrun.Enabled() && dryrun.BrewChanges(args) {
+		line := dryrun.Message(dryrun.Command(path, args))
+		log.Println(line)
+		return line + "\n", nil
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Env = env
