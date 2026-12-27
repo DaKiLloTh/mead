@@ -52,3 +52,20 @@ export const CoolOff: Story = {
     await waitFor(() => expect(select).toBeEnabled())
   },
 }
+
+export const DiscoverDownloadsToggle: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const toggle = await canvas.findByLabelText('Download install statistics for Discover')
+    await waitFor(() => expect(toggle).toBeChecked())
+    await userEvent.click(toggle)
+    await waitFor(() => expect(toggle).not.toBeChecked())
+  },
+}
+
+export const DiscoverDownloadsOff: Story = {
+  parameters: { backend: { 'app.App.DiscoverEnabled': () => false } },
+  play: async ({ canvas }) => {
+    const toggle = await canvas.findByLabelText('Download install statistics for Discover')
+    await expect(toggle).not.toBeChecked()
+  },
+}

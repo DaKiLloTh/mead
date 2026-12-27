@@ -22,6 +22,7 @@ import (
 
 	"mead/internal/brew"
 	"mead/internal/cooloff"
+	"mead/internal/discover"
 	"mead/internal/jobs"
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
@@ -44,6 +45,8 @@ type App struct {
 	ctx   context.Context
 	jobs  *jobs.Manager
 	store *store.Store
+	// discover downloads install analytics for Discover (see discover.go).
+	discover *discover.Client
 
 	// iconsMu guards icons, an in-memory cache of extracted cask app icons
 	// keyed by cask name (see CaskIcon). Extraction shells out to plutil
@@ -79,7 +82,7 @@ func New(background bool) *App {
 		// startup over what's a nice-to-have (favorites/tags/history).
 		st = store.NewInMemory()
 	}
-	return &App{jobs: jobs.NewManager(), store: st, background: background, window: windowState{dockHidden: background}}
+	return &App{jobs: jobs.NewManager(), store: st, discover: discover.NewClient(), background: background, window: windowState{dockHidden: background}}
 }
 
 // ServiceStartup is called by Wails when the app starts. The context is

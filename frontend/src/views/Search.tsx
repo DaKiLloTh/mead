@@ -9,8 +9,10 @@ import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
 import { loadTaps, untrustedTaps } from '../context/TapsSignal'
 import PageTitle from '../components/PageTitle'
+import { Popularity, sortByPopularity } from '../lib/discover'
 
 type Filter = 'all' | 'formula' | 'cask'
+type Sort = 'relevance' | 'popularity'
 
 export default function Search({ initialQuery = '' }: { initialQuery?: string }) {
   const { t } = useTranslation()
@@ -24,6 +26,9 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   const installedKeys = useSignal<Set<string>>(new Set())
   const rowBusy = useSignal<string | null>(null)
   const searchDesc = useSignal(false)
+  const sort = useSignal<Sort>('relevance')
+  const popularity = useSignal<Popularity | null>(null)
+  const sortError = useSignal<string | null>(null)
   // Bumped to run the same search again, after trusting a tap reveals more.
   const rerun = useSignal(0)
   // issuedSeq: id of the most recently *fired* search request (assigned
@@ -120,9 +125,27 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
     return p && p.command === query.value.trim() && filter.value !== 'cask' ? p.results : []
   })
 
+  async function chooseSort(next: Sort) {
+    sortError.value = null
+    if (next === 'popularity' && !popularity.value) {
+      try {
+        popularity.value = await api.searchPopularity()
+      } catch (e) {
+        sortError.value = String(e)
+        sort.value = 'relevance'
+        return
+      }
+    }
+    sort.value = next
+  }
+
   const filtered = useComputed(() => {
     if (!results.value) return []
-    return results.value.filter((r) => {
+    const ordered =
+      sort.value === 'popularity' && popularity.value
+        ? sortByPopularity(results.value, popularity.value)
+        : results.value
+    return ordered.filter((r) => {
       if (filter.value === 'formula') return !r.isCask
       if (filter.value === 'cask') return r.isCask
       return true
@@ -179,7 +202,25 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
           />
           <span className="text-base-content">{t('search.searchDescLabel')}</span>
         </label>
+
+        <label className="label gap-2 text-sm w-fit">
+          <span className="text-base-content">{t('search.sortLabel')}</span>
+          <select
+            className="select select-sm w-auto"
+            value={sort.value}
+            onChange={(e) => void chooseSort(e.currentTarget.value as Sort)}
+          >
+            <option value="relevance">{t('search.sortRelevance')}</option>
+            <option value="popularity">{t('search.sortPopularity')}</option>
+          </select>
+        </label>
       </div>
+
+      {sortError.value && (
+        <p role="status" className="text-warning text-sm mb-4">
+          {t('search.sortPopularityFailed', { error: sortError.value })}
+        </p>
+      )}
 
       {results.value && (
         <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">

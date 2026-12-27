@@ -9,6 +9,7 @@ import { userDataSignal, useUserData } from '../context/UserDataContext'
 import { nativeLanguageName, supportedLngs } from '../i18n'
 import { DownloadIcon, ImportIcon } from '../components/Icons'
 import AnalyticsSetting from '../components/AnalyticsSetting'
+import DiscoverSetting from '../components/DiscoverSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import CoolOffSetting from '../components/CoolOffSetting'
 import AssistantsSetting from '../components/AssistantsSetting'
@@ -137,6 +138,8 @@ export default function Settings() {
       <MirrorSettings />
 
       <CoolOffSetting />
+
+      <DiscoverSetting />
 
       <MenuBarSetting />
 

@@ -167,6 +167,36 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { ...base, ...flags, name: `${query}-app`, isCask: true, tap: 'someone/tap' },
     ]
   },
+  'app.App.DiscoverEnabled': () => true,
+  'app.App.SetDiscoverEnabled': () => null,
+  'app.App.SearchPopularity': () => ({ 'formula:ripgrep': 10, 'cask:ripgrep-app': 5000 }),
+  'app.App.Discover': (...args: unknown[]) => {
+    const rising = args[0] === 'trending'
+    const base = { desc: 'A package', version: '1.0', homepage: 'https://example.com', tap: 'homebrew/core' }
+    const flags = { deprecated: false, disabled: false, autoUpdates: false }
+    return {
+      stale: false,
+      fetchedAt: '2026-12-27T01:00:00Z',
+      items: [
+        {
+          ...base,
+          ...flags,
+          name: rising ? 'newtool' : 'node',
+          isCask: false,
+          installs: 527093,
+          growth: rising ? 410 : 0,
+        },
+        {
+          ...base,
+          ...flags,
+          name: rising ? 'fresh-app' : 'visual-studio-code',
+          isCask: true,
+          installs: 149067,
+          growth: rising ? 120 : 0,
+        },
+      ],
+    }
+  },
   'app.App.Providers': (...args: unknown[]) =>
     args[0] === 'convert'
       ? [

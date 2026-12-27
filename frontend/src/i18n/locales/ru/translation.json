@@ -75,7 +75,8 @@
       "security": "Безопасность",
       "maintenance": "Обслуживание",
       "history": "История",
-      "settings": "Настройки"
+      "settings": "Настройки",
+      "discover": "Обзор"
     }
   },
   "app": {
@@ -93,7 +94,8 @@
       "security": "Безопасность",
       "maintenance": "Обслуживание",
       "history": "История",
-      "settings": "Настройки"
+      "settings": "Настройки",
+      "discover": "Обзор"
     },
     "restartBanner": {
       "message": "mead обновлён до версии {{version}}. Перезапустите приложение, чтобы использовать новую версию.",
@@ -187,7 +189,11 @@
     "providesCommand": "Содержит команду {{command}}",
     "homepageLink": "Домашняя страница",
     "formulaeBrewShLink": "Открыть на formulae.brew.sh",
-    "nonStandardTapTooltip": "Из стороннего tap, не из официальных homebrew/core и homebrew/cask"
+    "nonStandardTapTooltip": "Из стороннего tap, не из официальных homebrew/core и homebrew/cask",
+    "sortLabel": "Сортировка",
+    "sortRelevance": "По релевантности",
+    "sortPopularity": "Самые устанавливаемые",
+    "sortPopularityFailed": "Не удалось отсортировать по установкам: {{error}}"
   },
   "collections": {
     "title": "Коллекции",
@@ -739,7 +745,10 @@
     "coolOffDays_one": "{{count}} день",
     "coolOffDays_few": "{{count}} дня",
     "coolOffDays_many": "{{count}} дней",
-    "coolOffDays_other": "{{count}} дня"
+    "coolOffDays_other": "{{count}} дня",
+    "discoverTitle": "Обзор",
+    "discoverDescription": "Обзор и сортировка поиска по числу установок загружают публичную статистику установок Homebrew с formulae.brew.sh не чаще раза в день. Данные о вас и ваших пакетах не отправляются.",
+    "discoverToggle": "Загружать статистику установок для обзора"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
@@ -991,5 +1000,29 @@
     "openHomepage": "Открыть домашнюю страницу",
     "toggle": "Что нового в {{name}}",
     "toggleTitle": "Что нового"
+  },
+  "discover": {
+    "title": "Обзор",
+    "subtitle": "Популярные и набирающие популярность пакеты по публичной статистике установок Homebrew.",
+    "tabPopular": "Популярные (30 дней)",
+    "tabTrending": "В тренде",
+    "listLabel": "Список",
+    "kindLabel": "Тип",
+    "kindAll": "Все",
+    "kindFormulae": "Формулы",
+    "kindCasks": "Casks",
+    "popularNote": "Отсортировано по установкам, которые пользователи запросили за последние 30 дней. Автоматически установленные зависимости не учитываются.",
+    "trendingNote": "Пакеты, у которых число установок в день за последние 30 дней выросло сильнее всего по сравнению с предыдущими 60 днями. Пакеты с малым числом установок не показываются.",
+    "stale": "Не удалось связаться с formulae.brew.sh, поэтому показана копия от {{date}}.",
+    "offlineTitle": "Не удалось загрузить обзор",
+    "offlineBody": "Возможно, нет подключения к сети. Раз в день обзор загружает статистику установок Homebrew с formulae.brew.sh. ({{error}})",
+    "loading": "Загрузка…",
+    "empty": "Нечего показывать.",
+    "disabled": "Загрузки для обзора отключены, поэтому mead не обращается к formulae.brew.sh.",
+    "turnOn": "Включить",
+    "growth": "+{{percent}} %",
+    "growthTooltip": "Установок в день за последние 30 дней по сравнению с предыдущими 60 днями",
+    "installs": "{{count}} установок",
+    "installsTooltip": "Установки за последние 30 дней"
   }
 }

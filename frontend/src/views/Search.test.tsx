@@ -46,6 +46,7 @@ vi.mock('../context/UserDataContext', () => ({
 }))
 
 const searchMock = vi.fn()
+const popularityMock = vi.fn()
 const listInstalledMock = vi.fn()
 const providersMock = vi.fn(async (_command: string): Promise<SearchResult[]> => [])
 
@@ -58,6 +59,7 @@ vi.mock('../lib/api', () => ({
     search: (...args: unknown[]) => searchMock(...args),
     providers: (command: string) => providersMock(command),
     listInstalled: (...args: unknown[]) => listInstalledMock(...args),
+    searchPopularity: () => popularityMock(),
   },
 }))
 
@@ -251,5 +253,52 @@ describe('Search: packages that provide a command', () => {
     await typeQuery(screen.getByPlaceholderText('search.placeholder'), 'wget')
     await act(async () => slow.resolve([result('imagemagick')]))
     expect(screen.queryByText('imagemagick')).toBeNull()
+  })
+})
+
+describe('Search: sort by most installed', () => {
+  beforeEach(() => {
+    cleanup()
+    vi.useFakeTimers()
+    searchMock.mockReset().mockResolvedValue([result('alpha'), result('beta'), result('gamma')])
+    listInstalledMock.mockReset().mockResolvedValue([])
+    providersMock.mockReset().mockResolvedValue([])
+    popularityMock.mockReset().mockResolvedValue({ 'formula:gamma': 900, 'formula:beta': 20 })
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  async function searchAndSort(value: string) {
+    const Search = (await import('./Search')).default
+    render(<Search />)
+    await typeQuery(screen.getByPlaceholderText('search.placeholder'), 'a')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+    })
+  }
+  const order = () => screen.getAllByText(/^(alpha|beta|gamma)$/).map((e) => e.textContent)
+
+  it('orders results by installs and goes back to best match', async () => {
+    await searchAndSort('popularity')
+    expect(order()).toEqual(['gamma', 'beta', 'alpha'])
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'relevance' } })
+    })
+    expect(order()).toEqual(['alpha', 'beta', 'gamma'])
+    expect(popularityMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps best match and says why when the numbers cannot be loaded', async () => {
+    popularityMock.mockRejectedValue('offline')
+    await searchAndSort('popularity')
+    expect(order()).toEqual(['alpha', 'beta', 'gamma'])
+    expect(screen.getByText(/search.sortPopularityFailed/)).toBeTruthy()
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('relevance')
   })
 })

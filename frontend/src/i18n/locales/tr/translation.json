@@ -69,7 +69,8 @@
       "security": "Güvenlik",
       "maintenance": "Bakım",
       "history": "Geçmiş",
-      "settings": "Ayarlar"
+      "settings": "Ayarlar",
+      "discover": "Keşfet"
     }
   },
   "app": {
@@ -87,7 +88,8 @@
       "security": "Güvenlik",
       "maintenance": "Bakım",
       "history": "Geçmiş",
-      "settings": "Ayarlar"
+      "settings": "Ayarlar",
+      "discover": "Keşfet"
     },
     "restartBanner": {
       "message": "mead {{version}} sürümüne güncellendi. Yeni sürümü kullanmak için yeniden başlatın.",
@@ -177,7 +179,11 @@
     "providesCommand": "{{command}} komutunu içerir",
     "homepageLink": "Ana sayfa",
     "formulaeBrewShLink": "formulae.brew.sh'de görüntüle",
-    "nonStandardTapTooltip": "Homebrew'un resmi homebrew/core ve homebrew/cask depoları dışında, üçüncü taraf bir tap'ten"
+    "nonStandardTapTooltip": "Homebrew'un resmi homebrew/core ve homebrew/cask depoları dışında, üçüncü taraf bir tap'ten",
+    "sortLabel": "Sırala",
+    "sortRelevance": "En iyi eşleşme",
+    "sortPopularity": "En çok yüklenen",
+    "sortPopularityFailed": "Yüklemeye göre sıralanamadı: {{error}}"
   },
   "collections": {
     "title": "Koleksiyonlar",
@@ -705,7 +711,10 @@
     "coolOffOff": "Kapalı",
     "coolOffFailedTitle": "Bekleme süresi kaydedilemedi",
     "coolOffDays_one": "{{count}} gün",
-    "coolOffDays_other": "{{count}} gün"
+    "coolOffDays_other": "{{count}} gün",
+    "discoverTitle": "Keşfet",
+    "discoverDescription": "Keşfet ve aramayı en çok yüklenene göre sıralama, Homebrew'un herkese açık yükleme istatistiklerini formulae.brew.sh'tan en fazla günde bir kez indirir. Senin veya paketlerin hakkında hiçbir şey gönderilmez.",
+    "discoverToggle": "Keşfet için yükleme istatistiklerini indir"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -951,5 +960,29 @@
     "openHomepage": "Ana sayfayı aç",
     "toggle": "{{name}} paketindeki yenilikler",
     "toggleTitle": "Yenilikler"
+  },
+  "discover": {
+    "title": "Keşfet",
+    "subtitle": "Homebrew'un herkese açık yükleme istatistiklerine göre popüler ve yükselen paketler.",
+    "tabPopular": "Popüler (30 gün)",
+    "tabTrending": "Yükselenler",
+    "listLabel": "Liste",
+    "kindLabel": "Tür",
+    "kindAll": "Tümü",
+    "kindFormulae": "Formüller",
+    "kindCasks": "Cask'ler",
+    "popularNote": "Son 30 günde kullanıcıların kendi istediği yüklemelere göre sıralanır. Otomatik yüklenen bağımlılıklar sayılmaz.",
+    "trendingNote": "Son 30 günde günlük yüklemeleri önceki 60 güne göre en çok artan paketler. Az yüklenen paketler dahil değildir.",
+    "stale": "formulae.brew.sh'a ulaşılamadı, bu yüzden {{date}} tarihli kopya gösteriliyor.",
+    "offlineTitle": "Keşfet yüklenemedi",
+    "offlineBody": "Çevrimdışı olabilirsin. Keşfet, Homebrew yükleme istatistiklerini günde bir kez formulae.brew.sh'tan indirir. ({{error}})",
+    "loading": "Yükleniyor…",
+    "empty": "Gösterilecek bir şey yok.",
+    "disabled": "Keşfet indirmeleri kapalı, bu yüzden mead formulae.brew.sh'a bağlanmıyor.",
+    "turnOn": "Aç",
+    "growth": "+%{{percent}}",
+    "growthTooltip": "Son 30 günün günlük yüklemeleri, önceki 60 güne kıyasla",
+    "installs": "{{count}} yükleme",
+    "installsTooltip": "Son 30 gündeki yüklemeler"
   }
 }

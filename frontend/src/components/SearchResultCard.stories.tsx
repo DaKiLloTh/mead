@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect } from 'storybook/test'
 import SearchResultCard from './SearchResultCard'
 
 const meta: Meta<typeof SearchResultCard> = {
@@ -22,6 +23,8 @@ const meta: Meta<typeof SearchResultCard> = {
       deprecated: false,
       disabled: false,
       autoUpdates: false,
+      installs: 0,
+      growth: 0,
     },
     installed: false,
     busy: false,
@@ -53,6 +56,8 @@ export const Cask: Story = {
       deprecated: false,
       disabled: false,
       autoUpdates: true,
+      installs: 0,
+      growth: 0,
     },
   },
 }
@@ -69,6 +74,8 @@ export const NonStandardTap: Story = {
       deprecated: false,
       disabled: false,
       autoUpdates: false,
+      installs: 0,
+      growth: 0,
     },
   },
 }
@@ -85,6 +92,30 @@ export const DeprecatedAndDisabled: Story = {
       deprecated: true,
       disabled: true,
       autoUpdates: false,
+      installs: 0,
+      growth: 0,
     },
+  },
+}
+
+export const Rising: Story = {
+  args: {
+    result: {
+      name: 'a-package-with-a-really-quite-long-name-that-might-wrap-on-narrow-windows',
+      isCask: false,
+      desc: 'Growing fast over the last month',
+      homepage: 'https://example.com',
+      version: '3.2.1',
+      tap: 'homebrew/core',
+      deprecated: false,
+      disabled: false,
+      autoUpdates: false,
+      installs: 1234567,
+      growth: 233,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('+233%')).toBeVisible()
+    await expect(canvas.getByText('1.2M installs')).toBeVisible()
   },
 }

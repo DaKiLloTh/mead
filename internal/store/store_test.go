@@ -139,6 +139,20 @@ func TestSnoozes(t *testing.T) {
 	}
 }
 
+func TestDiscoverEnabledDefaultsOn(t *testing.T) {
+	s := NewInMemory()
+	if !s.DiscoverEnabled() {
+		t.Fatal("Discover should be on by default")
+	}
+	if err := s.SetDiscoverEnabled(false); err != nil || s.DiscoverEnabled() {
+		t.Fatal("should be off")
+	}
+	// Turning it off survives "clear my data", like other settings.
+	if err := s.ClearAll(); err != nil || s.DiscoverEnabled() {
+		t.Fatal("setting should survive ClearAll")
+	}
+}
+
 func TestIntelNoticeDismissalIsRememberedAndSurvivesClearAll(t *testing.T) {
 	s := NewInMemory()
 	if s.IntelNoticeDismissed() {

@@ -27,6 +27,7 @@ const VIEWPORT = { width: 1600, height: 1000 } // matches the existing screensho
 // file name, and an optional step that gets the view past its empty state.
 const EXTRA_VIEWS = [
   { label: 'Updates', heading: 'Updates', file: 'updates' },
+  { label: 'Discover', heading: 'Discover', file: 'discover' },
   { label: 'Collections', heading: 'Collections', file: 'collections' },
   {
     label: 'Adopt Apps',

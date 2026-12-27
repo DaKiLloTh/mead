@@ -69,7 +69,8 @@
       "security": "Seguridad",
       "maintenance": "Mantenimiento",
       "history": "Historial",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "discover": "Descubrir"
     }
   },
   "app": {
@@ -87,7 +88,8 @@
       "security": "Seguridad",
       "maintenance": "Mantenimiento",
       "history": "Historial",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "discover": "Descubrir"
     },
     "restartBanner": {
       "message": "mead se ha actualizado a la versión {{version}}. Reinicia para usar la nueva versión.",
@@ -177,7 +179,11 @@
     "providesCommand": "Incluye el comando {{command}}",
     "homepageLink": "Página web",
     "formulaeBrewShLink": "Ver en formulae.brew.sh",
-    "nonStandardTapTooltip": "Proviene de un tap de terceros, fuera de homebrew/core y homebrew/cask, los oficiales de Homebrew"
+    "nonStandardTapTooltip": "Proviene de un tap de terceros, fuera de homebrew/core y homebrew/cask, los oficiales de Homebrew",
+    "sortLabel": "Ordenar",
+    "sortRelevance": "Mejor coincidencia",
+    "sortPopularity": "Más instalados",
+    "sortPopularityFailed": "No se pudo ordenar por instalaciones: {{error}}"
   },
   "collections": {
     "title": "Colecciones",
@@ -705,7 +711,10 @@
     "coolOffOff": "Desactivada",
     "coolOffFailedTitle": "No se pudo guardar la espera",
     "coolOffDays_one": "{{count}} día",
-    "coolOffDays_other": "{{count}} días"
+    "coolOffDays_other": "{{count}} días",
+    "discoverTitle": "Descubrir",
+    "discoverDescription": "Descubrir y la ordenación de la búsqueda por más instalados descargan las estadísticas públicas de instalación de Homebrew desde formulae.brew.sh, como máximo una vez al día. No se envía nada sobre ti ni tus paquetes.",
+    "discoverToggle": "Descargar estadísticas de instalación para Descubrir"
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",
@@ -951,5 +960,29 @@
     "openHomepage": "Abrir la página web",
     "toggle": "Novedades de {{name}}",
     "toggleTitle": "Novedades"
+  },
+  "discover": {
+    "title": "Descubrir",
+    "subtitle": "Paquetes populares y en auge, según las estadísticas públicas de instalación de Homebrew.",
+    "tabPopular": "Popular (30 días)",
+    "tabTrending": "En auge",
+    "listLabel": "Lista",
+    "kindLabel": "Tipo",
+    "kindAll": "Todos",
+    "kindFormulae": "Fórmulas",
+    "kindCasks": "Casks",
+    "popularNote": "Ordenados por instalaciones que la gente pidió en los últimos 30 días. Las dependencias instaladas automáticamente no cuentan.",
+    "trendingNote": "Paquetes cuyas instalaciones diarias de los últimos 30 días más crecieron respecto a los 60 días anteriores. Se omiten los de pocas instalaciones.",
+    "stale": "No se pudo conectar con formulae.brew.sh, así que se muestra la copia del {{date}}.",
+    "offlineTitle": "No se pudo cargar Descubrir",
+    "offlineBody": "Puede que no tengas conexión. Descubrir descarga las estadísticas de instalación de Homebrew desde formulae.brew.sh una vez al día. ({{error}})",
+    "loading": "Cargando…",
+    "empty": "No hay nada que mostrar.",
+    "disabled": "Las descargas de Descubrir están desactivadas, así que mead no contacta con formulae.brew.sh.",
+    "turnOn": "Activar",
+    "growth": "+{{percent}} %",
+    "growthTooltip": "Instalaciones diarias de los últimos 30 días frente a los 60 días anteriores",
+    "installs": "{{count}} instalaciones",
+    "installsTooltip": "Instalaciones en los últimos 30 días"
   }
 }

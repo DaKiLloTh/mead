@@ -45,6 +45,10 @@ type Settings struct {
 	BrewfilePath string `json:"brewfilePath,omitempty"`
 	// CoolOffDays is how long to hold a new version before suggesting it. 0 is off.
 	CoolOffDays int `json:"coolOffDays"`
+	// DiscoverOff stops mead downloading install analytics from
+	// formulae.brew.sh for Discover and popularity sorting. It is a "off"
+	// flag so that existing settings files keep Discover on.
+	DiscoverOff bool `json:"discoverOff"`
 }
 
 // SeenVersion is the latest version of an outdated package and when mead
@@ -341,6 +345,21 @@ func (s *Store) BrewfilePath() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.BrewfilePath
+}
+
+// SetDiscoverEnabled turns Discover's downloads on or off.
+func (s *Store) SetDiscoverEnabled(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.DiscoverOff = !on
+	return s.saveLocked()
+}
+
+// DiscoverEnabled reports whether Discover may download analytics.
+func (s *Store) DiscoverEnabled() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.data.Settings.DiscoverOff
 }
 
 func (s *Store) CaskAppDir() string {

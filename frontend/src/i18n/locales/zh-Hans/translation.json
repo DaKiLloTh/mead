@@ -66,7 +66,8 @@
       "security": "安全",
       "maintenance": "维护",
       "history": "历史记录",
-      "settings": "设置"
+      "settings": "设置",
+      "discover": "发现"
     }
   },
   "app": {
@@ -84,7 +85,8 @@
       "security": "安全",
       "maintenance": "维护",
       "history": "历史记录",
-      "settings": "设置"
+      "settings": "设置",
+      "discover": "发现"
     },
     "restartBanner": {
       "message": "mead 已更新到 {{version}} 版本。重新启动即可使用新版本。",
@@ -172,7 +174,11 @@
     "providesCommand": "提供命令 {{command}}",
     "homepageLink": "主页",
     "formulaeBrewShLink": "在 formulae.brew.sh 上查看",
-    "nonStandardTapTooltip": "来自第三方 Tap，不属于 Homebrew 官方的 homebrew/core 和 homebrew/cask"
+    "nonStandardTapTooltip": "来自第三方 Tap，不属于 Homebrew 官方的 homebrew/core 和 homebrew/cask",
+    "sortLabel": "排序",
+    "sortRelevance": "最佳匹配",
+    "sortPopularity": "安装最多",
+    "sortPopularityFailed": "无法按安装量排序：{{error}}"
   },
   "collections": {
     "title": "合集",
@@ -691,7 +697,10 @@
     "coolOffOff": "关闭",
     "coolOffFailedTitle": "无法保存等待时间",
     "coolOffDays_other": "{{count}} 天",
-    "coolOffDays_one": "{{count}} 天"
+    "coolOffDays_one": "{{count}} 天",
+    "discoverTitle": "发现",
+    "discoverDescription": "“发现”和按安装量排序搜索会从 formulae.brew.sh 下载 Homebrew 的公开安装统计，每天最多一次。不会发送任何关于您或您的软件包的信息。",
+    "discoverToggle": "为“发现”下载安装统计"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",
@@ -935,5 +944,29 @@
     "openHomepage": "打开主页",
     "toggle": "{{name}} 的新内容",
     "toggleTitle": "新内容"
+  },
+  "discover": {
+    "title": "发现",
+    "subtitle": "根据 Homebrew 公开安装统计得出的热门和上升中的软件包。",
+    "tabPopular": "热门（30 天）",
+    "tabTrending": "上升",
+    "listLabel": "列表",
+    "kindLabel": "类型",
+    "kindAll": "全部",
+    "kindFormulae": "Formula",
+    "kindCasks": "Cask",
+    "popularNote": "按过去 30 天用户主动安装的次数排序，自动安装的依赖不计入。",
+    "trendingNote": "过去 30 天的日均安装量相比之前 60 天增长最多的软件包，安装量很少的不计入。",
+    "stale": "无法连接 formulae.brew.sh，因此显示的是 {{date}} 的副本。",
+    "offlineTitle": "无法加载“发现”",
+    "offlineBody": "您可能处于离线状态。“发现”每天从 formulae.brew.sh 下载一次 Homebrew 安装统计。（{{error}}）",
+    "loading": "正在加载…",
+    "empty": "没有可显示的内容。",
+    "disabled": "“发现”的下载已关闭，mead 不会连接 formulae.brew.sh。",
+    "turnOn": "开启",
+    "growth": "+{{percent}}%",
+    "growthTooltip": "过去 30 天的日均安装量与之前 60 天的对比",
+    "installs": "{{count}} 次安装",
+    "installsTooltip": "过去 30 天的安装次数"
   }
 }
