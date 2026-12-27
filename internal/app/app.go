@@ -1355,6 +1355,55 @@ func (a *App) MasUpgrade(id string) string {
 	return a.jobs.StartMas(buildMasUpgradeTitle(id), buildMasUpgradeArgs(id)...)
 }
 
+// MasSearch searches the App Store. It reaches Apple's servers through mas.
+func (a *App) MasSearch(term string) ([]brew.MasSearchResult, error) {
+	return brew.MasSearch(a.ctx, term)
+}
+
+// validMasID reports whether id is a numeric App Store ID, so a stray value
+// can't turn into a mas flag.
+func validMasID(id string) bool {
+	if id == "" {
+		return false
+	}
+	for _, r := range id {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// buildMasInstallArgs: `mas get` for free apps (it also installs apps the
+// user already got), `mas install` for paid apps, which only works if the
+// user bought them before.
+func buildMasInstallArgs(id string, free bool) []string {
+	if free {
+		return []string{"get", id}
+	}
+	return []string{"install", id}
+}
+
+func buildMasUninstallArgs(id string) []string {
+	return []string{"uninstall", id}
+}
+
+// MasInstall and MasUninstall run as mas jobs like MasUpgrade, so mas asks
+// for administrator access through the job's pty (Touch ID or password).
+func (a *App) MasInstall(id string, free bool) string {
+	if !validMasID(id) {
+		return a.jobs.Fail("App Store install", "invalid app id")
+	}
+	return a.jobs.StartMas("Install App Store app "+id, buildMasInstallArgs(id, free)...)
+}
+
+func (a *App) MasUninstall(id string) string {
+	if !validMasID(id) {
+		return a.jobs.Fail("App Store uninstall", "invalid app id")
+	}
+	return a.jobs.StartMas("Uninstall App Store app "+id, buildMasUninstallArgs(id)...)
+}
+
 func (a *App) MasUpgradeAll() string {
 	return a.jobs.StartMas(buildMasUpgradeTitle(""), buildMasUpgradeArgs("")...)
 }

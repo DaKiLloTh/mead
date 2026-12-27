@@ -351,7 +351,21 @@
     "touchIdConfirmBody": "Откроется окно Terminal, которое добавит одну строку в /etc/pam.d/sudo_local, чтобы sudo принимал ваш отпечаток пальца. Пароль нужно будет ввести там один раз. Настройка действует для sudo на всём этом Mac и сохраняется после обновлений macOS. Чтобы отменить её, удалите этот файл.",
     "touchIdConfirmLabel": "Открыть Terminal",
     "touchIdEnabledToast": "Touch ID для sudo включён.",
-    "touchIdWaiting": "Завершите настройку в только что открывшемся окне Terminal. Этот баннер исчезнет, когда всё будет готово."
+    "touchIdWaiting": "Завершите настройку в только что открывшемся окне Terminal. Этот баннер исчезнет, когда всё будет готово.",
+    "searchPlaceholder": "Искать в App Store",
+    "searchButton": "Найти",
+    "searchResultsTitle": "Результаты поиска",
+    "clearResults": "Очистить",
+    "searchNoResults": "Приложения не найдены.",
+    "priceFree": "Бесплатно",
+    "signInHint": "Для установки нужно войти в App Store. macOS может запросить пароль или Touch ID.",
+    "installConfirmTitle": "Установить {{name}}?",
+    "installConfirmBodyFree": "Бесплатное приложение будет получено из App Store и установлено. macOS может запросить пароль администратора или Touch ID.",
+    "installConfirmBodyPaid": "Это приложение стоит {{price}}. mas установит его, только если вы уже его покупали, и сам приложения не покупает. macOS может запросить пароль администратора или Touch ID.",
+    "uninstallTooltip": "Удалить с этого Mac",
+    "uninstallAria": "Удалить {{name}}",
+    "uninstallConfirmTitle": "Удалить {{name}}?",
+    "uninstallConfirmBody": "Приложение будет удалено из папки «Программы». Нужен доступ администратора. Покупка остаётся в вашей учётной записи Apple, поэтому позже его можно установить снова."
   },
   "security": {
     "title": "Безопасность",

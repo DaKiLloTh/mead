@@ -335,7 +335,21 @@
     "touchIdConfirmBody": "Bu işlem bir Terminal penceresi açar ve sudo'nun parmak izinizi kabul etmesi için /etc/pam.d/sudo_local dosyasına bir satır ekler. Orada parolanızı bir kez yazacaksınız. Bu Mac'te her yerde sudo için geçerli olur ve macOS güncellemelerinden etkilenmez. Geri almak için bu dosyayı silin.",
     "touchIdConfirmLabel": "Terminal'i aç",
     "touchIdEnabledToast": "Touch ID artık sudo için açık.",
-    "touchIdWaiting": "Az önce açılan Terminal penceresinde işlemi tamamlayın. Bu başlık işlem bitince kaybolur."
+    "touchIdWaiting": "Az önce açılan Terminal penceresinde işlemi tamamlayın. Bu başlık işlem bitince kaybolur.",
+    "searchPlaceholder": "App Store'da ara",
+    "searchButton": "Ara",
+    "searchResultsTitle": "Arama sonuçları",
+    "clearResults": "Temizle",
+    "searchNoResults": "Uygulama bulunamadı.",
+    "priceFree": "Ücretsiz",
+    "signInHint": "Yüklemek için App Store'a giriş yapmış olmanız gerekir. macOS parolanızı veya Touch ID'yi isteyebilir.",
+    "installConfirmTitle": "{{name}} yüklensin mi?",
+    "installConfirmBodyFree": "Ücretsiz uygulamayı App Store'dan alır ve yükler. macOS yönetici parolanızı veya Touch ID'yi isteyebilir.",
+    "installConfirmBodyPaid": "Bu uygulamanın fiyatı {{price}}. mas yalnızca daha önce satın aldığınız uygulamaları yükleyebilir, sizin yerinize uygulama satın almaz. macOS yönetici parolanızı veya Touch ID'yi isteyebilir.",
+    "uninstallTooltip": "Bu Mac'ten kaldır",
+    "uninstallAria": "{{name}} uygulamasını kaldır",
+    "uninstallConfirmTitle": "{{name}} kaldırılsın mı?",
+    "uninstallConfirmBody": "Uygulama Uygulamalar klasörünüzden silinir. Yönetici erişimi gerekir. Satın alımınız Apple Hesabınızda kalır, daha sonra yeniden yükleyebilirsiniz."
   },
   "security": {
     "title": "Güvenlik",

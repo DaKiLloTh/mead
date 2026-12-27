@@ -52,3 +52,23 @@ func TestBuildMasUpgradeTitle(t *testing.T) {
 		})
 	}
 }
+
+func TestBuildMasInstallArgs(t *testing.T) {
+	if got := buildMasInstallArgs("1", true); !reflect.DeepEqual(got, []string{"get", "1"}) {
+		t.Errorf("free: %v", got)
+	}
+	if got := buildMasInstallArgs("1", false); !reflect.DeepEqual(got, []string{"install", "1"}) {
+		t.Errorf("paid: %v", got)
+	}
+	if got := buildMasUninstallArgs("1"); !reflect.DeepEqual(got, []string{"uninstall", "1"}) {
+		t.Errorf("uninstall: %v", got)
+	}
+}
+
+func TestValidMasID(t *testing.T) {
+	for id, want := range map[string]bool{"497799835": true, "": false, "--all": false, "12a": false} {
+		if validMasID(id) != want {
+			t.Errorf("validMasID(%q) != %v", id, want)
+		}
+	}
+}

@@ -327,7 +327,21 @@
     "touchIdConfirmBody": "这会打开一个“终端”窗口，向 /etc/pam.d/sudo_local 添加一行内容，使 sudo 接受你的指纹。你需要在其中输入一次密码。此设置适用于这台 Mac 上所有的 sudo，并且在 macOS 更新后依然有效。若要撤销，请删除该文件。",
     "touchIdConfirmLabel": "打开“终端”",
     "touchIdEnabledToast": "已为 sudo 启用触控 ID。",
-    "touchIdWaiting": "请在刚刚打开的“终端”窗口中完成操作。完成后此横幅会自动消失。"
+    "touchIdWaiting": "请在刚刚打开的“终端”窗口中完成操作。完成后此横幅会自动消失。",
+    "searchPlaceholder": "搜索 App Store",
+    "searchButton": "搜索",
+    "searchResultsTitle": "搜索结果",
+    "clearResults": "清除",
+    "searchNoResults": "未找到 App。",
+    "priceFree": "免费",
+    "signInHint": "安装需要先登录 App Store。macOS 可能会要求输入密码或使用触控 ID。",
+    "installConfirmTitle": "安装 {{name}}？",
+    "installConfirmBodyFree": "这会从 App Store 获取免费 App 并安装。macOS 可能会要求输入管理员密码或使用触控 ID。",
+    "installConfirmBodyPaid": "此 App 售价 {{price}}。mas 只能安装你之前已购买的 App,不能替你购买。macOS 可能会要求输入管理员密码或使用触控 ID。",
+    "uninstallTooltip": "从此 Mac 移除",
+    "uninstallAria": "移除 {{name}}",
+    "uninstallConfirmTitle": "移除 {{name}}？",
+    "uninstallConfirmBody": "这会从“应用程序”文件夹中删除该 App,需要管理员权限。购买记录保留在你的 Apple 账户中,之后可以再次安装。"
   },
   "security": {
     "title": "安全",

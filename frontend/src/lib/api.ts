@@ -36,6 +36,7 @@ export type AdoptCandidate = Plain<brew.AdoptCandidate>
 export type DuplicateApp = Plain<brew.DuplicateApp>
 export type VerifyResult = Plain<brew.VerifyResult>
 export type MasApp = Plain<brew.MasApp>
+export type MasSearchResult = Plain<brew.MasSearchResult>
 export type Collection = Plain<brew.Collection>
 export type Tap = Plain<brew.Tap>
 export type BundleCleanupItem = Plain<brew.BundleCleanupItem>
@@ -182,6 +183,9 @@ export const api = {
   masAvailable: () => App.MasAvailable(),
   masList: () => App.MasList(),
   masOutdated: () => App.MasOutdated(),
+  masSearch: (term: string) => App.MasSearch(term),
+  masInstall: (id: string, free: boolean) => App.MasInstall(id, free),
+  masUninstall: (id: string) => App.MasUninstall(id),
   masUpgrade: (id: string) => App.MasUpgrade(id),
   masUpgradeAll: () => App.MasUpgradeAll(),
 
