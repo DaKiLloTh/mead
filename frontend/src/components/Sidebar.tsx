@@ -130,6 +130,11 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
                   <li key={item.key}>
                     <button
                       type="button"
+                      // The list scrolls when the window is short or the text is big, so an
+                      // active item that is out of view (opened from the palette) is brought in.
+                      ref={(el) => {
+                        if (view === item.key) el?.scrollIntoView?.({ block: 'nearest' })
+                      }}
                       className={view === item.key ? 'menu-active' : ''}
                       aria-current={view === item.key ? 'page' : undefined}
                       onMouseEnter={() => onHover?.(item.key)}

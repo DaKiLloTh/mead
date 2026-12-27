@@ -300,6 +300,7 @@ One rule for each of these, so a view does not pick its own.
 - **Scan icons**: Security's vulnerability scan is the shield, duplicates is the copy icon, and scanning `/Applications` for Adopt is the magnifier. Download is only for install.
 - **Links**: `link` (always underlined, inherits the text colour). No `link-hover` or `link-primary`. `link-error` only for a failure label such as a service exit code. An action that looks like a link is a `<button class="link">`.
 - **Sentence case**: labels, tabs and headings use sentence case ("Dependency graph", "Adopt apps"). Proper nouns (Homebrew, App Store, Brewfile) and macOS names (Application Support, Move to Trash, the native menus) keep theirs. Check all 13 locales when a label changes.
+- **Sidebar height**: the nav list scrolls (`min-h-0 overflow-y-auto`) with Settings pinned below it, and the active item is scrolled into view. At 820x520 with Extra Large text the list is 407px tall of 829px, so it scrolls; keyboard focus scrolls items in.
 - **Narrow tables**: a table that can outgrow its window sits in an `@container`, and its secondary columns use container breakpoints (`@2xl:`, `@3xl:`), which are in rem and so follow the text size. Name keeps the remaining width, Type goes first, then Status (its badges move under the name). Installed keeps Name at 238px or more at 900px wide with Extra Large text.
 
 ## Accessibility patterns
