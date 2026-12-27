@@ -983,6 +983,7 @@
     "growth": "+{{percent}}%",
     "growthTooltip": "Daily installs over the last 30 days compared with the 60 days before",
     "installs": "{{count}} installs",
-    "installsTooltip": "Installs in the last 30 days"
+    "installsTooltip": "Installs in the last 30 days",
+    "turnOnFailedTitle": "Couldn't turn on Discover"
   }
 }

@@ -108,5 +108,8 @@ export const FailsToSave: Story = {
     await userEvent.type(await canvas.findByLabelText('HTTPS proxy'), 'http://127.0.0.1:7890')
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
     await expect(await canvas.findByText(/not allowed/)).toBeVisible()
+    // What was typed stays so it can be fixed and saved again.
+    await expect(canvas.getByLabelText('HTTPS proxy')).toHaveValue('http://127.0.0.1:7890')
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled()
   },
 }

@@ -967,6 +967,7 @@
     "growth": "+{{percent}}%",
     "growthTooltip": "過去 30 天的日均安裝量與先前 60 天的比較",
     "installs": "{{count}} 次安裝",
-    "installsTooltip": "過去 30 天的安裝次數"
+    "installsTooltip": "過去 30 天的安裝次數",
+    "turnOnFailedTitle": "無法開啟「探索」"
   }
 }

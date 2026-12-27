@@ -967,6 +967,7 @@
     "growth": "+{{percent}}%",
     "growthTooltip": "過去30日間の1日あたりのインストール数と、その前の60日間との比較",
     "installs": "{{count}} 件のインストール",
-    "installsTooltip": "過去30日間のインストール数"
+    "installsTooltip": "過去30日間のインストール数",
+    "turnOnFailedTitle": "「見つける」をオンにできませんでした"
   }
 }

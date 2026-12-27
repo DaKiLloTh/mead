@@ -129,6 +129,38 @@ describe('Discover', () => {
     expect(discoverMock).toHaveBeenCalledTimes(1)
   })
 
+  it('shows the real error and stays off when turning on fails to save', async () => {
+    enabledMock.mockResolvedValue(false)
+    setEnabledMock.mockRejectedValue(new Error('disk is full'))
+    const Discover = (await import('./Discover')).default
+    render(<Discover />)
+    fireEvent.click(await screen.findByText('discover.turnOn'))
+    expect(await screen.findByText(/disk is full/)).toBeTruthy()
+    expect(screen.getByText('discover.turnOn')).toBeTruthy()
+    expect(discoverMock).not.toHaveBeenCalled()
+  })
+
+  it('fetches once per tab when switching quickly, and keeps loading until the last one lands', async () => {
+    const pending: Record<string, (r: DiscoverResult) => void> = {}
+    discoverMock.mockImplementation((kind: string) => new Promise<DiscoverResult>((res) => (pending[kind] = res)))
+    const Discover = (await import('./Discover')).default
+    render(<Discover />)
+    await waitFor(() => expect(discoverMock).toHaveBeenCalledTimes(1))
+    fireEvent.click(screen.getByRole('tab', { name: 'discover.tabTrending' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'discover.tabPopular' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'discover.tabTrending' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'discover.tabPopular' }))
+    await waitFor(() => expect(discoverMock).toHaveBeenCalledTimes(2))
+    expect(discoverMock.mock.calls.map((c) => c[0])).toEqual(['popular', 'trending'])
+    // Trending lands first; Popular (the tab shown) is still loading.
+    pending.trending(trending)
+    await waitFor(() => expect(screen.getByText('discover.loading')).toBeTruthy())
+    pending.popular(popular)
+    expect(await screen.findByText('wget')).toBeTruthy()
+    expect(screen.queryByText('discover.loading')).toBeNull()
+    expect(discoverMock).toHaveBeenCalledTimes(2)
+  })
+
   it('never fetches when off', async () => {
     enabledMock.mockResolvedValue(false)
     const Discover = (await import('./Discover')).default

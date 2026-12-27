@@ -967,6 +967,7 @@
     "growth": "+{{percent}}%",
     "growthTooltip": "过去 30 天的日均安装量与之前 60 天的对比",
     "installs": "{{count}} 次安装",
-    "installsTooltip": "过去 30 天的安装次数"
+    "installsTooltip": "过去 30 天的安装次数",
+    "turnOnFailedTitle": "无法开启“发现”"
   }
 }

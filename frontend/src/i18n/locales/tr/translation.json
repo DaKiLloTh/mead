@@ -983,6 +983,7 @@
     "growth": "+%{{percent}}",
     "growthTooltip": "Son 30 günün günlük yüklemeleri, önceki 60 güne kıyasla",
     "installs": "{{count}} yükleme",
-    "installsTooltip": "Son 30 gündeki yüklemeler"
+    "installsTooltip": "Son 30 gündeki yüklemeler",
+    "turnOnFailedTitle": "Keşfet açılamadı"
   }
 }

@@ -998,6 +998,7 @@
     "growth": "+{{percent}} %",
     "growthTooltip": "Installations quotidiennes des 30 derniers jours par rapport aux 60 jours précédents",
     "installs": "{{count}} installations",
-    "installsTooltip": "Installations au cours des 30 derniers jours"
+    "installsTooltip": "Installations au cours des 30 derniers jours",
+    "turnOnFailedTitle": "Impossible d'activer Découvrir"
   }
 }
