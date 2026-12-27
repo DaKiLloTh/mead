@@ -58,7 +58,7 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
         <>
           {n.releases.map((r) => (
             <section key={r.tag} className="space-y-1">
-              <h3 className="font-semibold flex flex-wrap items-baseline gap-x-2">
+              <h3 className="font-bold flex flex-wrap items-baseline gap-x-2">
                 <span className="break-all">{r.name || r.tag}</span>
                 {r.name && r.name !== r.tag && <span className="font-mono text-xs text-base-content/60">{r.tag}</span>}
                 {r.published && (
@@ -69,7 +69,7 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
               </h3>
               {r.body ? (
                 <pre
-                  className="whitespace-pre-wrap break-words font-sans text-sm max-h-60 overflow-y-auto"
+                  className="whitespace-pre-wrap break-words font-sans text-sm max-h-60 overflow-y-auto rounded-field bg-base-100 border border-base-300 p-3"
                   tabIndex={0}
                 >
                   {r.body}
