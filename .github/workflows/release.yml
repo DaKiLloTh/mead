@@ -138,16 +138,17 @@ jobs:
 
           ---
 
-          **Unsigned build.** This isn't notarized with an Apple Developer ID,
-          so Gatekeeper will refuse to open it with a normal double-click.
-          After installing, either right-click `mead.app` → Open (and confirm
-          once), or run:
+          **Ad-hoc signed, not notarized.** This build isn't notarized with an
+          Apple Developer ID, so Gatekeeper will refuse to open it with a normal
+          double-click. After installing, either right-click `mead.app` → Open
+          (and confirm once), or open System Settings → Privacy & Security and
+          click Open Anyway, or run:
 
           ```sh
           xattr -dr com.apple.quarantine /Applications/mead.app
           ```
 
-          Requires [Homebrew](https://brew.sh) already installed. Builds are
+          Requires macOS 13 or newer and [Homebrew](https://brew.sh) already installed. Builds are
           provided for both Apple Silicon (arm64) and Intel (amd64) Macs.
           EOF
           gh release edit "${{ needs.release-please.outputs.tag_name }}" --notes-file /tmp/notes.md
