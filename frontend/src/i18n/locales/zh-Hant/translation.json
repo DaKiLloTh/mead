@@ -356,7 +356,21 @@
     "touchIdConfirmBody": "這會打開一個「終端機」視窗，並在 /etc/pam.d/sudo_local 中加入一行，讓 sudo 接受你的指紋。你需要在該視窗中輸入一次密碼。此設定會套用到這部 Mac 上所有的 sudo，且在 macOS 更新後仍會保留。若要還原，請刪除該檔案。",
     "touchIdConfirmLabel": "打開「終端機」",
     "touchIdEnabledToast": "已為 sudo 啟用 Touch ID。",
-    "touchIdWaiting": "請在剛打開的「終端機」視窗中完成操作。完成後，此橫幅會自動消失。"
+    "touchIdWaiting": "請在剛打開的「終端機」視窗中完成操作。完成後，此橫幅會自動消失。",
+    "searchPlaceholder": "搜尋 App Store",
+    "searchButton": "搜尋",
+    "searchResultsTitle": "搜尋結果",
+    "clearResults": "清除",
+    "searchNoResults": "找不到 App。",
+    "priceFree": "免費",
+    "signInHint": "安裝需要先登入 App Store。macOS 可能會要求輸入密碼或使用 Touch ID。",
+    "installConfirmTitle": "安裝 {{name}}？",
+    "installConfirmBodyFree": "這會從 App Store 取得免費 App 並安裝。macOS 可能會要求輸入管理員密碼或使用 Touch ID。",
+    "installConfirmBodyPaid": "此 App 售價 {{price}}。mas 只能安裝你之前已購買的 App,不能替你購買。macOS 可能會要求輸入管理員密碼或使用 Touch ID。",
+    "uninstallTooltip": "從此 Mac 移除",
+    "uninstallAria": "移除 {{name}}",
+    "uninstallConfirmTitle": "移除 {{name}}？",
+    "uninstallConfirmBody": "這會從「應用程式」資料夾刪除該 App,需要管理員權限。購買紀錄保留在你的 Apple 帳號中,之後可以再次安裝。"
   },
   "security": {
     "title": "安全性",

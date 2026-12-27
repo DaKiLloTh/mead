@@ -298,6 +298,22 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.MasOutdated': () => [
     { id: '497799835', name: 'Xcode', installedVersion: '27.0', latestVersion: '27.1', outdated: true },
   ],
+  'app.App.MasSearch': (...args: unknown[]) =>
+    String(args[0]).toLowerCase().includes('none')
+      ? []
+      : [
+          { id: '409183694', name: 'Keynote', version: '15.0', price: 'Free', free: true },
+          {
+            id: '1444383602',
+            name: 'Goodnotes 6: AI Notes & Docs With A Very Long Name That Keeps Going',
+            version: '6.4',
+            price: '£9.99',
+            free: false,
+          },
+          { id: '640199958', name: 'Apple Developer', version: '11.1.2', price: 'Free', free: true },
+        ],
+  'app.App.MasInstall': () => 'job-mas-install',
+  'app.App.MasUninstall': () => 'job-mas-uninstall',
   'app.App.TouchIDSudoStatus': () => ({ available: true, enabled: false }),
   'app.App.ScanVulnerabilities': () => [
     {

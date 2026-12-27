@@ -364,7 +364,21 @@
     "touchIdConfirmBody": "터미널 윈도우가 열리고 /etc/pam.d/sudo_local에 한 줄이 추가되어 sudo에서 지문을 사용할 수 있게 됩니다. 터미널에서 암호를 한 번 입력해야 합니다. 이 Mac의 모든 sudo에 적용되며 macOS 업데이트 후에도 유지됩니다. 되돌리려면 해당 파일을 삭제하십시오.",
     "touchIdConfirmLabel": "터미널 열기",
     "touchIdEnabledToast": "sudo에 Touch ID가 활성화되었습니다.",
-    "touchIdWaiting": "방금 열린 터미널 윈도우에서 작업을 완료하십시오. 완료되면 이 배너는 사라집니다."
+    "touchIdWaiting": "방금 열린 터미널 윈도우에서 작업을 완료하십시오. 완료되면 이 배너는 사라집니다.",
+    "searchPlaceholder": "App Store 검색",
+    "searchButton": "검색",
+    "searchResultsTitle": "검색 결과",
+    "clearResults": "지우기",
+    "searchNoResults": "앱을 찾을 수 없습니다.",
+    "priceFree": "무료",
+    "signInHint": "설치하려면 App Store에 로그인해야 합니다. macOS가 암호나 Touch ID를 요청할 수 있습니다.",
+    "installConfirmTitle": "{{name}}을(를) 설치할까요?",
+    "installConfirmBodyFree": "App Store에서 무료 앱을 받아 설치합니다. macOS가 관리자 암호나 Touch ID를 요청할 수 있습니다.",
+    "installConfirmBodyPaid": "이 앱은 {{price}}입니다. mas는 이미 구입한 앱만 설치할 수 있으며 앱을 대신 구입하지는 않습니다. macOS가 관리자 암호나 Touch ID를 요청할 수 있습니다.",
+    "uninstallTooltip": "이 Mac에서 제거",
+    "uninstallAria": "{{name}} 제거",
+    "uninstallConfirmTitle": "{{name}}을(를) 제거할까요?",
+    "uninstallConfirmBody": "응용 프로그램 폴더에서 앱을 삭제합니다. 관리자 권한이 필요합니다. 구입 내역은 Apple 계정에 남아 있어 나중에 다시 설치할 수 있습니다."
   },
   "security": {
     "title": "보안",

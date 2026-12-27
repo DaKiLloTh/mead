@@ -372,7 +372,21 @@
     "touchIdConfirmBody": "Une fenêtre Terminal s’ouvre pour ajouter une ligne à /etc/pam.d/sudo_local afin que sudo accepte votre empreinte digitale. Vous y saisirez votre mot de passe une seule fois. Le réglage s’applique à sudo partout sur ce Mac et survit aux mises à jour de macOS. Pour l’annuler, supprimez ce fichier.",
     "touchIdConfirmLabel": "Ouvrir Terminal",
     "touchIdEnabledToast": "Touch ID est maintenant activé pour sudo.",
-    "touchIdWaiting": "Terminez dans la fenêtre Terminal qui vient de s’ouvrir. Cette bannière disparaîtra une fois l’opération terminée."
+    "touchIdWaiting": "Terminez dans la fenêtre Terminal qui vient de s’ouvrir. Cette bannière disparaîtra une fois l’opération terminée.",
+    "searchPlaceholder": "Rechercher dans l'App Store",
+    "searchButton": "Rechercher",
+    "searchResultsTitle": "Résultats de recherche",
+    "clearResults": "Effacer",
+    "searchNoResults": "Aucune app trouvée.",
+    "priceFree": "Gratuit",
+    "signInHint": "Pour installer, il faut être connecté à l'App Store. macOS peut demander ton mot de passe ou Touch ID.",
+    "installConfirmTitle": "Installer {{name}} ?",
+    "installConfirmBodyFree": "Cette action récupère l'app gratuite depuis l'App Store et l'installe. macOS peut demander ton mot de passe administrateur ou Touch ID.",
+    "installConfirmBodyPaid": "Cette app coûte {{price}}. mas ne peut l'installer que si tu l'as déjà achetée, et il n'achète pas d'apps. macOS peut demander ton mot de passe administrateur ou Touch ID.",
+    "uninstallTooltip": "Supprimer de ce Mac",
+    "uninstallAria": "Supprimer {{name}}",
+    "uninstallConfirmTitle": "Supprimer {{name}} ?",
+    "uninstallConfirmBody": "L'app est supprimée de ton dossier Applications. Il faut un accès administrateur. Ton achat reste sur ton compte Apple, tu pourras la réinstaller plus tard."
   },
   "security": {
     "title": "Sécurité",

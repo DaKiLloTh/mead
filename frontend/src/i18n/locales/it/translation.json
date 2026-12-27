@@ -372,7 +372,21 @@
     "touchIdConfirmBody": "Si apre una finestra del Terminale che aggiunge una riga a /etc/pam.d/sudo_local, così sudo accetta la tua impronta digitale. Lì digiterai la password una sola volta. Vale per sudo su tutto questo Mac e resiste agli aggiornamenti di macOS. Per annullare, elimina quel file.",
     "touchIdConfirmLabel": "Apri Terminale",
     "touchIdEnabledToast": "Touch ID è ora attivo per sudo.",
-    "touchIdWaiting": "Completa l'operazione nella finestra del Terminale appena aperta. Questo avviso scompare al termine."
+    "touchIdWaiting": "Completa l'operazione nella finestra del Terminale appena aperta. Questo avviso scompare al termine.",
+    "searchPlaceholder": "Cerca nell'App Store",
+    "searchButton": "Cerca",
+    "searchResultsTitle": "Risultati della ricerca",
+    "clearResults": "Cancella",
+    "searchNoResults": "Nessuna app trovata.",
+    "priceFree": "Gratis",
+    "signInHint": "Per installare devi aver effettuato l'accesso all'App Store. macOS potrebbe chiedere la password o Touch ID.",
+    "installConfirmTitle": "Installare {{name}}?",
+    "installConfirmBodyFree": "Scarica l'app gratuita dall'App Store e la installa. macOS potrebbe chiedere la password da amministratore o Touch ID.",
+    "installConfirmBodyPaid": "Questa app costa {{price}}. mas può installarla solo se l'hai già acquistata e non acquista app per te. macOS potrebbe chiedere la password da amministratore o Touch ID.",
+    "uninstallTooltip": "Rimuovi da questo Mac",
+    "uninstallAria": "Rimuovi {{name}}",
+    "uninstallConfirmTitle": "Rimuovere {{name}}?",
+    "uninstallConfirmBody": "L'app viene eliminata dalla cartella Applicazioni. Serve l'accesso da amministratore. L'acquisto resta sul tuo ID Apple, quindi potrai reinstallarla più tardi."
   },
   "security": {
     "title": "Sicurezza",

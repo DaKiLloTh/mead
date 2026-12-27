@@ -356,7 +356,21 @@
     "touchIdConfirmBody": "ターミナルのウインドウを開き、/etc/pam.d/sudo_localに1行を追加して、sudoで指紋を使用できるようにします。そこでパスワードを1回入力します。この設定はこのMac上のすべてのsudoに適用され、macOSのアップデート後も維持されます。元に戻すには、このファイルを削除してください。",
     "touchIdConfirmLabel": "ターミナルを開く",
     "touchIdEnabledToast": "sudoでTouch IDが有効になりました。",
-    "touchIdWaiting": "いま開いたターミナルのウインドウで操作を完了してください。完了するとこのバナーは消えます。"
+    "touchIdWaiting": "いま開いたターミナルのウインドウで操作を完了してください。完了するとこのバナーは消えます。",
+    "searchPlaceholder": "App Storeを検索",
+    "searchButton": "検索",
+    "searchResultsTitle": "検索結果",
+    "clearResults": "クリア",
+    "searchNoResults": "Appが見つかりません。",
+    "priceFree": "無料",
+    "signInHint": "インストールにはApp Storeへのサインインが必要です。macOSがパスワードまたはTouch IDを求める場合があります。",
+    "installConfirmTitle": "{{name}}をインストールしますか?",
+    "installConfirmBodyFree": "App Storeから無料のAppを入手してインストールします。macOSが管理者パスワードまたはTouch IDを求める場合があります。",
+    "installConfirmBodyPaid": "このAppは{{price}}です。masは購入済みのAppのみインストールでき、購入はできません。macOSが管理者パスワードまたはTouch IDを求める場合があります。",
+    "uninstallTooltip": "このMacから削除",
+    "uninstallAria": "{{name}}を削除",
+    "uninstallConfirmTitle": "{{name}}を削除しますか?",
+    "uninstallConfirmBody": "アプリケーションフォルダからAppを削除します。管理者アクセスが必要です。購入履歴はApple Accountに残るので、後で再インストールできます。"
   },
   "security": {
     "title": "セキュリティ",

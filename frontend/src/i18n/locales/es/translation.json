@@ -364,7 +364,21 @@
     "touchIdConfirmBody": "Se abrirá una ventana de Terminal que añade una línea a /etc/pam.d/sudo_local para que sudo acepte tu huella. Tendrás que escribir tu contraseña allí una vez. Se aplica a sudo en todo este Mac y se mantiene tras las actualizaciones de macOS. Para deshacerlo, elimina ese archivo.",
     "touchIdConfirmLabel": "Abrir Terminal",
     "touchIdEnabledToast": "Touch ID ya está activado para sudo.",
-    "touchIdWaiting": "Termina en la ventana de Terminal que se acaba de abrir. Este aviso desaparecerá al terminar."
+    "touchIdWaiting": "Termina en la ventana de Terminal que se acaba de abrir. Este aviso desaparecerá al terminar.",
+    "searchPlaceholder": "Buscar en la App Store",
+    "searchButton": "Buscar",
+    "searchResultsTitle": "Resultados de la búsqueda",
+    "clearResults": "Borrar",
+    "searchNoResults": "No se encontraron apps.",
+    "priceFree": "Gratis",
+    "signInHint": "Para instalar tienes que haber iniciado sesión en la App Store. macOS puede pedirte la contraseña o Touch ID.",
+    "installConfirmTitle": "¿Instalar {{name}}?",
+    "installConfirmBodyFree": "Esto obtiene la app gratuita de la App Store y la instala. macOS puede pedirte la contraseña de administrador o Touch ID.",
+    "installConfirmBodyPaid": "Esta app cuesta {{price}}. mas solo puede instalarla si ya la compraste antes y no compra apps por ti. macOS puede pedirte la contraseña de administrador o Touch ID.",
+    "uninstallTooltip": "Quitar de este Mac",
+    "uninstallAria": "Quitar {{name}}",
+    "uninstallConfirmTitle": "¿Quitar {{name}}?",
+    "uninstallConfirmBody": "Esto borra la app de tu carpeta Aplicaciones. Necesita acceso de administrador. Tu compra sigue en tu cuenta de Apple, así que puedes volver a instalarla más tarde."
   },
   "security": {
     "title": "Seguridad",
