@@ -648,7 +648,8 @@
       "install_version": "Старые версии",
       "list_collections": "Коллекции",
       "make_brewfile": "Создать Brewfile",
-      "check_brewfile": "Проверить Brewfile"
+      "check_brewfile": "Проверить Brewfile",
+      "job_log": "Вывод задач (чтобы объяснить сбой)"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил.",
     "assistantsActivityTitle": "Что запрашивали ассистенты",
@@ -656,7 +657,8 @@
     "assistantsActivityEmpty": "Пока ничего.",
     "assistantsActivityClear": "Очистить",
     "assistantsActivityFailed": "ошибка",
-    "assistantsActivityOff": "выключено"
+    "assistantsActivityOff": "выключено",
+    "assistantsHomebrewServer": "Собственный MCP-сервер Homebrew (brew mcp-server) также настроен в: {{assistants}}. Он может вносить изменения без вашего подтверждения, и переключатели выше на него не действуют. Удалите его из настроек этого приложения, если хотите, чтобы каждое изменение ждало вашего подтверждения."
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

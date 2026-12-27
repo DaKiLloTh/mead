@@ -31,6 +31,9 @@ type AssistantSetup struct {
 	// ReadTools and ChangeTools are the tools, for the switches.
 	ReadTools   []string `json:"readTools"`
 	ChangeTools []string `json:"changeTools"`
+	// HomebrewServer names the assistants that are also set up with Homebrew's
+	// own MCP server, which changes things with no approval.
+	HomebrewServer []string `json:"homebrewServer"`
 }
 
 // mcpCommand is how an assistant starts this copy of mead, quoted for a shell
@@ -52,12 +55,22 @@ func (a *App) AssistantSetup() AssistantSetup {
 		exe = resolved
 	}
 	return AssistantSetup{
-		Path:        exe,
-		Command:     mcpCommand(exe),
-		Permissions: mcpserver.LoadPermissions(mcpserver.PermissionsFile()).WithDefaults(),
-		ReadTools:   mcpserver.ReadTools,
-		ChangeTools: mcpserver.ChangeTools,
+		Path:           exe,
+		Command:        mcpCommand(exe),
+		Permissions:    mcpserver.LoadPermissions(mcpserver.PermissionsFile()).WithDefaults(),
+		ReadTools:      mcpserver.ReadTools,
+		ChangeTools:    mcpserver.ChangeTools,
+		HomebrewServer: homebrewServerAssistants(),
 	}
+}
+
+// homebrewServerAssistants reads the assistants' config files. A variable for tests.
+var homebrewServerAssistants = func() []string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return []string{}
+	}
+	return mcpserver.HomebrewServerAssistants(home)
 }
 
 // AssistantActivity is what assistants asked mead lately, newest first.
@@ -234,6 +247,9 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 		return refuse("The user hasn't allowed assistants to check apps. They can turn it on in mead's Settings, under AI assistants.")
 	case req.Action != mcpserver.Download && !p.Allows(req.Action):
 		return refuse(fmt.Sprintf("The user hasn't allowed assistants to %s. They can turn it on in mead's Settings, under AI assistants.", req.Action))
+	}
+	if req.Action == mcpserver.JobLog {
+		return a.assistantJobLog(req)
 	}
 	approving.Lock()
 	since := time.Since(lastRefusal)
@@ -464,6 +480,24 @@ func (a *App) assistantInstallVersion(ctx context.Context, req mcpserver.ChangeR
 		return refuse(fmt.Sprintf("The user approved it, but Homebrew couldn't build %s, or the user cancelled it. The output is in mead.", versioned))
 	}
 	return mcpserver.ChangeResult{Done: true, Message: fmt.Sprintf("The user approved it and mead installed %s. It doesn't get updates.", versioned)}
+}
+
+// assistantJobLog answers a job_log request from the jobs mead has run since
+// it opened. It changes nothing, so it doesn't ask for approval.
+func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResult {
+	count := req.Count
+	if count < 1 {
+		count = 3
+	}
+	count = min(count, 10)
+	jobs := []mcpserver.JobRecord{}
+	for _, e := range a.jobs.Recent(count) {
+		jobs = append(jobs, mcpserver.JobRecord{
+			Title: e.Title, Started: e.Started, Status: e.Status, ExitCode: e.ExitCode,
+			Error: e.Error, Output: e.Output, Trimmed: e.Trimmed,
+		})
+	}
+	return mcpserver.ChangeResult{Done: true, Jobs: jobs}
 }
 
 // runJob runs a job that isn't recorded in History, such as fetching

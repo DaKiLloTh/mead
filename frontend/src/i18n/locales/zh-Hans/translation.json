@@ -606,7 +606,8 @@
       "install_version": "旧版本",
       "list_collections": "合集",
       "make_brewfile": "生成 Brewfile",
-      "check_brewfile": "检查 Brewfile"
+      "check_brewfile": "检查 Brewfile",
+      "job_log": "任务输出(用于解释失败原因)"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",
@@ -614,7 +615,8 @@
     "assistantsActivityEmpty": "暂无记录。",
     "assistantsActivityClear": "清除",
     "assistantsActivityFailed": "失败",
-    "assistantsActivityOff": "已关闭"
+    "assistantsActivityOff": "已关闭",
+    "assistantsHomebrewServer": "Homebrew 自带的 MCP 服务器 (brew mcp-server) 也已在 {{assistants}} 中配置。它可以在没有你批准的情况下做出更改,上面的开关对它不起作用。如果希望每次更改都等你批准,请从该应用的设置中删除它。"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

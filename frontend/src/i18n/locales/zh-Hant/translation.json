@@ -606,7 +606,8 @@
       "install_version": "舊版本",
       "list_collections": "合輯",
       "make_brewfile": "產生 Brewfile",
-      "check_brewfile": "檢查 Brewfile"
+      "check_brewfile": "檢查 Brewfile",
+      "job_log": "工作輸出(用於解釋失敗原因)"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -614,7 +615,8 @@
     "assistantsActivityEmpty": "尚無記錄。",
     "assistantsActivityClear": "清除",
     "assistantsActivityFailed": "失敗",
-    "assistantsActivityOff": "已關閉"
+    "assistantsActivityOff": "已關閉",
+    "assistantsHomebrewServer": "Homebrew 自帶的 MCP 伺服器 (brew mcp-server) 也已在 {{assistants}} 中設定。它可以在沒有你核准的情況下做出變更,上面的開關對它無效。若希望每次變更都等你核准,請從該 App 的設定中移除。"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

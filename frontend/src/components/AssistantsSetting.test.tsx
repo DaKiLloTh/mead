@@ -18,13 +18,14 @@ import AssistantsSetting, { assistantConfig, toolOn } from './AssistantsSetting'
 
 const path = '/Applications/mead.app/Contents/MacOS/mead'
 const defaults = { enabled: true, tools: {} as Record<string, boolean>, shareNotes: true, otherTaps: false }
-function setupWith(permissions = defaults) {
+function setupWith(permissions = defaults, homebrewServer: string[] = []) {
   return {
     path,
     command: `${path} --mcp`,
     permissions,
     readTools: ['search', 'list_updates'],
     changeTools: ['install', 'uninstall'],
+    homebrewServer,
   }
 }
 // Saving reads the setup again, so the mock returns whatever was saved.
@@ -160,4 +161,17 @@ it('keeps each hint inside its switch label so it lines up with the label text',
   const { findByText } = render(<AssistantsSetting />)
   const hint = await findByText('settings.assistantsShareNotesHint')
   expect(hint.closest('label')?.querySelector('input[type="checkbox"]')).not.toBeNull()
+})
+
+it('warns when Homebrew own MCP server is also set up', async () => {
+  m.api.assistantSetup.mockImplementation(async () => setupWith(defaults, ['Cursor', 'Codex']))
+  const view = render(<AssistantsSetting />)
+  const alert = await view.findByRole('alert')
+  expect(alert.textContent).toContain('settings.assistantsHomebrewServer')
+})
+
+it('shows no warning when only mead is set up', async () => {
+  const view = render(<AssistantsSetting />)
+  await view.findByText('settings.assistantsTool.search')
+  expect(view.queryByRole('alert')).toBeNull()
 })

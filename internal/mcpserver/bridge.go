@@ -30,6 +30,8 @@ type ChangeRequest struct {
 	Note string   `json:"note,omitempty"`
 	Tags []string `json:"tags,omitempty"`
 	Days int      `json:"days,omitempty"`
+	// Count is for job_log: how many recent jobs.
+	Count int `json:"count,omitempty"`
 	// Version is for install_version.
 	Version string `json:"version,omitempty"`
 }
@@ -69,6 +71,8 @@ func (r ChangeRequest) List() []PackageRef {
 type ChangeResult struct {
 	Done    bool   `json:"done"`
 	Message string `json:"message"`
+	// Jobs answers a JobLog request.
+	Jobs []JobRecord `json:"jobs,omitempty"`
 }
 
 // SocketPath is the socket, in a folder only this user can open.

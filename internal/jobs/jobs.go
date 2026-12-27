@@ -42,6 +42,8 @@ type Manager struct {
 	ptyIn map[string]*os.File
 	// running counts the jobs that have started and not finished.
 	running atomic.Int32
+	// log remembers recent jobs' output for AI assistants.
+	log *Log
 
 	// emit sends an event to the frontend. A field (defaulting to the Wails
 	// event bus) so tests can record events without a real Wails runtime.
@@ -66,9 +68,11 @@ func NewManager() *Manager {
 		masPath:       brew.ResolveMasPath,
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
+		log:           NewLog(),
 	}
 	jm.emit = func(name string, data ...any) {
 		jm.count(name)
+		jm.log.Record(name, data...)
 		application.Get().Event.Emit(name, data...)
 	}
 	return jm
@@ -82,6 +86,12 @@ func (jm *Manager) count(event string) {
 		jm.running.Add(-1)
 	}
 }
+
+// Recent is the output of the last n jobs, newest first.
+func (jm *Manager) Recent(n int) []LogEntry { return jm.log.Recent(n) }
+
+// Log is the record of recent jobs, which tests can add to.
+func (jm *Manager) Log() *Log { return jm.log }
 
 // Running is how many jobs are running.
 func (jm *Manager) Running() int { return int(jm.running.Load()) }

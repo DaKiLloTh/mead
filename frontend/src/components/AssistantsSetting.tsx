@@ -149,6 +149,11 @@ export default function AssistantsSetting() {
               <p className="text-xs text-base-content/50 mt-1">{t('settings.assistantsApproveHint')}</p>
             </fieldset>
             <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
+            {(setup.value?.homebrewServer?.length ?? 0) > 0 && (
+              <div role="alert" className="alert alert-warning alert-soft text-sm">
+                {t('settings.assistantsHomebrewServer', { assistants: setup.value!.homebrewServer.join(', ') })}
+              </div>
+            )}
             <AssistantActivity />
           </div>
         )}

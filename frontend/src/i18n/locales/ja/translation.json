@@ -606,7 +606,8 @@
       "install_version": "古いバージョン",
       "list_collections": "コレクション",
       "make_brewfile": "Brewfile の作成",
-      "check_brewfile": "Brewfile の確認"
+      "check_brewfile": "Brewfile の確認",
+      "job_log": "ジョブの出力(失敗の説明用)"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -614,7 +615,8 @@
     "assistantsActivityEmpty": "まだありません。",
     "assistantsActivityClear": "消去",
     "assistantsActivityFailed": "失敗",
-    "assistantsActivityOff": "オフ"
+    "assistantsActivityOff": "オフ",
+    "assistantsHomebrewServer": "Homebrew 自身の MCP サーバー (brew mcp-server) が {{assistants}} にも設定されています。承認なしで変更でき、上のスイッチは適用されません。すべての変更を承認待ちにするには、そのアプリの設定から削除してください。"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

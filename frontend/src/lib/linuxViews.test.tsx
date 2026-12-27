@@ -58,6 +58,7 @@ vi.mock('./api', () => ({
       permissions: { enabled: true, tools: {}, shareNotes: true, otherTaps: false },
       readTools: ['search'],
       changeTools: ['install'],
+      homebrewServer: [],
     }),
     cacheInfo: async () => null,
     largestInstalledPackages: async () => [],

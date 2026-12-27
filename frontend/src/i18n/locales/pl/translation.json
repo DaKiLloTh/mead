@@ -648,7 +648,8 @@
       "install_version": "Starsze wersje",
       "list_collections": "Kolekcje",
       "make_brewfile": "Tworzenie Brewfile",
-      "check_brewfile": "Sprawdzanie Brewfile"
+      "check_brewfile": "Sprawdzanie Brewfile",
+      "job_log": "Wynik zadań (do wyjaśniania błędów)"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",
@@ -656,7 +657,8 @@
     "assistantsActivityEmpty": "Na razie nic.",
     "assistantsActivityClear": "Wyczyść",
     "assistantsActivityFailed": "nie powiodło się",
-    "assistantsActivityOff": "wyłączone"
+    "assistantsActivityOff": "wyłączone",
+    "assistantsHomebrewServer": "Własny serwer MCP Homebrew (brew mcp-server) jest też skonfigurowany w: {{assistants}}. Może zmieniać rzeczy bez Twojej zgody, a przełączniki powyżej go nie dotyczą. Usuń go z ustawień tej aplikacji, jeśli chcesz, by każda zmiana czekała na Twoją zgodę."
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",

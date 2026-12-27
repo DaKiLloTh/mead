@@ -15,7 +15,7 @@ var ReadTools = []string{
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
-	"list_collections", "make_brewfile", "check_brewfile",
+	"list_collections", "make_brewfile", "check_brewfile", JobLog,
 }
 
 // PrivateTools only look, but say more about the user than about Homebrew,
@@ -24,6 +24,10 @@ var PrivateTools = []string{"list_leftovers"}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, InstallVersion, SetNote, SetTags, Snooze, Unsnooze}
+
+// JobLog is the read tool that needs the running app, because only it has
+// seen the jobs.
+const JobLog = "job_log"
 
 // These change mead's own data, not Homebrew. Notes and tags don't need
 // approval. Snoozing does, because it hides an update.

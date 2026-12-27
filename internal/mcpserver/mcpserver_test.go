@@ -81,6 +81,13 @@ func (f *fake) WhyInstalled(_ context.Context, name string, cask bool) (*WhyInst
 func (f *fake) DiskUsage(context.Context) (*DiskUsage, error) {
 	return &DiskUsage{DownloadCache: "1.2GB"}, f.err
 }
+func (f *fake) JobLog(_ context.Context, count int) (*JobLogAnswer, error) {
+	f.last = ChangeRequest{Count: count}
+	return &JobLogAnswer{Jobs: []JobRecord{
+		{Title: "Upgrade wget", Status: "failed", ExitCode: 1, Output: []string{"Error: /Users/dan/x failed"}},
+		{Title: "Install jq", Status: "succeeded", Output: []string{"done"}},
+	}}, f.err
+}
 func (f *fake) Leftovers(context.Context) ([]Leftover, error) {
 	return []Leftover{{Name: "OldApp", Kind: "caches"}}, f.err
 }
@@ -151,7 +158,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
