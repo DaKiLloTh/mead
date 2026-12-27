@@ -82,7 +82,9 @@ export default function MirrorSettings() {
       }
     }
     await load()
-    drafts.value = {}
+    // After a failure the edits stay, so nothing typed is lost. Fields that did
+    // save now match the file and stop counting as changed.
+    if (!error.value) drafts.value = {}
     busy.value = false
   }
 

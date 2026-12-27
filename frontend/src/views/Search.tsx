@@ -127,10 +127,12 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
   async function chooseSort(next: Sort) {
     sortError.value = null
-    if (next === 'popularity' && !popularity.value) {
+    if (next === 'popularity') {
+      // Asked for each time: the backend caches it, and it refuses once Discover is turned off.
       try {
         popularity.value = await api.searchPopularity()
       } catch (e) {
+        popularity.value = null
         sortError.value = String(e)
         sort.value = 'relevance'
         return

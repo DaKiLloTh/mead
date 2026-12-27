@@ -21,7 +21,10 @@ export default function Discover() {
   const kind = useSignal<DiscoverKind>('all')
   const enabled = useSignal<boolean | null>(null)
   const lists = useSignal<Partial<Record<Tab, DiscoverResult>>>({})
-  const loading = useSignal(false)
+  // Tabs with a request in flight, so a tab is never fetched twice at once.
+  const inFlight = useSignal<ReadonlySet<Tab>>(new Set())
+  const loading = useComputed(() => inFlight.value.has(tab.value))
+  const turnOnError = useSignal<string | null>(null)
   const error = useSignal<string | null>(null)
   // Bumped to fetch the current tab again after an error or turning Discover on.
   const reload = useSignal(0)
@@ -49,8 +52,8 @@ export default function Discover() {
     void reload.value
     if (enabled.value !== true) return
     untracked(() => {
-      if (lists.value[current]) return
-      loading.value = true
+      if (lists.value[current] || inFlight.value.has(current)) return
+      inFlight.value = new Set(inFlight.value).add(current)
       error.value = null
       api
         .discover(current)
@@ -58,7 +61,11 @@ export default function Discover() {
         .catch((e) => {
           if (tab.peek() === current) error.value = String(e)
         })
-        .finally(() => (loading.value = false))
+        .finally(() => {
+          const next = new Set(inFlight.value)
+          next.delete(current)
+          inFlight.value = next
+        })
     })
   })
 
@@ -66,8 +73,13 @@ export default function Discover() {
   const shown = useComputed(() => filterByKind(current.value?.items ?? [], kind.value))
 
   async function turnOn() {
-    await api.setDiscoverEnabled(true).catch(() => {})
-    enabled.value = true
+    turnOnError.value = null
+    try {
+      await api.setDiscoverEnabled(true)
+      enabled.value = true
+    } catch (e) {
+      turnOnError.value = String(e)
+    }
   }
 
   async function quickInstall(name: string, isCask: boolean) {
@@ -114,6 +126,13 @@ export default function Discover() {
           <button className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
             {t('discover.turnOn')}
           </button>
+          {turnOnError.value && (
+            <ErrorAlert
+              title={t('discover.turnOnFailedTitle')}
+              message={turnOnError.value}
+              className="mt-3 text-left text-sm"
+            />
+          )}
         </EmptyState>
       ) : (
         <>

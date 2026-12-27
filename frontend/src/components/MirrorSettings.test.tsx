@@ -96,6 +96,35 @@ describe('MirrorSettings', () => {
     await waitFor(() => expect(screen.getByText('settings.mirrorFailedTitle')).toBeTruthy())
   })
 
+  it('keeps what was typed when saving fails, so it can be fixed and retried', async () => {
+    m.api.setBrewSetting.mockRejectedValueOnce('nope')
+    await show()
+    fireEvent.input(proxy(), { target: { value: 'http://p.example' } })
+    fireEvent.click(save())
+    await waitFor(() => expect(screen.getByText('settings.mirrorFailedTitle')).toBeTruthy())
+    expect(proxy().value).toBe('http://p.example')
+    expect(save().disabled).toBe(false)
+    fireEvent.click(save())
+    await waitFor(() => expect(m.api.setBrewSetting).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByText('settings.mirrorFailedTitle')).toBeNull())
+  })
+
+  it('keeps the draft of a field that failed but not one that saved', async () => {
+    m.api.setBrewSetting.mockImplementation(async (name: string) => {
+      if (name === 'https_proxy') throw 'nope'
+    })
+    await show()
+    fireEvent.input(screen.getByLabelText('settings.mirrorApi'), { target: { value: 'https://m.example/api' } })
+    fireEvent.input(proxy(), { target: { value: 'http://p.example' } })
+    m.api.brewSettings.mockResolvedValue(
+      settings({ HOMEBREW_API_DOMAIN: { value: 'https://m.example/api', inUserFile: true } })
+    )
+    fireEvent.click(save())
+    await waitFor(() => expect(screen.getByText('settings.mirrorFailedTitle')).toBeTruthy())
+    expect(proxy().value).toBe('http://p.example')
+    expect((screen.getByLabelText('settings.mirrorApi') as HTMLInputElement).value).toBe('https://m.example/api')
+  })
+
   it('disables a field that a system file locks', async () => {
     await show({ HOMEBREW_BOTTLE_DOMAIN: { value: 'https://corp.example', lockedBy: '/etc/homebrew/brew.env' } })
     expect(bottles().disabled).toBe(true)

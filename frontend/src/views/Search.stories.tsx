@@ -72,3 +72,20 @@ export const SortByMostInstalledOffline: Story = {
     await expect(canvas.getByRole('combobox')).toHaveValue('relevance')
   },
 }
+
+export const SortRefusedWhenDiscoverIsOff: Story = {
+  parameters: {
+    backend: {
+      'app.App.SearchPopularity': () => {
+        throw new Error('discover downloads are turned off in Settings')
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('textbox'), 'ripgrep')
+    await expect(await canvas.findByText('ripgrep-app')).toBeVisible()
+    await userEvent.selectOptions(canvas.getByRole('combobox'), 'popularity')
+    await expect(await canvas.findByText(/turned off in Settings/)).toBeVisible()
+    await expect(canvas.getByRole('combobox')).toHaveValue('relevance')
+  },
+}
