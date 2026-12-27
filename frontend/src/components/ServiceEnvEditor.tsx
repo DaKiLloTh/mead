@@ -113,7 +113,7 @@ export default function ServiceEnvEditor({ name, running, user, onRestart }: Pro
                   saved.value = false
                 }}
               />
-              {error.value && <ErrorAlert title={t('services.envError')} message={error.value} />}
+              {error.value && <ErrorAlert title={t('services.envError')} message={error.value} bee={false} />}
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"

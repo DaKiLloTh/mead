@@ -150,6 +150,15 @@ Command palette: the selected row uses `bg-primary/25` with a 2px primary left b
 Package icon fallback: `frontend/src/lib/monogram.ts` keeps its fixed palette of
 background and letter pairs, each at 4.5:1 or better (checked by `monogram.test.ts`).
 
+## The bee
+
+`components/Bee.tsx` draws the mead bee (cute but mean) in six poses: `smirk` (default, empty states), `smug` (everything is up to date), `annoyed` (errors), `guard` (security, placed in the Security view), `buzz` (loading) and `hero`. It is decorative by default (`aria-hidden`); pass `label` to expose it as an image. Only `buzz` and `hero` move, and `prefers-reduced-motion` leaves the still frame.
+
+- At most one bee per view. None in tables, confirmation dialogs or the job console. Every state also has text.
+- Props: `EmptyState` takes `pose` (or `false` for the icon), `ErrorAlert` and `LoadingRow` take `bee={false}` for dense places (settings rows, panels, dialogs).
+- Colours: the outline of parts that sit on the page uses `--bee-edge` (dark amber on light, muted cream on dark, 3:1 on every page background). Features on the gold body stay dark amber.
+- `Honeycomb` is a faint, edge-faded patch that sits only behind the bee, never behind text.
+
 ## Typography
 
 - **Instrument Serif (italic)**: used only for the "mead" wordmark in the
@@ -303,6 +312,7 @@ When adding a new UI element in this identity:
 
 One rule for each of these, so a view does not pick its own.
 
+- **Shell**: the sidebar is `bg-sidebar` with a hairline edge and a small static bee mark (`frontend/src/assets/brand-bee.svg`, decorative) before the gold "mead" wordmark. The current nav item takes `--nav-active-bg` and `--nav-active-text`, a hairline border and a 3px gold marker on the sidebar edge; the Updates count is a solid honey pill. Section labels are 11px uppercase with 0.09em tracking. The toolbar is on `bg-floor`. Page titles are 30/33 bold with -0.025em tracking. `TableShell` draws a `bg-base-200` card with the card shadow, a `bg-floor` header with 11px uppercase labels, and `bg-surface-hi` hover rows. Menus such as `SnoozeMenu` sit on `bg-surface-hi` with the card shadow.
 - **Content width**: `App.tsx` wraps every view in `mx-auto max-w-7xl` (80rem, so it grows with the text size). A view does not set its own `max-w-*` on its page. Narrower blocks inside a page (a form field, a search box) may.
 - **Page heading**: `PageTitle` is the page's `h1`, named after the nav item and the toolbar title (Adopt apps, not Adopt Existing Apps). The Dashboard follows it too: `h1` "Dashboard", then the status headline ("2 packages can be upgraded") in the hero as a `<p role="status">`, so it stays visible and is announced when it changes.
 - **Cards**: one surface family, 1px `base-300` border, `bg-base-200`, `rounded-box`, 1rem padding. Use `card card-border card-sm bg-base-200` with `card-body` (Settings, Collections, App Store), or `rounded-box border border-base-300 bg-base-200 p-4` where the card holds its own layout (Dashboard panels, Maintenance cards, `ResultCard`). Never `border-base-300/60`. A card's title is an `h2` with `font-semibold` at the body size (`card-title text-base`).

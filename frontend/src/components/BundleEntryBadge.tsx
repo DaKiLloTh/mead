@@ -52,7 +52,7 @@ const entryTypeLabelKeys: Record<BundleEntryType, string> = {
 export default function BundleEntryBadge({ type, size = 'sm', className = '' }: Props) {
   const { t } = useTranslation()
   return (
-    <span className={`badge badge-${size} badge-outline ${entryTypeClasses[type]} ${className}`}>
+    <span className={`badge badge-${size} badge-outline font-medium ${entryTypeClasses[type]} ${className}`}>
       {t(entryTypeLabelKeys[type])}
     </span>
   )

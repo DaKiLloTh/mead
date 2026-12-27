@@ -17,7 +17,9 @@ interface Props {
 export default function TypeBadge({ isCask, size = 'sm', className = '' }: Props) {
   const { t } = useTranslation()
   return (
-    <span className={`badge badge-${size} badge-outline ${isCask ? 'badge-secondary' : 'badge-primary'} ${className}`}>
+    <span
+      className={`badge badge-${size} badge-outline font-medium ${isCask ? 'badge-secondary' : 'badge-primary'} ${className}`}
+    >
       {isCask ? t('common.cask') : t('common.formula')}
     </span>
   )

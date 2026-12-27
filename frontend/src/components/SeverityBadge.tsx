@@ -35,7 +35,7 @@ const severityLabelKeys: Record<VulnSeverity, string> = {
 export default function SeverityBadge({ severity, size = 'sm', className = '' }: Props) {
   const { t } = useTranslation()
   return (
-    <span className={`badge badge-${size} ${severityClasses[severity]} ${className}`}>
+    <span className={`badge badge-${size} font-medium ${severityClasses[severity]} ${className}`}>
       {t(severityLabelKeys[severity])}
     </span>
   )

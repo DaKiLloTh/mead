@@ -1,5 +1,6 @@
 import type { VNode } from 'preact'
 import { useTranslation } from 'react-i18next'
+import brandBee from '../assets/brand-bee.svg'
 import { fullscreenSignal } from '../context/FullscreenSignal'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import { visibleNavItems } from '../lib/navCapabilities'
@@ -81,6 +82,11 @@ const groups: NavGroup[] = [
   },
 ]
 
+/** Nav button: rounded, with a gold marker on the sidebar's edge when it is the current view. */
+const navButton = 'relative rounded-field border border-transparent text-base-content/90 hover:bg-surface-hi'
+const navButtonActive =
+  'menu-active border-base-300 font-semibold before:absolute before:-left-2 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary'
+
 const settingsItem: NavItem = { key: 'settings', labelKey: 'nav.items.settings', icon: GearIcon }
 
 /** Every navigable view, in display order (sidebar groups, then Settings). */
@@ -101,7 +107,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
   return (
     <nav
       aria-label={t('nav.sidebarLabel')}
-      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300 flex flex-col"
+      className="w-56 shrink-0 bg-sidebar backdrop-blur-xl border-r border-base-300 flex flex-col"
     >
       {/* macOS paints the traffic lights over the page at a fixed spot (see
           main.go's mac.Options), so this row is sized in pixels to line up
@@ -112,10 +118,8 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           capabilities.hasFloatingTitleBar ? 'h-[52px]' : 'pt-2 pb-3'
         } ${trafficLights ? 'pl-[90px]' : ''}`}
       >
-        <span className="text-xl" aria-hidden="true">
-          🍺
-        </span>
-        <span className="font-wordmark text-xl tracking-tight text-primary">{t('nav.brand')}</span>
+        <img src={brandBee} alt="" aria-hidden="true" className="size-7 shrink-0" />
+        <span className="font-wordmark text-3xl leading-none tracking-tight text-primary">{t('nav.brand')}</span>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">
         {groups.map((group, gi) => {
@@ -123,7 +127,11 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           if (items.length === 0) return null
           return (
             <ul key={gi} className="menu p-2 gap-0.5 w-full">
-              {group.titleKey && <li className="menu-title">{t(group.titleKey)}</li>}
+              {group.titleKey && (
+                <li className="menu-title text-[11px] font-semibold uppercase tracking-[0.09em]">
+                  {t(group.titleKey)}
+                </li>
+              )}
               {items.map((item) => {
                 const Icon = item.icon
                 return (
@@ -135,7 +143,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
                       ref={(el) => {
                         if (view === item.key) el?.scrollIntoView?.({ block: 'nearest' })
                       }}
-                      className={view === item.key ? 'menu-active' : ''}
+                      className={`${navButton} ${view === item.key ? navButtonActive : ''}`}
                       aria-current={view === item.key ? 'page' : undefined}
                       onMouseEnter={() => onHover?.(item.key)}
                       onClick={() => onSelect(item.key)}
@@ -143,7 +151,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
                       <Icon className="size-4" />
                       {t(item.labelKey)}
                       {item.key === 'updates' && outdatedCount > 0 && (
-                        <span className="badge badge-sm badge-warning ml-auto">{outdatedCount}</span>
+                        <span className="badge badge-sm badge-primary font-semibold ml-auto">{outdatedCount}</span>
                       )}
                     </button>
                   </li>
@@ -157,7 +165,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
         <li>
           <button
             type="button"
-            className={view === 'settings' ? 'menu-active' : ''}
+            className={`${navButton} ${view === 'settings' ? navButtonActive : ''}`}
             aria-current={view === 'settings' ? 'page' : undefined}
             onClick={() => onSelect('settings')}
           >

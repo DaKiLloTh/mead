@@ -24,3 +24,22 @@ it('is a labelled navigation landmark', () => {
   render(<Sidebar view="dashboard" onSelect={vi.fn()} outdatedCount={0} />)
   expect(screen.getByRole('navigation', { name: 'nav.sidebarLabel' })).toBeTruthy()
 })
+
+it('shows the bee mark as decoration and the Updates count as a pill', () => {
+  const { container } = render(<Sidebar view="dashboard" onSelect={vi.fn()} outdatedCount={3} />)
+  const bee = container.querySelector('img')!
+  expect(bee.getAttribute('aria-hidden')).toBe('true')
+  expect(bee.getAttribute('alt')).toBe('')
+  const count = screen.getByRole('button', { name: /nav.items.updates/ }).querySelector('.badge')!
+  expect(count.textContent).toBe('3')
+  expect(count.className).toContain('badge-primary')
+})
+
+it('gives only the current item the active style and gold marker', () => {
+  render(<Sidebar view="installed" onSelect={vi.fn()} outdatedCount={0} />)
+  const current = screen.getByRole('button', { name: /nav.items.installed/ })
+  expect(current.className).toContain('menu-active')
+  expect(current.className).toContain('before:bg-primary')
+  expect(screen.getByRole('button', { name: /nav.items.search/ }).className).not.toContain('menu-active')
+  expect(screen.getByRole('button', { name: /nav.items.updates/ }).querySelector('.badge')).toBeNull()
+})

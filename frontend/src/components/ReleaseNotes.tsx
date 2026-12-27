@@ -48,7 +48,7 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
           {more}
         </>
       ) : !n ? (
-        <LoadingRow>{t('releaseNotes.loading')}</LoadingRow>
+        <LoadingRow bee={false}>{t('releaseNotes.loading')}</LoadingRow>
       ) : n.releases.length === 0 ? (
         <>
           <p className="text-base-content/70">{n.repo ? t('releaseNotes.none') : t('releaseNotes.notOnGitHub')}</p>

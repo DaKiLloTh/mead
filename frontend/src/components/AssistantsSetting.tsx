@@ -157,7 +157,9 @@ export default function AssistantsSetting() {
             <AssistantActivity />
           </div>
         )}
-        {error.value && <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" />}
+        {error.value && (
+          <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" bee={false} />
+        )}
       </div>
     </div>
   )

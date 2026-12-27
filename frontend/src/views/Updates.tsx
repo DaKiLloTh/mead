@@ -207,7 +207,7 @@ export default function Updates() {
       ) : loading && items.value.length === 0 ? (
         <LoadingRow>{t('updates.checking')}</LoadingRow>
       ) : list.length === 0 ? (
-        <EmptyState icon={CheckIcon}>
+        <EmptyState icon={CheckIcon} pose={showSnoozed.value ? 'smirk' : 'smug'}>
           {showSnoozed.value ? t('updates.nothingSnoozed') : t('updates.nothingToUpdate')}
         </EmptyState>
       ) : (

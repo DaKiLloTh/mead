@@ -48,3 +48,19 @@ export const Narrow: Story = {
     ),
   ],
 }
+
+export const Dark: Story = {
+  render: (args) => (
+    <div data-theme="dark" className="bg-base-100">
+      <IntelNotice {...args} />
+    </div>
+  ),
+}
+
+export const Light: Story = {
+  render: (args) => (
+    <div data-theme="light" className="bg-base-100">
+      <IntelNotice {...args} />
+    </div>
+  ),
+}

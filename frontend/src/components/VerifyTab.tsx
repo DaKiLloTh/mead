@@ -64,7 +64,9 @@ export default function VerifyTab() {
         </button>
       )}
 
-      {error.value && <ErrorAlert title={t('security.verifyErrorTitle')} message={error.value} className="text-sm" />}
+      {error.value && (
+        <ErrorAlert title={t('security.verifyErrorTitle')} message={error.value} className="text-sm" bee={false} />
+      )}
 
       {results.value && (
         <div className="mt-2 space-y-3">

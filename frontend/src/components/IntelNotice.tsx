@@ -22,7 +22,7 @@ export default function IntelNotice({ exporting = false, onExport, onDismiss }: 
     <div
       role="region"
       aria-label={t('app.intelNotice.message')}
-      className="alert alert-warning drag-region rounded-none gap-3 py-2 shrink-0"
+      className="alert alert-soft alert-warning drag-region rounded-none border-0 border-b border-base-300 gap-3 py-2 shrink-0"
     >
       <span className="text-sm flex-1 min-w-0 wrap-anywhere">
         {t('app.intelNotice.message')}{' '}

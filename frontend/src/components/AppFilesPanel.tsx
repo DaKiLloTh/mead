@@ -76,7 +76,9 @@ export default function AppFilesPanel({ cask }: { cask: string }) {
           </button>
         )}
       </div>
-      {error.value && <ErrorAlert title={t('packageDetail.appFilesError')} message={error.value} className="text-xs" />}
+      {error.value && (
+        <ErrorAlert title={t('packageDetail.appFilesError')} message={error.value} className="text-xs" bee={false} />
+      )}
       {files.value && list.length === 0 && (
         <p className="text-xs text-base-content/60">{t('packageDetail.appFilesNone')}</p>
       )}
