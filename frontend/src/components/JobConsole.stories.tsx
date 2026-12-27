@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import JobConsole from './JobConsole'
 import {
   mockJobsSignal,
@@ -279,7 +279,10 @@ export const ActiveRowStatusIcons: Story = {
       if (i > 0) await userEvent.click(btn)
       await expect(btn.classList.contains('menu-active')).toBe(true)
       const icon = btn.querySelector('.status-icon') as HTMLElement
-      await expect(ratio(getComputedStyle(icon).color, getComputedStyle(btn).backgroundColor)).toBeGreaterThanOrEqual(3)
+      // The row's background fades in; wait for it to settle.
+      await waitFor(() =>
+        expect(ratio(getComputedStyle(icon).color, getComputedStyle(btn).backgroundColor)).toBeGreaterThanOrEqual(3)
+      )
     }
   },
 }
