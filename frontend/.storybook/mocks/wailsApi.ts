@@ -46,7 +46,17 @@ const installed = [
     outdated: true,
   }),
   fakePackage('terraform', false, { tap: 'hashicorp/tap', pinned: true }),
-  fakePackage('old-tool', false, { deprecated: true }),
+  fakePackage('old-tool', false, {
+    deprecated: true,
+    deprecation: {
+      disabled: false,
+      reason: 'unmaintained',
+      deprecatedOn: '2025-12-08',
+      disableOn: '2099-12-08',
+      replacement: 'new-tool',
+      replacementIsCask: false,
+    },
+  }),
   fakePackage('firefox', true, { desc: 'Web browser', autoUpdates: true, appPaths: ['/Applications/Firefox.app'] }),
   fakePackage('iterm2', true, { desc: 'Terminal emulator', appPaths: ['/Applications/iTerm.app'] }),
 ]

@@ -47,6 +47,26 @@ type BrewPackage struct {
 	// InstalledAt is when this version was installed, as a Unix time, or 0.
 	// Only assistants are told it (see internal/mcpserver).
 	InstalledAt int64 `json:"-"`
+	// Deprecation says why and since when this is deprecated or disabled, and
+	// what replaces it. Nil when it is neither and nothing is scheduled.
+	Deprecation *Deprecation `json:"deprecation,omitempty"`
+}
+
+// Deprecation is what Homebrew records about a deprecated or disabled package.
+type Deprecation struct {
+	// Disabled is set once Homebrew refuses to install it.
+	Disabled bool `json:"disabled"`
+	// Reason is Homebrew's reason: a keyword such as "unmaintained" or
+	// "fails_gatekeeper_check", or free text. The frontend words the known ones.
+	Reason string `json:"reason"`
+	// DeprecatedOn is the day it was deprecated (YYYY-MM-DD), or "".
+	DeprecatedOn string `json:"deprecatedOn"`
+	// DisableOn is the day it is, or will be, disabled (YYYY-MM-DD), or "".
+	DisableOn string `json:"disableOn"`
+	// Replacement is the formula or cask Homebrew names as its replacement, or "".
+	Replacement string `json:"replacement"`
+	// ReplacementIsCask is set when Replacement is a cask.
+	ReplacementIsCask bool `json:"replacementIsCask"`
 }
 
 // SearchResult is an entry returned by `brew search`, enriched with a

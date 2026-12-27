@@ -1,6 +1,8 @@
 package brew
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -723,5 +725,74 @@ func TestSourceURL(t *testing.T) {
 	}
 	if none := formulaToPackage(map[string]any{"name": "x"}); none.SourceURL != "" {
 		t.Errorf("no urls = %q", none.SourceURL)
+	}
+}
+
+func TestParseDeprecation(t *testing.T) {
+	cases := []struct {
+		name string
+		in   string
+		want *Deprecation
+	}{
+		{"neither", `{"deprecated":false,"disabled":false,"disable_date":"2027-01-01"}`, nil},
+		{"deprecated with a replacement and a scheduled disable date",
+			`{"deprecated":true,"deprecation_date":"2026-06-05","deprecation_reason":"repo_archived","deprecation_replacement_formula":"openimageio","disabled":false,"disable_date":"2027-06-05","disable_reason":null}`,
+			&Deprecation{Reason: "repo_archived", DeprecatedOn: "2026-06-05", DisableOn: "2027-06-05", Replacement: "openimageio"}},
+		{"disabled with a cask replacement",
+			`{"deprecated":true,"deprecation_date":"2025-10-30","deprecation_reason":"discontinued","disabled":true,"disable_date":"2026-11-01","disable_reason":"discontinued","disable_replacement_cask":"affinity"}`,
+			&Deprecation{Disabled: true, Reason: "discontinued", DeprecatedOn: "2025-10-30", DisableOn: "2026-11-01", Replacement: "affinity", ReplacementIsCask: true}},
+		{"disabled only, no deprecation fields",
+			`{"deprecated":false,"disabled":true,"disable_date":"2026-09-01","disable_reason":"fails_gatekeeper_check"}`,
+			&Deprecation{Disabled: true, Reason: "fails_gatekeeper_check", DisableOn: "2026-09-01"}},
+		{"free text reason, no replacement",
+			`{"deprecated":true,"deprecation_reason":"needs end-of-life Qt 5","deprecation_replacement_formula":null}`,
+			&Deprecation{Reason: "needs end-of-life Qt 5"}},
+		{"reason only in disable_args",
+			`{"deprecated":true,"disable_args":{"because":"unmaintained","replacement_formula":"mise"}}`,
+			&Deprecation{Reason: "unmaintained", Replacement: "mise"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var m map[string]any
+			if err := json.Unmarshal([]byte(c.in), &m); err != nil {
+				t.Fatal(err)
+			}
+			got := parseDeprecation(m)
+			if (got == nil) != (c.want == nil) || (got != nil && *got != *c.want) {
+				t.Errorf("got %+v, want %+v", got, c.want)
+			}
+		})
+	}
+}
+
+func TestDecodeInfoV2_Deprecation(t *testing.T) {
+	data := []byte(`{"formulae":[{"name":"old","deprecated":true,"deprecation_reason":"unmaintained","deprecation_replacement_formula":"new"}],
+	"casks":[{"token":"oldcask","disabled":true,"disable_reason":"discontinued","disable_replacement_cask":"newcask"},{"token":"fine"}]}`)
+	pkgs, err := decodeInfoV2(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := pkgs[0].Deprecation; d == nil || d.Replacement != "new" || d.ReplacementIsCask {
+		t.Errorf("formula: %+v", d)
+	}
+	if d := pkgs[1].Deprecation; d == nil || !d.Disabled || !d.ReplacementIsCask {
+		t.Errorf("cask: %+v", d)
+	}
+	if pkgs[2].Deprecation != nil {
+		t.Errorf("a plain cask has no deprecation")
+	}
+}
+
+func TestGetInfoCarriesDeprecation(t *testing.T) {
+	fakeBrewScript(t, `[ "$*" = "info --json=v2 --formula old" ] || { echo "wrong args: $*" >&2; exit 1; }
+echo '{"formulae":[{"name":"old","deprecated":true,"deprecation_date":"2025-07-19","deprecation_reason":"repo_archived","deprecation_replacement_formula":"mise","disabled":false,"disable_date":"2026-07-19"}],"casks":[]}'
+`)
+	p, err := GetInfo(context.Background(), "old", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Deprecation{Reason: "repo_archived", DeprecatedOn: "2025-07-19", DisableOn: "2026-07-19", Replacement: "mise"}
+	if p.Deprecation == nil || *p.Deprecation != want {
+		t.Errorf("Deprecation = %+v", p.Deprecation)
 	}
 }

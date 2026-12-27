@@ -114,6 +114,7 @@ func formulaToPackage(f map[string]any) BrewPackage {
 		OldNames:      mGetStringSlice(f, "oldnames"),
 		HasSetup:      mGetBool(f, "post_install_defined") || len(mGetArr(f, "post_install_steps")) > 0,
 	}
+	p.Deprecation = parseDeprecation(f)
 	if reason := mGetMap(f, "keg_only_reason"); reason != nil {
 		switch mGetString(reason, "reason") {
 		case ":provided_by_macos", ":shadowed_by_macos":
@@ -148,6 +149,55 @@ func formulaToPackage(f map[string]any) BrewPackage {
 	return p
 }
 
+// parseDeprecation reads the deprecation_* and disable_* fields of a formula
+// or cask. It returns nil for a package that is neither deprecated nor
+// disabled. A package can have a disable date while only deprecated: that is
+// the day Homebrew will stop installing it.
+func parseDeprecation(m map[string]any) *Deprecation {
+	deprecated, disabled := mGetBool(m, "deprecated"), mGetBool(m, "disabled")
+	if !deprecated && !disabled {
+		return nil
+	}
+	d := &Deprecation{
+		Disabled:     disabled,
+		DeprecatedOn: mGetString(m, "deprecation_date"),
+		DisableOn:    mGetString(m, "disable_date"),
+	}
+	// Homebrew fills the disable_* fields once disabled and the deprecation_*
+	// ones once deprecated, so read the set that applies first.
+	first, second := "deprecation", "disable"
+	if disabled {
+		first, second = second, first
+	}
+	for _, prefix := range []string{first, second} {
+		if d.Reason == "" {
+			d.Reason = mGetString(m, prefix+"_reason")
+		}
+		if d.Replacement == "" {
+			if r := mGetString(m, prefix+"_replacement_formula"); r != "" {
+				d.Replacement = r
+			} else if r := mGetString(m, prefix+"_replacement_cask"); r != "" {
+				d.Replacement, d.ReplacementIsCask = r, true
+			}
+		}
+	}
+	// The scheduled disable_args hold the reason and replacement even before
+	// the package is disabled.
+	if args := mGetMap(m, "disable_args"); args != nil {
+		if d.Reason == "" {
+			d.Reason = mGetString(args, "because")
+		}
+		if d.Replacement == "" {
+			if r := mGetString(args, "replacement_formula"); r != "" {
+				d.Replacement = r
+			} else if r := mGetString(args, "replacement_cask"); r != "" {
+				d.Replacement, d.ReplacementIsCask = r, true
+			}
+		}
+	}
+	return d
+}
+
 // mGetUnix reads a Unix time, or 0.
 func mGetUnix(m map[string]any, key string) int64 {
 	n, _ := m[key].(float64)
@@ -174,6 +224,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		OtherVersions: []string{},
 		OldNames:      mGetStringSlice(c, "old_tokens"),
 	}
+	p.Deprecation = parseDeprecation(c)
 	if names := mGetStringSlice(c, "name"); len(names) > 0 && strings.TrimSpace(names[0]) != "" {
 		p.FullName = names[0]
 	}

@@ -260,7 +260,11 @@ received.
     separate "broken package" concept; a package flagged deprecated
     upstream is the closest existing match for the handoff's red
     exclamation glyph, so that mapping was used rather than leaving the
-    icon unused.
+    icon unused. A deprecated or disabled package also gets a
+    `DeprecationCard` (`frontend/src/components/DeprecationCard.tsx`) at the
+    top of the Overview tab: an `alert-soft` in warning (deprecated) or error
+    (disabled) with the reason, the dates and the replacement. Table rows use
+    its one-line `DeprecationNotice` instead.
 
 ### Added but not wired in (left unused, on purpose)
 

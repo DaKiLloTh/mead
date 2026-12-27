@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
 import Updates from './Updates'
+import { refreshInstalledPackages } from '../context/InstalledPackagesSignal'
 
 const meta: Meta<typeof Updates> = {
   title: 'Views/Updates',
@@ -14,6 +15,24 @@ type Story = StoryObj<typeof Updates>
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('node')).toBeVisible()
+  },
+}
+
+/** An update for a deprecated package says why it's deprecated and what replaces it. */
+export const DeprecatedUpdate: Story = {
+  parameters: {
+    backend: {
+      'app.App.Outdated': () => [
+        { name: 'old-tool', isCask: false, installedVersions: ['1.2.3'], currentVersion: '1.2.4', pinned: false },
+        { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    refreshInstalledPackages()
+    const notice = await canvas.findByTestId('deprecation-notice')
+    await expect(notice).toHaveTextContent('Deprecated: nobody maintains it any more. Use new-tool.')
+    await expect(canvas.getAllByTestId('deprecation-notice')).toHaveLength(1)
   },
 }
 

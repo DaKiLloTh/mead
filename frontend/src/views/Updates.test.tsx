@@ -2,7 +2,9 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en' } }),
+}))
 vi.mock('../components/ReleaseNotes', () => ({
   default: (p: { name: string; isCask: boolean }) => <div>notes for {p.name}</div>,
 }))
@@ -37,6 +39,7 @@ vi.mock('../context/OutdatedSignal', async () => {
 
 import Updates from './Updates'
 import { outdatedSignal } from '../context/OutdatedSignal'
+import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 
 beforeEach(() => {
   cleanup()
@@ -155,4 +158,36 @@ it('opens release notes on a raised row', async () => {
   fireEvent.click(screen.getAllByLabelText('releaseNotes.toggle')[0])
   const notes = await screen.findByText(/notes for/)
   expect(notes.closest('td')?.className).toContain('bg-surface-hi')
+})
+
+it('says why an outdated package is deprecated, and what to use instead', () => {
+  outdatedSignal.value = {
+    items: [item('old-tool'), item('fine'), item('old-tool', { isCask: true })],
+    loading: false,
+    error: null,
+  }
+  installedPackagesSignal.value = {
+    packages: [
+      {
+        name: 'old-tool',
+        isCask: false,
+        deprecation: {
+          disabled: true,
+          reason: 'repo_archived',
+          deprecatedOn: '',
+          disableOn: '',
+          replacement: 'new-tool',
+          replacementIsCask: false,
+        },
+      },
+    ],
+    loading: false,
+    error: null,
+  } as unknown as typeof installedPackagesSignal.value
+  render(<Updates />)
+  const notices = screen.getAllByTestId('deprecation-notice')
+  expect(notices).toHaveLength(1)
+  expect(notices[0].closest('tr')?.textContent).toContain('old-tool')
+  expect(notices[0].textContent).toContain('deprecation.noticeDisabled')
+  expect(notices[0].textContent).toContain('deprecation.noticeUse')
 })

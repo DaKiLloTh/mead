@@ -110,6 +110,23 @@ type Details struct {
 	Dependencies []string `json:"dependencies,omitempty"`
 	Caveats      string   `json:"caveats,omitempty"`
 	Note         string   `json:"note,omitempty"`
+	// Deprecation is set when Homebrew has deprecated or disabled the package.
+	Deprecation *Deprecation `json:"deprecation,omitempty"`
+}
+
+// Deprecation is why a package is deprecated or disabled, and what replaces it.
+type Deprecation struct {
+	// Status is "deprecated" (still installs) or "disabled" (Homebrew refuses to install it).
+	Status string `json:"status"`
+	// Reason is Homebrew's reason, such as "unmaintained" or "repo_archived".
+	Reason string `json:"reason,omitempty"`
+	// DeprecatedOn is the day it was deprecated, YYYY-MM-DD.
+	DeprecatedOn string `json:"deprecatedOn,omitempty"`
+	// DisableOn is the day it is or will be disabled, YYYY-MM-DD.
+	DisableOn string `json:"disableOn,omitempty"`
+	// Replacement is the package Homebrew suggests instead.
+	Replacement     string `json:"replacement,omitempty"`
+	ReplacementCask bool   `json:"replacementCask,omitempty"`
 }
 
 // Vulnerable is an installed formula with known vulnerabilities.
@@ -307,7 +324,7 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Search(ctx, q))
 		})
-	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, and the user's note, tags and favorite if they share them."),
+	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, whether Homebrew deprecated or disabled it (with the reason, the dates and the replacement), and the user's note, tags and favorite if they share them."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
 			if err := checkName(p, a.Name); err != nil {
 				return nil, nil, err
