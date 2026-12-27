@@ -111,3 +111,55 @@ func TestMasOutdatedErrorsWhenMasIsNotFoundAnywhere(t *testing.T) {
 		t.Fatal("MasOutdated() error = nil, want an error since mas isn't found anywhere")
 	}
 }
+
+func withFakeMas(t *testing.T, script string) {
+	t.Helper()
+	fakeMas := filepath.Join(t.TempDir(), "mas")
+	if err := os.WriteFile(fakeMas, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	orig := lookPath
+	lookPath = func(name string) (string, error) {
+		if name == "/opt/homebrew/bin/mas" {
+			return fakeMas, nil
+		}
+		return "", errors.New("not found")
+	}
+	t.Cleanup(func() { lookPath = orig })
+}
+
+func TestMasSearchRunsFakeMasWithPriceFlag(t *testing.T) {
+	withFakeMas(t, `if [ "$1 $2 $3 $4" = "search --price Some Term" ] || [ "$1 $2 $3" = "search --price Some Term" ]; then echo '123  Fake One  (1.0)  Free'; echo '456  Fake Two  (2.0)  $4.99'; else echo "bad args: $@"; exit 2; fi`)
+	got, err := MasSearch(context.Background(), "Some Term")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || !got[0].Free || got[1].Price != "$4.99" {
+		t.Errorf("got %+v", got)
+	}
+}
+
+func TestMasSearchNoResultsIsEmptyNotError(t *testing.T) {
+	withFakeMas(t, `echo 'Error: No apps found in the App Store for search term: zzz'; exit 1`)
+	got, err := MasSearch(context.Background(), "zzz")
+	if err != nil || got == nil || len(got) != 0 {
+		t.Errorf("got %v, %v", got, err)
+	}
+}
+
+func TestMasSearchFailureSurfacesMasMessage(t *testing.T) {
+	withFakeMas(t, `echo 'Error: network unreachable'; exit 1`)
+	_, err := MasSearch(context.Background(), "x")
+	if err == nil || err.Error() != "Error: network unreachable" {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestMasSearchWhenMasMissing(t *testing.T) {
+	orig := lookPath
+	lookPath = func(string) (string, error) { return "", errors.New("not found") }
+	defer func() { lookPath = orig }()
+	if _, err := MasSearch(context.Background(), "x"); err == nil {
+		t.Error("want an error when mas is missing")
+	}
+}

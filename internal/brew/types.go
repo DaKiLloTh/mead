@@ -189,6 +189,16 @@ type MasApp struct {
 	Outdated         bool   `json:"outdated"`
 }
 
+// MasSearchResult is one row from `mas search --price`.
+type MasSearchResult struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	// Price is the App Store's own text, "Free" or a currency amount.
+	Price string `json:"price"`
+	Free  bool   `json:"free"`
+}
+
 // Collection is a curated bundle of packages a user can install together.
 type Collection struct {
 	Name        string              `json:"name"`

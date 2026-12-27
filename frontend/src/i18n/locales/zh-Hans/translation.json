@@ -133,7 +133,7 @@
     "colVersion": "版本",
     "colStatus": "状态",
     "colActions": "操作",
-    "badgeLeaf": "leaf",
+    "badgeLeaf": "独立",
     "upgradeTooltip": "升级",
     "pinTooltip": "固定",
     "unpinTooltip": "取消固定",
@@ -169,7 +169,29 @@
   "collections": {
     "title": "合集",
     "subtitle": "为常见工作流程精选的软件包组合，一键全部安装。",
-    "installAll": "全部安装"
+    "installAll": "全部安装",
+    "items": {
+      "webDev": {
+        "name": "Web 开发",
+        "description": "Node、包管理器，以及前端和后端 Web 开发所需的基本工具。"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "容器、编排和云端命令行工具。"
+      },
+      "dataScience": {
+        "name": "数据科学",
+        "description": "Python、Notebook 和数据工具。"
+      },
+      "systemsRust": {
+        "name": "系统与 Rust",
+        "description": "Rust 工具链和现代命令行替代工具。"
+      },
+      "databases": {
+        "name": "数据库",
+        "description": "本地数据库服务器和客户端。"
+      }
+    }
   },
   "updates": {
     "title": "更新",
@@ -227,17 +249,17 @@
     "confirmAddressBody": "此 tap 已添加。\n\n当前：{{from}}\n新地址：{{to}}\n\n在您信任新地址之前，Homebrew 不会信任它。",
     "confirmAddressLabel": "更改地址",
     "errorTitle": "无法加载 Tap",
-    "untapTooltip": "Untap",
+    "untapTooltip": "取消 Tap",
     "noTaps": "尚未安装任何 Tap。",
     "formulaCaskCounts": "{{formulaCount}} 个 Formula · {{caskCount}} 个 Cask",
     "lastCommit": "最近一次提交：{{commit}}",
-    "forceUntap": "强制 Untap",
+    "forceUntap": "强制取消 Tap",
     "confirmRemoveTitle": "要移除 Tap {{name}} 吗？",
     "confirmRemoveLabel": "移除",
     "confirmForceRemoveTitle": "要强制移除 Tap {{name}} 吗？",
-    "confirmForceRemoveBody": "即使仍有来自该 Tap 的已安装 Formula，也会将其 Untap。这些 Formula 仍保持已安装状态，但将不再被追踪。",
+    "confirmForceRemoveBody": "即使仍有来自该 Tap 的已安装 Formula，也会取消该 Tap。这些 Formula 仍保持已安装状态，但将不再被追踪。",
     "confirmForceRemoveLabel": "强制移除",
-    "removeFailedFallback": "Untap 失败。可能仍有来自该 Tap 的已安装 Formula。",
+    "removeFailedFallback": "取消 Tap 失败。可能仍有来自该 Tap 的已安装 Formula。",
     "badgeOfficial": "官方",
     "badgeTrusted": "已信任",
     "badgeUntrusted": "未信任",
@@ -278,7 +300,14 @@
     "noLog": "此服务不保存日志。",
     "logEmpty": "尚无日志记录。",
     "logTail": "这是较长日志的末尾部分。",
-    "logError": "无法读取日志"
+    "logError": "无法读取日志",
+    "kill": "强制停止",
+    "killTooltip": "强制停止 (kill)",
+    "killConfirmTitle": "强制停止 {{name}}?",
+    "killConfirmBody": "这会立即终止进程,不会正常关闭,未保存的数据可能丢失。该服务仍会在登录时启动。当“停止”不起作用时使用。",
+    "killConfirmLabel": "强制停止",
+    "serviceFile": "服务文件",
+    "revealServiceFile": "显示服务文件"
   },
   "adopt": {
     "title": "接管现有应用",
@@ -327,7 +356,21 @@
     "touchIdConfirmBody": "这会打开一个“终端”窗口，向 /etc/pam.d/sudo_local 添加一行内容，使 sudo 接受你的指纹。你需要在其中输入一次密码。此设置适用于这台 Mac 上所有的 sudo，并且在 macOS 更新后依然有效。若要撤销，请删除该文件。",
     "touchIdConfirmLabel": "打开“终端”",
     "touchIdEnabledToast": "已为 sudo 启用触控 ID。",
-    "touchIdWaiting": "请在刚刚打开的“终端”窗口中完成操作。完成后此横幅会自动消失。"
+    "touchIdWaiting": "请在刚刚打开的“终端”窗口中完成操作。完成后此横幅会自动消失。",
+    "searchPlaceholder": "搜索 App Store",
+    "searchButton": "搜索",
+    "searchResultsTitle": "搜索结果",
+    "clearResults": "清除",
+    "searchNoResults": "未找到 App。",
+    "priceFree": "免费",
+    "signInHint": "安装需要先登录 App Store。macOS 可能会要求输入密码或使用触控 ID。",
+    "installConfirmTitle": "安装 {{name}}？",
+    "installConfirmBodyFree": "这会从 App Store 获取免费 App 并安装。macOS 可能会要求输入管理员密码或使用触控 ID。",
+    "installConfirmBodyPaid": "此 App 售价 {{price}}。mas 只能安装你之前已购买的 App,不能替你购买。macOS 可能会要求输入管理员密码或使用触控 ID。",
+    "uninstallTooltip": "从此 Mac 移除",
+    "uninstallAria": "移除 {{name}}",
+    "uninstallConfirmTitle": "移除 {{name}}？",
+    "uninstallConfirmBody": "这会从“应用程序”文件夹中删除该 App,需要管理员权限。购买记录保留在你的 Apple 账户中,之后可以再次安装。"
   },
   "security": {
     "title": "安全",

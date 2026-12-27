@@ -169,7 +169,29 @@
   "collections": {
     "title": "コレクション",
     "subtitle": "よくある作業向けにまとめたパッケージ集です。まとめてインストールできます。",
-    "installAll": "すべてインストール"
+    "installAll": "すべてインストール",
+    "items": {
+      "webDev": {
+        "name": "Web開発",
+        "description": "Node、パッケージマネージャ、フロントエンド/バックエンドのWeb開発に必要なもの。"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "コンテナ、オーケストレーション、クラウドCLI。"
+      },
+      "dataScience": {
+        "name": "データサイエンス",
+        "description": "Python、ノートブック、データ関連ツール。"
+      },
+      "systemsRust": {
+        "name": "システムとRust",
+        "description": "Rustツールチェーンと、従来のコマンドに代わる最新のCLI。"
+      },
+      "databases": {
+        "name": "データベース",
+        "description": "ローカルのデータベースサーバとクライアント。"
+      }
+    }
   },
   "updates": {
     "title": "アップデート",
@@ -278,7 +300,14 @@
     "noLog": "このサービスはログを保存しません。",
     "logEmpty": "まだ何も記録されていません。",
     "logTail": "長いログの末尾だけを表示しています。",
-    "logError": "ログを読み込めませんでした"
+    "logError": "ログを読み込めませんでした",
+    "kill": "強制停止",
+    "killTooltip": "強制停止 (kill)",
+    "killConfirmTitle": "{{name}} を強制停止しますか?",
+    "killConfirmBody": "プロセスを正常終了させずにすぐに終了します。未保存のデータが失われることがあります。サービスはログイン時に起動する設定のままです。「停止」が効かないときに使ってください。",
+    "killConfirmLabel": "強制停止",
+    "serviceFile": "サービスファイル",
+    "revealServiceFile": "サービスファイルを表示"
   },
   "adopt": {
     "title": "既存のアプリを取り込む",
@@ -327,7 +356,21 @@
     "touchIdConfirmBody": "ターミナルのウインドウを開き、/etc/pam.d/sudo_localに1行を追加して、sudoで指紋を使用できるようにします。そこでパスワードを1回入力します。この設定はこのMac上のすべてのsudoに適用され、macOSのアップデート後も維持されます。元に戻すには、このファイルを削除してください。",
     "touchIdConfirmLabel": "ターミナルを開く",
     "touchIdEnabledToast": "sudoでTouch IDが有効になりました。",
-    "touchIdWaiting": "いま開いたターミナルのウインドウで操作を完了してください。完了するとこのバナーは消えます。"
+    "touchIdWaiting": "いま開いたターミナルのウインドウで操作を完了してください。完了するとこのバナーは消えます。",
+    "searchPlaceholder": "App Storeを検索",
+    "searchButton": "検索",
+    "searchResultsTitle": "検索結果",
+    "clearResults": "クリア",
+    "searchNoResults": "Appが見つかりません。",
+    "priceFree": "無料",
+    "signInHint": "インストールにはApp Storeへのサインインが必要です。macOSがパスワードまたはTouch IDを求める場合があります。",
+    "installConfirmTitle": "{{name}}をインストールしますか?",
+    "installConfirmBodyFree": "App Storeから無料のAppを入手してインストールします。macOSが管理者パスワードまたはTouch IDを求める場合があります。",
+    "installConfirmBodyPaid": "このAppは{{price}}です。masは購入済みのAppのみインストールでき、購入はできません。macOSが管理者パスワードまたはTouch IDを求める場合があります。",
+    "uninstallTooltip": "このMacから削除",
+    "uninstallAria": "{{name}}を削除",
+    "uninstallConfirmTitle": "{{name}}を削除しますか?",
+    "uninstallConfirmBody": "アプリケーションフォルダからAppを削除します。管理者アクセスが必要です。購入履歴はApple Accountに残るので、後で再インストールできます。"
   },
   "security": {
     "title": "セキュリティ",

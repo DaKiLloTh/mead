@@ -2,6 +2,7 @@ package brew
 
 import (
 	"context"
+	"errors"
 	"regexp"
 	"strings"
 
@@ -45,7 +46,7 @@ func MasList(ctx context.Context) ([]MasApp, error) {
 			continue
 		}
 		if m := masListRe.FindStringSubmatch(line); m != nil {
-			apps = append(apps, MasApp{ID: m[1], Name: m[2], InstalledVersion: m[3]})
+			apps = append(apps, MasApp{ID: m[1], Name: strings.TrimSpace(m[2]), InstalledVersion: m[3]})
 		}
 	}
 	return apps, nil
@@ -68,8 +69,59 @@ func MasOutdated(ctx context.Context) ([]MasApp, error) {
 			continue
 		}
 		if m := masOutdatedRe.FindStringSubmatch(line); m != nil {
-			apps = append(apps, MasApp{ID: m[1], Name: m[2], InstalledVersion: m[3], LatestVersion: m[4], Outdated: true})
+			apps = append(apps, MasApp{ID: m[1], Name: strings.TrimSpace(m[2]), InstalledVersion: m[3], LatestVersion: m[4], Outdated: true})
 		}
 	}
 	return apps, nil
+}
+
+// masSearchRe matches `mas search --price` rows: id, name, (version), price.
+var masSearchRe = regexp.MustCompile(`^(\d+)\s+(.+)\s+\(([^)]*)\)\s+(\S+)\s*$`)
+
+// maxMasSearchResults caps how many rows a search returns; mas can return
+// 200 for a short term.
+const maxMasSearchResults = 25
+
+// ParseMasSearch parses the output of `mas search --price <term>`. Lines that
+// don't match (errors, blank lines) are skipped.
+func ParseMasSearch(out string) []MasSearchResult {
+	results := []MasSearchResult{}
+	for line := range strings.SplitSeq(out, "\n") {
+		line = strings.TrimSpace(line)
+		m := masSearchRe.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		results = append(results, MasSearchResult{
+			ID: m[1], Name: strings.TrimSpace(m[2]), Version: m[3], Price: m[4], Free: strings.EqualFold(m[4], "free"),
+		})
+		if len(results) == maxMasSearchResults {
+			break
+		}
+	}
+	return results
+}
+
+// MasSearch searches the App Store (this contacts Apple's servers via mas).
+// "No apps found" comes back as an empty list, not an error.
+func MasSearch(ctx context.Context, term string) ([]MasSearchResult, error) {
+	term = strings.TrimSpace(term)
+	if term == "" {
+		return []MasSearchResult{}, nil
+	}
+	masPath, err := ResolveMasPath()
+	if err != nil {
+		return nil, err
+	}
+	out, err := system.RunCmd(ctx, masPath, "search", "--price", term)
+	if err != nil {
+		if strings.Contains(out, "No apps found") {
+			return []MasSearchResult{}, nil
+		}
+		if msg := strings.TrimSpace(out); msg != "" {
+			return nil, errors.New(msg)
+		}
+		return nil, err
+	}
+	return ParseMasSearch(out), nil
 }

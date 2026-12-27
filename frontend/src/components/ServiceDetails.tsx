@@ -15,6 +15,7 @@ interface Props {
   busy: boolean
   onRun: () => void
   onStart: () => void
+  onKill: () => void
 }
 
 function Detail({ label, children }: { label: string; children: ComponentChildren }) {
@@ -30,7 +31,7 @@ function Detail({ label, children }: { label: string; children: ComponentChildre
  * A service's details and the end of its log. Key it on the service's name
  * and PID, so that the log is read again after a start or stop.
  */
-export default function ServiceDetails({ service, showErrors, busy, onRun, onStart }: Props) {
+export default function ServiceDetails({ service, showErrors, busy, onRun, onStart, onKill }: Props) {
   const { t } = useTranslation()
   const capabilities = useCapabilities()
   const hasFile = !!(service.logPath || service.errorLogPath)
@@ -82,6 +83,13 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
           </button>
         </div>
       )}
+      {service.running && (
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-xs btn-error btn-outline" disabled={busy} onClick={onKill}>
+            {t('services.kill')}
+          </button>
+        </div>
+      )}
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
         <Detail label={t('services.colStatus')}>{service.status}</Detail>
         <Detail label={t('services.colPid')}>{service.pid}</Detail>
@@ -89,6 +97,17 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
         <Detail label={t('services.atLogin')}>{service.registered ? t('services.yes') : t('services.no')}</Detail>
         <Detail label={t('services.command')}>{service.command}</Detail>
         <Detail label={t('services.workingDir')}>{service.workingDir}</Detail>
+        {service.file && (
+          <Detail label={t('services.serviceFile')}>
+            <span>{service.file}</span>{' '}
+            <button
+              className="btn btn-xs btn-ghost font-sans"
+              onClick={() => api.revealServiceFile(service.name).catch((e) => (error.value = String(e)))}
+            >
+              {capabilities.hasFinder ? t('packageDetail.revealInFinder') : t('common.openFolder')}
+            </button>
+          </Detail>
+        )}
         {service.logPath && <Detail label={t('services.log')}>{service.logPath}</Detail>}
         {service.errorLogPath && <Detail label={t('services.errorLog')}>{service.errorLogPath}</Detail>}
       </dl>

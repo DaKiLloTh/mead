@@ -174,7 +174,29 @@
   "collections": {
     "title": "Colecciones",
     "subtitle": "Paquetes seleccionados para flujos de trabajo habituales. Instala todo de una vez.",
-    "installAll": "Instalar todo"
+    "installAll": "Instalar todo",
+    "items": {
+      "webDev": {
+        "name": "Desarrollo web",
+        "description": "Node, gestores de paquetes y lo esencial para desarrollo web de frontend y backend."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Contenedores, orquestación y CLI de la nube."
+      },
+      "dataScience": {
+        "name": "Ciencia de datos",
+        "description": "Python, notebooks y herramientas de datos."
+      },
+      "systemsRust": {
+        "name": "Sistemas y Rust",
+        "description": "Toolchain de Rust y reemplazos modernos de la línea de comandos."
+      },
+      "databases": {
+        "name": "Bases de datos",
+        "description": "Servidores y clientes de bases de datos locales."
+      }
+    }
   },
   "updates": {
     "title": "Actualizaciones",
@@ -286,7 +308,14 @@
     "noLog": "Este servicio no guarda ningún registro.",
     "logEmpty": "Todavía no se ha registrado nada.",
     "logTail": "Este es el final de un registro más largo.",
-    "logError": "No se pudo leer el registro"
+    "logError": "No se pudo leer el registro",
+    "kill": "Forzar detención",
+    "killTooltip": "Forzar detención (kill)",
+    "killConfirmTitle": "¿Forzar la detención de {{name}}?",
+    "killConfirmBody": "Esto termina el proceso de inmediato sin dejar que se cierre correctamente y puede perder datos sin guardar. El servicio sigue configurado para iniciarse al iniciar sesión. Úsalo cuando Detener no funcione.",
+    "killConfirmLabel": "Forzar detención",
+    "serviceFile": "Archivo del servicio",
+    "revealServiceFile": "Mostrar archivo del servicio"
   },
   "adopt": {
     "title": "Adoptar apps existentes",
@@ -335,7 +364,21 @@
     "touchIdConfirmBody": "Se abrirá una ventana de Terminal que añade una línea a /etc/pam.d/sudo_local para que sudo acepte tu huella. Tendrás que escribir tu contraseña allí una vez. Se aplica a sudo en todo este Mac y se mantiene tras las actualizaciones de macOS. Para deshacerlo, elimina ese archivo.",
     "touchIdConfirmLabel": "Abrir Terminal",
     "touchIdEnabledToast": "Touch ID ya está activado para sudo.",
-    "touchIdWaiting": "Termina en la ventana de Terminal que se acaba de abrir. Este aviso desaparecerá al terminar."
+    "touchIdWaiting": "Termina en la ventana de Terminal que se acaba de abrir. Este aviso desaparecerá al terminar.",
+    "searchPlaceholder": "Buscar en la App Store",
+    "searchButton": "Buscar",
+    "searchResultsTitle": "Resultados de la búsqueda",
+    "clearResults": "Borrar",
+    "searchNoResults": "No se encontraron apps.",
+    "priceFree": "Gratis",
+    "signInHint": "Para instalar tienes que haber iniciado sesión en la App Store. macOS puede pedirte la contraseña o Touch ID.",
+    "installConfirmTitle": "¿Instalar {{name}}?",
+    "installConfirmBodyFree": "Esto obtiene la app gratuita de la App Store y la instala. macOS puede pedirte la contraseña de administrador o Touch ID.",
+    "installConfirmBodyPaid": "Esta app cuesta {{price}}. mas solo puede instalarla si ya la compraste antes y no compra apps por ti. macOS puede pedirte la contraseña de administrador o Touch ID.",
+    "uninstallTooltip": "Quitar de este Mac",
+    "uninstallAria": "Quitar {{name}}",
+    "uninstallConfirmTitle": "¿Quitar {{name}}?",
+    "uninstallConfirmBody": "Esto borra la app de tu carpeta Aplicaciones. Necesita acceso de administrador. Tu compra sigue en tu cuenta de Apple, así que puedes volver a instalarla más tarde."
   },
   "security": {
     "title": "Seguridad",

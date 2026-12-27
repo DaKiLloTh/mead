@@ -184,7 +184,29 @@
   "collections": {
     "title": "Kolekcje",
     "subtitle": "Gotowe zestawy do typowych zadań. Zainstaluj wszystko naraz.",
-    "installAll": "Zainstaluj wszystko"
+    "installAll": "Zainstaluj wszystko",
+    "items": {
+      "webDev": {
+        "name": "Web dev",
+        "description": "Node, menedżery pakietów i podstawy do tworzenia stron frontendowych i backendowych."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Kontenery, orkiestracja i narzędzia CLI do chmury."
+      },
+      "dataScience": {
+        "name": "Data science",
+        "description": "Python, notebooki i narzędzia do danych."
+      },
+      "systemsRust": {
+        "name": "Systemy i Rust",
+        "description": "Toolchain Rusta i nowoczesne zamienniki poleceń CLI."
+      },
+      "databases": {
+        "name": "Bazy danych",
+        "description": "Lokalne serwery i klienty baz danych."
+      }
+    }
   },
   "updates": {
     "title": "Aktualizacje",
@@ -302,7 +324,14 @@
     "noLog": "Ta usługa nie prowadzi dziennika.",
     "logEmpty": "Nic jeszcze nie zapisano.",
     "logTail": "To końcówka dłuższego dziennika.",
-    "logError": "Nie udało się odczytać dziennika"
+    "logError": "Nie udało się odczytać dziennika",
+    "kill": "Wymuś zatrzymanie",
+    "killTooltip": "Wymuś zatrzymanie (kill)",
+    "killConfirmTitle": "Wymusić zatrzymanie {{name}}?",
+    "killConfirmBody": "Proces zostanie natychmiast zabity bez czystego zamknięcia, co może spowodować utratę niezapisanych danych. Usługa nadal uruchamia się przy logowaniu. Użyj tego, gdy Zatrzymaj nie działa.",
+    "killConfirmLabel": "Wymuś zatrzymanie",
+    "serviceFile": "Plik usługi",
+    "revealServiceFile": "Pokaż plik usługi"
   },
   "adopt": {
     "title": "Przejmij istniejące aplikacje",
@@ -351,7 +380,21 @@
     "touchIdConfirmBody": "Otworzy się okno Terminala, które doda jeden wiersz do pliku /etc/pam.d/sudo_local, aby sudo przyjmowało odcisk palca. Hasło wpiszesz tam tylko raz. Zmiana dotyczy sudo na całym tym Macu i przetrwa aktualizacje macOS. Aby ją cofnąć, usuń ten plik.",
     "touchIdConfirmLabel": "Otwórz Terminal",
     "touchIdEnabledToast": "Touch ID jest teraz włączone dla sudo.",
-    "touchIdWaiting": "Dokończ w oknie Terminala, które właśnie się otworzyło. Ten komunikat zniknie, gdy wszystko będzie gotowe."
+    "touchIdWaiting": "Dokończ w oknie Terminala, które właśnie się otworzyło. Ten komunikat zniknie, gdy wszystko będzie gotowe.",
+    "searchPlaceholder": "Szukaj w App Store",
+    "searchButton": "Szukaj",
+    "searchResultsTitle": "Wyniki wyszukiwania",
+    "clearResults": "Wyczyść",
+    "searchNoResults": "Nie znaleziono aplikacji.",
+    "priceFree": "Bezpłatna",
+    "signInHint": "Do instalacji trzeba być zalogowanym w App Store. macOS może poprosić o hasło lub Touch ID.",
+    "installConfirmTitle": "Zainstalować {{name}}?",
+    "installConfirmBodyFree": "Pobiera bezpłatną aplikację z App Store i ją instaluje. macOS może poprosić o hasło administratora lub Touch ID.",
+    "installConfirmBodyPaid": "Ta aplikacja kosztuje {{price}}. mas może ją zainstalować tylko, jeśli była już kupiona, i nie kupuje aplikacji. macOS może poprosić o hasło administratora lub Touch ID.",
+    "uninstallTooltip": "Usuń z tego Maca",
+    "uninstallAria": "Usuń {{name}}",
+    "uninstallConfirmTitle": "Usunąć {{name}}?",
+    "uninstallConfirmBody": "Aplikacja zostanie usunięta z folderu Programy. Potrzebny jest dostęp administratora. Zakup pozostaje na Twoim koncie Apple, więc można ją później zainstalować ponownie."
   },
   "security": {
     "title": "Bezpieczeństwo",
