@@ -1,4 +1,5 @@
 import { signal, useComputed } from '@preact/signals'
+import DialogBackdrop from '../components/DialogBackdrop'
 import { useTranslation } from 'react-i18next'
 import { useModalDialog } from '../lib/useModalDialog'
 import { HoldToolbar } from './ToolbarSignal'
@@ -56,10 +57,12 @@ export function ConfirmDialog() {
   const isOpen = useComputed(() => pending.value !== null)
   const { ref: dialogRef, onCancel } = useModalDialog(() => close(false), isOpen)
   return (
-    <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
+    <dialog className="modal" ref={dialogRef} onCancel={onCancel} aria-labelledby="confirm-dialog-title">
       {pending.value && <HoldToolbar />}
       <div className="modal-box">
-        <h3 className="font-bold text-lg">{pending.value?.title}</h3>
+        <h3 id="confirm-dialog-title" className="font-bold text-lg">
+          {pending.value?.title}
+        </h3>
         {pending.value?.body && (
           <p className="py-3 text-sm text-base-content/70 whitespace-pre-line wrap-anywhere max-h-80 overflow-y-auto">
             {pending.value.body}
@@ -81,10 +84,11 @@ export function ConfirmDialog() {
           </label>
         ))}
         <div className="modal-action">
-          <button className="btn" onClick={() => close(false)}>
+          <button type="button" className="btn" onClick={() => close(false)}>
             {pending.value?.cancelLabel ?? t('confirmDialog.cancel')}
           </button>
           <button
+            type="button"
             className={`btn ${pending.value?.danger ? 'btn-error' : 'btn-primary'}`}
             disabled={pending.value?.checkboxes?.some((cb, i) => cb.required && !checked.value[i])}
             onClick={() => close(true)}
@@ -93,9 +97,7 @@ export function ConfirmDialog() {
           </button>
         </div>
       </div>
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={() => close(false)}>close</button>
-      </form>
+      <DialogBackdrop onClose={() => close(false)} />
     </dialog>
   )
 }

@@ -65,6 +65,7 @@ export default function HomebrewSettings() {
       <p className="text-xs text-base-content/60">{t('settings.homebrewLocked', { path: s.lockedBy })}</p>
     ) : s.inUserFile ? (
       <button
+        type="button"
         className="link link-hover text-xs text-base-content/60"
         disabled={busy.value}
         onClick={() => change(() => api.resetBrewSetting(s.name))}
@@ -128,7 +129,7 @@ export default function HomebrewSettings() {
                 onKeyDown={(e) => e.key === 'Enter' && daysDraft.value !== null && saveDays()}
               />
               {daysDraft.value !== null && (
-                <button className="btn btn-sm btn-primary" disabled={busy.value} onClick={saveDays}>
+                <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={saveDays}>
                   {t('common.save')}
                 </button>
               )}

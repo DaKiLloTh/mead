@@ -42,4 +42,41 @@ describe('useModalDialog', () => {
     open.value = false
     await vi.waitFor(() => expect(dialog.open).toBe(false))
   })
+
+  it('puts focus back on the opener when the open signal turns off', async () => {
+    const open = signal(false)
+    const { container } = render(
+      <>
+        <button id="opener">open</button>
+        <Probe onClose={vi.fn()} open={open} />
+      </>
+    )
+    const opener = container.querySelector('#opener') as HTMLElement
+    opener.focus()
+    open.value = true
+    await vi.waitFor(() => expect(container.querySelector('dialog')!.open).toBe(true))
+    ;(container.querySelector('dialog button') as HTMLElement).focus()
+    open.value = false
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener))
+  })
+
+  it('puts focus back on the opener when the dialog unmounts', async () => {
+    const shown = signal(false)
+    function App() {
+      return (
+        <>
+          <button id="opener">open</button>
+          {shown.value && <Probe onClose={vi.fn()} />}
+        </>
+      )
+    }
+    const { container } = render(<App />)
+    const opener = container.querySelector('#opener') as HTMLElement
+    opener.focus()
+    shown.value = true
+    await vi.waitFor(() => expect(container.querySelector('dialog')?.open).toBe(true))
+    ;(container.querySelector('dialog button') as HTMLElement).focus()
+    shown.value = false
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener))
+  })
 })

@@ -61,7 +61,7 @@ function GistLogsButton({ title }: { title: string }) {
 
   if (state.value === 'idle') {
     return (
-      <button className="btn btn-ghost btn-xs" onClick={create}>
+      <button type="button" className="btn btn-ghost btn-xs" onClick={create}>
         {t('jobConsole.createGist')}
       </button>
     )
@@ -157,6 +157,7 @@ export default function JobConsole() {
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">
         <button
+          type="button"
           className="flex items-center gap-2 flex-1 min-w-0 h-full hover:bg-base-200 transition-colors -mx-3 px-3"
           onClick={() => setConsoleOpen(!consoleOpen)}
           aria-expanded={consoleOpen}
@@ -173,6 +174,7 @@ export default function JobConsole() {
         </button>
         {activeCount === 0 && (
           <button
+            type="button"
             className="btn btn-ghost btn-xs btn-circle shrink-0"
             title={t('jobConsole.closeTooltip')}
             aria-label={t('jobConsole.closeTooltip')}
@@ -188,7 +190,11 @@ export default function JobConsole() {
           <ul className="menu menu-sm w-56 shrink-0 border-r border-base-300 flex-nowrap overflow-y-auto flex-col">
             {[...jobs].reverse().map((j) => (
               <li key={j.id}>
-                <button className={j.id === selected?.id ? 'menu-active' : ''} onClick={() => setSelectedJobId(j.id)}>
+                <button
+                  type="button"
+                  className={j.id === selected?.id ? 'menu-active' : ''}
+                  onClick={() => setSelectedJobId(j.id)}
+                >
                   <StatusIcon status={j.status} />
                   <span className="truncate">{j.title}</span>
                 </button>
@@ -216,7 +222,7 @@ export default function JobConsole() {
                 </span>
                 <span className="flex-1" />
                 {selected.status === 'running' && (
-                  <button className="btn btn-ghost btn-xs" onClick={() => cancelJob(selected.id)}>
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => cancelJob(selected.id)}>
                     {t('jobConsole.cancel')}
                   </button>
                 )}

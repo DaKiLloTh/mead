@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['src/test/setup.ts'],
+    // react-i18next must be bundled so its react imports resolve to preact/compat.
+    server: { deps: { inline: [/react-i18next/] } },
     // .tsx here is for component-rendering tests (e.g. Search.test.tsx),
     // which opt into a DOM environment per-file via a
     // `// @vitest-environment happy-dom` pragma comment rather than

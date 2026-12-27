@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render } from '@testing-library/preact'
+import { act, cleanup, fireEvent, render } from '@testing-library/preact'
 
 const state = vi.hoisted(() => ({
   value: { toasts: [] as { id: string; type: string; message: string }[] },
 }))
-vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ ...state.value, dismissToast: vi.fn() }) }))
+const fns = vi.hoisted(() => ({ dismissToast: vi.fn(), pauseToast: vi.fn(), resumeToast: vi.fn() }))
+vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ ...state.value, ...fns }) }))
 
 import Toasts from './Toasts'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
@@ -45,5 +46,30 @@ describe('Toasts', () => {
       consoleHeightSignal.value = 90
     })
     await vi.waitFor(() => expect((container.querySelector('.toast') as HTMLElement).style.bottom).toBe('90px'))
+  })
+
+  it('has a real dismiss button that works from the keyboard', () => {
+    state.value = { toasts: [toast] }
+    const { container } = render(<Toasts />)
+    const button = container.querySelector('button')!
+    expect(button.getAttribute('type')).toBe('button')
+    expect(button.getAttribute('aria-label')).toBe('common.dismiss')
+    fireEvent.click(button)
+    expect(fns.dismissToast).toHaveBeenCalledWith('1')
+  })
+
+  it('holds a toast while the pointer or focus is on it', () => {
+    state.value = { toasts: [toast] }
+    const { container } = render(<Toasts />)
+    const el = container.querySelector('.alert')!
+    fireEvent.mouseEnter(el)
+    expect(fns.pauseToast).toHaveBeenCalledWith('1')
+    fireEvent.mouseLeave(el)
+    expect(fns.resumeToast).toHaveBeenCalledWith('1')
+    fns.pauseToast.mockClear()
+    fireEvent.focusIn(el)
+    expect(fns.pauseToast).toHaveBeenCalledWith('1')
+    fireEvent.focusOut(el)
+    expect(fns.resumeToast).toHaveBeenCalledTimes(2)
   })
 })

@@ -28,7 +28,13 @@ export default function UntrustedTapNotice({ taps, onTrusted }: Props) {
       <span>{t('taps.untrustedNotice')}</span>
       <div className="flex flex-wrap gap-1">
         {taps.map((name) => (
-          <button key={name} className="btn btn-xs" disabled={busy.value} onClick={() => void onTrust(name)}>
+          <button
+            type="button"
+            key={name}
+            className="btn btn-xs"
+            disabled={busy.value}
+            onClick={() => void onTrust(name)}
+          >
             {t('taps.trustNamed', { name })}
           </button>
         ))}

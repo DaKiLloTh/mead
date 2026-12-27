@@ -197,7 +197,7 @@ export default function AppStore() {
                 i18nKey="appstore.installMasDescription"
                 components={
                   {
-                    link: (
+                    a1: (
                       <ExternalLink className="link" href="https://github.com/mas-cli/mas">
                         mas
                       </ExternalLink>
@@ -207,7 +207,12 @@ export default function AppStore() {
               />
             </p>
             <div className="card-actions mt-2">
-              <button className="btn btn-sm btn-primary" disabled={installingMas.value} onClick={installMas}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={installingMas.value}
+                onClick={installMas}
+              >
                 {installingMas.value ? (
                   <span className="loading loading-spinner loading-xs" />
                 ) : (
@@ -230,7 +235,12 @@ export default function AppStore() {
               {t('appstore.countsSummary', { appCount: apps.length, outdatedCount: outdated.length })}
             </p>
             {outdated.length > 0 && (
-              <button className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={upgradingAll.value}
+                onClick={upgradeAll}
+              >
                 {upgradingAll.value ? (
                   <span className="loading loading-spinner loading-xs" />
                 ) : (
@@ -271,7 +281,7 @@ export default function AppStore() {
             <div className="mb-6" data-testid="appstore-results">
               <div className="flex items-center justify-between mb-1">
                 <h2 className="text-sm font-semibold">{t('appstore.searchResultsTitle')}</h2>
-                <button className="btn btn-xs btn-ghost" onClick={() => (results.value = null)}>
+                <button type="button" className="btn btn-xs btn-ghost" onClick={() => (results.value = null)}>
                   {t('appstore.clearResults')}
                 </button>
               </div>
@@ -296,6 +306,7 @@ export default function AppStore() {
                           <span className="badge badge-sm badge-ghost">{t('common.badgeInstalled')}</span>
                         ) : (
                           <button
+                            type="button"
                             className="btn btn-xs btn-primary"
                             disabled={rowBusy.value === r.id}
                             onClick={() => void installApp(r)}
@@ -362,6 +373,7 @@ export default function AppStore() {
                       )}
                       {outdatedIds.has(app.id) && (
                         <button
+                          type="button"
                           className="btn btn-xs btn-primary"
                           disabled={rowBusy.value === app.id}
                           onClick={() => upgrade(app.id)}
@@ -374,6 +386,7 @@ export default function AppStore() {
                         </button>
                       )}
                       <button
+                        type="button"
                         className="btn btn-xs btn-ghost btn-square text-error"
                         disabled={rowBusy.value === app.id}
                         title={t('appstore.uninstallTooltip')}

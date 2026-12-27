@@ -48,7 +48,8 @@
     "lastUpdatedHoursAgo_other": "{{count}} saat önce",
     "lastUpdatedDaysAgo_one": "{{count}} gün önce",
     "lastUpdatedDaysAgo_other": "{{count}} gün önce",
-    "lastUpdatedUnknown": "bilinmiyor"
+    "lastUpdatedUnknown": "bilinmiyor",
+    "dismiss": "Kapat"
   },
   "nav": {
     "brand": "mead",
@@ -165,7 +166,9 @@
     "elevateUninstallBody": "Bazı dosyaları kaldırmak için yönetici izni gerekiyor. İzinle yeniden denensin mi?",
     "elevateBulkUninstallBody": "Bazı dosyaları kaldırmak için şunlara yönetici izni gerekiyor: {{names}}. İzinle yeniden denensin mi?",
     "elevateUninstallConfirmLabel": "İzinle yeniden dene",
-    "pinCaskTooltip": "Sabitle. Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir."
+    "pinCaskTooltip": "Sabitle. Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir.",
+    "selectAllRows": "Tümünü seç",
+    "selectRow": "{{name}} öğesini seç"
   },
   "search": {
     "title": "Ara",
@@ -381,7 +384,7 @@
     "checkingForMas": "<cli>mas</cli> CLI denetleniyor…",
     "errorTitle": "App Store denetlenemedi",
     "installMasTitle": "<cli>mas</cli> CLI'yi yükleyin",
-    "installMasDescription": "App Store entegrasyonu için <link>mas</link> gerekir, o da bir Homebrew formula'sıdır. Yükleyin; bu sayfa Mac App Store uygulamalarınızı gösterecek.",
+    "installMasDescription": "App Store entegrasyonu için <a1>mas</a1> gerekir, o da bir Homebrew formula'sıdır. Yükleyin; bu sayfa Mac App Store uygulamalarınızı gösterecek.",
     "installMasButton": "brew install mas",
     "countsSummary": "{{appCount}} uygulama · {{outdatedCount}} güncel değil",
     "colName": "Ad",
@@ -418,7 +421,7 @@
     "tabVulnerabilities": "Güvenlik açıkları",
     "tabDuplicates": "Yinelenenler",
     "tabMissingDeps": "Eksik bağımlılıklar",
-    "vulnsDescription": "Yüklü formula'ları <link>OSV.dev</link> güvenlik bülteni veritabanına karşı denetler. Kullanılabiliyorsa Homebrew'un kendi \"brew vulns\" komutunu kullanır. En iyi çaba esasıyla çalışır: cask'ler kapsanmaz ve temiz bir tarama hiçbir sorun olmadığını garanti etmez, yalnızca bilinen bir sorun olmadığını gösterir.",
+    "vulnsDescription": "Yüklü formula'ları <a1>OSV.dev</a1> güvenlik bülteni veritabanına karşı denetler. Kullanılabiliyorsa Homebrew'un kendi \"brew vulns\" komutunu kullanır. En iyi çaba esasıyla çalışır: cask'ler kapsanmaz ve temiz bir tarama hiçbir sorun olmadığını garanti etmez, yalnızca bilinen bir sorun olmadığını gösterir.",
     "scanFormulae": "Yüklü formula'ları tara",
     "scanSummary": "{{count}} formula tarandı, {{affectedCount}} tanesinde açık güvenlik açığı var",
     "scanSummaryPatchedSuffix": ", {{count}} tanesi formula yamalarıyla çözüldü (sayılmadı)",
@@ -818,7 +821,8 @@
     "olderConfirmBody": "Homebrew bu sürümü geçmişinde bulur ve kaynaktan derler, bu biraz sürebilir. Ayrı bir paket olarak yüklenir ve hata ya da güvenlik düzeltmesi almaz.",
     "olderConfirmHistory": "Bulmak için Homebrew önce tüm formül geçmişini indirir, yaklaşık 1 GB. mead ardından bunu kaldırır.",
     "olderInstalled": "{{name}} yüklendi.",
-    "pinCaskNote": "Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir."
+    "pinCaskNote": "Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir.",
+    "dialogLabel": "Paket ayrıntıları"
   },
   "jobConsole": {
     "activity": "Etkinlik",
@@ -846,7 +850,9 @@
   "commandPalette": {
     "placeholder": "Bir görünüme veya yüklü bir pakete git…",
     "loadingPackages": "Paketler yükleniyor…",
-    "noMatches": "Eşleşme yok."
+    "noMatches": "Eşleşme yok.",
+    "dialogLabel": "Komut paleti",
+    "resultCount": "Sonuçlar: {{count}}"
   },
   "menu": {
     "file": "Dosya",

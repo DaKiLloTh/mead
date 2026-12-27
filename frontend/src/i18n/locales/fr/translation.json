@@ -51,7 +51,8 @@
     "lastUpdatedDaysAgo_one": "il y a {{count}} jour",
     "lastUpdatedDaysAgo_many": "il y a {{count}} de jours",
     "lastUpdatedDaysAgo_other": "il y a {{count}} jours",
-    "lastUpdatedUnknown": "inconnue"
+    "lastUpdatedUnknown": "inconnue",
+    "dismiss": "Fermer"
   },
   "nav": {
     "brand": "mead",
@@ -170,7 +171,9 @@
     "elevateUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers. Réessayer avec l’autorisation ?",
     "elevateBulkUninstallBody": "Une autorisation administrateur est nécessaire pour supprimer certains fichiers de : {{names}}. Les réessayer avec l’autorisation ?",
     "elevateUninstallConfirmLabel": "Réessayer avec l’autorisation",
-    "pinCaskTooltip": "Épingler. Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
+    "pinCaskTooltip": "Épingler. Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew.",
+    "selectAllRows": "Tout sélectionner",
+    "selectRow": "Sélectionner {{name}}"
   },
   "search": {
     "title": "Recherche",
@@ -389,7 +392,7 @@
     "checkingForMas": "Recherche de la CLI <cli>mas</cli>…",
     "errorTitle": "Impossible de vérifier l’App Store",
     "installMasTitle": "Installer la CLI <cli>mas</cli>",
-    "installMasDescription": "L’intégration de l’App Store nécessite <link>mas</link>, qui est elle-même une formule Homebrew. Installez-la et cette page affichera vos apps du Mac App Store.",
+    "installMasDescription": "L’intégration de l’App Store nécessite <a1>mas</a1>, qui est elle-même une formule Homebrew. Installez-la et cette page affichera vos apps du Mac App Store.",
     "installMasButton": "brew install mas",
     "countsSummary": "{{appCount}} apps · {{outdatedCount}} obsolètes",
     "colName": "Nom",
@@ -426,7 +429,7 @@
     "tabVulnerabilities": "Vulnérabilités",
     "tabDuplicates": "Doublons",
     "tabMissingDeps": "Dépendances manquantes",
-    "vulnsDescription": "Vérifie les formules installées dans la base d’avis de <link>OSV.dev</link>, via la commande « brew vulns » de Homebrew lorsqu’elle est disponible. Au mieux : les casks ne sont pas couverts, et une analyse sans résultat ne garantit pas qu’il n’y a aucun problème, seulement qu’aucun n’est connu.",
+    "vulnsDescription": "Vérifie les formules installées dans la base d’avis de <a1>OSV.dev</a1>, via la commande « brew vulns » de Homebrew lorsqu’elle est disponible. Au mieux : les casks ne sont pas couverts, et une analyse sans résultat ne garantit pas qu’il n’y a aucun problème, seulement qu’aucun n’est connu.",
     "scanFormulae": "Analyser les formules installées",
     "scanSummary": "{{count}} formules analysées, {{affectedCount}} avec des vulnérabilités ouvertes",
     "scanSummaryPatchedSuffix": ", {{count}} corrigées par des correctifs de formule (non comptées)",
@@ -832,7 +835,8 @@
     "olderConfirmBody": "Homebrew retrouve cette version dans son historique et la compile depuis les sources, ce qui peut prendre du temps. Elle s'installe comme paquet à part et ne recevra ni correctifs ni mises à jour de sécurité.",
     "olderConfirmHistory": "Pour la trouver, Homebrew télécharge d'abord tout l'historique de ses formules, environ 1 Go. mead le supprime ensuite.",
     "olderInstalled": "{{name}} installé.",
-    "pinCaskNote": "Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew."
+    "pinCaskNote": "Les apps qui se mettent à jour toutes seules peuvent quand même se mettre à jour en dehors de Homebrew.",
+    "dialogLabel": "Détails du paquet"
   },
   "jobConsole": {
     "activity": "Activité",
@@ -861,7 +865,9 @@
   "commandPalette": {
     "placeholder": "Aller à une vue ou à un paquet installé…",
     "loadingPackages": "Chargement des paquets…",
-    "noMatches": "Aucun résultat."
+    "noMatches": "Aucun résultat.",
+    "dialogLabel": "Palette de commandes",
+    "resultCount": "Résultats : {{count}}"
   },
   "menu": {
     "file": "Fichier",

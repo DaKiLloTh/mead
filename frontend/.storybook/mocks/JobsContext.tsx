@@ -39,6 +39,8 @@ export function useJobs() {
     dismissToast: (id: string) => {
       mockToastsSignal.value = mockToastsSignal.value.filter((t) => t.id !== id)
     },
+    pauseToast: () => {},
+    resumeToast: () => {},
     runAction: async (action: () => Promise<string>): Promise<JobState> => {
       console.log('[storybook mock] runAction called')
       await action().catch(() => {})

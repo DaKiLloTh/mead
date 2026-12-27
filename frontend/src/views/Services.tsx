@@ -82,16 +82,20 @@ export default function Services() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-sm" disabled={cleaningUp.value} onClick={cleanup}>
+          <button type="button" className="btn btn-sm" disabled={cleaningUp.value} onClick={cleanup}>
             {cleaningUp.value && <span className="loading loading-spinner loading-xs" />} {t('services.cleanUpUnused')}
           </button>
-          <button className="btn btn-sm" disabled={loading} onClick={loadServices}>
+          <button type="button" className="btn btn-sm" disabled={loading} onClick={loadServices}>
             <RefreshIcon className="size-4" /> {t('common.refresh')}
           </button>
         </div>
       </div>
 
-      {error && <div className="alert alert-error alert-soft text-sm mb-4">{error}</div>}
+      {error && (
+        <div role="alert" className="alert alert-error alert-soft text-sm mb-4">
+          {error}
+        </div>
+      )}
 
       {loading && services.length === 0 ? (
         <LoadingRow>{t('common.loading')}</LoadingRow>
@@ -122,6 +126,7 @@ export default function Services() {
                 <tr className="hover:bg-base-200">
                   <td className="font-medium">
                     <button
+                      type="button"
                       className="flex items-center gap-1.5 max-w-full cursor-pointer"
                       aria-expanded={open.value?.name === s.name}
                       onClick={() => toggle(s.name, open.peek()?.name === s.name && open.peek()?.errors)}
@@ -138,6 +143,7 @@ export default function Services() {
                     <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
                     {!s.running && !!s.exitCode && (
                       <button
+                        type="button"
                         className="link link-error block text-xs mt-1"
                         onClick={() => (open.value = { name: s.name, errors: true })}
                       >
@@ -153,6 +159,7 @@ export default function Services() {
                     <div className="flex justify-end gap-1">
                       {s.running ? (
                         <button
+                          type="button"
                           className="btn btn-xs btn-ghost"
                           disabled={rowBusy.value === s.name}
                           onClick={() => act(s.name, () => api.serviceStop(s.name))}
@@ -162,6 +169,7 @@ export default function Services() {
                         </button>
                       ) : (
                         <button
+                          type="button"
                           className="btn btn-xs btn-ghost text-success"
                           disabled={rowBusy.value === s.name}
                           onClick={() => (open.value = { name: s.name, errors: false })}
@@ -171,6 +179,7 @@ export default function Services() {
                         </button>
                       )}
                       <button
+                        type="button"
                         className="btn btn-xs btn-ghost"
                         disabled={rowBusy.value === s.name}
                         onClick={() => act(s.name, () => api.serviceRestart(s.name))}

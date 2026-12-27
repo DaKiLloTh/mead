@@ -170,18 +170,27 @@ export default function Updates() {
             <span className="text-base-content">{t('updates.includeLatestCasks')}</span>
           </label>
           {snoozed.length > 0 && (
-            <button className="btn btn-sm btn-ghost" onClick={() => (showSnoozed.value = !showSnoozed.value)}>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => (showSnoozed.value = !showSnoozed.value)}
+            >
               <ClockIcon className="size-4" />{' '}
               {showSnoozed.value ? t('updates.showActive') : t('updates.showSnoozed', { count: snoozed.length })}
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button className="btn btn-sm" disabled={upgradingAll.value} onClick={() => (previewing.value = true)}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={upgradingAll.value}
+              onClick={() => (previewing.value = true)}
+            >
               {t('updates.preview')}
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
+            <button type="button" className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
               {upgradingAll.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -268,6 +277,7 @@ export default function Updates() {
                       <div className="flex justify-end gap-1">
                         {!showSnoozed.value && (
                           <button
+                            type="button"
                             className="btn btn-xs btn-ghost btn-square"
                             aria-expanded={open}
                             aria-label={t('releaseNotes.toggle', { name: p.name })}
@@ -282,6 +292,7 @@ export default function Updates() {
                         )}
                         {showSnoozed.value ? (
                           <button
+                            type="button"
                             className="btn btn-xs btn-ghost"
                             onClick={(e) => {
                               e.stopPropagation()
@@ -296,6 +307,7 @@ export default function Updates() {
                           <>
                             <SnoozeMenu onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
                             <button
+                              type="button"
                               className="btn btn-xs btn-primary"
                               disabled={rowBusy.value === p.name}
                               onClick={(e) => {

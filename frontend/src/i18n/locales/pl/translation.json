@@ -54,7 +54,8 @@
     "lastUpdatedDaysAgo_few": "{{count}} dni temu",
     "lastUpdatedDaysAgo_many": "{{count}} dni temu",
     "lastUpdatedDaysAgo_other": "{{count}} dnia temu",
-    "lastUpdatedUnknown": "nieznana"
+    "lastUpdatedUnknown": "nieznana",
+    "dismiss": "Zamknij"
   },
   "nav": {
     "brand": "mead",
@@ -175,7 +176,9 @@
     "elevateUninstallBody": "Usunięcie niektórych plików wymaga uprawnień administratora. Spróbować ponownie z uprawnieniami?",
     "elevateBulkUninstallBody": "Usunięcie niektórych plików tych pakietów wymaga uprawnień administratora: {{names}}. Spróbować ponownie z uprawnieniami?",
     "elevateUninstallConfirmLabel": "Ponów z uprawnieniami",
-    "pinCaskTooltip": "Przypnij. Aplikacje, które aktualizują się same, mogą nadal aktualizować się poza Homebrew."
+    "pinCaskTooltip": "Przypnij. Aplikacje, które aktualizują się same, mogą nadal aktualizować się poza Homebrew.",
+    "selectAllRows": "Zaznacz wszystko",
+    "selectRow": "Zaznacz {{name}}"
   },
   "search": {
     "title": "Szukaj",
@@ -401,7 +404,7 @@
     "checkingForMas": "Szukanie narzędzia <cli>mas</cli>…",
     "errorTitle": "Nie udało się sprawdzić App Store",
     "installMasTitle": "Zainstaluj narzędzie <cli>mas</cli>",
-    "installMasDescription": "Obsługa App Store wymaga narzędzia <link>mas</link>, które też jest formułą Homebrew. Zainstaluj je, a na tej stronie pojawią się twoje aplikacje z Mac App Store.",
+    "installMasDescription": "Obsługa App Store wymaga narzędzia <a1>mas</a1>, które też jest formułą Homebrew. Zainstaluj je, a na tej stronie pojawią się twoje aplikacje z Mac App Store.",
     "installMasButton": "brew install mas",
     "countsSummary": "Aplikacje: {{appCount}} · Nieaktualne: {{outdatedCount}}",
     "colName": "Nazwa",
@@ -438,7 +441,7 @@
     "tabVulnerabilities": "Luki",
     "tabDuplicates": "Duplikaty",
     "tabMissingDeps": "Brakujące zależności",
-    "vulnsDescription": "Sprawdza zainstalowane formuły w bazie luk <link>OSV.dev</link> za pomocą polecenia Homebrew „brew vulns”, jeśli jest dostępne. Caski nie są sprawdzane, a czysty wynik oznacza tylko, że nie ma znanych luk, nie że nie ma żadnych.",
+    "vulnsDescription": "Sprawdza zainstalowane formuły w bazie luk <a1>OSV.dev</a1> za pomocą polecenia Homebrew „brew vulns”, jeśli jest dostępne. Caski nie są sprawdzane, a czysty wynik oznacza tylko, że nie ma znanych luk, nie że nie ma żadnych.",
     "scanFormulae": "Skanuj zainstalowane formuły",
     "scanSummary": "Przeskanowane formuły: {{count}}, z otwartymi lukami: {{affectedCount}}",
     "scanSummaryPatchedSuffix": ", naprawione łatkami w formułach: {{count}} (nie wliczono)",
@@ -854,7 +857,8 @@
     "olderConfirmBody": "Homebrew znajdzie tę wersję w swojej historii i zbuduje ją ze źródeł, co może potrwać. Zainstaluje się jako osobny pakiet i nie dostanie poprawek błędów ani bezpieczeństwa.",
     "olderConfirmHistory": "Żeby ją znaleźć, Homebrew najpierw pobiera całą historię formuł, około 1 GB. mead potem ją usuwa.",
     "olderInstalled": "Zainstalowano {{name}}.",
-    "pinCaskNote": "Aplikacje, które aktualizują się same, mogą nadal aktualizować się poza Homebrew."
+    "pinCaskNote": "Aplikacje, które aktualizują się same, mogą nadal aktualizować się poza Homebrew.",
+    "dialogLabel": "Szczegóły pakietu"
   },
   "jobConsole": {
     "activity": "Aktywność",
@@ -884,7 +888,9 @@
   "commandPalette": {
     "placeholder": "Przejdź do strony lub zainstalowanego pakietu…",
     "loadingPackages": "Wczytywanie pakietów…",
-    "noMatches": "Brak wyników."
+    "noMatches": "Brak wyników.",
+    "dialogLabel": "Paleta poleceń",
+    "resultCount": "Wyniki: {{count}}"
   },
   "menu": {
     "file": "Plik",

@@ -286,3 +286,31 @@ When adding a new UI element in this identity:
   cream/white) the way the mapping table above does, and prefer whichever
   clears WCAG AA (4.5:1 for normal text, 3:1 for large text/UI
   components) rather than defaulting to white.
+
+## Accessibility patterns
+
+Shared pieces that carry the semantics, so a new view gets them by using them:
+
+- **Tabs**: always `components/Tabs.tsx` (`Tabs` plus `TabPanel`). It renders
+  `role="tablist"`/`tab`/`tabpanel` with `aria-selected`, `aria-controls`, a roving
+  tabindex (one tab stop) and ArrowLeft/ArrowRight/Home/End, and every tab is a
+  `type="button"`. The selected `tabs-box` tab is bold with a 2px underline in the
+  text colour, so it does not depend on the fill alone.
+- **Dialogs**: `useModalDialog` opens with `showModal()` and puts focus back on the
+  opener when the dialog closes or unmounts. Every `<dialog>` is named with
+  `aria-labelledby` pointing at its heading (or an `aria-label`). The click-outside
+  layer is `DialogBackdrop`: translated, `tabindex="-1"` and `aria-hidden`.
+- **Alerts**: `ErrorAlert` and hand-written errors use `role="alert"`; success and
+  warning callouts use `role="status"`.
+- **Toasts**: each has a dismiss button. Errors stay until dismissed; success and
+  info toasts go after 5 seconds, and hovering or focusing one holds it.
+- **Icons**: every icon in `Icons.tsx` is `aria-hidden` and not focusable. Give it an
+  `aria-label` to make it a named image.
+- **Names**: a control with no visible label (row checkboxes, a select, a search box)
+  gets an `aria-label`; a placeholder is not a name.
+- **Landmarks**: the page content is the `<main>` in `App.tsx`, and the toolbar drawn
+  by the app (not the macOS one) is a `<header>`.
+- **Translated links**: do not name a `<Trans>` component tag after an HTML void
+  element (`link`, `br`, `img`, `input`, `hr`, `meta`): React drops the children of
+  those, which leaves an empty link. Use `<a1>`. `i18n/trans.test.tsx` checks every
+  locale.

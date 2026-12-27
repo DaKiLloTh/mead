@@ -30,10 +30,16 @@ export default function IntelNotice({ exporting = false, onExport, onDismiss }: 
           {t('app.intelNotice.learnMore')}
         </ExternalLink>
       </span>
-      <button className="btn btn-sm no-drag shrink-0 whitespace-nowrap" onClick={onExport} disabled={exporting}>
+      <button
+        type="button"
+        className="btn btn-sm no-drag shrink-0 whitespace-nowrap"
+        onClick={onExport}
+        disabled={exporting}
+      >
         {exporting ? t('app.intelNotice.exporting') : t('app.intelNotice.exportButton')}
       </button>
       <button
+        type="button"
         className="btn btn-ghost btn-sm btn-circle no-drag shrink-0"
         aria-label={t('app.intelNotice.dismiss')}
         title={t('app.intelNotice.dismiss')}

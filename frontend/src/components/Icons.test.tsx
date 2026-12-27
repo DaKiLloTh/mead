@@ -38,4 +38,20 @@ describe('every icon component', () => {
     expect(svg).not.toBeNull()
     expect(svg!.getAttribute('class')).toBe('size-4')
   })
+
+  it.each(all)('%s is hidden from assistive tech by default', (_name, Icon) => {
+    const { container } = render(<Icon />)
+    const svg = container.querySelector('svg')!
+    expect(svg.getAttribute('aria-hidden')).toBe('true')
+    expect(svg.getAttribute('focusable')).toBe('false')
+  })
+
+  it.each(all)('%s becomes a named image when given an aria-label', (_name, Icon) => {
+    const Named = Icon as ComponentType<{ 'aria-label': string }>
+    const { container } = render(<Named aria-label="Shield" />)
+    const svg = container.querySelector('svg')!
+    expect(svg.getAttribute('aria-hidden')).toBeNull()
+    expect(svg.getAttribute('role')).toBe('img')
+    expect(svg.getAttribute('aria-label')).toBe('Shield')
+  })
 })

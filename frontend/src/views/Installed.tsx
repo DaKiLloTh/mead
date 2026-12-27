@@ -11,6 +11,7 @@ import PackageDetailModal, { DetailTarget } from '../components/PackageDetailMod
 import PackageIcon from '../components/PackageIcon'
 import TypeBadge from '../components/TypeBadge'
 import TableShell from '../components/TableShell'
+import Tabs, { TabPanel } from '../components/Tabs'
 import LoadingRow from '../components/LoadingRow'
 import {
   ArrowUpCircleIcon,
@@ -252,240 +253,208 @@ export default function Installed({ initialFilter }: Props) {
       </div>
 
       <div className="flex items-center justify-between mb-4 gap-4 flex-wrap">
-        <div role="tablist" className="tabs tabs-box tabs-sm w-fit">
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'all' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'all')}
-          >
-            {t('installed.tabAll', { count: pkgs.length })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'formula' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'formula')}
-          >
-            {t('installed.tabFormulae', { count: formulaCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'cask' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'cask')}
-          >
-            {t('installed.tabCasks', { count: caskCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'outdated' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'outdated')}
-          >
-            {t('installed.tabOutdated', { count: outdatedCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'favorites' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'favorites')}
-          >
-            {t('installed.tabFavorites', { count: favoriteCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'deprecated' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'deprecated')}
-          >
-            {t('installed.tabDeprecated', { count: deprecatedCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'disabled' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'disabled')}
-          >
-            {t('installed.tabDisabled', { count: disabledCount })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'pinned' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'pinned')}
-          >
-            {t('installed.tabPinned', { count: pinnedCount })}
-          </button>
-        </div>
+        <Tabs
+          idBase="installed"
+          value={filter.value}
+          onChange={(id) => (filter.value = id)}
+          items={[
+            { id: 'all', label: t('installed.tabAll', { count: pkgs.length }) },
+            { id: 'formula', label: t('installed.tabFormulae', { count: formulaCount }) },
+            { id: 'cask', label: t('installed.tabCasks', { count: caskCount }) },
+            { id: 'outdated', label: t('installed.tabOutdated', { count: outdatedCount }) },
+            { id: 'favorites', label: t('installed.tabFavorites', { count: favoriteCount }) },
+            { id: 'deprecated', label: t('installed.tabDeprecated', { count: deprecatedCount }) },
+            { id: 'disabled', label: t('installed.tabDisabled', { count: disabledCount }) },
+            { id: 'pinned', label: t('installed.tabPinned', { count: pinnedCount }) },
+          ]}
+          className="tabs tabs-box tabs-sm w-fit"
+        />
 
         {selected.value.size > 0 && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-base-content/60">{t('installed.selectedCount', { count: selected.value.size })}</span>
-            <button className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkUpgrade}>
+            <button type="button" className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkUpgrade}>
               {t('common.upgrade')}
             </button>
-            <button className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkPin}>
+            <button type="button" className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkPin}>
               {t('common.pin')}
             </button>
-            <button className="btn btn-xs btn-error" disabled={bulkBusy.value} onClick={bulkUninstall}>
+            <button type="button" className="btn btn-xs btn-error" disabled={bulkBusy.value} onClick={bulkUninstall}>
               {t('common.uninstall')}
             </button>
           </div>
         )}
       </div>
 
-      {error ? (
-        <ErrorAlert title={t('installed.errorTitle')} message={error} onRetry={load} />
-      ) : loading && pkgs.length === 0 ? (
-        <LoadingRow>{t('common.loading')}</LoadingRow>
-      ) : (
-        <TableShell
-          colgroup={[
-            <col className="w-8" />,
-            <col />,
-            <col className="hidden lg:table-column w-24" />,
-            <col className="w-28 lg:w-40 xl:w-52" />,
-            <col className="w-32 lg:w-40 xl:w-56" />,
-            <col className="w-28" />,
-          ]}
-        >
-          <thead>
-            <tr>
-              <th>
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-xs"
-                  checked={filtered.value.length > 0 && selected.value.size === filtered.value.length}
-                  onChange={toggleSelectAll}
-                />
-              </th>
-              <th>{t('installed.colName')}</th>
-              <th className="hidden lg:table-cell">{t('installed.colType')}</th>
-              <th>{t('installed.colVersion')}</th>
-              <th>{t('installed.colStatus')}</th>
-              <th className="text-right">{t('installed.colActions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.value.map((p) => {
-              const key = rowKey(p)
-              const favorite = userData.isFavorite(p.name, p.isCask)
-              return (
-                <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      className="checkbox checkbox-xs"
-                      checked={selected.value.has(key)}
-                      onChange={() => toggleSelected(p)}
-                    />
-                  </td>
-                  <td className="cursor-pointer" onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}>
-                    <div className="font-medium flex items-center gap-1.5 min-w-0">
-                      <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
-                      {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
-                      <button
-                        type="button"
-                        className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          detail.value = { name: p.name, isCask: p.isCask }
-                        }}
-                      >
-                        {p.name}
-                      </button>
-                    </div>
-                    {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
-                  </td>
-                  <td className="hidden lg:table-cell">
-                    <TypeBadge isCask={p.isCask} />
-                  </td>
-                  <td className="font-mono text-xs truncate" title={p.installedVersion || p.version}>
-                    {p.installedVersion || p.version}
-                  </td>
-                  <td>
-                    <div className="flex gap-1 flex-wrap">
-                      {p.outdated && (
-                        <span className="badge badge-sm badge-warning gap-1">
-                          <BadgeOutdatedIcon className="size-3" />
-                          {t('common.badgeOutdated')}
-                        </span>
-                      )}
-                      {p.pinned && <span className="badge badge-sm badge-ghost">{t('common.badgePinned')}</span>}
-                      {!p.isCask && leaves.value.has(p.name) && (
-                        <span className="badge badge-sm badge-ghost">{t('installed.badgeLeaf')}</span>
-                      )}
-                      {!p.isCask && !p.linked && (
-                        <span className="badge badge-sm badge-warning badge-outline">{t('common.badgeUnlinked')}</span>
-                      )}
-                      {p.isCask && p.autoUpdates && (
-                        <span className="badge badge-sm badge-ghost whitespace-nowrap">
-                          {t('common.badgeAutoUpdates')}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="flex justify-end gap-1">
-                      {p.outdated && (
+      <TabPanel idBase="installed" value={filter.value}>
+        {error ? (
+          <ErrorAlert title={t('installed.errorTitle')} message={error} onRetry={load} />
+        ) : loading && pkgs.length === 0 ? (
+          <LoadingRow>{t('common.loading')}</LoadingRow>
+        ) : (
+          <TableShell
+            colgroup={[
+              <col className="w-8" />,
+              <col />,
+              <col className="hidden lg:table-column w-24" />,
+              <col className="w-28 lg:w-40 xl:w-52" />,
+              <col className="w-32 lg:w-40 xl:w-56" />,
+              <col className="w-28" />,
+            ]}
+          >
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-xs"
+                    aria-label={t('installed.selectAllRows')}
+                    checked={filtered.value.length > 0 && selected.value.size === filtered.value.length}
+                    onChange={toggleSelectAll}
+                  />
+                </th>
+                <th>{t('installed.colName')}</th>
+                <th className="hidden lg:table-cell">{t('installed.colType')}</th>
+                <th>{t('installed.colVersion')}</th>
+                <th>{t('installed.colStatus')}</th>
+                <th className="text-right">{t('installed.colActions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.value.map((p) => {
+                const key = rowKey(p)
+                const favorite = userData.isFavorite(p.name, p.isCask)
+                return (
+                  <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-xs"
+                        aria-label={t('installed.selectRow', { name: p.name })}
+                        checked={selected.value.has(key)}
+                        onChange={() => toggleSelected(p)}
+                      />
+                    </td>
+                    <td className="cursor-pointer" onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}>
+                      <div className="font-medium flex items-center gap-1.5 min-w-0">
+                        <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
+                        {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
                         <button
-                          className="btn btn-xs btn-ghost text-warning"
-                          disabled={rowBusy.value === p.name}
-                          onClick={() => quickUpgrade(p)}
-                          title={t('installed.upgradeTooltip')}
+                          type="button"
+                          className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            detail.value = { name: p.name, isCask: p.isCask }
+                          }}
                         >
-                          <ArrowUpCircleIcon className="size-4" />
+                          {p.name}
                         </button>
-                      )}
-                      <button
-                        className="btn btn-xs btn-ghost"
-                        onClick={() => void toggleBrewfile(p)}
-                        title={
-                          isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
-                            ? t('keptBrewfile.removeFromBrewfile')
-                            : t('keptBrewfile.addToBrewfile')
-                        }
-                        aria-label={
-                          isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
-                            ? t('keptBrewfile.removeFromBrewfile')
-                            : t('keptBrewfile.addToBrewfile')
-                        }
-                      >
-                        <BrewfileIcon
-                          filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)}
-                          className="size-4"
-                        />
-                      </button>
-                      <button
-                        className="btn btn-xs btn-ghost"
-                        disabled={rowBusy.value === p.name}
-                        onClick={() => togglePin(p)}
-                        title={
-                          p.pinned
-                            ? t('installed.unpinTooltip')
-                            : p.isCask && p.autoUpdates
-                              ? t('installed.pinCaskTooltip')
-                              : t('installed.pinTooltip')
-                        }
-                      >
-                        <PinIcon className="size-4" />
-                      </button>
-                      <button
-                        className="btn btn-xs btn-ghost text-error"
-                        disabled={rowBusy.value === p.name}
-                        onClick={() => quickUninstall(p)}
-                        title={t('installed.uninstallTooltip')}
-                      >
-                        <TrashIcon className="size-4" />
-                      </button>
-                    </div>
+                      </div>
+                      {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
+                    </td>
+                    <td className="hidden lg:table-cell">
+                      <TypeBadge isCask={p.isCask} />
+                    </td>
+                    <td className="font-mono text-xs truncate" title={p.installedVersion || p.version}>
+                      {p.installedVersion || p.version}
+                    </td>
+                    <td>
+                      <div className="flex gap-1 flex-wrap">
+                        {p.outdated && (
+                          <span className="badge badge-sm badge-warning gap-1">
+                            <BadgeOutdatedIcon className="size-3" />
+                            {t('common.badgeOutdated')}
+                          </span>
+                        )}
+                        {p.pinned && <span className="badge badge-sm badge-ghost">{t('common.badgePinned')}</span>}
+                        {!p.isCask && leaves.value.has(p.name) && (
+                          <span className="badge badge-sm badge-ghost">{t('installed.badgeLeaf')}</span>
+                        )}
+                        {!p.isCask && !p.linked && (
+                          <span className="badge badge-sm badge-warning badge-outline">
+                            {t('common.badgeUnlinked')}
+                          </span>
+                        )}
+                        {p.isCask && p.autoUpdates && (
+                          <span className="badge badge-sm badge-ghost whitespace-nowrap">
+                            {t('common.badgeAutoUpdates')}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="flex justify-end gap-1">
+                        {p.outdated && (
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost text-warning"
+                            disabled={rowBusy.value === p.name}
+                            onClick={() => quickUpgrade(p)}
+                            title={t('installed.upgradeTooltip')}
+                          >
+                            <ArrowUpCircleIcon className="size-4" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-ghost"
+                          onClick={() => void toggleBrewfile(p)}
+                          title={
+                            isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
+                              ? t('keptBrewfile.removeFromBrewfile')
+                              : t('keptBrewfile.addToBrewfile')
+                          }
+                          aria-label={
+                            isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
+                              ? t('keptBrewfile.removeFromBrewfile')
+                              : t('keptBrewfile.addToBrewfile')
+                          }
+                        >
+                          <BrewfileIcon
+                            filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)}
+                            className="size-4"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-ghost"
+                          disabled={rowBusy.value === p.name}
+                          onClick={() => togglePin(p)}
+                          title={
+                            p.pinned
+                              ? t('installed.unpinTooltip')
+                              : p.isCask && p.autoUpdates
+                                ? t('installed.pinCaskTooltip')
+                                : t('installed.pinTooltip')
+                          }
+                        >
+                          <PinIcon className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-ghost text-error"
+                          disabled={rowBusy.value === p.name}
+                          onClick={() => quickUninstall(p)}
+                          title={t('installed.uninstallTooltip')}
+                        >
+                          <TrashIcon className="size-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+              {filtered.value.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center text-base-content/50 py-8">
+                    {t('installed.noMatches')}
                   </td>
                 </tr>
-              )
-            })}
-            {filtered.value.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center text-base-content/50 py-8">
-                  {t('installed.noMatches')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </TableShell>
-      )}
+              )}
+            </tbody>
+          </TableShell>
+        )}
+      </TabPanel>
 
       <PackageDetailModal
         target={detail.value}

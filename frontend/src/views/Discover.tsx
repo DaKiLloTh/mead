@@ -6,6 +6,7 @@ import { useJobs } from '../context/JobsContext'
 import { bump, useRefreshEffect } from '../context/RefreshSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import SearchResultCard from '../components/SearchResultCard'
+import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import LoadingRow from '../components/LoadingRow'
 import ErrorAlert from '../components/ErrorAlert'
@@ -91,30 +92,6 @@ export default function Discover() {
     bump()
   }
 
-  const tabButton = (value: Tab, label: string) => (
-    <button
-      role="tab"
-      aria-selected={tab.value === value}
-      className={`tab ${tab.value === value ? 'tab-active' : ''}`}
-      onClick={() => {
-        tab.value = value
-        error.value = null
-      }}
-    >
-      {label}
-    </button>
-  )
-  const kindButton = (value: DiscoverKind, label: string) => (
-    <button
-      role="tab"
-      aria-selected={kind.value === value}
-      className={`tab ${kind.value === value ? 'tab-active' : ''}`}
-      onClick={() => (kind.value = value)}
-    >
-      {label}
-    </button>
-  )
-
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('discover.title')}</PageTitle>
@@ -123,7 +100,7 @@ export default function Discover() {
       {enabled.value === false ? (
         <EmptyState icon={TrendingIcon}>
           <p className="mb-3">{t('discover.disabled')}</p>
-          <button className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
             {t('discover.turnOn')}
           </button>
           {turnOnError.value && (
@@ -137,57 +114,75 @@ export default function Discover() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
-            <div role="tablist" aria-label={t('discover.listLabel')} className="tabs tabs-box tabs-sm w-fit">
-              {tabButton('popular', t('discover.tabPopular'))}
-              {tabButton('trending', t('discover.tabTrending'))}
-            </div>
-            <div role="tablist" aria-label={t('discover.kindLabel')} className="tabs tabs-box tabs-sm w-fit">
-              {kindButton('all', t('discover.kindAll'))}
-              {kindButton('formula', t('discover.kindFormulae'))}
-              {kindButton('cask', t('discover.kindCasks'))}
-            </div>
+            <Tabs
+              idBase="discover"
+              label={t('discover.listLabel')}
+              value={tab.value}
+              onChange={(id) => {
+                tab.value = id
+                error.value = null
+              }}
+              items={[
+                { id: 'popular', label: t('discover.tabPopular') },
+                { id: 'trending', label: t('discover.tabTrending') },
+              ]}
+            />
+            <Tabs
+              idBase="discover-kind"
+              panelId="discover-panel"
+              label={t('discover.kindLabel')}
+              value={kind.value}
+              onChange={(id) => (kind.value = id)}
+              items={[
+                { id: 'all', label: t('discover.kindAll') },
+                { id: 'formula', label: t('discover.kindFormulae') },
+                { id: 'cask', label: t('discover.kindCasks') },
+              ]}
+            />
           </div>
 
-          <p className="text-xs text-base-content/50 mb-3">
-            {tab.value === 'popular' ? t('discover.popularNote') : t('discover.trendingNote')}
-          </p>
+          <TabPanel idBase="discover" value={tab.value}>
+            <p className="text-xs text-base-content/50 mb-3">
+              {tab.value === 'popular' ? t('discover.popularNote') : t('discover.trendingNote')}
+            </p>
 
-          {current.value?.stale && (
-            <div role="status" className="alert alert-warning alert-soft mb-4 text-sm">
-              {t('discover.stale', { date: new Date(current.value.fetchedAt).toLocaleDateString() })}
-            </div>
-          )}
+            {current.value?.stale && (
+              <div role="status" className="alert alert-warning alert-soft mb-4 text-sm">
+                {t('discover.stale', { date: new Date(current.value.fetchedAt).toLocaleDateString() })}
+              </div>
+            )}
 
-          {error.value && (
-            <ErrorAlert
-              title={t('discover.offlineTitle')}
-              message={t('discover.offlineBody', { error: error.value })}
-              onRetry={() => (reload.value = reload.value + 1)}
-            />
-          )}
+            {error.value && (
+              <ErrorAlert
+                title={t('discover.offlineTitle')}
+                message={t('discover.offlineBody', { error: error.value })}
+                onRetry={() => (reload.value = reload.value + 1)}
+              />
+            )}
 
-          {loading.value && <LoadingRow>{t('discover.loading')}</LoadingRow>}
+            {loading.value && <LoadingRow>{t('discover.loading')}</LoadingRow>}
 
-          {current.value && (
-            <div className="flex flex-col gap-3">
-              {shown.value.map((r) => {
-                const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
-                return (
-                  <SearchResultCard
-                    key={key}
-                    result={r}
-                    installed={installedKeys.value.has(key)}
-                    busy={rowBusy.value === key}
-                    onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
-                    onInstall={() => void quickInstall(r.name, r.isCask)}
-                  />
-                )
-              })}
-              {shown.value.length === 0 && (
-                <div className="text-base-content/50 text-sm py-8 text-center">{t('discover.empty')}</div>
-              )}
-            </div>
-          )}
+            {current.value && (
+              <div className="flex flex-col gap-3">
+                {shown.value.map((r) => {
+                  const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
+                  return (
+                    <SearchResultCard
+                      key={key}
+                      result={r}
+                      installed={installedKeys.value.has(key)}
+                      busy={rowBusy.value === key}
+                      onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
+                      onInstall={() => void quickInstall(r.name, r.isCask)}
+                    />
+                  )
+                })}
+                {shown.value.length === 0 && (
+                  <div className="text-base-content/50 text-sm py-8 text-center">{t('discover.empty')}</div>
+                )}
+              </div>
+            )}
+          </TabPanel>
         </>
       )}
 

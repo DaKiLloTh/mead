@@ -45,7 +45,8 @@
     "lastUpdatedMinutesAgo_other": "{{count}} 分鐘前",
     "lastUpdatedHoursAgo_other": "{{count}} 小時前",
     "lastUpdatedDaysAgo_other": "{{count}} 天前",
-    "lastUpdatedUnknown": "未知"
+    "lastUpdatedUnknown": "未知",
+    "dismiss": "關閉"
   },
   "nav": {
     "brand": "mead",
@@ -160,7 +161,9 @@
     "elevateUninstallBody": "移除部分檔案需要管理者權限。要以權限重試嗎？",
     "elevateBulkUninstallBody": "移除這些項目的部分檔案需要管理者權限：{{names}}。要以權限重試嗎？",
     "elevateUninstallConfirmLabel": "以權限重試",
-    "pinCaskTooltip": "固定。會自動更新的應用程式仍可能在 Homebrew 之外更新。"
+    "pinCaskTooltip": "固定。會自動更新的應用程式仍可能在 Homebrew 之外更新。",
+    "selectAllRows": "全選",
+    "selectRow": "選取 {{name}}"
   },
   "search": {
     "title": "搜尋",
@@ -373,7 +376,7 @@
     "checkingForMas": "正在檢查 <cli>mas</cli> CLI…",
     "errorTitle": "無法檢查 App Store",
     "installMasTitle": "安裝 <cli>mas</cli> CLI",
-    "installMasDescription": "App Store 整合功能需要 <link>mas</link>，它本身也是一個 Homebrew formula。安裝後，此頁面就會顯示你的 Mac App Store App。",
+    "installMasDescription": "App Store 整合功能需要 <a1>mas</a1>，它本身也是一個 Homebrew formula。安裝後，此頁面就會顯示你的 Mac App Store App。",
     "installMasButton": "brew install mas",
     "countsSummary": "{{appCount}} 個 App · {{outdatedCount}} 個已過期",
     "colName": "名稱",
@@ -410,7 +413,7 @@
     "tabVulnerabilities": "弱點",
     "tabDuplicates": "重複項目",
     "tabMissingDeps": "缺少的相依項目",
-    "vulnsDescription": "會對照 <link>OSV.dev</link> 的公告資料庫檢查已安裝的 formulae；若 Homebrew 內建的 \"brew vulns\" 指令可用，則透過它進行。僅供盡力而為：不包含 casks，且掃描結果乾淨並不保證沒有問題，只代表沒有已知問題。",
+    "vulnsDescription": "會對照 <a1>OSV.dev</a1> 的公告資料庫檢查已安裝的 formulae；若 Homebrew 內建的 \"brew vulns\" 指令可用，則透過它進行。僅供盡力而為：不包含 casks，且掃描結果乾淨並不保證沒有問題，只代表沒有已知問題。",
     "scanFormulae": "掃描已安裝的 formulae",
     "scanSummary": "已掃描 {{count}} 個 formulae，其中 {{affectedCount}} 個有未解決的弱點",
     "scanSummaryPatchedSuffix": "，{{count}} 個已由 formula 修補程式解決（不計入）",
@@ -804,7 +807,8 @@
     "olderConfirmBody": "Homebrew 會在歷史紀錄中找到這個版本並從原始碼建置,可能需要一段時間。它作為獨立的套件安裝,不會收到錯誤或安全性修正。",
     "olderConfirmHistory": "為了找到它,Homebrew 會先下載完整的公式歷史,約 1 GB。完成後 mead 會將其刪除。",
     "olderInstalled": "已安裝 {{name}}。",
-    "pinCaskNote": "會自動更新的應用程式仍可能在 Homebrew 之外更新。"
+    "pinCaskNote": "會自動更新的應用程式仍可能在 Homebrew 之外更新。",
+    "dialogLabel": "套件詳細資訊"
   },
   "jobConsole": {
     "activity": "活動",
@@ -831,7 +835,9 @@
   "commandPalette": {
     "placeholder": "跳至檢視畫面或已安裝的套件…",
     "loadingPackages": "正在載入套件…",
-    "noMatches": "沒有符合的項目。"
+    "noMatches": "沒有符合的項目。",
+    "dialogLabel": "命令面板",
+    "resultCount": "結果：{{count}}"
   },
   "menu": {
     "file": "檔案",
