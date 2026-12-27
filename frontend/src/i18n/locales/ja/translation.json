@@ -300,7 +300,14 @@
     "noLog": "このサービスはログを保存しません。",
     "logEmpty": "まだ何も記録されていません。",
     "logTail": "長いログの末尾だけを表示しています。",
-    "logError": "ログを読み込めませんでした"
+    "logError": "ログを読み込めませんでした",
+    "kill": "強制停止",
+    "killTooltip": "強制停止 (kill)",
+    "killConfirmTitle": "{{name}} を強制停止しますか?",
+    "killConfirmBody": "プロセスを正常終了させずにすぐに終了します。未保存のデータが失われることがあります。サービスはログイン時に起動する設定のままです。「停止」が効かないときに使ってください。",
+    "killConfirmLabel": "強制停止",
+    "serviceFile": "サービスファイル",
+    "revealServiceFile": "サービスファイルを表示"
   },
   "adopt": {
     "title": "既存のアプリを取り込む",

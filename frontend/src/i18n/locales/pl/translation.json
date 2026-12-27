@@ -324,7 +324,14 @@
     "noLog": "Ta usługa nie prowadzi dziennika.",
     "logEmpty": "Nic jeszcze nie zapisano.",
     "logTail": "To końcówka dłuższego dziennika.",
-    "logError": "Nie udało się odczytać dziennika"
+    "logError": "Nie udało się odczytać dziennika",
+    "kill": "Wymuś zatrzymanie",
+    "killTooltip": "Wymuś zatrzymanie (kill)",
+    "killConfirmTitle": "Wymusić zatrzymanie {{name}}?",
+    "killConfirmBody": "Proces zostanie natychmiast zabity bez czystego zamknięcia, co może spowodować utratę niezapisanych danych. Usługa nadal uruchamia się przy logowaniu. Użyj tego, gdy Zatrzymaj nie działa.",
+    "killConfirmLabel": "Wymuś zatrzymanie",
+    "serviceFile": "Plik usługi",
+    "revealServiceFile": "Pokaż plik usługi"
   },
   "adopt": {
     "title": "Przejmij istniejące aplikacje",

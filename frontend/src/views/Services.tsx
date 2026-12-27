@@ -3,6 +3,7 @@ import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
+import { useConfirm } from '../context/ConfirmContext'
 import { servicesSignal, ensureServicesLoaded, loadServices } from '../context/ServicesSignal'
 import { bump, refreshSignal } from '../context/RefreshSignal'
 import ServiceDetails from '../components/ServiceDetails'
@@ -23,6 +24,7 @@ function statusBadge(status: string) {
 export default function Services() {
   const { t } = useTranslation()
   const { runAction } = useJobs()
+  const confirm = useConfirm()
   const { services, loading, error } = servicesSignal.value
   const rowBusy = useSignal<string | null>(null)
   const cleaningUp = useSignal(false)
@@ -46,6 +48,16 @@ export default function Services() {
     rowBusy.value = null
     loadServices()
     bump()
+  }
+
+  async function kill(name: string) {
+    const { ok } = await confirm({
+      title: t('services.killConfirmTitle', { name }),
+      body: t('services.killConfirmBody'),
+      confirmLabel: t('services.killConfirmLabel'),
+      danger: true,
+    })
+    if (ok) await act(name, () => api.serviceKill(name))
   }
 
   function toggle(name: string, errors = false) {
@@ -179,6 +191,7 @@ export default function Services() {
                         busy={rowBusy.value === s.name}
                         onRun={() => act(s.name, () => api.serviceRun(s.name))}
                         onStart={() => act(s.name, () => api.serviceStart(s.name))}
+                        onKill={() => kill(s.name)}
                       />
                     </td>
                   </tr>

@@ -42,3 +42,20 @@ export const NoLog: Story = {
     await expect(await canvas.findByText("This service doesn't keep a log.")).toBeVisible()
   },
 }
+
+export const ForceStop: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText('redis'))
+    await expect(await canvas.findByText('/opt/homebrew/opt/redis/sh.brew.redis.plist')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Force stop' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Reveal in Finder' })).toBeVisible()
+  },
+}
+
+export const NoForceStopWhenStopped: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText('nginx'))
+    await canvas.findByText("This service doesn't keep a log.")
+    await expect(canvas.queryByRole('button', { name: 'Force stop' })).toBeNull()
+  },
+}

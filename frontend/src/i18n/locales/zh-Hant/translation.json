@@ -300,7 +300,14 @@
     "noLog": "此服務不保存記錄。",
     "logEmpty": "尚無記錄。",
     "logTail": "這是較長記錄的結尾部分。",
-    "logError": "無法讀取記錄"
+    "logError": "無法讀取記錄",
+    "kill": "強制停止",
+    "killTooltip": "強制停止 (kill)",
+    "killConfirmTitle": "強制停止 {{name}}?",
+    "killConfirmBody": "這會立即終止程序,不會正常關閉,未儲存的資料可能遺失。該服務仍會在登入時啟動。當「停止」無效時使用。",
+    "killConfirmLabel": "強制停止",
+    "serviceFile": "服務檔案",
+    "revealServiceFile": "顯示服務檔案"
   },
   "adopt": {
     "title": "接管現有 App",

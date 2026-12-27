@@ -308,7 +308,14 @@
     "noLog": "This service doesn't keep a log.",
     "logEmpty": "Nothing has been logged yet.",
     "logTail": "This is the end of a longer log.",
-    "logError": "Couldn't read the log"
+    "logError": "Couldn't read the log",
+    "kill": "Force stop",
+    "killTooltip": "Force stop (kill)",
+    "killConfirmTitle": "Force stop {{name}}?",
+    "killConfirmBody": "This kills the process straight away without letting it shut down cleanly, and can lose unsaved work. The service stays set to start at login. Use it when Stop doesn't work.",
+    "killConfirmLabel": "Force stop",
+    "serviceFile": "Service file",
+    "revealServiceFile": "Show service file"
   },
   "adopt": {
     "title": "Adopt Existing Apps",

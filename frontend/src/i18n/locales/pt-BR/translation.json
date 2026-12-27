@@ -316,7 +316,14 @@
     "noLog": "Este serviço não mantém um log.",
     "logEmpty": "Nada foi registrado ainda.",
     "logTail": "Este é o fim de um log mais longo.",
-    "logError": "Não foi possível ler o log"
+    "logError": "Não foi possível ler o log",
+    "kill": "Forçar parada",
+    "killTooltip": "Forçar parada (kill)",
+    "killConfirmTitle": "Forçar a parada de {{name}}?",
+    "killConfirmBody": "Isso encerra o processo imediatamente, sem um desligamento limpo, e dados não salvos podem ser perdidos. O serviço continua configurado para iniciar no login. Use quando Parar não funcionar.",
+    "killConfirmLabel": "Forçar parada",
+    "serviceFile": "Arquivo do serviço",
+    "revealServiceFile": "Mostrar arquivo do serviço"
   },
   "adopt": {
     "title": "Adotar apps existentes",
