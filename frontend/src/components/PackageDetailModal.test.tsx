@@ -60,6 +60,7 @@ vi.mock('../lib/api', () => ({
     getInfo: (...a: unknown[]) => (getInfo as (...x: unknown[]) => Promise<BrewPackage>)(...a),
     uses: (...a: unknown[]) => (uses as (...x: unknown[]) => Promise<string[]>)(...a),
     deps: vi.fn(async () => ''),
+    getUserData: vi.fn(async () => ({ history: [] })),
     revealPackage: vi.fn(async () => {}),
     inspectCaskSecurity: (...a: unknown[]) => (inspectCaskSecurity as (...x: unknown[]) => Promise<SecurityInfo>)(...a),
     inspectCaskBeforeInstall: (...a: unknown[]) =>

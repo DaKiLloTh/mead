@@ -558,7 +558,13 @@
     "confirmClearTitle": "要清除活動記錄嗎？",
     "confirmClearLabel": "清除",
     "caskBadge": "cask",
-    "viaAssistant": "由 {{name}} 請求"
+    "viaAssistant": "由 {{name}} 請求",
+    "previousButton": "安裝上一個版本 ({{version}})",
+    "previousHint": "已從 {{from}} 升級到 {{to}}。會在目前版本旁安裝 {{from}}。",
+    "previousConfirmTitle": "安裝 {{name}} {{version}}?",
+    "previousConfirmBody": "這會在目前版本旁安裝 {{name}}@{{version}}。它從原始碼建置,不會收到更新。{{name}} 指令仍然執行目前版本。要執行舊版本,請使用它自己的資料夾,例如 $(brew --prefix {{name}}@{{version}})/bin/{{name}}。",
+    "previousPin": "同時固定 {{name}},使它不再被升級",
+    "previousCaskNote": "Homebrew 無法回復 cask,所以在這裡升級的應用程式沒有可安裝的上一個版本。"
   },
   "settings": {
     "title": "設定",

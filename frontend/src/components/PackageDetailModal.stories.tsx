@@ -22,6 +22,7 @@ interface StoryArgs {
   linked: boolean
   kegOnly: boolean
   autoUpdates: boolean
+  upgradedFrom: string
 }
 
 const csv = (s: string) =>
@@ -46,6 +47,22 @@ function Modal(args: StoryArgs) {
 
   installBackend({
     ...defaultGoMocks,
+    'app.App.GetUserData': () => ({
+      ...(defaultGoMocks['app.App.GetUserData'] as () => object)(),
+      history: args.upgradedFrom
+        ? [
+            {
+              time: '2026-12-21T10:00:00Z',
+              action: 'upgrade',
+              name: args.name,
+              isCask: false,
+              success: true,
+              from: args.upgradedFrom,
+              to: args.version,
+            },
+          ]
+        : [],
+    }),
     'app.App.GetInfo': () =>
       fakePackage(args.name, args.isCask, {
         installed: args.installed,
@@ -100,6 +117,10 @@ const meta: Meta<StoryArgs> = {
     linked: { control: 'boolean' },
     kegOnly: { control: 'boolean' },
     autoUpdates: { control: 'boolean' },
+    upgradedFrom: {
+      control: 'text',
+      description: 'Records an upgrade from this version in History, which offers its previous version',
+    },
   },
   args: {
     name: 'wget',
@@ -118,6 +139,7 @@ const meta: Meta<StoryArgs> = {
     linked: true,
     kegOnly: false,
     autoUpdates: false,
+    upgradedFrom: '',
   },
   // Keyed by every arg that changes the mocked package, not just name/isCask
   // -- a plain re-render (no remount) would leave PackageDetailModal's
@@ -247,5 +269,25 @@ export const InBrewfile: Story = {
   play: async ({ canvas }) => {
     const button = await canvas.findByRole('button', { name: 'Remove from Brewfile' })
     await waitFor(() => expect(button).toBeVisible())
+  },
+}
+
+/** After an upgrade mead saw, the details offer the previous version, behind a confirm. */
+export const InstallVersionBeforeUpgrade: Story = {
+  args: { name: 'jq', version: '1.8.2', installedVersion: '1.8.2', upgradedFrom: '1.7.1' },
+  play: async ({ canvas, userEvent }) => {
+    const undo = await canvas.findByRole('button', { name: /Install previous version \(1\.7\.1\)/ })
+    await waitFor(() => expect(undo).toBeVisible())
+    await userEvent.click(undo)
+    // Storybook confirms by itself, so the install goes straight through.
+    await waitFor(() => expect(undo).toBeEnabled())
+  },
+}
+
+/** No upgrade in History, nothing to offer. */
+export const NoPreviousVersionWithoutAnUpgrade: Story = {
+  play: async ({ canvas }) => {
+    await canvas.findByLabelText('Version')
+    await expect(canvas.queryByRole('button', { name: /Install previous version/ })).toBeNull()
   },
 }

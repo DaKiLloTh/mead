@@ -572,7 +572,13 @@
     "confirmClearTitle": "Clear activity history?",
     "confirmClearLabel": "Clear",
     "caskBadge": "cask",
-    "viaAssistant": "asked by {{name}}"
+    "viaAssistant": "asked by {{name}}",
+    "previousButton": "Install previous version ({{version}})",
+    "previousHint": "Upgraded from {{from}} to {{to}}. Installs {{from}} next to the current version.",
+    "previousConfirmTitle": "Install {{name}} {{version}}?",
+    "previousConfirmBody": "This installs {{name}}@{{version}} beside the current version. It is built from source and gets no updates. The {{name}} command still runs the current version. To run the old one, use its own folder, such as $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "Also pin {{name}} so it isn't upgraded further",
+    "previousCaskNote": "Homebrew can't roll back a cask, so apps upgraded here have no previous version to install."
   },
   "settings": {
     "title": "Settings",

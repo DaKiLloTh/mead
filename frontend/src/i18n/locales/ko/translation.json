@@ -572,7 +572,13 @@
     "confirmClearTitle": "활동 기록을 지우시겠습니까?",
     "confirmClearLabel": "지우기",
     "caskBadge": "캐스크",
-    "viaAssistant": "{{name}}의 요청"
+    "viaAssistant": "{{name}}의 요청",
+    "previousButton": "이전 버전 설치 ({{version}})",
+    "previousHint": "{{from}}에서 {{to}}로 업그레이드했습니다. 현재 버전 옆에 {{from}}을 설치합니다.",
+    "previousConfirmTitle": "{{name}} {{version}}을(를) 설치할까요?",
+    "previousConfirmBody": "현재 버전 옆에 {{name}}@{{version}}을 설치합니다. 소스에서 빌드되고 업데이트는 받지 않습니다. {{name}} 명령은 계속 현재 버전을 실행합니다. 이전 버전은 $(brew --prefix {{name}}@{{version}})/bin/{{name}}처럼 자체 폴더로 실행하세요.",
+    "previousPin": "더 이상 업그레이드되지 않도록 {{name}}도 고정",
+    "previousCaskNote": "Homebrew는 cask를 롤백할 수 없으므로 여기서 업그레이드한 앱에는 설치할 이전 버전이 없습니다."
   },
   "settings": {
     "title": "설정",

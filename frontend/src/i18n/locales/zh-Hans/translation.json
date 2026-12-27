@@ -558,7 +558,13 @@
     "confirmClearTitle": "要清除活动历史记录吗？",
     "confirmClearLabel": "清除",
     "caskBadge": "Cask",
-    "viaAssistant": "由 {{name}} 请求"
+    "viaAssistant": "由 {{name}} 请求",
+    "previousButton": "安装上一个版本 ({{version}})",
+    "previousHint": "已从 {{from}} 升级到 {{to}}。会在当前版本旁安装 {{from}}。",
+    "previousConfirmTitle": "安装 {{name}} {{version}}?",
+    "previousConfirmBody": "这会在当前版本旁安装 {{name}}@{{version}}。它从源码构建,不会收到更新。{{name}} 命令仍然运行当前版本。要运行旧版本,请使用它自己的目录,例如 $(brew --prefix {{name}}@{{version}})/bin/{{name}}。",
+    "previousPin": "同时固定 {{name}},使它不再被升级",
+    "previousCaskNote": "Homebrew 无法回滚 cask,所以在这里升级的应用没有可安装的上一个版本。"
   },
   "settings": {
     "title": "设置",

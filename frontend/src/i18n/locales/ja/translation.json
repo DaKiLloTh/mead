@@ -558,7 +558,13 @@
     "confirmClearTitle": "アクティビティ履歴を消去しますか?",
     "confirmClearLabel": "消去",
     "caskBadge": "Cask",
-    "viaAssistant": "{{name}} の依頼"
+    "viaAssistant": "{{name}} の依頼",
+    "previousButton": "前のバージョンをインストール ({{version}})",
+    "previousHint": "{{from}} から {{to}} にアップグレードしました。現在のバージョンの隣に {{from}} をインストールします。",
+    "previousConfirmTitle": "{{name}} {{version}} をインストールしますか?",
+    "previousConfirmBody": "現在のバージョンの隣に {{name}}@{{version}} をインストールします。ソースからビルドされ、更新は受け取りません。{{name}} コマンドは引き続き現在のバージョンを実行します。古い方を実行するには、$(brew --prefix {{name}}@{{version}})/bin/{{name}} のようにそれ自身のフォルダを使います。",
+    "previousPin": "これ以上アップグレードされないように {{name}} もピン留めする",
+    "previousCaskNote": "Homebrew は cask をロールバックできないため、ここでアップグレードしたアプリにはインストールできる前のバージョンがありません。"
   },
   "settings": {
     "title": "設定",

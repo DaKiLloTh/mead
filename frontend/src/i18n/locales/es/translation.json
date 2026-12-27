@@ -572,7 +572,13 @@
     "confirmClearTitle": "¿Borrar el historial de actividad?",
     "confirmClearLabel": "Borrar",
     "caskBadge": "cask",
-    "viaAssistant": "pedido por {{name}}"
+    "viaAssistant": "pedido por {{name}}",
+    "previousButton": "Instalar la versión anterior ({{version}})",
+    "previousHint": "Actualizado de {{from}} a {{to}}. Instala {{from}} junto a la versión actual.",
+    "previousConfirmTitle": "¿Instalar {{name}} {{version}}?",
+    "previousConfirmBody": "Esto instala {{name}}@{{version}} junto a la versión actual. Se compila desde el código fuente y no recibe actualizaciones. El comando {{name}} sigue ejecutando la versión actual. Para ejecutar la antigua, usa su propia carpeta, como $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "Fijar también {{name}} para que no se actualice más",
+    "previousCaskNote": "Homebrew no puede revertir un cask, así que las apps actualizadas aquí no tienen una versión anterior que instalar."
   },
   "settings": {
     "title": "Ajustes",

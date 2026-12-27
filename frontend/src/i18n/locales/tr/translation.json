@@ -572,7 +572,13 @@
     "confirmClearTitle": "Etkinlik geçmişi temizlensin mi?",
     "confirmClearLabel": "Temizle",
     "caskBadge": "cask",
-    "viaAssistant": "isteyen: {{name}}"
+    "viaAssistant": "isteyen: {{name}}",
+    "previousButton": "Önceki sürümü kur ({{version}})",
+    "previousHint": "{{from}} sürümünden {{to}} sürümüne yükseltildi. {{from}} sürümünü mevcut sürümün yanına kurar.",
+    "previousConfirmTitle": "{{name}} {{version}} kurulsun mu?",
+    "previousConfirmBody": "Bu, {{name}}@{{version}} sürümünü mevcut sürümün yanına kurar. Kaynaktan derlenir ve güncelleme almaz. {{name}} komutu hâlâ mevcut sürümü çalıştırır. Eskisini kendi klasöründen çalıştırın, örneğin $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousPin": "{{name}} daha fazla yükseltilmesin diye sabitle",
+    "previousCaskNote": "Homebrew bir cask'i geri alamaz, bu yüzden burada yükseltilen uygulamaların kurulacak bir önceki sürümü yoktur."
   },
   "settings": {
     "title": "Ayarlar",
