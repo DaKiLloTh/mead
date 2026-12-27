@@ -23,6 +23,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - A live streaming console for every brew command, with cancel support
 - **Mac menus**: every page and main command in the menu bar with a shortcut, and a right-click menu on installed packages
 - **Renamed packages**: when Homebrew has renamed a package but it's still installed under the old name, the Dashboard lists it with a "Move to new name" button that asks first and then runs `brew migrate`
+- **Links** (macOS): `mead://` links open mead from Shortcuts, Raycast, a script or a browser: `mead://updates`, `mead://search?q=wget`, `mead://package/wget` (add `?type=cask` for a cask) and `mead://install/firefox?type=cask`. They only take you to a page. `mead://install/<name>` opens the package's details, and nothing is installed until you press Install. Links only open packages from Homebrew's own taps or taps you've already added. A name with a slash (`user/tap/name`) is ignored, because Homebrew would add that tap and run its code. Anything else, and any package name Homebrew wouldn't accept, is ignored. Try one with `open "mead://updates"`
 - **Separate windows** (macOS): Settings opens in its own window, and so can any package
 - **Notifications** (macOS): tells you when an upgrade or other job finishes while you're in another app
 - **Dock icon**: shows how many updates are waiting, leaving out snoozed ones

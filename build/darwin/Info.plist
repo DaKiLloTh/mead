@@ -22,6 +22,17 @@
 	<string>iconfile</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>mead links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mead</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

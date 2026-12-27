@@ -8,6 +8,7 @@ import { dialogOpenSignal } from '../context/ToolbarSignal'
 import { languageSignal } from '../i18n'
 import { api } from '../lib/api'
 import { buildAppMenu, viewForCommand } from '../lib/appMenu'
+import { parseLinkCommand, type LinkAction } from '../lib/deepLink'
 import { thisWindow } from '../lib/thisWindow'
 import type { ViewKey } from './Sidebar'
 
@@ -16,10 +17,12 @@ interface Props {
   onUpdate: () => void
   onUpgradeAll: () => void
   onNavigate: (view: ViewKey) => void
+  /** A mead:// link was opened. */
+  onLink: (action: LinkAction) => void
 }
 
 /** Keeps the Mac menu bar current and runs its commands. Draws nothing. */
-export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate }: Props) {
+export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, onLink }: Props) {
   const { t } = useTranslation()
 
   useSignalEffect(() => {
@@ -62,6 +65,12 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate }
 
   // The palette listens for 'find' itself.
   function run(id: string) {
+    const link = parseLinkCommand(id)
+    if (link) {
+      void Window.Get('main').Focus()
+      onLink(link)
+      return
+    }
     const view = viewForCommand(id)
     // The menu bar also works from mead's other windows.
     if (id === 'find' || (view && view !== 'settings')) void Window.Get('main').Focus()

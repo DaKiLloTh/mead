@@ -38,7 +38,11 @@ import Security from './views/Security'
 import Maintenance from './views/Maintenance'
 import History from './views/History'
 import Settings from './views/Settings'
+import PackageDetailModal, { type DetailTarget } from './components/PackageDetailModal'
 import { api } from './lib/api'
+import type { LinkAction } from './lib/deepLink'
+import { resolveLinkTarget } from './lib/deepLink'
+import { installedPackagesSignal } from './context/InstalledPackagesSignal'
 
 // How often to refresh Homebrew's own local update index in the background
 // (`brew update`, a real network call against Homebrew's taps -- not to be
@@ -79,6 +83,7 @@ function AppShell() {
   const searchInitialQuery = useSignal('')
   const updating = useSignal(false)
   const exportingBrewfile = useSignal(false)
+  const linkDetail = useSignal<DetailTarget | null>(null)
   const titleKey = useComputed(() => viewTitleKeys[view.value])
 
   // Starts the app's signal stores exactly once, for the life of the app.
@@ -135,6 +140,20 @@ function AppShell() {
   const navigateToSearch = (query: string) => {
     searchInitialQuery.value = query
     view.value = 'search'
+  }
+
+  // A mead:// link. It only takes you to a page: a package opens its details,
+  // where installing still needs a click on Install.
+  const openLink = (action: LinkAction) => {
+    if (action.kind === 'updates') changeView('updates')
+    else if (action.kind === 'search') {
+      if (action.query) navigateToSearch(action.query)
+      else changeView('search')
+    } else {
+      void resolveLinkTarget(action, installedPackagesSignal.peek().packages ?? [], api.getInfo).then(
+        (target) => (linkDetail.value = target)
+      )
+    }
   }
 
   // Fired on hover, before the click that would actually mount the view --
@@ -289,7 +308,14 @@ function AppShell() {
       <JobConsole />
       <Toasts />
       <CommandPalette onNavigate={changeView} />
-      <AppMenu updating={updating} onUpdate={runHeaderUpdate} onUpgradeAll={runUpgradeAll} onNavigate={changeView} />
+      <AppMenu
+        updating={updating}
+        onUpdate={runHeaderUpdate}
+        onUpgradeAll={runUpgradeAll}
+        onNavigate={changeView}
+        onLink={openLink}
+      />
+      <PackageDetailModal target={linkDetail.value} onClose={() => (linkDetail.value = null)} onChanged={bump} />
     </div>
   )
 }
