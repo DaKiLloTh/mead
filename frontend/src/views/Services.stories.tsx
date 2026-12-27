@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 import Services from './Services'
 import { fails } from '../../.storybook/mocks/wailsApi'
 
@@ -67,12 +67,17 @@ export const EditEnvironment: Story = {
     await userEvent.click(await canvas.findByText('redis'))
     await userEvent.click(await canvas.findByRole('button', { name: 'Environment' }))
     const box = await canvas.findByRole('textbox', { name: 'Environment' })
+    // It's disabled until the file has loaded.
+    await waitFor(() => expect(box).toBeEnabled())
     await expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled()
     // Focus it directly rather than tabbing to it.
     box.focus()
     await userEvent.keyboard('PORT=6380')
     await expect(box).toHaveValue('PORT=6380')
-    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    const save = canvas.getByRole('button', { name: 'Save' })
+    // The button turns on after the text change re-renders, so wait for it.
+    await waitFor(() => expect(save).toBeEnabled())
+    await userEvent.click(save)
     await expect(await canvas.findByText(/Saved\./)).toBeVisible()
   },
 }
@@ -96,9 +101,14 @@ export const EnvironmentRefused: Story = {
     await userEvent.click(await canvas.findByText('redis'))
     await userEvent.click(await canvas.findByRole('button', { name: 'Environment' }))
     const box = await canvas.findByRole('textbox', { name: 'Environment' })
+    // It's disabled until the file has loaded.
+    await waitFor(() => expect(box).toBeEnabled())
     box.focus()
     await userEvent.keyboard('oops')
-    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    const save = canvas.getByRole('button', { name: 'Save' })
+    // The button turns on after the text change re-renders, so wait for it.
+    await waitFor(() => expect(save).toBeEnabled())
+    await userEvent.click(save)
     await expect(await canvas.findByText(/needs a KEY=value/)).toBeVisible()
     await expect(box).toHaveValue('oops')
   },
@@ -111,6 +121,8 @@ export const LongEnvironmentValue: Story = {
     await userEvent.click(await canvas.findByText('redis'))
     await userEvent.click(await canvas.findByRole('button', { name: 'Environment' }))
     const box = await canvas.findByRole('textbox', { name: 'Environment' })
+    // It's disabled until the file has loaded.
+    await waitFor(() => expect(box).toBeEnabled())
     await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1)
   },
 }
