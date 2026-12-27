@@ -91,7 +91,7 @@
       "applications": "Приложения",
       "taps": "Taps",
       "services": "Службы",
-      "adopt": "Подключение установленных приложений",
+      "adopt": "Подключить приложения",
       "appstore": "App Store",
       "security": "Безопасность",
       "maintenance": "Обслуживание",
@@ -373,7 +373,7 @@
     "envRestartConfirm": "Перезапустить сейчас"
   },
   "adopt": {
-    "title": "Подключение установленных приложений",
+    "title": "Подключить приложения",
     "subtitle": "Приложения из <path>/Applications</path>, которым соответствует доступный cask, чтобы Homebrew мог управлять их будущими обновлениями.",
     "scanButton": "Сканировать /Applications",
     "rescanButton": "Сканировать /Applications заново",
@@ -501,7 +501,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "Конфигурация",
     "doctorDescription": "Проверяет систему на возможные проблемы, которые могут мешать работе Homebrew.",
-    "runDoctor": "Запустить brew doctor",
     "doctorAllGood": "Система готова к работе с Homebrew.",
     "repairBusy": "Выполняется другая задача. Ремонт станет доступен после её завершения.",
     "repairTapsTitle": "Починить tap",

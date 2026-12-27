@@ -161,7 +161,7 @@ export default function Security() {
   }
 
   return (
-    <div className="p-6 max-w-3xl">
+    <div className="p-6">
       <PageTitle className="mb-1">{t('security.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('security.subtitle')}</p>
 

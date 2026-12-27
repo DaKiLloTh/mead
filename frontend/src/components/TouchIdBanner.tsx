@@ -16,13 +16,13 @@ interface Props {
 export default function TouchIdBanner({ waiting, onEnable }: Props) {
   const { t } = useTranslation()
   return (
-    <div className="card bg-base-200 border border-primary/30 mb-4">
+    <div className="card card-sm bg-base-200 border border-primary/30 mb-4">
       <div className="card-body flex-row flex-wrap items-center gap-4 p-4">
         <div className="rounded-box bg-primary/15 text-primary p-2.5 shrink-0">
           <FingerprintIcon className="size-6" />
         </div>
         <div className="min-w-0 flex-1 basis-64">
-          <h2 className="font-medium text-sm">{t('appstore.touchIdTitle')}</h2>
+          <h2 className="font-semibold">{t('appstore.touchIdTitle')}</h2>
           <p className="text-xs text-base-content/60 mt-0.5">
             {waiting ? t('appstore.touchIdWaiting') : t('appstore.touchIdBody')}
           </p>

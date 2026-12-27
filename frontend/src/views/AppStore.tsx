@@ -186,7 +186,7 @@ export default function AppStore() {
       {!loading && error && <ErrorAlert title={t('appstore.errorTitle')} message={error} onRetry={loadAppStore} />}
 
       {!loading && !error && available === false && (
-        <div className="card bg-base-200">
+        <div className="card card-border card-sm bg-base-200">
           <div className="card-body">
             <h2 className="card-title text-base">
               <StoreIcon className="size-5" />{' '}
@@ -280,7 +280,7 @@ export default function AppStore() {
           {results.value && (
             <div className="mb-6" data-testid="appstore-results">
               <div className="flex items-center justify-between mb-1">
-                <h2 className="text-sm font-semibold">{t('appstore.searchResultsTitle')}</h2>
+                <h2 className="font-semibold">{t('appstore.searchResultsTitle')}</h2>
                 <button type="button" className="btn btn-xs btn-ghost" onClick={() => (results.value = null)}>
                   {t('appstore.clearResults')}
                 </button>

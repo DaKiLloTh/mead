@@ -34,7 +34,7 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
 
   const n = notes.value
   const more = n?.url ? (
-    <ExternalLink href={n.url} className="link link-primary inline-flex items-center gap-1">
+    <ExternalLink href={n.url} className="link inline-flex items-center gap-1">
       {n.repo ? t('releaseNotes.openOnGitHub') : t('releaseNotes.openHomepage')}
       <ExternalLinkIcon className="size-3" />
     </ExternalLink>

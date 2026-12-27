@@ -19,7 +19,7 @@ export default function DoctorWarnings({
         {warnings.map((w, i) => {
           const explanation = w.check ? t(`doctor.explain.${w.check}`, { defaultValue: '' }) : ''
           return (
-            <li key={i} className="rounded-box border border-base-300 p-4 space-y-2">
+            <li key={i} className="rounded-box border border-base-300 bg-base-200 p-4 space-y-2">
               <p className="text-sm">{explanation || t('doctor.noExplanation')}</p>
               <details className="text-sm">
                 <summary className="cursor-pointer text-base-content/70">{t('doctor.homebrewSays')}</summary>

@@ -82,7 +82,7 @@
       "applications": "應用程式",
       "taps": "Taps",
       "services": "服務",
-      "adopt": "接管現有 App",
+      "adopt": "接管 App",
       "appstore": "App Store",
       "security": "安全性",
       "maintenance": "維護",
@@ -345,7 +345,7 @@
     "envRestartConfirm": "立即重新啟動"
   },
   "adopt": {
-    "title": "接管現有 App",
+    "title": "接管 App",
     "subtitle": "<path>/Applications</path> 中與可安裝 cask 相符的 App，讓 Homebrew 能管理它們日後的更新。",
     "scanButton": "掃描 /Applications",
     "rescanButton": "重新掃描 /Applications",
@@ -473,7 +473,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "設定",
     "doctorDescription": "檢查你的系統是否有可能影響 Homebrew 的潛在問題。",
-    "runDoctor": "執行 brew doctor",
     "doctorAllGood": "你的系統已準備好使用 Homebrew。",
     "repairBusy": "正在執行其他工作，完成後即可進行修復。",
     "repairTapsTitle": "修復 tap",

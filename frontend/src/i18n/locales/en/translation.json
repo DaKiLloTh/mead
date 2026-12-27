@@ -65,7 +65,7 @@
       "applications": "Applications",
       "taps": "Taps",
       "services": "Services",
-      "adopt": "Adopt Apps",
+      "adopt": "Adopt apps",
       "appstore": "App Store",
       "security": "Security",
       "maintenance": "Maintenance",
@@ -85,7 +85,7 @@
       "applications": "Applications",
       "taps": "Taps",
       "services": "Services",
-      "adopt": "Adopt Existing Apps",
+      "adopt": "Adopt apps",
       "appstore": "App Store",
       "security": "Security",
       "maintenance": "Maintenance",
@@ -195,7 +195,7 @@
     "installAll": "Install all",
     "items": {
       "webDev": {
-        "name": "Web Dev",
+        "name": "Web dev",
         "description": "Node, package managers, and the essentials for frontend/backend web work."
       },
       "devops": {
@@ -203,7 +203,7 @@
         "description": "Containers, orchestration, and cloud CLIs."
       },
       "dataScience": {
-        "name": "Data Science",
+        "name": "Data science",
         "description": "Python, notebooks, and data tooling."
       },
       "systemsRust": {
@@ -242,7 +242,7 @@
     "snoozeOneWeek": "1 week",
     "snoozeOneMonth": "1 month",
     "preview": "Preview",
-    "previewTitle": "What Upgrade all would change",
+    "previewTitle": "What upgrading all would change",
     "previewWorking": "Homebrew is working out the plan…",
     "previewNeeded": "Also needed by these",
     "previewSnoozed": "Snoozed, but needed",
@@ -353,7 +353,7 @@
     "envRestartConfirm": "Restart now"
   },
   "adopt": {
-    "title": "Adopt Existing Apps",
+    "title": "Adopt apps",
     "subtitle": "Apps already in <path>/Applications</path> that match an installable cask, so Homebrew can manage their future updates.",
     "scanButton": "Scan /Applications",
     "rescanButton": "Rescan /Applications",
@@ -481,7 +481,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "Config",
     "doctorDescription": "Checks your system for potential problems that could interfere with Homebrew.",
-    "runDoctor": "Run brew doctor",
     "doctorAllGood": "Your system is ready to brew.",
     "repairBusy": "Something else is running. Repairs can start once it's finished.",
     "repairTapsTitle": "Repair taps",
@@ -736,7 +735,7 @@
     "tagPlaceholder": "Add a tag and press Enter",
     "tabOverview": "Overview",
     "tabDependencies": "Dependencies",
-    "tabDependencyGraph": "Dependency Graph",
+    "tabDependencyGraph": "Dependency graph",
     "tabSecurity": "Security",
     "whatThisInstalls": "What this installs",
     "usedBy": "Used by",

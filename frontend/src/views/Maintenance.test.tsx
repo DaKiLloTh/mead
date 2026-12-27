@@ -131,7 +131,7 @@ describe('Maintenance doctor tab', () => {
   it('runs brew doctor and shows each warning as a card', async () => {
     m.api.doctorWarnings.mockResolvedValue([link, path])
     render(<Maintenance />)
-    click('maintenance.runDoctor')
+    click('dashboard.runDoctor')
     await waitFor(() => expect(screen.getByText(/Some kegs in your Cellar/)).toBeTruthy())
     expect(screen.getByText(/was not found in your PATH/)).toBeTruthy()
     expect(screen.getAllByText('doctor.fix')).toHaveLength(1)
@@ -140,21 +140,21 @@ describe('Maintenance doctor tab', () => {
   it('says all is well when doctor has no warnings', async () => {
     m.api.doctorWarnings.mockResolvedValue([])
     render(<Maintenance />)
-    click('maintenance.runDoctor')
+    click('dashboard.runDoctor')
     await waitFor(() => expect(screen.getByText('maintenance.doctorAllGood')).toBeTruthy())
   })
 
   it('shows an error when doctor cannot run', async () => {
     m.api.doctorWarnings.mockRejectedValue('no brew')
     render(<Maintenance />)
-    click('maintenance.runDoctor')
+    click('dashboard.runDoctor')
     await waitFor(() => expect(screen.getByText('doctor.error')).toBeTruthy())
   })
 
   it('runs the fix after confirming, then checks again', async () => {
     m.api.doctorWarnings.mockResolvedValueOnce([link]).mockResolvedValueOnce([])
     render(<Maintenance />)
-    click('maintenance.runDoctor')
+    click('dashboard.runDoctor')
     await waitFor(() => click('doctor.fix'))
     await waitFor(() => expect(m.api.applyDoctorFix).toHaveBeenCalledWith('link', ['jq']))
     expect(m.confirm).toHaveBeenCalledTimes(1)
@@ -165,7 +165,7 @@ describe('Maintenance doctor tab', () => {
     m.confirm.mockResolvedValue({ ok: false, checked: [] })
     m.api.doctorWarnings.mockResolvedValue([link])
     render(<Maintenance />)
-    click('maintenance.runDoctor')
+    click('dashboard.runDoctor')
     await waitFor(() => click('doctor.fix'))
     await waitFor(() => expect(m.confirm).toHaveBeenCalled())
     expect(m.api.applyDoctorFix).not.toHaveBeenCalled()

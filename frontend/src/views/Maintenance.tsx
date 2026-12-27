@@ -338,7 +338,7 @@ export default function Maintenance() {
   }
 
   return (
-    <div className="p-6 max-w-3xl">
+    <div className="p-6">
       <PageTitle className="mb-1">{t('maintenance.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('maintenance.subtitle')}</p>
 
@@ -416,7 +416,7 @@ export default function Maintenance() {
               ) : (
                 <WrenchIcon className="size-4" />
               )}
-              {t('maintenance.runDoctor')}
+              {t('dashboard.runDoctor')}
             </button>
             {doctorError.value && (
               <ErrorAlert title={t('doctor.error')} message={doctorError.value} className="text-sm" />
@@ -550,7 +550,7 @@ export default function Maintenance() {
               </button>
               <button
                 type="button"
-                className="btn btn-sm btn-warning"
+                className="btn btn-sm btn-error"
                 disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
                 onClick={() => runAutoremove(false)}
               >

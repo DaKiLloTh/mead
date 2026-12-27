@@ -125,7 +125,7 @@ export default function MirrorSettings() {
   }
 
   return (
-    <div className="card bg-base-200">
+    <div className="card card-border card-sm bg-base-200">
       <div className="card-body">
         <h2 className="card-title text-base">{t('settings.mirrorTitle')}</h2>
         <p className="text-sm text-base-content/70">

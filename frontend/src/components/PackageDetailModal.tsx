@@ -483,7 +483,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </button>
             )}
             <div className="min-w-0">
-              <h3 id="package-detail-title" className="font-bold text-xl break-words [overflow-wrap:anywhere]">
+              <h3 id="package-detail-title" className="font-bold text-lg break-words [overflow-wrap:anywhere]">
                 {pkg.fullName || pkg.name}
               </h3>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -546,17 +546,13 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             {pkg.license && <span>{t('packageDetail.license', { license: pkg.license })}</span>}
             {pkg.tap && <span>{t('packageDetail.tap', { tap: pkg.tap })}</span>}
             {changelogLink && (
-              <ExternalLink className="link link-hover inline-flex items-center gap-1" href={changelogLink.url}>
+              <ExternalLink className="link inline-flex items-center gap-1" href={changelogLink.url}>
                 {t(changelogLink.kind === 'releases' ? 'packageDetail.releaseNotes' : 'packageDetail.homepage')}{' '}
                 <ExternalLinkIcon className="size-3" />
               </ExternalLink>
             )}
             {pkg.installed && (
-              <button
-                type="button"
-                className="link link-hover inline-flex items-center gap-1 cursor-pointer"
-                onClick={doReveal}
-              >
+              <button type="button" className="link inline-flex items-center gap-1 cursor-pointer" onClick={doReveal}>
                 {capabilities.hasFinder ? t('packageDetail.revealInFinder') : t('common.openFolder')}
               </button>
             )}
@@ -875,21 +871,21 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             )}
           </TabPanel>
 
-          <div className="modal-action">
+          <div className="modal-action flex-wrap">
             {!pkg.isCask && pkg.installed && (
-              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doLinkToggle}>
+              <button type="button" className="btn" disabled={busy.value} onClick={doLinkToggle}>
                 <RefreshIcon className="size-4" /> {pkg.linked ? t('common.unlink') : t('common.link')}
               </button>
             )}
             {!pkg.isCask && pkg.installed && (
-              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doKeepToggle}>
+              <button type="button" className="btn" disabled={busy.value} onClick={doKeepToggle}>
                 {pkg.installedOnRequest ? t('packageDetail.unkeep') : t('packageDetail.keep')}
               </button>
             )}
             {pkg.installed && (
               <button
                 type="button"
-                className="btn btn-sm"
+                className="btn"
                 disabled={busy.value}
                 onClick={doPinToggle}
                 title={pkg.isCask && pkg.autoUpdates ? t('packageDetail.pinCaskNote') : undefined}
@@ -898,21 +894,21 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </button>
             )}
             {pkg.installed && pkg.outdated && (
-              <button type="button" className="btn btn-sm btn-warning" disabled={busy.value} onClick={doUpgrade}>
+              <button type="button" className="btn btn-warning" disabled={busy.value} onClick={doUpgrade}>
                 <ArrowUpCircleIcon className="size-4" /> {t('common.upgrade')}
               </button>
             )}
             {pkg.installed && (
-              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doReinstall}>
+              <button type="button" className="btn" disabled={busy.value} onClick={doReinstall}>
                 <RefreshIcon className="size-4" /> {t('common.reinstall')}
               </button>
             )}
             {pkg.installed ? (
-              <button type="button" className="btn btn-sm btn-error" disabled={busy.value} onClick={doUninstall}>
+              <button type="button" className="btn btn-error" disabled={busy.value} onClick={doUninstall}>
                 <TrashIcon className="size-4" /> {t('common.uninstall')}
               </button>
             ) : (
-              <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={doInstall}>
+              <button type="button" className="btn btn-primary" disabled={busy.value} onClick={doInstall}>
                 <DownloadIcon className="size-4" /> {t('common.install')}
               </button>
             )}

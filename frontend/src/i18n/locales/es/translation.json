@@ -85,7 +85,7 @@
       "applications": "Aplicaciones",
       "taps": "Taps",
       "services": "Servicios",
-      "adopt": "Adoptar apps existentes",
+      "adopt": "Adoptar apps",
       "appstore": "App Store",
       "security": "Seguridad",
       "maintenance": "Mantenimiento",
@@ -353,7 +353,7 @@
     "envRestartConfirm": "Reiniciar ahora"
   },
   "adopt": {
-    "title": "Adoptar apps existentes",
+    "title": "Adoptar apps",
     "subtitle": "Apps que ya están en <path>/Applications</path> y coinciden con un cask instalable, para que Homebrew pueda gestionar sus futuras actualizaciones.",
     "scanButton": "Analizar /Applications",
     "rescanButton": "Volver a analizar /Applications",
@@ -481,7 +481,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "Configuración",
     "doctorDescription": "Busca en tu sistema posibles problemas que podrían interferir con Homebrew.",
-    "runDoctor": "Ejecutar brew doctor",
     "doctorAllGood": "Tu sistema está listo para usar Homebrew.",
     "repairBusy": "Hay otra tarea en curso. Podrás reparar cuando termine.",
     "repairTapsTitle": "Reparar taps",

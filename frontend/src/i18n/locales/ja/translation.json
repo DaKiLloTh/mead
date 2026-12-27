@@ -82,7 +82,7 @@
       "applications": "アプリケーション",
       "taps": "タップ",
       "services": "サービス",
-      "adopt": "既存のアプリを取り込む",
+      "adopt": "アプリを取り込む",
       "appstore": "App Store",
       "security": "セキュリティ",
       "maintenance": "メンテナンス",
@@ -345,7 +345,7 @@
     "envRestartConfirm": "今すぐ再起動"
   },
   "adopt": {
-    "title": "既存のアプリを取り込む",
+    "title": "アプリを取り込む",
     "subtitle": "<path>/Applications</path>にあり、インストール可能なCaskと一致するアプリです。取り込むと、今後のアップデートをHomebrewで管理できます。",
     "scanButton": "/Applicationsをスキャン",
     "rescanButton": "/Applicationsを再スキャン",
@@ -473,7 +473,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "構成",
     "doctorDescription": "Homebrewの動作に影響しうる問題がないか、システムを確認します。",
-    "runDoctor": "brew doctorを実行",
     "doctorAllGood": "システムはbrewを使う準備ができています。",
     "repairBusy": "別の処理が実行中です。終わると修復を始められます。",
     "repairTapsTitle": "tapを修復",

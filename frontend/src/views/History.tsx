@@ -51,7 +51,7 @@ export default function History() {
   const sorted = all.map((e, index) => ({ e, index })).reverse()
 
   return (
-    <div className="p-6 max-w-3xl">
+    <div className="p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
           <PageTitle>{t('history.title')}</PageTitle>
@@ -59,7 +59,7 @@ export default function History() {
           {hasCaskUpgrade(all) && <p className="text-base-content/50 text-xs mt-1">{t('history.previousCaskNote')}</p>}
         </div>
         {sorted.length > 0 && (
-          <button type="button" className="btn btn-sm btn-ghost text-error" onClick={clear}>
+          <button type="button" className="btn btn-sm btn-error" onClick={clear}>
             <TrashIcon className="size-4" /> {t('history.clearButton')}
           </button>
         )}

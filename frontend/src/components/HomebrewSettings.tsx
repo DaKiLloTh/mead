@@ -66,7 +66,7 @@ export default function HomebrewSettings() {
     ) : s.inUserFile ? (
       <button
         type="button"
-        className="link link-hover text-xs text-base-content/60"
+        className="link text-xs text-base-content/60"
         disabled={busy.value}
         onClick={() => change(() => api.resetBrewSetting(s.name))}
       >
@@ -100,7 +100,7 @@ export default function HomebrewSettings() {
   const days = find(CACHE_DAYS)
 
   return (
-    <div className="card bg-base-200">
+    <div className="card card-border card-sm bg-base-200">
       <div className="card-body">
         <h2 className="card-title text-base">Homebrew</h2>
         <p className="text-sm text-base-content/70">

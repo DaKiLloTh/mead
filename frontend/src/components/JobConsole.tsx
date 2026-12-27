@@ -75,7 +75,7 @@ function GistLogsButton({ title }: { title: string }) {
   }
   if ('url' in state.value) {
     return (
-      <ExternalLink className="link link-primary text-xs" href={state.value.url}>
+      <ExternalLink className="link text-xs" href={state.value.url}>
         {state.value.url}
       </ExternalLink>
     )

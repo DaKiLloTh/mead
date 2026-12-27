@@ -17,7 +17,11 @@ type Story = StoryObj<typeof Dashboard>
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('heading', { name: '2 packages can be upgraded' })).toBeVisible()
+    // The page name is the h1; the status line below it is announced.
+    await expect(await canvas.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    const status = await canvas.findByText('2 packages can be upgraded')
+    await expect(status).toBeVisible()
+    await expect(status).toHaveAttribute('role', 'status')
     await expect(await canvas.findByText('1.2 GB')).toBeVisible()
     await expect(await canvas.findByRole('button', { name: 'Upgrade node' })).toBeEnabled()
   },
@@ -45,7 +49,7 @@ export const OneSnoozed: Story = {
 export const EverythingSnoozed: Story = {
   beforeEach: snoozed(['formula:node', 'cask:firefox']),
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('heading', { name: 'Everything is up to date.' })).toBeVisible()
+    await expect(await canvas.findByText('Everything is up to date.')).toBeVisible()
     await expect(canvas.queryByRole('button', { name: /Upgrade all/ })).toBeNull()
   },
 }

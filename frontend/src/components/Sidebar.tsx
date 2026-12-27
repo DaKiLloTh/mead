@@ -101,7 +101,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
   return (
     <nav
       aria-label={t('nav.sidebarLabel')}
-      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300/60 flex flex-col"
+      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300 flex flex-col"
     >
       {/* macOS paints the traffic lights over the page at a fixed spot (see
           main.go's mac.Options), so this row is sized in pixels to line up
