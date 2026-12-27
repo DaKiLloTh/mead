@@ -12,6 +12,11 @@ describe('dashboardUpdates', () => {
     expect(canUpgrade).toBe(true)
   })
 
+  it('leaves out packages held back by the wait', () => {
+    const { visible } = dashboardUpdates([pkg('a', { heldDays: 2 }), pkg('b', { heldDays: 0 })], () => false)
+    expect(visible.map((p) => p.name)).toEqual(['b'])
+  })
+
   it('has nothing to upgrade when the rest are pinned', () => {
     const { visible, canUpgrade } = dashboardUpdates([pkg('a'), pkg('b', { pinned: true })], (name) => name === 'a')
     expect(visible).toHaveLength(1)

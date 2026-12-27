@@ -253,7 +253,18 @@
     "previewDownload": "Загрузка: не менее {{size}}",
     "previewRaw": "mead не удалось разобрать план Homebrew. Вот его исходный текст.",
     "previewError": "Не удалось составить план",
-    "includeLatestCasks": "Включать приложения с версией latest"
+    "includeLatestCasks": "Включать приложения с версией latest",
+    "heldTooltip": "mead ждёт несколько дней, прежде чем предложить эту версию. Обновить её можно и сейчас.",
+    "securityFix": "Исправление безопасности",
+    "securityFixTooltip": "В установленной версии есть известные уязвимости, поэтому это обновление не ждёт.",
+    "subtitleHeldSuffix_one": " · {{count}} удержано",
+    "heldBadge_one": "Удержано: остался {{count}} день",
+    "subtitleHeldSuffix_few": " · {{count}} удержано",
+    "heldBadge_few": "Удержано: осталось {{count}} дня",
+    "subtitleHeldSuffix_many": " · {{count}} удержано",
+    "heldBadge_many": "Удержано: осталось {{count}} дней",
+    "subtitleHeldSuffix_other": " · {{count}} удержано",
+    "heldBadge_other": "Удержано: осталось {{count}} дня"
   },
   "applications": {
     "title": "Приложения",
@@ -712,7 +723,16 @@
     "mirrorInvalid": "Введите адрес https:// без пробелов и кавычек.",
     "proxyInvalid": "Введите адрес http://, https:// или socks5:// без пробелов и кавычек.",
     "mirrorNote": "Сам mead по-прежнему обращается к тем же сайтам. К зеркалу идут только загрузки Homebrew.",
-    "mirrorFailedTitle": "Не удалось сохранить настройки зеркала и прокси"
+    "mirrorFailedTitle": "Не удалось сохранить настройки зеркала и прокси",
+    "coolOffTitle": "Ждать перед предложением обновлений",
+    "coolOffDescription": "Каждая новая версия удерживается несколько дней, прежде чем считаться готовой, чтобы у неисправного или подделанного выпуска было время проявиться. Дни считаются с момента, когда mead впервые увидел версию. Удержанные обновления остаются в разделе «Обновления» с числом оставшихся дней, и вы можете обновить их сами. Обновления, исправляющие известную уязвимость, не ждут. mead никогда не обновляет сам.",
+    "coolOffLabel": "Ожидание",
+    "coolOffOff": "Выкл.",
+    "coolOffFailedTitle": "Не удалось сохранить время ожидания",
+    "coolOffDays_one": "{{count}} день",
+    "coolOffDays_few": "{{count}} дня",
+    "coolOffDays_many": "{{count}} дней",
+    "coolOffDays_other": "{{count}} дня"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

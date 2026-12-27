@@ -36,6 +36,15 @@ it('leaves out snoozed packages until the snooze ends', () => {
   expect(updateCountSignal.value).toBe(3)
 })
 
+it('leaves out packages held back by the wait', () => {
+  outdatedSignal.value = {
+    items: [pkg('a'), { ...pkg('b'), heldDays: 2 }, { ...pkg('c'), heldDays: 0 }],
+    loading: false,
+    error: null,
+  }
+  expect(updateCountSignal.value).toBe(2)
+})
+
 it('tells the Dock icon and menu bar when the updates change, and only then', async () => {
   outdatedSignal.value = { items: null, loading: true, error: null }
   startUpdateCount()

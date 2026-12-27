@@ -239,7 +239,14 @@
     "previewDownload": "다운로드 최소 {{size}}",
     "previewRaw": "Homebrew의 계획을 읽을 수 없어 원문을 그대로 표시합니다.",
     "previewError": "계획을 세울 수 없습니다",
-    "includeLatestCasks": "버전이 latest인 앱 포함"
+    "includeLatestCasks": "버전이 latest인 앱 포함",
+    "heldTooltip": "mead가 이 버전을 제안하기 전에 며칠 기다리는 중입니다. 지금 바로 업그레이드할 수도 있습니다.",
+    "securityFix": "보안 수정",
+    "securityFixTooltip": "설치된 버전에 알려진 취약점이 있어 이 업데이트는 기다리지 않습니다.",
+    "subtitleHeldSuffix_other": " · {{count}}개 보류 중",
+    "heldBadge_other": "보류 중: {{count}}일 남음",
+    "subtitleHeldSuffix_one": " · {{count}}개 보류 중",
+    "heldBadge_one": "보류 중: {{count}}일 남음"
   },
   "applications": {
     "title": "응용 프로그램",
@@ -684,7 +691,14 @@
     "mirrorInvalid": "공백이나 따옴표 없이 https:// 주소를 입력하세요.",
     "proxyInvalid": "공백이나 따옴표 없이 http://, https:// 또는 socks5:// 주소를 입력하세요.",
     "mirrorNote": "mead 자체는 이전과 같은 사이트에 연결합니다. 미러로 가는 것은 Homebrew의 다운로드뿐입니다.",
-    "mirrorFailedTitle": "미러와 프록시 설정을 저장할 수 없습니다"
+    "mirrorFailedTitle": "미러와 프록시 설정을 저장할 수 없습니다",
+    "coolOffTitle": "업데이트를 제안하기 전에 대기",
+    "coolOffDescription": "결함이 있거나 변조된 릴리스를 알아볼 시간을 벌기 위해, 새 버전을 며칠 동안 보류한 뒤에 준비된 것으로 처리합니다. 일수는 mead가 그 버전을 처음 본 때부터 셉니다. 보류된 업데이트는 남은 일수와 함께 업데이트에 계속 표시되며 직접 업그레이드할 수 있습니다. 알려진 취약점을 고치는 업데이트는 기다리지 않습니다. mead는 스스로 업그레이드하지 않습니다.",
+    "coolOffLabel": "대기",
+    "coolOffOff": "끔",
+    "coolOffFailedTitle": "대기 기간을 저장하지 못했습니다",
+    "coolOffDays_other": "{{count}}일",
+    "coolOffDays_one": "{{count}}일"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",

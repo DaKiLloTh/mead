@@ -14,8 +14,8 @@ import (
 func TestPlanFrom(t *testing.T) {
 	soon := time.Now().Add(time.Hour).Format(time.RFC3339)
 	data := store.UserData{Snoozed: map[string]string{"formula:node": soon}}
-	skipped := leftOut([]brew.OutdatedPackage{{Name: "node"}, {Name: "jq", Pinned: true}, {Name: "curl"}, {Name: "firefox", IsCask: true}}, data)
-	if want := []LeftOut{{Name: "node", Reason: reasonSnoozed}, {Name: "jq", Reason: reasonPinned}}; !reflect.DeepEqual(skipped, want) {
+	skipped := leftOut([]brew.OutdatedPackage{{Name: "node"}, {Name: "jq", Pinned: true}, {Name: "curl"}, {Name: "firefox", IsCask: true}, {Name: "git", HeldDays: 2}}, data)
+	if want := []LeftOut{{Name: "node", Reason: reasonSnoozed}, {Name: "jq", Reason: reasonPinned}, {Name: "git", Reason: reasonHeld}}; !reflect.DeepEqual(skipped, want) {
 		t.Errorf("left out %+v", skipped)
 	}
 	got := planFrom(brew.UpgradePlan{
@@ -26,7 +26,7 @@ func TestPlanFrom(t *testing.T) {
 	if got.Upgrades[0].Name != "someone/tap/curl" || len(got.Upgrades[0].Advisories) != 1 || got.Upgrades[1].Name != "wget" {
 		t.Errorf("vulnerable ones aren't first: %+v", got.Upgrades)
 	}
-	if len(got.AlsoChanges) != 1 || got.Download != "2MB" || len(got.LeftOut) != 2 || got.BrewSaid != "" {
+	if len(got.AlsoChanges) != 1 || got.Download != "2MB" || len(got.LeftOut) != 3 || got.BrewSaid != "" {
 		t.Errorf("got %+v", got)
 	}
 	if raw := planFrom(brew.UpgradePlan{Raw: "something brew said"}, nil, nil); raw.BrewSaid != "something brew said" || raw.Upgrades == nil {

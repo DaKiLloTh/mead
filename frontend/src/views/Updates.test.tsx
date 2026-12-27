@@ -33,6 +33,7 @@ vi.mock('../context/OutdatedSignal', async () => {
 })
 
 import Updates from './Updates'
+import { outdatedSignal } from '../context/OutdatedSignal'
 
 beforeEach(() => {
   cleanup()
@@ -86,4 +87,45 @@ it('saves each switch on its own and asks for the matching casks', async () => {
   await waitFor(() => expect(api.outdated).toHaveBeenLastCalledWith({ autoUpdates: true, latest: true }))
   fireEvent.click(screen.getByText('updates.preview'))
   expect((await screen.findByRole('dialog')).textContent).toContain('greedy:true,true')
+})
+
+const item = (name: string, over = {}) => ({
+  name,
+  isCask: false,
+  installedVersions: ['1'],
+  currentVersion: '2',
+  pinned: false,
+  heldDays: 0,
+  securityFix: false,
+  ...over,
+})
+
+it('lists held updates after the ready ones, with the days left, and counts them apart', () => {
+  outdatedSignal.value = { items: [item('held-one', { heldDays: 2 }), item('ready')], loading: false, error: null }
+  render(<Updates />)
+  const names = screen.getAllByRole('row').map((r) => r.textContent ?? '')
+  expect(names[1]).toContain('ready')
+  expect(names[2]).toContain('held-one')
+  expect(names[2]).toContain('updates.heldBadge')
+  expect(names[1]).not.toContain('updates.heldBadge')
+  expect(screen.getByText(/updates.subtitleCanUpgrade/)).toBeTruthy()
+  expect(screen.getByText(/updates.subtitleHeldSuffix/)).toBeTruthy()
+  // A held update can still be upgraded by hand.
+  expect(screen.getAllByText('common.upgrade')).toHaveLength(2)
+})
+
+it('has nothing to upgrade all when everything is held', () => {
+  outdatedSignal.value = { items: [item('held-one', { heldDays: 3 })], loading: false, error: null }
+  render(<Updates />)
+  expect(screen.getByText('updates.subtitleUpToDate', { exact: false })).toBeTruthy()
+  expect(screen.queryByText('common.upgradeAll')).toBeNull()
+  expect(screen.queryByText('updates.preview')).toBeNull()
+  expect(screen.getByText('held-one')).toBeTruthy()
+})
+
+it('marks an update that skipped the wait because it fixes a vulnerability', () => {
+  outdatedSignal.value = { items: [item('curl', { securityFix: true })], loading: false, error: null }
+  render(<Updates />)
+  expect(screen.getByText('updates.securityFix')).toBeTruthy()
+  expect(screen.getByText('common.upgradeAll')).toBeTruthy()
 })

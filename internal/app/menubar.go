@@ -308,7 +308,7 @@ func (a *App) menuBarClicked(id string) {
 func (a *App) watchUpdates(ctx context.Context, tick <-chan time.Time) {
 	check := updateCheck{
 		refresh:  brew.Update,
-		outdated: brew.Outdated,
+		outdated: a.outdatedHeld,
 		snoozed:  a.store.IsSnoozed,
 		notify:   func(id, title, body string) error { return a.notify.show(id, title, body) },
 	}
@@ -361,7 +361,7 @@ func (c updateCheck) run(ctx context.Context, b *menuBar) {
 	}
 	var names []string
 	for _, p := range outdated {
-		if !c.snoozed(p.Name, p.IsCask) {
+		if !c.snoozed(p.Name, p.IsCask) && p.HeldDays == 0 {
 			names = append(names, p.Name)
 		}
 	}

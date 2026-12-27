@@ -43,6 +43,7 @@ type LeftOut struct {
 const (
 	reasonSnoozed = "snoozed: the user chose to wait for this one"
 	reasonPinned  = "pinned: the user keeps it at this version"
+	reasonHeld    = "on hold: the user waits a few days before new versions count as ready"
 )
 
 // leftOut is what an upgrade of everything skips.
@@ -54,6 +55,8 @@ func leftOut(outdated []brew.OutdatedPackage, data store.UserData) []LeftOut {
 			out = append(out, LeftOut{Name: p.Name, Cask: p.IsCask, Reason: reasonSnoozed})
 		case p.Pinned:
 			out = append(out, LeftOut{Name: p.Name, Cask: p.IsCask, Reason: reasonPinned})
+		case p.HeldDays > 0:
+			out = append(out, LeftOut{Name: p.Name, Cask: p.IsCask, Reason: reasonHeld})
 		}
 	}
 	return out

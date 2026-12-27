@@ -44,3 +44,11 @@ export const HomebrewServerWarning: Story = {
     await expect(await canvas.findByText('Job output (to explain failures)')).toBeVisible()
   },
 }
+
+export const CoolOff: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Wait before suggesting updates')).toBeVisible()
+    const select = await canvas.findByRole('combobox', { name: 'Wait' })
+    await waitFor(() => expect(select).toBeEnabled())
+  },
+}

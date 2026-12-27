@@ -40,10 +40,14 @@ func TestUpdates(t *testing.T) {
 	got := updates([]brew.OutdatedPackage{
 		{Name: "node", InstalledVersions: []string{"22.1", "22.2"}, CurrentVersion: "24"},
 		{Name: "jq", CurrentVersion: "1.8", Pinned: true},
+		{Name: "git", CurrentVersion: "3", HeldDays: 2},
+		{Name: "curl", CurrentVersion: "9", SecurityFix: true},
 	}, data)
 	want := []Update{
 		{Name: "node", Installed: "22.2", Latest: "24", Snoozed: true},
 		{Name: "jq", Latest: "1.8", Pinned: true},
+		{Name: "git", Latest: "3", HeldDays: 2},
+		{Name: "curl", Latest: "9", SecurityFix: true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("updates = %+v", got)
@@ -102,3 +106,23 @@ func TestNotesStayPrivateWhenNotShared(t *testing.T) {
 }
 
 func snoozeActiveIn(d store.UserData, key string) bool { return store.SnoozeActive(d.Snoozed[key]) }
+
+func TestHeldUsesWhatTheAppSaw(t *testing.T) {
+	seen := time.Now().Add(-4 * 24 * time.Hour)
+	d := store.UserData{
+		Settings:  store.Settings{CoolOffDays: 3},
+		FirstSeen: map[string]store.SeenVersion{"formula:old": {Version: "2", At: seen.Format(time.RFC3339)}},
+	}
+	r := &Real{}
+	got := r.held(t.Context(), []brew.OutdatedPackage{
+		{Name: "old", CurrentVersion: "2"},
+		{Name: "unseen", IsCask: true, CurrentVersion: "1"},
+	}, d)
+	if got[0].HeldDays != 0 || got[1].HeldDays != 3 {
+		t.Errorf("held = %+v", got)
+	}
+	d.Settings.CoolOffDays = 0
+	if got := r.held(t.Context(), []brew.OutdatedPackage{{Name: "unseen", CurrentVersion: "1"}}, d); got[0].HeldDays != 0 {
+		t.Errorf("held while off: %+v", got)
+	}
+}

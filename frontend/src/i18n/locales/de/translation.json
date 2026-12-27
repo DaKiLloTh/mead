@@ -239,7 +239,14 @@
     "previewDownload": "Mindestens {{size}} herunterzuladen",
     "previewRaw": "mead konnte den Plan von Homebrew nicht lesen. Hier ist der Originaltext.",
     "previewError": "Plan konnte nicht erstellt werden",
-    "includeLatestCasks": "Apps mit Version „latest“ einbeziehen"
+    "includeLatestCasks": "Apps mit Version „latest“ einbeziehen",
+    "heldTooltip": "mead wartet einige Tage, bevor es diese Version vorschlägt. Du kannst sie trotzdem jetzt installieren.",
+    "securityFix": "Sicherheitskorrektur",
+    "securityFixTooltip": "Die installierte Version hat bekannte Sicherheitslücken, deshalb wartet dieses Update nicht.",
+    "subtitleHeldSuffix_one": " · {{count}} zurückgehalten",
+    "subtitleHeldSuffix_other": " · {{count}} zurückgehalten",
+    "heldBadge_one": "Zurückgehalten: noch {{count}} Tag",
+    "heldBadge_other": "Zurückgehalten: noch {{count}} Tage"
   },
   "applications": {
     "title": "Anwendungen",
@@ -684,7 +691,14 @@
     "mirrorInvalid": "Gib eine https://-Adresse ohne Leerzeichen oder Anführungszeichen ein.",
     "proxyInvalid": "Gib eine http://-, https://- oder socks5://-Adresse ohne Leerzeichen oder Anführungszeichen ein.",
     "mirrorNote": "mead selbst kontaktiert weiterhin dieselben Seiten wie bisher. Nur die Downloads von Homebrew gehen an den Spiegelserver.",
-    "mirrorFailedTitle": "Spiegelserver- und Proxy-Einstellungen konnten nicht gespeichert werden"
+    "mirrorFailedTitle": "Spiegelserver- und Proxy-Einstellungen konnten nicht gespeichert werden",
+    "coolOffTitle": "Vor Update-Vorschlägen warten",
+    "coolOffDescription": "Neue Versionen werden einige Tage zurückgehalten, bevor sie als bereit gelten, damit eine fehlerhafte oder manipulierte Version auffallen kann. Die Tage zählen ab dem Moment, in dem mead die Version zum ersten Mal sieht. Zurückgehaltene Updates bleiben unter Updates mit den verbleibenden Tagen sichtbar, und du kannst sie selbst installieren. Updates, die eine bekannte Sicherheitslücke schließen, warten nicht. mead aktualisiert nie von allein.",
+    "coolOffLabel": "Wartezeit",
+    "coolOffOff": "Aus",
+    "coolOffFailedTitle": "Die Wartezeit konnte nicht gespeichert werden",
+    "coolOffDays_one": "{{count}} Tag",
+    "coolOffDays_other": "{{count}} Tage"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",

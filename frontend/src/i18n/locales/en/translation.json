@@ -239,7 +239,14 @@
     "previewDownload": "At least {{size}} to download",
     "previewRaw": "mead couldn't read Homebrew's plan, so here is its own text.",
     "previewError": "Couldn't work out the plan",
-    "includeLatestCasks": "Include apps marked latest"
+    "includeLatestCasks": "Include apps marked latest",
+    "heldTooltip": "mead is waiting a few days before it suggests this version. You can still upgrade it now.",
+    "securityFix": "Security fix",
+    "securityFixTooltip": "The installed version has known vulnerabilities, so this update doesn't wait.",
+    "subtitleHeldSuffix_one": " · {{count}} on hold",
+    "subtitleHeldSuffix_other": " · {{count}} on hold",
+    "heldBadge_one": "Held: {{count}} day left",
+    "heldBadge_other": "Held: {{count}} days left"
   },
   "applications": {
     "title": "Applications",
@@ -684,7 +691,14 @@
     "mirrorInvalid": "Enter an https:// address, with no spaces or quotes.",
     "proxyInvalid": "Enter an http://, https:// or socks5:// address, with no spaces or quotes.",
     "mirrorNote": "mead itself still contacts the same sites as before. Only Homebrew's downloads go to the mirror.",
-    "mirrorFailedTitle": "Couldn't save the mirror and proxy settings"
+    "mirrorFailedTitle": "Couldn't save the mirror and proxy settings",
+    "coolOffTitle": "Wait before suggesting updates",
+    "coolOffDescription": "Hold each new version back for a few days before it counts as ready, so a broken or tampered release has time to be noticed. The days count from when mead first sees the version. Held updates stay in Updates with the days left, and you can still upgrade them yourself. Updates that fix a known vulnerability don't wait. mead never upgrades on its own.",
+    "coolOffLabel": "Wait",
+    "coolOffOff": "Off",
+    "coolOffFailedTitle": "Couldn't save the wait",
+    "coolOffDays_one": "{{count}} day",
+    "coolOffDays_other": "{{count}} days"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

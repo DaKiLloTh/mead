@@ -246,7 +246,14 @@
     "previewDownload": "Pelo menos {{size}} para baixar",
     "previewRaw": "O mead não conseguiu ler o plano do Homebrew. Este é o texto original.",
     "previewError": "Não foi possível montar o plano",
-    "includeLatestCasks": "Incluir apps com versão «latest»"
+    "includeLatestCasks": "Incluir apps com versão «latest»",
+    "heldTooltip": "O mead espera alguns dias antes de sugerir esta versão. Você ainda pode atualizá-la agora.",
+    "securityFix": "Correção de segurança",
+    "securityFixTooltip": "A versão instalada tem vulnerabilidades conhecidas, então esta atualização não espera.",
+    "subtitleHeldSuffix_one": " · {{count}} retida",
+    "subtitleHeldSuffix_other": " · {{count}} retidas",
+    "heldBadge_one": "Retida: falta {{count}} dia",
+    "heldBadge_other": "Retida: faltam {{count}} dias"
   },
   "applications": {
     "title": "Aplicativos",
@@ -698,7 +705,14 @@
     "mirrorInvalid": "Digite um endereço https://, sem espaços nem aspas.",
     "proxyInvalid": "Digite um endereço http://, https:// ou socks5://, sem espaços nem aspas.",
     "mirrorNote": "O próprio mead continua acessando os mesmos sites de antes. Só os downloads do Homebrew vão para o espelho.",
-    "mirrorFailedTitle": "Não foi possível salvar as configurações de espelho e proxy"
+    "mirrorFailedTitle": "Não foi possível salvar as configurações de espelho e proxy",
+    "coolOffTitle": "Esperar antes de sugerir atualizações",
+    "coolOffDescription": "Retém cada versão nova por alguns dias antes de considerá-la pronta, para que uma versão com defeito ou adulterada tenha tempo de ser notada. Os dias contam a partir de quando o mead vê a versão pela primeira vez. As atualizações retidas continuam em Atualizações com os dias restantes, e você mesmo pode instalá-las. As que corrigem uma vulnerabilidade conhecida não esperam. O mead nunca atualiza sozinho.",
+    "coolOffLabel": "Espera",
+    "coolOffOff": "Desativada",
+    "coolOffFailedTitle": "Não foi possível salvar a espera",
+    "coolOffDays_one": "{{count}} dia",
+    "coolOffDays_other": "{{count}} dias"
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",

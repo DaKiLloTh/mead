@@ -87,6 +87,12 @@ type Update struct {
 	Pinned    bool   `json:"pinned,omitempty"`
 	// Snoozed means the user has chosen to wait for this one.
 	Snoozed bool `json:"snoozed,omitempty"`
+	// HeldDays is how many days the user's wait for new versions has left.
+	// Until then it isn't ready, so don't suggest it unless asked.
+	HeldDays int `json:"heldDays,omitempty"`
+	// SecurityFix means the installed version has known vulnerabilities, so
+	// the wait doesn't apply.
+	SecurityFix bool `json:"securityFix,omitempty"`
 }
 
 // Details is one package, with what the user has written about it.
@@ -282,7 +288,8 @@ func New(b Backend, version string) *mcp.Server {
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Installed(ctx))
 		})
-	addTool(g, readOnly("list_updates", "Outdated packages. Snoozed ones are marked: the user chose to wait for those, so don't suggest upgrading them unless asked."),
+	addTool(g, readOnly("list_updates", "Outdated packages. Snoozed ones are marked: the user chose to wait for those, so don't suggest upgrading them unless asked. "+
+		"If the user holds new versions back for a few days, heldDays says how many are left, and those aren't ready yet either. A securityFix one is ready whatever the wait."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Outdated(ctx))
 		})
@@ -347,7 +354,7 @@ func New(b Backend, version string) *mcp.Server {
 			return answer(b.Doctor(ctx))
 		})
 	addTool(g, readOnly("plan_upgrade", "What upgrading everything would do, without doing it: each package and version, what comes along with them, the download size, and known vulnerabilities, which are listed first. "+
-		"It leaves out what the user snoozed or pinned, and says why. Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
+		"It leaves out what the user snoozed, pinned or is holding back for a few days, and says why. Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Plan(ctx))
 		})

@@ -239,7 +239,14 @@
     "previewDownload": "Al menos {{size}} por descargar",
     "previewRaw": "mead no pudo interpretar el plan de Homebrew. Este es su texto original.",
     "previewError": "No se pudo preparar el plan",
-    "includeLatestCasks": "Incluir apps con versión «latest»"
+    "includeLatestCasks": "Incluir apps con versión «latest»",
+    "heldTooltip": "mead espera unos días antes de sugerir esta versión. Aún puedes actualizarla ahora.",
+    "securityFix": "Corrección de seguridad",
+    "securityFixTooltip": "La versión instalada tiene vulnerabilidades conocidas, así que esta actualización no espera.",
+    "subtitleHeldSuffix_one": " · {{count}} en espera",
+    "subtitleHeldSuffix_other": " · {{count}} en espera",
+    "heldBadge_one": "Retenida: queda {{count}} día",
+    "heldBadge_other": "Retenida: quedan {{count}} días"
   },
   "applications": {
     "title": "Aplicaciones",
@@ -684,7 +691,14 @@
     "mirrorInvalid": "Introduce una dirección https://, sin espacios ni comillas.",
     "proxyInvalid": "Introduce una dirección http://, https:// o socks5://, sin espacios ni comillas.",
     "mirrorNote": "mead sigue contactando con los mismos sitios que antes. Solo las descargas de Homebrew van a la réplica.",
-    "mirrorFailedTitle": "No se pudieron guardar los ajustes de réplica y proxy"
+    "mirrorFailedTitle": "No se pudieron guardar los ajustes de réplica y proxy",
+    "coolOffTitle": "Esperar antes de sugerir actualizaciones",
+    "coolOffDescription": "Retiene cada versión nueva unos días antes de considerarla lista, para que una versión defectuosa o manipulada tenga tiempo de detectarse. Los días cuentan desde que mead ve la versión por primera vez. Las actualizaciones retenidas siguen en Actualizaciones con los días que faltan, y puedes instalarlas tú mismo. Las que corrigen una vulnerabilidad conocida no esperan. mead nunca actualiza por su cuenta.",
+    "coolOffLabel": "Espera",
+    "coolOffOff": "Desactivada",
+    "coolOffFailedTitle": "No se pudo guardar la espera",
+    "coolOffDays_one": "{{count}} día",
+    "coolOffDays_other": "{{count}} días"
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",

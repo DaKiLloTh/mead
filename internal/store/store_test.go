@@ -170,3 +170,77 @@ func TestBrewfilePathSetting(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestCoolOffSetting(t *testing.T) {
+	s := &Store{data: newUserData()}
+	if s.CoolOffDays() != 0 {
+		t.Error("the wait is on by default")
+	}
+	if err := s.SetCoolOffDays(7); err != nil || s.CoolOffDays() != 7 {
+		t.Errorf("set 7: %v, %d", err, s.CoolOffDays())
+	}
+	for _, bad := range []int{-1, MaxCoolOffDays + 1} {
+		if err := s.SetCoolOffDays(bad); err == nil {
+			t.Errorf("accepted %d", bad)
+		}
+	}
+	if s.CoolOffDays() != 7 {
+		t.Error("a refused wait changed the setting")
+	}
+}
+
+func TestNoteVersions(t *testing.T) {
+	s := &Store{data: newUserData()}
+	t0 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	note := func(at time.Time, v ...SeenVersion) {
+		t.Helper()
+		if err := s.NoteVersions(v, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	note(t0, SeenVersion{Key: "formula:a", Version: "1"}, SeenVersion{Key: "cask:b", Version: "5"})
+	note(t0.AddDate(0, 0, 2), SeenVersion{Key: "formula:a", Version: "1"})
+	if got, ok := s.FirstSeen("formula:a", "1"); !ok || !got.Equal(t0) {
+		t.Errorf("seeing it again moved the clock: %v %v", got, ok)
+	}
+	if _, ok := s.FirstSeen("formula:a", "2"); ok {
+		t.Error("another version was found")
+	}
+	if _, ok := s.FirstSeen("cask:b", "5"); !ok {
+		t.Error("what wasn't on the second list was forgotten at once")
+	}
+	t2 := t0.AddDate(0, 0, 3)
+	note(t2, SeenVersion{Key: "formula:a", Version: "2"})
+	if got, ok := s.FirstSeen("formula:a", "2"); !ok || !got.Equal(t2) {
+		t.Errorf("a new version didn't restart the clock: %v %v", got, ok)
+	}
+	note(t0.AddDate(0, 0, seenKeepDays+1), SeenVersion{Key: "formula:a", Version: "2"})
+	if _, ok := s.FirstSeen("cask:b", "5"); ok {
+		t.Error("a package that stayed off the list was never forgotten")
+	}
+}
+
+func TestFirstSeenSurvivesClearAndImport(t *testing.T) {
+	s := &Store{data: newUserData()}
+	t0 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	_ = s.NoteVersions([]SeenVersion{{Key: "formula:a", Version: "1"}}, t0)
+	_ = s.SetCoolOffDays(3)
+	if err := s.ClearAll(); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.FirstSeen("formula:a", "1"); !ok || s.CoolOffDays() != 3 {
+		t.Error("clearing the data restarted the wait")
+	}
+	if err := s.Import(UserData{Favorites: map[string]bool{}, FirstSeen: map[string]SeenVersion{"formula:z": {Version: "9", At: t0.Format(time.RFC3339)}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.FirstSeen("formula:a", "1"); !ok {
+		t.Error("an import replaced what mead saw on this Mac")
+	}
+	if _, ok := s.FirstSeen("formula:z", "9"); ok {
+		t.Error("an import brought in another Mac's record")
+	}
+	if got := s.Snapshot().FirstSeen; len(got) != 1 {
+		t.Errorf("snapshot = %+v", got)
+	}
+}

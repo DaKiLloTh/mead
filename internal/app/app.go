@@ -21,6 +21,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"mead/internal/brew"
+	"mead/internal/cooloff"
 	"mead/internal/jobs"
 	"mead/internal/platform"
 	"mead/internal/security"
@@ -61,6 +62,8 @@ type App struct {
 	// intelMac reports whether this is an Intel Mac. Nil means ask the
 	// platform; tests set it to stand in for hardware they aren't running on.
 	intelMac func() bool
+	holdOnce sync.Once
+	holder   *cooloff.Holder
 }
 
 // New creates a new App application struct. background starts it with only its
@@ -144,8 +147,10 @@ func (a *App) Providers(command string) ([]brew.SearchResult, error) {
 	return brew.Providers(a.ctx, command)
 }
 
+// Outdated is what brew says is outdated, with each package's wait (HeldDays)
+// from Settings.
 func (a *App) Outdated(greedy brew.Greedy) ([]brew.OutdatedPackage, error) {
-	return brew.Outdated(a.ctx, greedy)
+	return a.outdatedHeld(a.ctx, greedy)
 }
 
 func (a *App) Missing() ([]string, error) {
@@ -442,7 +447,7 @@ func buildUpgradeFormulaeArgs(names []string) ([]string, error) {
 	return append([]string{"upgrade", "--formula"}, names...), nil
 }
 
-const nothingToUpgrade = "Nothing to upgrade: everything outdated is snoozed or pinned"
+const nothingToUpgrade = "Nothing to upgrade: everything outdated is snoozed, pinned or on hold"
 
 // upgradeAllTitle names the Upgrade all job, saying which extra casks it takes.
 func upgradeAllTitle(g brew.Greedy) string {
@@ -488,13 +493,14 @@ func (a *App) SetIncludeCasks(g brew.Greedy) error {
 func (a *App) UpgradeAll(greedy brew.Greedy) string {
 	title := upgradeAllTitle(greedy)
 	var outdated []brew.OutdatedPackage
-	if a.store.HasSnoozes() {
+	if a.store.HasSnoozes() || a.store.CoolOffDays() > 0 {
 		var err error
-		if outdated, err = brew.Outdated(a.ctx, greedy); err != nil {
+		if outdated, err = a.outdatedHeld(a.ctx, greedy); err != nil {
 			return a.jobs.Fail(title, err.Error())
 		}
 	}
-	cmds := brew.UpgradeAllCommands(outdated, a.store.IsSnoozed, greedy, a.store.CaskAppDir())
+	skip := leftAlone(outdated, a.store.IsSnoozed)
+	cmds := brew.UpgradeAllCommands(outdated, skip, greedy, a.store.CaskAppDir())
 	if len(cmds) == 0 {
 		return a.jobs.Fail(title, nothingToUpgrade)
 	}
@@ -506,15 +512,16 @@ func (a *App) UpgradeAll(greedy brew.Greedy) string {
 func (a *App) PreviewUpgradeAll(greedy brew.Greedy) (brew.UpgradePlan, error) {
 	ctx, done := a.preview.start(a.ctx)
 	defer done()
-	outdated, err := brew.Outdated(ctx, greedy)
+	outdated, err := a.outdatedHeld(ctx, greedy)
 	if err != nil {
 		return brew.UpgradePlan{}, err
 	}
-	cmds := brew.UpgradeAllCommands(outdated, a.store.IsSnoozed, greedy, a.store.CaskAppDir())
+	skip := leftAlone(outdated, a.store.IsSnoozed)
+	cmds := brew.UpgradeAllCommands(outdated, skip, greedy, a.store.CaskAppDir())
 	if len(cmds) == 0 {
 		return brew.UpgradePlan{}, errors.New(nothingToUpgrade)
 	}
-	return brew.PlanUpgrade(ctx, cmds, outdated, a.store.IsSnoozed)
+	return brew.PlanUpgrade(ctx, cmds, outdated, skip)
 }
 
 // CancelUpgradePreview stops a PreviewUpgradeAll that's still running.
@@ -966,6 +973,21 @@ func (a *App) UnsnoozePackage(name string, isCask bool) error {
 
 func (a *App) ClearHistory() error {
 	return a.store.ClearHistory()
+}
+
+// CoolOffDays is how many days new versions are held back before they count
+// as ready. 0 is off.
+func (a *App) CoolOffDays() int {
+	return a.store.CoolOffDays()
+}
+
+// SetCoolOffDays sets how many days to hold new versions back. It only changes
+// what mead suggests: nothing is upgraded for you.
+func (a *App) SetCoolOffDays(days int) error {
+	if !cooloff.Valid(days) {
+		return fmt.Errorf("a wait of %d days isn't offered", days)
+	}
+	return a.store.SetCoolOffDays(days)
 }
 
 func (a *App) SetCaskAppDir(dir string) error {

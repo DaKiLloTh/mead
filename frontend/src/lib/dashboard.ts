@@ -1,7 +1,7 @@
 import type { OutdatedPackage, Service, VulnResult } from './api'
 
 export interface DashboardUpdates {
-  /** Everything outdated that isn't snoozed, as the sidebar badge counts it. */
+  /** Everything outdated that isn't snoozed or held back, as the sidebar badge counts it. */
   visible: OutdatedPackage[]
   /** Whether Upgrade all has anything to do: brew skips pinned packages. */
   canUpgrade: boolean
@@ -11,7 +11,7 @@ export function dashboardUpdates(
   items: OutdatedPackage[],
   isSnoozed: (name: string, isCask: boolean) => boolean
 ): DashboardUpdates {
-  const visible = items.filter((p) => !isSnoozed(p.name, p.isCask))
+  const visible = items.filter((p) => !isSnoozed(p.name, p.isCask) && !p.heldDays)
   return { visible, canUpgrade: visible.some((p) => !p.pinned) }
 }
 

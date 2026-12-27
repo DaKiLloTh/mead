@@ -1,0 +1,53 @@
+package app
+
+import (
+	"context"
+	"time"
+
+	"mead/internal/brew"
+	"mead/internal/cooloff"
+	"mead/internal/security"
+	"mead/internal/store"
+)
+
+func (a *App) coolOff() *cooloff.Holder {
+	a.holdOnce.Do(func() {
+		a.holder = &cooloff.Holder{
+			Settings: a.store.CoolOffDays,
+			Seen:     a.store.FirstSeen,
+			Scan:     security.ScanVulnerabilities,
+			Now:      time.Now,
+		}
+	})
+	return a.holder
+}
+
+// outdatedHeld is what brew says is outdated, with the wait from Settings
+// applied. It also notes any versions mead hasn't seen yet, which starts their
+// wait.
+func (a *App) outdatedHeld(ctx context.Context, greedy brew.Greedy) ([]brew.OutdatedPackage, error) {
+	pkgs, err := brew.Outdated(ctx, greedy)
+	if err != nil {
+		return nil, err
+	}
+	return a.withHolds(ctx, pkgs), nil
+}
+
+func (a *App) withHolds(ctx context.Context, pkgs []brew.OutdatedPackage) []brew.OutdatedPackage {
+	cooloff.Record(a.store, pkgs, time.Now())
+	return a.coolOff().Apply(ctx, pkgs)
+}
+
+// leftAlone says which packages upgrading everything skips: the snoozed ones
+// and the ones still on hold.
+func leftAlone(outdated []brew.OutdatedPackage, snoozed func(name string, isCask bool) bool) func(name string, isCask bool) bool {
+	held := map[string]bool{}
+	for _, p := range outdated {
+		if p.HeldDays > 0 {
+			held[store.PkgKey(p.Name, p.IsCask)] = true
+		}
+	}
+	return func(name string, isCask bool) bool {
+		return snoozed(name, isCask) || held[store.PkgKey(name, isCask)]
+	}
+}

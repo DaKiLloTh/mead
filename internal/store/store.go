@@ -39,6 +39,16 @@ type Settings struct {
 	// BrewfilePath is the Brewfile mead keeps up to date. Blank means brew's
 	// default one.
 	BrewfilePath string `json:"brewfilePath,omitempty"`
+	// CoolOffDays is how long to hold a new version before suggesting it. 0 is off.
+	CoolOffDays int `json:"coolOffDays"`
+}
+
+// SeenVersion is the latest version of an outdated package and when mead
+// first saw it.
+type SeenVersion struct {
+	Key     string `json:"key,omitempty"`
+	Version string `json:"version"`
+	At      string `json:"at,omitempty"` // RFC3339
 }
 
 // UserData is the small, locally persisted blob of user preferences that
@@ -51,6 +61,9 @@ type UserData struct {
 	Snoozed   map[string]string   `json:"snoozed"` // key -> RFC3339 "snoozed until"
 	History   []HistoryEntry      `json:"history"`
 	Settings  Settings            `json:"settings"`
+	// FirstSeen is when mead first saw the latest version of each outdated
+	// package, for the update cool-off. Keyed like Snoozed.
+	FirstSeen map[string]SeenVersion `json:"firstSeen"`
 }
 
 func newUserData() *UserData {
@@ -61,6 +74,7 @@ func newUserData() *UserData {
 		Snoozed:   map[string]string{},
 		History:   []HistoryEntry{},
 		Settings:  Settings{},
+		FirstSeen: map[string]SeenVersion{},
 	}
 }
 
@@ -130,6 +144,9 @@ func (s *Store) load() {
 	if d.History == nil {
 		d.History = []HistoryEntry{}
 	}
+	if d.FirstSeen == nil {
+		d.FirstSeen = map[string]SeenVersion{}
+	}
 	s.data = &d
 }
 
@@ -166,7 +183,9 @@ func (s *Store) Snapshot() UserData {
 		Snoozed:   map[string]string{},
 		History:   append([]HistoryEntry{}, s.data.History...),
 		Settings:  s.data.Settings,
+		FirstSeen: map[string]SeenVersion{},
 	}
+	maps.Copy(cp.FirstSeen, s.data.FirstSeen)
 	maps.Copy(cp.Favorites, s.data.Favorites)
 	for k, v := range s.data.Tags {
 		cp.Tags[k] = append([]string{}, v...)
@@ -326,15 +345,81 @@ func (s *Store) CaskAppDir() string {
 	return s.data.Settings.CaskAppDir
 }
 
+// MaxCoolOffDays is the longest wait the store accepts.
+const MaxCoolOffDays = 90
+
+func (s *Store) SetCoolOffDays(days int) error {
+	if days < 0 || days > MaxCoolOffDays {
+		return fmt.Errorf("the wait must be from 0 to %d days", MaxCoolOffDays)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.CoolOffDays = days
+	return s.saveLocked()
+}
+
+func (s *Store) CoolOffDays() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.CoolOffDays
+}
+
+// seenKeepDays is how long a package that's no longer outdated is remembered.
+const seenKeepDays = 90
+
+// NoteVersions records the latest versions of what's outdated. A version that's
+// new, or different from the one noted before, is first seen now. Packages
+// not listed keep their record for a while: a list without the auto-updating
+// casks doesn't mean they've been upgraded.
+func (s *Store) NoteVersions(latest []SeenVersion, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	next := make(map[string]SeenVersion, len(latest))
+	for key, old := range s.data.FirstSeen {
+		if t, err := time.Parse(time.RFC3339, old.At); err == nil && now.Sub(t) < seenKeepDays*24*time.Hour {
+			next[key] = old
+		}
+	}
+	for _, v := range latest {
+		if old, ok := next[v.Key]; ok && old.Version == v.Version {
+			continue
+		}
+		next[v.Key] = SeenVersion{Version: v.Version, At: now.Format(time.RFC3339)}
+	}
+	if maps.Equal(next, s.data.FirstSeen) {
+		return nil
+	}
+	s.data.FirstSeen = next
+	return s.saveLocked()
+}
+
+// FirstSeen is when mead first saw that version of a package, if it has.
+func (s *Store) FirstSeen(key, version string) (time.Time, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return FirstSeenIn(s.data.FirstSeen, key, version)
+}
+
+// FirstSeenIn is FirstSeen on a copy of the data.
+func FirstSeenIn(seen map[string]SeenVersion, key, version string) (time.Time, bool) {
+	v, ok := seen[key]
+	if !ok || v.Version != version {
+		return time.Time{}, false
+	}
+	t, err := time.Parse(time.RFC3339, v.At)
+	return t, err == nil
+}
+
 // ClearAll resets everything mead has persisted locally (favorites, tags,
 // notes, snoozes, history) but keeps app-level Settings, since "clear my
 // data" shouldn't also reset preferences like the cask install directory.
 func (s *Store) ClearAll() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	settings := s.data.Settings
+	settings, seen := s.data.Settings, s.data.FirstSeen
 	s.data = newUserData()
 	s.data.Settings = settings
+	s.data.FirstSeen = seen
 	return s.saveLocked()
 }
 
@@ -382,7 +467,8 @@ func (s *Store) Import(data UserData) error {
 	if nd.History == nil {
 		nd.History = []HistoryEntry{}
 	}
-	nd.Settings = s.data.Settings // keep current Settings, not the imported ones
+	nd.Settings = s.data.Settings   // keep current Settings, not the imported ones
+	nd.FirstSeen = s.data.FirstSeen // and what mead has seen on this Mac
 
 	s.data = &nd
 	return s.saveLocked()

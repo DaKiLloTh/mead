@@ -246,7 +246,14 @@
     "previewDownload": "Au moins {{size}} à télécharger",
     "previewRaw": "mead n’a pas pu lire le plan de Homebrew. Voici son texte d’origine.",
     "previewError": "Impossible de préparer le plan",
-    "includeLatestCasks": "Inclure les apps en version « latest »"
+    "includeLatestCasks": "Inclure les apps en version « latest »",
+    "heldTooltip": "mead attend quelques jours avant de proposer cette version. Vous pouvez quand même la mettre à jour maintenant.",
+    "securityFix": "Correctif de sécurité",
+    "securityFixTooltip": "La version installée présente des failles connues, donc cette mise à jour n'attend pas.",
+    "subtitleHeldSuffix_one": " · {{count}} en attente",
+    "subtitleHeldSuffix_other": " · {{count}} en attente",
+    "heldBadge_one": "Retenue : encore {{count}} jour",
+    "heldBadge_other": "Retenue : encore {{count}} jours"
   },
   "applications": {
     "title": "Applications",
@@ -698,7 +705,14 @@
     "mirrorInvalid": "Saisissez une adresse https://, sans espaces ni guillemets.",
     "proxyInvalid": "Saisissez une adresse http://, https:// ou socks5://, sans espaces ni guillemets.",
     "mirrorNote": "mead contacte toujours les mêmes sites qu'avant. Seuls les téléchargements de Homebrew vont vers le miroir.",
-    "mirrorFailedTitle": "Impossible d'enregistrer les réglages de miroir et de proxy"
+    "mirrorFailedTitle": "Impossible d'enregistrer les réglages de miroir et de proxy",
+    "coolOffTitle": "Attendre avant de proposer les mises à jour",
+    "coolOffDescription": "Retient chaque nouvelle version pendant quelques jours avant de la considérer comme prête, afin qu'une version défectueuse ou piégée ait le temps d'être repérée. Les jours comptent à partir du moment où mead voit la version pour la première fois. Les mises à jour retenues restent dans Mises à jour avec le nombre de jours restants, et vous pouvez les installer vous-même. Celles qui corrigent une faille connue n'attendent pas. mead ne met jamais à jour tout seul.",
+    "coolOffLabel": "Attente",
+    "coolOffOff": "Désactivée",
+    "coolOffFailedTitle": "Impossible d'enregistrer l'attente",
+    "coolOffDays_one": "{{count}} jour",
+    "coolOffDays_other": "{{count}} jours"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
