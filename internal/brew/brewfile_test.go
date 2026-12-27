@@ -363,7 +363,7 @@ func TestBrewfileNamesMatchInFull(t *testing.T) {
 		t.Error("wget is already listed as homebrew/core/wget")
 	}
 	e := ParseBrewfile("brew \"hashicorp/tap/terraform\"\n")
-	if BrewfileHas(e, "hashicorp/tap/terraform", false) {
+	if BrewfileHas(e, "terraform", false) {
 		t.Error("a core terraform is not the tap's")
 	}
 	d := DiffBrewfile(e, []BrewPackage{{Name: "terraform", InstalledOnRequest: true, Tap: "homebrew/core"}}, nil)
