@@ -26,10 +26,16 @@ func TestInstalled(t *testing.T) {
 	got := installed([]brew.BrewPackage{
 		{Name: "wget", InstalledVersion: "1.25", Version: "1.26", Outdated: true, Desc: "fetch"},
 		{Name: "firefox", IsCask: true, Version: "140"},
-	}, data)
+		{Name: "jq", InstalledVersion: "1.6", Version: "1.7", Outdated: true},
+		{Name: "git", InstalledVersion: "2.1", Version: "2.1"},
+		{Name: "slack", IsCask: true, Version: "4.0", InstalledVersion: "3.9"},
+	}, data, map[string]string{"formula:wget": "1.27", "cask:slack": "4.1"})
 	want := []Package{
-		{Name: "wget", Version: "1.25", Description: "fetch", Outdated: true, Favorite: true},
+		{Name: "wget", Version: "1.25", Description: "fetch", Outdated: true, LatestVersion: "1.27", Favorite: true},
 		{Name: "firefox", Cask: true, Version: "140", Tags: []string{"web"}},
+		{Name: "jq", Version: "1.6", Outdated: true, LatestVersion: "1.7"},
+		{Name: "git", Version: "2.1"},
+		{Name: "slack", Cask: true, Version: "3.9", Outdated: true, LatestVersion: "4.1"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("installed = %+v", got)
@@ -58,9 +64,23 @@ func TestSearchResultsAndDetails(t *testing.T) {
 	if got := searchResults([]brew.SearchResult{{Name: "jq", Desc: "json", Version: "1.8"}}); !reflect.DeepEqual(got, []Package{{Name: "jq", Version: "1.8", Description: "json"}}) {
 		t.Errorf("searchResults = %+v", got)
 	}
-	d := details(&brew.BrewPackage{Name: "wget", Version: "1.25", Installed: true, Homepage: "h", License: "GPL", Dependencies: []string{"openssl@3"}, Caveats: "c"}, data)
+	d := details(&brew.BrewPackage{Name: "wget", Version: "1.25", Installed: true, Homepage: "h", License: "GPL", Dependencies: []string{"openssl@3"}, Caveats: "c"}, data, nil)
 	if d.Note != "pinned for a script" || !d.Favorite || !d.Installed || d.License != "GPL" || d.Dependencies[0] != "openssl@3" {
 		t.Errorf("details = %+v", d)
+	}
+}
+
+func TestDetailsLatestVersion(t *testing.T) {
+	d := details(&brew.BrewPackage{Name: "wget", InstalledVersion: "1.25", Version: "1.26", Outdated: true}, data, map[string]string{"formula:wget": "1.27"})
+	if !d.Outdated || d.LatestVersion != "1.27" {
+		t.Errorf("details = %+v", d)
+	}
+	d = details(&brew.BrewPackage{Name: "wget", InstalledVersion: "1.25", Version: "1.26", Outdated: true}, data, nil)
+	if d.LatestVersion != "1.26" {
+		t.Errorf("fallback = %+v", d)
+	}
+	if d = details(&brew.BrewPackage{Name: "wget", Version: "1.25"}, data, nil); d.LatestVersion != "" {
+		t.Errorf("current package = %+v", d)
 	}
 }
 

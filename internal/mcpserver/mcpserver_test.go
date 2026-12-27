@@ -41,7 +41,7 @@ func newFake() *fake {
 }
 
 func (f *fake) Installed(context.Context) ([]Package, error) {
-	return []Package{{Name: "wget", Version: "1.25", Tags: []string{"net"}}}, f.err
+	return []Package{{Name: "wget", Version: "1.25", Outdated: true, LatestVersion: "1.26", Tags: []string{"net"}}}, f.err
 }
 func (f *fake) Outdated(context.Context) ([]Update, error) {
 	return []Update{{Name: "node", Installed: "22", Latest: "24", Snoozed: true}}, f.err
@@ -50,7 +50,7 @@ func (f *fake) Search(_ context.Context, q string) ([]Package, error) {
 	return []Package{{Name: q + "-found"}}, f.err
 }
 func (f *fake) Info(_ context.Context, name string, cask bool) (*Details, error) {
-	return &Details{Package: Package{Name: name, Cask: cask}, Note: "keep on 1.x"}, f.err
+	return &Details{Package: Package{Name: name, Cask: cask, Outdated: true, LatestVersion: "2.0"}, Note: "keep on 1.x"}, f.err
 }
 func (f *fake) ReleaseNotes(_ context.Context, name string, cask bool) (*releasenotes.Notes, error) {
 	return &releasenotes.Notes{Repo: "o/" + name, URL: "https://github.com/o/" + name + "/releases", Releases: []releasenotes.Release{{Tag: "v2", Body: "Fixes a bug."}}}, f.err
@@ -174,9 +174,11 @@ func TestTools(t *testing.T) {
 		want string
 	}{
 		{"list_installed", nil, `"tags": [`},
+		{"list_installed", nil, `"latestVersion": "1.26"`},
 		{"list_updates", nil, `"snoozed": true`},
 		{"search", map[string]any{"query": "jq"}, "jq-found"},
 		{"package_info", map[string]any{"name": "jq", "cask": true}, `"note": "keep on 1.x"`},
+		{"package_info", map[string]any{"name": "jq", "cask": true}, `"latestVersion": "2.0"`},
 		{"check_vulnerabilities", nil, "CVE-1 (high)"},
 		{"verify_packages", nil, `"verified": 9`},
 		{"find_broken_packages", nil, "libx265.so"},

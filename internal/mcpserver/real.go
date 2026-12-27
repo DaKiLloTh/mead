@@ -52,7 +52,22 @@ func (r *Real) Installed(ctx context.Context) ([]Package, error) {
 	if err != nil {
 		return nil, err
 	}
-	return installed(pkgs, r.data()), nil
+	return installed(pkgs, r.data(), r.latestVersions(ctx)), nil
+}
+
+// latestVersions maps each outdated package to the version an upgrade would
+// install, from the one outdated listing. It's empty if that fails, and the
+// caller falls back to the version brew reports.
+func (r *Real) latestVersions(ctx context.Context) map[string]string {
+	pkgs, err := brew.Outdated(ctx, brew.Greedy{})
+	if err != nil {
+		return nil
+	}
+	out := make(map[string]string, len(pkgs))
+	for _, p := range pkgs {
+		out[store.PkgKey(p.Name, p.IsCask)] = p.CurrentVersion
+	}
+	return out
 }
 
 func (r *Real) Collections() []brew.Collection {
@@ -138,7 +153,7 @@ func (r *Real) Info(ctx context.Context, name string, cask bool) (*Details, erro
 	if err != nil {
 		return nil, err
 	}
-	return details(p, r.data()), nil
+	return details(p, r.data(), r.latestVersions(ctx)), nil
 }
 
 func (r *Real) Vulnerable(ctx context.Context) ([]Vulnerable, error) {
@@ -452,16 +467,23 @@ func withUserData(p Package, data store.UserData) Package {
 	return p
 }
 
-func installed(pkgs []brew.BrewPackage, data store.UserData) []Package {
+func installed(pkgs []brew.BrewPackage, data store.UserData, latest map[string]string) []Package {
 	out := []Package{}
 	for _, p := range pkgs {
 		version := p.InstalledVersion
 		if version == "" {
 			version = p.Version
 		}
-		out = append(out, withUserData(Package{
+		pkg := Package{
 			Name: p.Name, Cask: p.IsCask, Version: version, Description: p.Desc, Outdated: p.Outdated, Pinned: p.Pinned,
-		}, data))
+		}
+		if v, ok := latest[store.PkgKey(p.Name, p.IsCask)]; ok {
+			pkg.Outdated, pkg.LatestVersion = true, v
+		} else if p.Outdated && p.Version != version {
+			// brew info lists the newest version as its version.
+			pkg.LatestVersion = p.Version
+		}
+		out = append(out, withUserData(pkg, data))
 	}
 	return out
 }
@@ -490,8 +512,8 @@ func searchResults(found []brew.SearchResult) []Package {
 	return out
 }
 
-func details(p *brew.BrewPackage, data store.UserData) *Details {
-	pkg := installed([]brew.BrewPackage{*p}, data)[0]
+func details(p *brew.BrewPackage, data store.UserData, latest map[string]string) *Details {
+	pkg := installed([]brew.BrewPackage{*p}, data, latest)[0]
 	return &Details{
 		Package: pkg, Homepage: p.Homepage, License: p.License, Installed: p.Installed,
 		Dependencies: p.Dependencies, Caveats: p.Caveats, Note: data.Notes[store.PkgKey(p.Name, p.IsCask)],
