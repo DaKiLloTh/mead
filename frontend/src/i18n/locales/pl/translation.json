@@ -771,7 +771,16 @@
     "groupGeneral": "Ogólne",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Prywatność i połączenia",
-    "groupData": "Twoje dane"
+    "groupData": "Twoje dane",
+    "chatTitle": "Czat z {{name}}",
+    "chatDescription": "Pytaj o swoje pakiety w panelu obok strony. {{name}} korzysta z programu asystenta, który już masz, zalogowanego na Twoje konto. Może używać tylko narzędzi mead, a każda zmiana nadal wymaga Twojej zgody.",
+    "chatPrivacy": "Co opuszcza Twojego Maca: Twoja rozmowa i odpowiedzi narzędzi mead trafiają do dostawcy asystenta. mead sam niczego nie wysyła. Wyłączone, dopóki tego nie włączysz.",
+    "chatEnabled": "Włącz {{name}}",
+    "chatAgent": "Asystent",
+    "chatNoAgentTitle": "Nie znaleziono programu asystenta",
+    "chatNoAgentBody": "Zainstaluj taki, który obsługuje Agent Client Protocol, na przykład claude-agent-acp dla Claude Code, i otwórz Ustawienia ponownie.",
+    "chatNoAgentLink": "Wszyscy agenci obsługujący Agent Client Protocol",
+    "chatFailed": "Nie udało się zapisać ustawień czatu"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",
@@ -1054,5 +1063,56 @@
     "installs": "{{count}} instalacji",
     "installsTooltip": "Instalacje w ostatnich 30 dniach",
     "turnOnFailedTitle": "Nie udało się włączyć Odkrywania"
+  },
+  "assistant": {
+    "toolbarLabel": "Czat z {{name}}",
+    "paletteLabel": "Czat z {{name}}",
+    "panelLabel": "{{name}}, asystent czatu",
+    "close": "Zamknij {{name}}",
+    "conversation": "Rozmowa",
+    "offTitle": "{{name}} jest wyłączony",
+    "offBody": "Włącz w Ustawieniach, w sekcji Prywatność i połączenia.",
+    "noAgentTitle": "Nie znaleziono programu asystenta",
+    "noAgentBody": "mead rozmawia przez program asystenta, który już masz. Zainstaluj taki, który obsługuje Agent Client Protocol, na przykład claude-agent-acp dla Claude Code, i otwórz ten panel ponownie.",
+    "noAgentLink": "Agenci współpracujący z mead",
+    "starting": "Uruchamianie {{agent}}…",
+    "emptyTitle": "Zapytaj {{name}}",
+    "emptyBody": "{{name}} potrafi przeszukać Homebrew, sprawdzić, co jest nieaktualne lub podatne, i wyjaśnić, co masz zainstalowane. Wszystko, co zmienia Twojego Maca, nadal wymaga Twojej zgody.",
+    "starters": {
+      "pdf": "Czego potrzebuję do pracy z plikami PDF?",
+      "vulnerable": "Czy coś, co mam, jest podatne?"
+    },
+    "working": "Pracuje…",
+    "thinking": "Myśli",
+    "plan": "Plan",
+    "planStatus": {
+      "pending": "Nie rozpoczęto",
+      "in_progress": "W toku",
+      "completed": "Gotowe"
+    },
+    "toolStatus": {
+      "pending": "Oczekuje",
+      "in_progress": "Działa",
+      "completed": "Gotowe",
+      "failed": "Nie udało się"
+    },
+    "refused": "Odmówiono:",
+    "refusedNote": "mead odmówił.",
+    "allowedOnce": "Zezwolono jednorazowo:",
+    "allowedNote": "mead nadal prosi o Twoją zgodę.",
+    "end": {
+      "cancelled": "Zatrzymano.",
+      "refusal": "{{name}} odmówił odpowiedzi.",
+      "max_tokens": "Odpowiedź osiągnęła limit długości.",
+      "max_turn_requests": "Zatrzymano po zbyt wielu krokach."
+    },
+    "errorTitle": "{{name}} napotkał problem",
+    "startFailed": "{{name}} nie mógł się uruchomić",
+    "inputLabel": "Wiadomość do {{name}}",
+    "placeholder": "Zapytaj {{name}} o swoje pakiety",
+    "send": "Wyślij",
+    "stop": "Zatrzymaj",
+    "privacy": "Twoja rozmowa trafia do: {{provider}}. mead sam niczego nie wysyła.",
+    "providerFallback": "dostawcy asystenta"
   }
 }

@@ -4,9 +4,13 @@ import { act, cleanup, fireEvent, render } from '@testing-library/preact'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { capabilitiesSignal } from '../context/CapabilitiesSignal'
 import { dialogOpenSignal } from '../context/ToolbarSignal'
+import { chatEnabledSignal, panelOpenSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+  useTranslation: () => ({
+    t: (key: string, o?: { name?: string }) => (o?.name ? `${key}|${o.name}` : key),
+    i18n: { language: 'en' },
+  }),
 }))
 vi.mock('./PackageDetailModal', () => ({ default: () => null }))
 
@@ -175,5 +179,26 @@ describe('CommandPalette combobox semantics', () => {
     const backdrop = container.querySelector('.modal-backdrop button')!
     expect(backdrop.getAttribute('tabindex')).toBe('-1')
     expect(backdrop.getAttribute('aria-hidden')).toBe('true')
+  })
+})
+
+describe('CommandPalette chat command', () => {
+  beforeEach(resetChatForTests)
+
+  it('lists no chat command until the chat is turned on', () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    const { queryByText } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    expect(queryByText('assistant.paletteLabel|Meadow')).toBeNull()
+  })
+
+  it('lists it once on, finds it by typing, and opens the panel from it', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    chatEnabledSignal.value = true
+    const { getByText, container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    expect(getByText('assistant.paletteLabel|Meadow')).toBeTruthy()
+    fireEvent.input(container.querySelector('input')!, { target: { value: 'assistant' } })
+    await vi.waitFor(() => expect(container.querySelectorAll('li[role="option"]')).toHaveLength(1))
+    fireEvent.click(getByText('assistant.paletteLabel|Meadow'))
+    await vi.waitFor(() => expect(panelOpenSignal.value).toBe(true))
   })
 })

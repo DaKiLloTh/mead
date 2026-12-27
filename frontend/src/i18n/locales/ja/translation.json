@@ -723,7 +723,16 @@
     "groupGeneral": "一般",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "プライバシーと接続",
-    "groupData": "データ"
+    "groupData": "データ",
+    "chatTitle": "{{name}}とチャット",
+    "chatDescription": "ページの横のパネルで、パッケージについて質問できます。{{name}}は、あなたがすでに持っているアシスタントのプログラムを、あなた自身のアカウントで使います。使えるのはmeadのツールだけで、変更はすべてあなたの承認が必要です。",
+    "chatPrivacy": "Macから出ていくもの: 会話と、meadのツールの返答は、アシスタントの提供元に送られます。meadが自分から送信することはありません。オンにするまでオフです。",
+    "chatEnabled": "{{name}}をオンにする",
+    "chatAgent": "アシスタント",
+    "chatNoAgentTitle": "アシスタントのプログラムが見つかりません",
+    "chatNoAgentBody": "Claude Code用のclaude-agent-acpなど、Agent Client Protocolに対応したものをインストールして、設定をもう一度開いてください。",
+    "chatNoAgentLink": "Agent Client Protocolに対応するすべてのエージェント",
+    "chatFailed": "チャットの設定を保存できませんでした"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -998,5 +1007,56 @@
     "installs": "{{count}} 件のインストール",
     "installsTooltip": "過去30日間のインストール数",
     "turnOnFailedTitle": "「見つける」をオンにできませんでした"
+  },
+  "assistant": {
+    "toolbarLabel": "{{name}}とチャット",
+    "paletteLabel": "{{name}}とチャット",
+    "panelLabel": "{{name}}、チャットアシスタント",
+    "close": "{{name}}を閉じる",
+    "conversation": "会話",
+    "offTitle": "{{name}}はオフです",
+    "offBody": "設定の「プライバシーと接続」でオンにしてください。",
+    "noAgentTitle": "アシスタントのプログラムが見つかりません",
+    "noAgentBody": "meadは、お使いのMacにすでにあるアシスタントのプログラムを通じてチャットします。Claude Code用のclaude-agent-acpなど、Agent Client Protocolに対応したものをインストールして、このパネルをもう一度開いてください。",
+    "noAgentLink": "meadで使えるエージェント",
+    "starting": "{{agent}}を起動しています…",
+    "emptyTitle": "{{name}}に聞く",
+    "emptyBody": "{{name}}はHomebrewを検索し、古いものや脆弱なものを調べ、インストール済みのものを説明できます。Macを変更する操作は、これまでどおりあなたの承認が必要です。",
+    "starters": {
+      "pdf": "PDFを扱うには何が必要ですか?",
+      "vulnerable": "私のパッケージに脆弱なものはありますか?"
+    },
+    "working": "作業中…",
+    "thinking": "考え中",
+    "plan": "プラン",
+    "planStatus": {
+      "pending": "未着手",
+      "in_progress": "進行中",
+      "completed": "完了"
+    },
+    "toolStatus": {
+      "pending": "待機中",
+      "in_progress": "実行中",
+      "completed": "完了",
+      "failed": "失敗"
+    },
+    "refused": "拒否しました:",
+    "refusedNote": "meadがこれを拒否しました。",
+    "allowedOnce": "一度だけ許可しました:",
+    "allowedNote": "meadはそれでもあなたの承認を求めます。",
+    "end": {
+      "cancelled": "停止しました。",
+      "refusal": "{{name}}は回答を拒否しました。",
+      "max_tokens": "回答が長さの上限に達しました。",
+      "max_turn_requests": "手順が多すぎるため停止しました。"
+    },
+    "errorTitle": "{{name}}で問題が起きました",
+    "startFailed": "{{name}}を起動できませんでした",
+    "inputLabel": "{{name}}へのメッセージ",
+    "placeholder": "パッケージについて{{name}}に聞く",
+    "send": "送信",
+    "stop": "停止",
+    "privacy": "会話は{{provider}}に送られます。meadが自分から送信することはありません。",
+    "providerFallback": "アシスタントの提供元"
   }
 }

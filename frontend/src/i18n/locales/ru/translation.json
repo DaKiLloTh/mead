@@ -771,7 +771,16 @@
     "groupGeneral": "Основные",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Конфиденциальность и подключения",
-    "groupData": "Ваши данные"
+    "groupData": "Ваши данные",
+    "chatTitle": "Чат с {{name}}",
+    "chatDescription": "Спрашивайте о своих пакетах в панели рядом со страницей. {{name}} использует программу-ассистент, которая у вас уже есть, с вашей собственной учётной записью. Он может пользоваться только инструментами mead, и каждое изменение по-прежнему требует вашего подтверждения.",
+    "chatPrivacy": "Что покидает ваш Mac: ваш разговор и ответы инструментов mead уходят поставщику ассистента. Сам mead ничего не отправляет. Выключено, пока вы не включите.",
+    "chatEnabled": "Включить {{name}}",
+    "chatAgent": "Ассистент",
+    "chatNoAgentTitle": "Программа-ассистент не найдена",
+    "chatNoAgentBody": "Установите такую, что поддерживает Agent Client Protocol, например claude-agent-acp для Claude Code, и откройте Настройки снова.",
+    "chatNoAgentLink": "Все агенты с поддержкой Agent Client Protocol",
+    "chatFailed": "Не удалось сохранить настройки чата"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
@@ -1054,5 +1063,56 @@
     "installs": "{{count}} установок",
     "installsTooltip": "Установки за последние 30 дней",
     "turnOnFailedTitle": "Не удалось включить «Популярное»"
+  },
+  "assistant": {
+    "toolbarLabel": "Чат с {{name}}",
+    "paletteLabel": "Чат с {{name}}",
+    "panelLabel": "{{name}}, чат-ассистент",
+    "close": "Закрыть {{name}}",
+    "conversation": "Разговор",
+    "offTitle": "{{name}} выключен",
+    "offBody": "Включите в Настройках, в разделе «Конфиденциальность и подключения».",
+    "noAgentTitle": "Программа-ассистент не найдена",
+    "noAgentBody": "mead общается через программу-ассистент, которая у вас уже есть. Установите такую, что поддерживает Agent Client Protocol, например claude-agent-acp для Claude Code, и откройте эту панель снова.",
+    "noAgentLink": "Агенты, которые работают с mead",
+    "starting": "Запуск {{agent}}…",
+    "emptyTitle": "Спросите {{name}}",
+    "emptyBody": "{{name}} умеет искать в Homebrew, проверять, что устарело или уязвимо, и объяснять, что у вас установлено. Всё, что меняет ваш Mac, по-прежнему требует вашего подтверждения.",
+    "starters": {
+      "pdf": "Что нужно для работы с PDF?",
+      "vulnerable": "Есть ли у меня что-то уязвимое?"
+    },
+    "working": "Работает…",
+    "thinking": "Думает",
+    "plan": "План",
+    "planStatus": {
+      "pending": "Не начато",
+      "in_progress": "В работе",
+      "completed": "Готово"
+    },
+    "toolStatus": {
+      "pending": "Ожидает",
+      "in_progress": "Выполняется",
+      "completed": "Готово",
+      "failed": "Не удалось"
+    },
+    "refused": "Отказано:",
+    "refusedNote": "mead отказал.",
+    "allowedOnce": "Разрешено один раз:",
+    "allowedNote": "mead всё равно спросит ваше подтверждение.",
+    "end": {
+      "cancelled": "Остановлено.",
+      "refusal": "{{name}} отказался отвечать.",
+      "max_tokens": "Ответ достиг предела длины.",
+      "max_turn_requests": "Остановлено после слишком большого числа шагов."
+    },
+    "errorTitle": "У {{name}} возникла проблема",
+    "startFailed": "{{name}} не удалось запустить",
+    "inputLabel": "Сообщение для {{name}}",
+    "placeholder": "Спросите {{name}} о ваших пакетах",
+    "send": "Отправить",
+    "stop": "Стоп",
+    "privacy": "Ваш разговор уходит к {{provider}}. Сам mead ничего не отправляет.",
+    "providerFallback": "поставщику ассистента"
   }
 }

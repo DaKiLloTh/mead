@@ -160,6 +160,19 @@ background and letter pairs, each at 4.5:1 or better (checked by `monogram.test.
 - Colours: the outline of parts that sit on the page uses `--bee-edge` (dark amber on light, muted cream on dark, 3:1 on every page background). Features on the gold body stay dark amber.
 - `Honeycomb` is a faint, edge-faded patch that sits only behind the bee, never behind text.
 
+### The assistant's pixel bee
+
+`components/PixelBee.tsx` is Meadow, the chat assistant's avatar: the same bee as 16x16 pixel art (`lib/pixelBee.ts` holds the grids, one character per pixel). It is drawn as merged SVG rects with `shape-rendering: crispEdges` and scaled by whole numbers (`scale`, 3 by default), never a fractional size. Colours come from tokens in `style.css` (`--px-gold` and `--px-gold-hi` are the honey tokens, `--bee-edge` is the outline, `--px-wing` is mixed from `--color-secondary`).
+
+- Poses: `idle` (wings flap between two frames), `busy` (flaps faster and bobs one pixel while the assistant works) and `grumpy` (still, wings down, scowling: after an error or a refusal). The animations are `steps(1)`, so every frame is whole pixels.
+- `prefers-reduced-motion: reduce` sets every pixel bee animation to `none`, leaving the idle frame (`pixelBee.test.ts` checks the rule, `PixelBee.stories.tsx` and the end to end run check the computed style).
+- Decorative (`aria-hidden`) unless given a `label`. The assistant's name lives in `lib/assistantName.ts` (`ASSISTANT_NAME`, a proper name that is not translated), so renaming it is one line.
+- The chat panel counts as its own view: one pixel bee, large in the empty state or small in the panel header once there is a conversation, never one per message. Its errors use `ErrorAlert` with `bee={false}` because the pixel bee already scowls. The bee in the main view behind the panel is unaffected.
+
+### The chat panel
+
+`components/AssistantPanel.tsx` is a side panel in the content area, beside `main` and above the job console, so the sidebar stays uncovered and the job console keeps its place under both. At 1100px and narrower it overlays the page instead of squeezing it. It is an `aside` named "Meadow, chat assistant", takes focus when it opens (the input, or the panel itself when there is nothing to type in) and gives it back to the button that opened it when it closes; Escape closes it. The conversation is a labelled scrollable region (`tabindex="0"`); a visually hidden `aria-live="polite"` region speaks a streaming reply in batches of at most two seconds and the rest when the turn ends, and does not read out a conversation restored from earlier. Items: the user's message is a honey bubble, replies are markdown-light text (paragraphs, code, lists, bold, never HTML or links), thoughts are a collapsed `details`, tool calls are compact rows with a status icon and a label (replaced by id), the plan is a checklist, and refused or allowed-once requests are quiet notices with a left rule. Colour is never the only signal: every status has its own shape and a text label.
+
 ## Typography
 
 - **Instrument Serif (italic)**: used only for the "mead" wordmark in the

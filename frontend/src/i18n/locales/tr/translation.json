@@ -737,7 +737,16 @@
     "groupGeneral": "Genel",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Gizlilik ve bağlantılar",
-    "groupData": "Verileriniz"
+    "groupData": "Verileriniz",
+    "chatTitle": "{{name}} ile sohbet et",
+    "chatDescription": "Paketleriniz hakkında sayfanın yanındaki bir panelde soru sorun. {{name}}, zaten sahip olduğunuz ve kendi hesabınızla oturum açtığınız bir asistan programını kullanır. Yalnızca mead'in araçlarını kullanabilir ve her değişiklik yine onayınızı ister.",
+    "chatPrivacy": "Mac'inizden çıkan şey: konuşmanız ve mead araçlarının yanıtları asistanın sağlayıcısına gider. mead kendi başına hiçbir şey göndermez. Siz açana kadar kapalıdır.",
+    "chatEnabled": "{{name}} özelliğini aç",
+    "chatAgent": "Asistan",
+    "chatNoAgentTitle": "Asistan programı bulunamadı",
+    "chatNoAgentBody": "Claude Code için claude-agent-acp gibi Agent Client Protocol konuşan bir program kurun ve Ayarlar'ı yeniden açın.",
+    "chatNoAgentLink": "Agent Client Protocol ile çalışan tüm ajanlar",
+    "chatFailed": "Sohbet ayarları kaydedilemedi"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -1014,5 +1023,56 @@
     "installs": "{{count}} yükleme",
     "installsTooltip": "Son 30 gündeki yüklemeler",
     "turnOnFailedTitle": "Keşfet açılamadı"
+  },
+  "assistant": {
+    "toolbarLabel": "{{name}} ile sohbet et",
+    "paletteLabel": "{{name}} ile sohbet et",
+    "panelLabel": "{{name}}, sohbet asistanı",
+    "close": "{{name}} panelini kapat",
+    "conversation": "Konuşma",
+    "offTitle": "{{name}} kapalı",
+    "offBody": "Ayarlar'da Gizlilik ve bağlantılar bölümünden açın.",
+    "noAgentTitle": "Asistan programı bulunamadı",
+    "noAgentBody": "mead, zaten sahip olduğunuz bir asistan programı üzerinden sohbet eder. Claude Code için claude-agent-acp gibi Agent Client Protocol konuşan bir program kurun ve bu paneli yeniden açın.",
+    "noAgentLink": "mead ile çalışan ajanlar",
+    "starting": "{{agent}} başlatılıyor…",
+    "emptyTitle": "{{name}}'a sorun",
+    "emptyBody": "{{name}} Homebrew'da arama yapabilir, nelerin eski veya savunmasız olduğunu kontrol edebilir ve kurduklarınızı açıklayabilir. Mac'inizi değiştiren her şey yine onayınızı ister.",
+    "starters": {
+      "pdf": "PDF'lerle çalışmak için neye ihtiyacım var?",
+      "vulnerable": "Sahip olduklarımdan savunmasız olan var mı?"
+    },
+    "working": "Çalışıyor…",
+    "thinking": "Düşünüyor",
+    "plan": "Plan",
+    "planStatus": {
+      "pending": "Başlamadı",
+      "in_progress": "Sürüyor",
+      "completed": "Bitti"
+    },
+    "toolStatus": {
+      "pending": "Bekliyor",
+      "in_progress": "Çalışıyor",
+      "completed": "Bitti",
+      "failed": "Başarısız"
+    },
+    "refused": "Reddedildi:",
+    "refusedNote": "mead bunu reddetti.",
+    "allowedOnce": "Bir kez izin verildi:",
+    "allowedNote": "mead yine de onayınızı ister.",
+    "end": {
+      "cancelled": "Durduruldu.",
+      "refusal": "{{name}} yanıt vermeyi reddetti.",
+      "max_tokens": "Yanıt uzunluk sınırına ulaştı.",
+      "max_turn_requests": "Çok fazla adımdan sonra durduruldu."
+    },
+    "errorTitle": "{{name}} bir sorunla karşılaştı",
+    "startFailed": "{{name}} başlatılamadı",
+    "inputLabel": "{{name}} için mesaj",
+    "placeholder": "{{name}}'a paketleriniz hakkında sorun",
+    "send": "Gönder",
+    "stop": "Durdur",
+    "privacy": "Konuşmanız {{provider}} sağlayıcısına gider. mead kendi başına hiçbir şey göndermez.",
+    "providerFallback": "asistanın sağlayıcısı"
   }
 }

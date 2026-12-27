@@ -1,0 +1,300 @@
+import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import AssistantPanel from './AssistantPanel'
+import {
+  agentNameSignal,
+  chatAgentSignal,
+  chatAgentsSignal,
+  chatEnabledSignal,
+  chatErrorSignal,
+  chatSignal,
+  panelOpenSignal,
+  resetChatForTests,
+} from '../context/AssistantChatSignal'
+import { reduceAll, type ChatEvent, type ChatState } from '../lib/assistantChat'
+import { expectNoA11yViolations } from '../test/axe'
+
+const claude = { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp' }
+
+const ev = (seq: number, e: Omit<ChatEvent, 'seq'>): ChatEvent => ({ seq, ...e })
+
+/** Puts the chat store in the state a story shows. */
+function chat(events: ChatEvent[], state: ChatState, opts: { enabled?: boolean; agents?: (typeof claude)[] } = {}) {
+  resetChatForTests()
+  chatEnabledSignal.value = opts.enabled ?? true
+  chatAgentSignal.value = 'claude'
+  chatAgentsSignal.value = opts.agents ?? [claude]
+  agentNameSignal.value = 'Claude Code'
+  panelOpenSignal.value = true
+  chatSignal.value = { ...reduceAll(events), state }
+}
+
+const meta: Meta<typeof AssistantPanel> = {
+  title: 'Components/AssistantPanel',
+  component: AssistantPanel,
+  parameters: {
+    backend: {
+      'app.App.AssistantAgents': () => [claude],
+      'app.App.AssistantSend': () => undefined,
+      'app.App.AssistantCancel': () => undefined,
+      'app.App.AssistantStart': () => undefined,
+      'app.App.AssistantChat': () => ({ state: 'ready', agent: 'claude', events: [] }),
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div className="h-[640px] w-[24rem] flex bg-base-100">
+        <Story />
+      </div>
+    ),
+  ],
+}
+export default meta
+
+type Story = StoryObj<typeof AssistantPanel>
+
+const user = (seq: number, text: string) => ev(seq, { type: 'user', text })
+const reply = (seq: number, text: string) => ev(seq, { type: 'message', text })
+
+export const Off: Story = {
+  beforeEach: () => chat([], 'off', { enabled: false }),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByTestId('chat-off')).toBeVisible()
+    await expect(canvas.getByLabelText('Message to Meadow')).toBeDisabled()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const NoAgents: Story = {
+  beforeEach: () => chat([], 'off', { agents: [] }),
+  parameters: { backend: { 'app.App.AssistantAgents': () => [] } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByTestId('chat-no-agents')).toBeVisible()
+    await expect(canvas.getByText('claude-agent-acp')).toBeVisible()
+    await expect(canvas.getByText('Agents that work with mead')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const Starting: Story = {
+  beforeEach: () => chat([ev(1, { type: 'state', state: 'starting' })], 'starting'),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('Starting Claude Code…')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /Send/ })).toBeDisabled()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const Empty: Story = {
+  beforeEach: () => chat([], 'ready'),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('Ask Meadow')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'What do I need to work with PDFs?' })).toBeEnabled()
+    await expect(canvas.getByRole('button', { name: 'Is anything I have vulnerable?' })).toBeEnabled()
+    await expect(canvasElement.querySelectorAll('.pixel-bee')).toHaveLength(1)
+    await expect(canvas.getByText(/mead sends nothing itself/)).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const StarterSends: Story = {
+  beforeEach: () => chat([], 'ready'),
+  parameters: { backend: { 'app.App.AssistantSend': fn() } },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Is anything I have vulnerable?' }))
+    await waitFor(() => expect(chatErrorSignal.value).toBeNull())
+  },
+}
+
+export const Streaming: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'What is wget?'),
+        ev(2, { type: 'state', state: 'busy' }),
+        reply(
+          3,
+          'wget is a command line tool that downloads files. Use it like `wget URL`.\n\n- works with http and ftp\n- can resume'
+        ),
+      ],
+      'busy'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('What is wget?')).toBeVisible()
+    await expect(canvas.getByText('wget URL', { selector: 'code' })).toBeVisible()
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(2)
+    await expect(canvas.getByTestId('chat-busy')).toBeVisible()
+    await expect(canvas.getByTestId('chat-live')).toHaveAttribute('aria-live', 'polite')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const ToolCalls: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'search wget'),
+        ev(2, { type: 'thought', text: 'I should use the search tool.' }),
+        ev(3, { type: 'tool', tool: { id: 'a', title: 'mead: search wget', status: 'in_progress' } }),
+        ev(4, { type: 'tool', tool: { id: 'a', title: 'mead: search wget', status: 'completed' } }),
+        ev(5, { type: 'tool', tool: { id: 'b', title: 'mead: install wget', status: 'pending' } }),
+        ev(6, { type: 'tool', tool: { id: 'c', title: 'mead: info nope', status: 'failed' } }),
+        reply(7, 'Found it.'),
+        ev(8, { type: 'done', stopReason: 'end_turn' }),
+      ],
+      'ready'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findAllByTestId('chat-tool')).toHaveLength(3)
+    await expect(canvas.getByLabelText('Done')).toBeVisible()
+    await expect(canvas.getByLabelText('Waiting')).toBeVisible()
+    await expect(canvas.getByLabelText('Failed')).toBeVisible()
+    const thought = canvas.getByText('Thinking')
+    await expect(canvas.getByText('I should use the search tool.')).not.toBeVisible()
+    await userEvent.click(thought)
+    await expect(canvas.getByText('I should use the search tool.')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const Plan: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'what do I need for PDFs?'),
+        ev(2, {
+          type: 'plan',
+          plan: [
+            { content: 'Search for PDF tools', status: 'completed' },
+            { content: 'Check what is installed', status: 'in_progress' },
+            { content: 'Suggest what to add', status: 'pending' },
+          ],
+        }),
+      ],
+      'busy'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('region', { name: 'Plan' })).toBeVisible()
+    await expect(canvas.getByLabelText('In progress')).toBeVisible()
+    await expect(canvas.getByLabelText('Not started')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const Refused: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'delete everything'),
+        ev(2, { type: 'permission', decision: 'refused', text: 'Asked to use Run rm -rf /' }),
+        ev(3, { type: 'refused', method: 'fs/read_text_file', text: 'Asked to read /etc/hosts' }),
+        reply(4, 'I could not do that.'),
+        ev(5, { type: 'done', stopReason: 'end_turn' }),
+      ],
+      'ready'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    const notices = await canvas.findAllByTestId('chat-notice')
+    await expect(notices).toHaveLength(2)
+    await expect(notices[0]).toHaveTextContent('Refused: Asked to use Run rm -rf / mead refused this.')
+    await expect(canvasElement.querySelector('.pixel-bee')).toHaveAttribute('data-pose', 'idle')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const RefusedLast: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'read my hosts'),
+        ev(2, { type: 'refused', method: 'fs/read_text_file', text: 'Asked to read /etc/hosts' }),
+      ],
+      'ready'
+    ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('.pixel-bee')).toHaveAttribute('data-pose', 'grumpy'))
+  },
+}
+
+export const ErrorState: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'hello'),
+        ev(2, { type: 'error', text: 'The assistant stopped. Please sign in: run claude once in a terminal.' }),
+        ev(3, { type: 'state', state: 'off' }),
+      ],
+      'off'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    const alert = await canvas.findByRole('alert')
+    await expect(alert).toHaveTextContent('Meadow ran into a problem')
+    await expect(alert).toHaveTextContent('Please sign in')
+    await expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(canvasElement.querySelector('.pixel-bee')).toHaveAttribute('data-pose', 'grumpy')
+    await expect(canvasElement.querySelectorAll('.bee')).toHaveLength(0)
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const Busy: Story = {
+  beforeEach: () => chat([user(1, 'update everything'), ev(2, { type: 'state', state: 'busy' })], 'busy'),
+  parameters: { backend: { 'app.App.AssistantCancel': fn() } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByTestId('chat-busy')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: /Send/ })).toBeNull()
+    await expect(canvasElement.querySelector('.pixel-bee')).toHaveAttribute('data-pose', 'busy')
+    await userEvent.click(canvas.getByRole('button', { name: /Stop/ }))
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const KeyboardSend: Story = {
+  beforeEach: () => chat([], 'ready'),
+  play: async ({ canvas }) => {
+    const box = await canvas.findByLabelText('Message to Meadow')
+    await waitFor(() => expect(box).toHaveFocus())
+    await userEvent.type(box, 'search wget{Shift>}{Enter}{/Shift}more')
+    await expect(box).toHaveValue('search wget\nmore')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(box).toHaveValue(''))
+  },
+}
+
+export const EscapeCloses: Story = {
+  beforeEach: () => chat([], 'ready'),
+  play: async ({ canvas }) => {
+    const box = await canvas.findByLabelText('Message to Meadow')
+    await userEvent.type(box, '{Escape}')
+    await waitFor(() => expect(panelOpenSignal.value).toBe(false))
+  },
+}
+
+export const LongReply: Story = {
+  beforeEach: () =>
+    chat(
+      [
+        user(1, 'explain'),
+        reply(
+          2,
+          `Here is a long answer with a **bold** word and a very long unbroken token ${'x'.repeat(120)}.\n\n1. first\n2. second\n\n\`\`\`\nbrew install wget\n\`\`\``
+        ),
+      ],
+      'ready'
+    ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('brew install wget')).toBeVisible()
+    const panel = canvasElement.querySelector('aside')!
+    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const RendersNoHtml: Story = {
+  beforeEach: () => chat([reply(1, '<img src=x onerror=alert(1)> and <b>bold</b>')], 'ready'),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.textContent).toContain('<b>bold</b>'))
+    await expect(canvasElement.querySelector('img')).toBeNull()
+    await expect(within(canvasElement).queryByRole('link')).toBeNull()
+  },
+}

@@ -509,3 +509,11 @@ export function PackagePlaceholderIcon(p: IconProps) {
     </svg>
   )
 }
+
+export function ChatIcon(p: IconProps) {
+  return (
+    <svg {...base} {...a11y(p)}>
+      <path d="M20 14a2 2 0 01-2 2H9l-5 4V6a2 2 0 012-2h12a2 2 0 012 2z" />
+    </svg>
+  )
+}

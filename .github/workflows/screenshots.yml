@@ -94,10 +94,16 @@ jobs:
 
       # The real app served over HTTP, with no window. Building it first keeps a
       # build failure apart from a start failure.
+      # The assistant chat panel needs an assistant. This is the test agent from
+      # internal/assistant/testdata/fakeagent, named so mead finds it. It answers from a
+      # script and never calls a model.
+      - name: Build the test assistant
+        run: go build -o "$RUNNER_TEMP/fakeagent/claude-agent-acp" ./internal/assistant/testdata/fakeagent
+
       - name: Start mead
         run: |
           wails3 task build:server
-          MEAD_DRY_RUN=1 nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
+          PATH="$RUNNER_TEMP/fakeagent:$PATH" MEAD_DRY_RUN=1 nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/mead.pid"
           for i in $(seq 1 30); do
             curl -sf http://localhost:8080 >/dev/null && exit 0

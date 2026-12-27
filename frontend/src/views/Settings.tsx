@@ -15,6 +15,7 @@ import DiscoverSetting from '../components/DiscoverSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import CoolOffSetting from '../components/CoolOffSetting'
 import AssistantsSetting from '../components/AssistantsSetting'
+import ChatSetting from '../components/ChatSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 import MirrorSettings from '../components/MirrorSettings'
 import PageTitle from '../components/PageTitle'
@@ -209,6 +210,7 @@ export default function Settings() {
         <AnalyticsSetting />
         <DiscoverSetting />
         <AssistantsSetting />
+        <ChatSetting />
       </Group>
 
       <Group title={t('settings.groupData')}>

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import CommandPalette from './CommandPalette'
+import { chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { fakePackage } from '../../.storybook/mocks/wailsApi'
 
@@ -56,6 +57,23 @@ export default meta
 type Story = StoryObj<StoryArgs>
 
 export const Open: Story = {}
+
+/** The chat command is listed only once the chat is turned on in Settings. */
+export const WithChatCommand: Story = {
+  beforeEach: () => {
+    resetChatForTests()
+    chatEnabledSignal.value = true
+    return () => resetChatForTests()
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // It follows the pages, below the fold of the list, so it is found by typing.
+    await expect(await canvas.findByRole('option', { name: 'Chat with Meadow' })).toBeInTheDocument()
+    await userEvent.type(await canvas.findByRole('combobox'), 'meadow')
+    await expect(canvas.getAllByRole('option')).toHaveLength(1)
+    await waitFor(() => expect(canvas.getByRole('option', { name: 'Chat with Meadow' })).toBeVisible())
+  },
+}
 
 export const NoPackagesInstalled: Story = {
   args: { packageCount: 0 },

@@ -9,6 +9,7 @@ import { languageSignal } from '../i18n'
 import { api } from '../lib/api'
 import { formatHomebrewLastUpdated } from '../lib/formatHomebrewLastUpdated'
 import { primaryShortcutModifierLabel } from '../lib/navCapabilities'
+import ChatButton from './ChatButton'
 import { RefreshIcon } from './Icons'
 
 interface Props {
@@ -116,6 +117,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           )}
           {t('common.updateHomebrew')}
         </button>
+        <ChatButton />
         <span className="flex items-center gap-1 text-base-content/70" aria-hidden="true">
           <kbd className="kbd kbd-sm keycap">{primaryShortcutModifierLabel(capabilities)}</kbd>
           <kbd className="kbd kbd-sm keycap">K</kbd>
