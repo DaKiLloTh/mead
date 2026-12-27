@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
 import History from './History'
+import { fails } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof History> = {
   title: 'Views/History',
@@ -14,6 +15,15 @@ type Story = StoryObj<typeof History>
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('firefox')).toBeVisible()
+  },
+}
+
+export const LoadError: Story = {
+  parameters: { backend: { 'app.App.GetUserData': fails('disk gone') } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/disk gone/)).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(canvas.queryByText('Loading...')).toBeNull()
   },
 }
 

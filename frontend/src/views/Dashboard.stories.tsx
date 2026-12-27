@@ -40,6 +40,15 @@ const snoozed = (keys: string[]) => () => {
 }
 
 /** One of the two updates is snoozed, so there's still something to upgrade. */
+export const NoActivity: Story = {
+  parameters: { backend: { 'app.App.GetUserData': () => ({ history: [] }) } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('No activity yet.')).toBeVisible()
+    await expect(canvas.getByText(/Installs, upgrades and removals/)).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Find a package to install' })).toBeVisible()
+  },
+}
+
 export const OneSnoozed: Story = {
   beforeEach: snoozed(['formula:node']),
   play: async ({ canvas }) => {

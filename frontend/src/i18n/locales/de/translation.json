@@ -127,7 +127,8 @@
     "scan": "Scannen",
     "servicesRunning": "Laufende Dienste",
     "servicesFailed": "Dienste mit Fehlern",
-    "review": "Prüfen"
+    "review": "Prüfen",
+    "noActivityHint": "Installationen, Upgrades und Entfernungen erscheinen hier."
   },
   "installed": {
     "title": "Installiert",
@@ -215,7 +216,9 @@
         "name": "Datenbanken",
         "description": "Lokale Datenbankserver und Clients."
       }
-    }
+    },
+    "errorTitle": "Sammlungen konnten nicht geladen werden",
+    "empty": "Keine Sammlungen verfügbar."
   },
   "updates": {
     "title": "Updates",
@@ -351,7 +354,8 @@
     "envRoot": "Homebrew ignoriert Umgebungsdateien für Dienste, die als root laufen.",
     "envRestartTitle": "{{name}} neu starten?",
     "envRestartBody": "Die neue Umgebung gilt erst nach einem Neustart. Der Dienst ist kurz nicht erreichbar.",
-    "envRestartConfirm": "Jetzt neu starten"
+    "envRestartConfirm": "Jetzt neu starten",
+    "errorTitle": "Dienste konnten nicht geladen werden"
   },
   "adopt": {
     "title": "Apps übernehmen",
@@ -598,7 +602,8 @@
     "previousConfirmTitle": "{{name}} {{version}} installieren?",
     "previousConfirmBody": "Das installiert {{name}}@{{version}} neben der aktuellen Version. Es wird aus dem Quellcode gebaut und erhält keine Updates. Der Befehl {{name}} startet weiterhin die aktuelle Version. Die alte startest du über ihren eigenen Ordner, etwa $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "{{name}} auch anheften, damit es nicht weiter aktualisiert wird",
-    "previousCaskNote": "Homebrew kann ein Cask nicht zurücksetzen, daher gibt es für hier aktualisierte Apps keine vorherige Version zum Installieren."
+    "previousCaskNote": "Homebrew kann ein Cask nicht zurücksetzen, daher gibt es für hier aktualisierte Apps keine vorherige Version zum Installieren.",
+    "errorTitle": "Verlauf konnte nicht geladen werden"
   },
   "settings": {
     "title": "Einstellungen",

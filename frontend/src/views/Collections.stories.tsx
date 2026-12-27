@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
 import Collections from './Collections'
+import { fails } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof Collections> = {
   title: 'Views/Collections',
@@ -14,6 +15,21 @@ type Story = StoryObj<typeof Collections>
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Browsers')).toBeVisible()
+  },
+}
+
+export const Empty: Story = {
+  parameters: { backend: { 'app.App.GetCollections': () => [] } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('No collections available.')).toBeVisible()
+  },
+}
+
+export const LoadError: Story = {
+  parameters: { backend: { 'app.App.GetCollections': fails('no network') } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/no network/)).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible()
   },
 }
 

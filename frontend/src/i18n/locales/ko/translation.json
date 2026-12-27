@@ -127,7 +127,8 @@
     "scan": "검사",
     "servicesRunning": "실행 중인 서비스",
     "servicesFailed": "오류가 있는 서비스",
-    "review": "검토"
+    "review": "검토",
+    "noActivityHint": "설치, 업그레이드, 제거 내역이 여기에 표시됩니다."
   },
   "installed": {
     "title": "설치됨",
@@ -215,7 +216,9 @@
         "name": "데이터베이스",
         "description": "로컬 데이터베이스 서버와 클라이언트."
       }
-    }
+    },
+    "errorTitle": "컬렉션을 불러오지 못했습니다",
+    "empty": "사용할 수 있는 컬렉션이 없습니다."
   },
   "updates": {
     "title": "업데이트",
@@ -351,7 +354,8 @@
     "envRoot": "root로 실행되는 서비스에서는 Homebrew가 환경 파일을 무시합니다.",
     "envRestartTitle": "{{name}}을(를) 다시 시작할까요?",
     "envRestartBody": "새 환경 변수는 다시 시작한 뒤에 적용됩니다. 서비스를 잠시 사용할 수 없게 됩니다.",
-    "envRestartConfirm": "지금 다시 시작"
+    "envRestartConfirm": "지금 다시 시작",
+    "errorTitle": "서비스를 불러오지 못했습니다"
   },
   "adopt": {
     "title": "앱 가져오기",
@@ -598,7 +602,8 @@
     "previousConfirmTitle": "{{name}} {{version}}을(를) 설치할까요?",
     "previousConfirmBody": "현재 버전 옆에 {{name}}@{{version}}을 설치합니다. 소스에서 빌드되고 업데이트는 받지 않습니다. {{name}} 명령은 계속 현재 버전을 실행합니다. 이전 버전은 $(brew --prefix {{name}}@{{version}})/bin/{{name}}처럼 자체 폴더로 실행하세요.",
     "previousPin": "더 이상 업그레이드되지 않도록 {{name}}도 고정",
-    "previousCaskNote": "Homebrew는 cask를 롤백할 수 없으므로 여기서 업그레이드한 앱에는 설치할 이전 버전이 없습니다."
+    "previousCaskNote": "Homebrew는 cask를 롤백할 수 없으므로 여기서 업그레이드한 앱에는 설치할 이전 버전이 없습니다.",
+    "errorTitle": "기록을 불러오지 못했습니다"
   },
   "settings": {
     "title": "설정",

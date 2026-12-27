@@ -154,6 +154,7 @@ background and letter pairs, each at 4.5:1 or better (checked by `monogram.test.
 
 `components/Bee.tsx` draws the mead bee (cute but mean) in six poses: `smirk` (default, empty states), `smug` (everything is up to date), `annoyed` (errors), `guard` (security, placed in the Security view), `buzz` (loading) and `hero`. It is decorative by default (`aria-hidden`); pass `label` to expose it as an image. Only `buzz` and `hero` move, and `prefers-reduced-motion` leaves the still frame.
 
+- States are consistent across views: loading is `LoadingRow`, a failed load is `ErrorAlert` with Try again (never a bare red bar or an empty table), empty is `EmptyState` (no table shell when there is nothing to list). Wide tables hide low-priority columns with container queries (`@container` plus `@2xl:`/`@3xl:`), so the name column always keeps its room. The job console sits in the content column under the page, not over the sidebar, and toasts lift above it.
 - At most one bee per view. None in tables, confirmation dialogs or the job console. Every state also has text.
 - Props: `EmptyState` takes `pose` (or `false` for the icon), `ErrorAlert` and `LoadingRow` take `bee={false}` for dense places (settings rows, panels, dialogs).
 - Colours: the outline of parts that sit on the page uses `--bee-edge` (dark amber on light, muted cream on dark, 3:1 on every page background). Features on the gold body stay dark amber.

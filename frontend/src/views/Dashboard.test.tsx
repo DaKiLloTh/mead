@@ -228,3 +228,13 @@ it('explains how to install Homebrew when it is missing', () => {
   systemInfoSignal.value = { info: null, loading: false, error: 'brew not found' } as never
   expect(show(null).getByText('dashboard.installHint')).toBeTruthy()
 })
+
+it('shows a helpful empty state in Recent activity, with links and no extra bee', async () => {
+  const view = show([pkg('node')])
+  expect(await view.findByText('dashboard.noActivityHint')).toBeTruthy()
+  expect(view.container.querySelectorAll('svg.bee').length).toBe(0)
+  fireEvent.click(view.getByText('dashboard.searchPlaceholder'))
+  expect(props.onNavigate).toHaveBeenCalledWith('search')
+  fireEvent.click(view.getByText('app.viewTitles.history'))
+  expect(props.onNavigate).toHaveBeenCalledWith('history')
+})

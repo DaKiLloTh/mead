@@ -124,7 +124,8 @@
     "scan": "スキャン",
     "servicesRunning": "実行中のサービス",
     "servicesFailed": "エラーのあるサービス",
-    "review": "確認"
+    "review": "確認",
+    "noActivityHint": "インストール、アップグレード、削除がここに表示されます。"
   },
   "installed": {
     "title": "インストール済み",
@@ -210,7 +211,9 @@
         "name": "データベース",
         "description": "ローカルのデータベースサーバとクライアント。"
       }
-    }
+    },
+    "errorTitle": "コレクションを読み込めませんでした",
+    "empty": "利用できるコレクションはありません。"
   },
   "updates": {
     "title": "アップデート",
@@ -343,7 +346,8 @@
     "envRoot": "rootで動くサービスでは、Homebrewは環境ファイルを無視します。",
     "envRestartTitle": "{{name}} を再起動しますか？",
     "envRestartBody": "新しい環境変数は再起動後に反映されます。サービスは一時的に利用できなくなります。",
-    "envRestartConfirm": "今すぐ再起動"
+    "envRestartConfirm": "今すぐ再起動",
+    "errorTitle": "サービスを読み込めませんでした"
   },
   "adopt": {
     "title": "アプリを取り込む",
@@ -584,7 +588,8 @@
     "previousConfirmTitle": "{{name}} {{version}} をインストールしますか?",
     "previousConfirmBody": "現在のバージョンの隣に {{name}}@{{version}} をインストールします。ソースからビルドされ、更新は受け取りません。{{name}} コマンドは引き続き現在のバージョンを実行します。古い方を実行するには、$(brew --prefix {{name}}@{{version}})/bin/{{name}} のようにそれ自身のフォルダを使います。",
     "previousPin": "これ以上アップグレードされないように {{name}} もピン留めする",
-    "previousCaskNote": "Homebrew は cask をロールバックできないため、ここでアップグレードしたアプリにはインストールできる前のバージョンがありません。"
+    "previousCaskNote": "Homebrew は cask をロールバックできないため、ここでアップグレードしたアプリにはインストールできる前のバージョンがありません。",
+    "errorTitle": "履歴を読み込めませんでした"
   },
   "settings": {
     "title": "設定",

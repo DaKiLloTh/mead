@@ -9,6 +9,7 @@ import { installOlderVersion } from '../lib/installOlder'
 import { hasCaskUpgrade, upgradeIndexes } from '../lib/previousVersion'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
+import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
 
 export default function History() {
@@ -17,9 +18,14 @@ export default function History() {
   const { runAction, notify } = useJobs()
   const busy = useSignal(false)
   const entries = useSignal<HistoryEntry[] | null>(null)
+  const error = useSignal<string | null>(null)
 
   function load() {
-    api.getUserData().then((d) => (entries.value = d.history ?? []))
+    error.value = null
+    api
+      .getUserData()
+      .then((d) => (entries.value = d.history ?? []))
+      .catch((e) => (error.value = String(e)))
   }
 
   useSignalEffect(() => untracked(load))
@@ -65,7 +71,9 @@ export default function History() {
         )}
       </div>
 
-      {entries.value === null ? (
+      {error.value ? (
+        <ErrorAlert title={t('history.errorTitle')} message={error.value} onRetry={load} />
+      ) : entries.value === null ? (
         <LoadingRow>{t('common.loading')}</LoadingRow>
       ) : sorted.length === 0 ? (
         <EmptyState icon={ClockIcon}>{t('history.noActivity')}</EmptyState>

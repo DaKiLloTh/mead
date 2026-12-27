@@ -10,6 +10,7 @@ import { brewfileEntries, isInBrewfile, loadBrewfileEntries, toggleInBrewfile } 
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import PackageIcon from '../components/PackageIcon'
 import TypeBadge from '../components/TypeBadge'
+import EmptyState from '../components/EmptyState'
 import TableShell from '../components/TableShell'
 import Tabs, { TabPanel } from '../components/Tabs'
 import LoadingRow from '../components/LoadingRow'
@@ -312,6 +313,10 @@ export default function Installed({ initialFilter }: Props) {
           <ErrorAlert title={t('installed.errorTitle')} message={error} onRetry={load} />
         ) : loading && pkgs.length === 0 ? (
           <LoadingRow>{t('common.loading')}</LoadingRow>
+        ) : filtered.value.length === 0 ? (
+          <EmptyState icon={SearchIcon} pose={false}>
+            {t('installed.noMatches')}
+          </EmptyState>
         ) : (
           <div className="@container">
             <TableShell
@@ -376,7 +381,10 @@ export default function Installed({ initialFilter }: Props) {
                           </button>
                         </div>
                         {p.desc && <div className="text-xs text-(--text-muted) truncate">{p.desc}</div>}
-                        <div className="@2xl:hidden mt-1">{statusBadges(p)}</div>
+                        <div className="@3xl:hidden mt-1 flex flex-wrap items-center gap-1">
+                          <TypeBadge isCask={p.isCask} />
+                          <span className="@2xl:hidden contents">{statusBadges(p)}</span>
+                        </div>
                       </td>
                       <td className="hidden @3xl:table-cell">
                         <TypeBadge isCask={p.isCask} />
@@ -447,13 +455,6 @@ export default function Installed({ initialFilter }: Props) {
                     </tr>
                   )
                 })}
-                {filtered.value.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="text-center text-(--text-muted) py-8">
-                      {t('installed.noMatches')}
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </TableShell>
           </div>

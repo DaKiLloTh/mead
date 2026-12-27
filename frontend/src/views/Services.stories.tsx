@@ -25,6 +25,32 @@ export const LoadError: Story = {
   parameters: { backend: { 'app.App.Services': fails('brew services failed') } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/brew services failed/)).toBeVisible()
+    await expect(canvas.getByText("Couldn't load services")).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(canvas.queryByRole('table')).toBeNull()
+  },
+}
+
+export const Empty: Story = {
+  parameters: { backend: { 'app.App.Services': () => [] } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('No services installed yet.')).toBeVisible()
+  },
+}
+
+// Narrow container: the name column keeps its room, User and PID drop out.
+export const NarrowXL: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 560, fontSize: '125%' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('redis')).toBeVisible()
+    await expect(canvas.getByText('User')).not.toBeVisible()
+    await expect(canvas.getByText('Name')).toBeVisible()
   },
 }
 

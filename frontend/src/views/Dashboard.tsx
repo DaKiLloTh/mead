@@ -23,7 +23,6 @@ import {
   XIcon,
 } from '../components/Icons'
 import Bee, { Honeycomb } from '../components/Bee'
-import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
@@ -413,9 +412,21 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             className={showUpdates ? '@3xl:col-span-3' : '@3xl:col-span-2 @3xl:order-first'}
           >
             {history.value?.length === 0 ? (
-              <EmptyState icon={ClockIcon} pose={false}>
-                {t('history.noActivity')}
-              </EmptyState>
+              <div className="flex flex-col items-center text-center gap-2 py-8 px-4">
+                <span className="grid place-items-center size-12 rounded-full bg-surface-hi border border-base-300 text-primary">
+                  <ClockIcon className="size-6" />
+                </span>
+                <p className="font-medium">{t('history.noActivity')}</p>
+                <p className="text-sm text-(--text-muted) max-w-xs">{t('dashboard.noActivityHint')}</p>
+                <div className="flex flex-wrap justify-center gap-2 mt-1">
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => onNavigate('search')}>
+                    {t('dashboard.searchPlaceholder')}
+                  </button>
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => onNavigate('history')}>
+                    {t('app.viewTitles.history')}
+                  </button>
+                </div>
+              </div>
             ) : (
               <ul className="divide-y divide-base-300/60 text-sm">
                 {history.value?.slice(0, showUpdates ? ACTIVITY_SHOWN : ACTIVITY_SHOWN_UP_TO_DATE).map((e) => (

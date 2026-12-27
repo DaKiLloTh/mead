@@ -124,7 +124,8 @@
     "scan": "掃描",
     "servicesRunning": "執行中的服務",
     "servicesFailed": "發生錯誤的服務",
-    "review": "檢視"
+    "review": "檢視",
+    "noActivityHint": "安裝、升級和移除記錄會顯示在這裡。"
   },
   "installed": {
     "title": "已安裝",
@@ -210,7 +211,9 @@
         "name": "資料庫",
         "description": "本機資料庫伺服器與用戶端。"
       }
-    }
+    },
+    "errorTitle": "無法載入合集",
+    "empty": "沒有可用的合集。"
   },
   "updates": {
     "title": "更新",
@@ -343,7 +346,8 @@
     "envRoot": "以 root 執行的服務，Homebrew 會忽略其環境變數檔案。",
     "envRestartTitle": "重新啟動 {{name}}？",
     "envRestartBody": "新的環境變數重新啟動後才會生效，服務會短暫無法使用。",
-    "envRestartConfirm": "立即重新啟動"
+    "envRestartConfirm": "立即重新啟動",
+    "errorTitle": "無法載入服務"
   },
   "adopt": {
     "title": "接管 App",
@@ -584,7 +588,8 @@
     "previousConfirmTitle": "安裝 {{name}} {{version}}?",
     "previousConfirmBody": "這會在目前版本旁安裝 {{name}}@{{version}}。它從原始碼建置,不會收到更新。{{name}} 指令仍然執行目前版本。要執行舊版本,請使用它自己的資料夾,例如 $(brew --prefix {{name}}@{{version}})/bin/{{name}}。",
     "previousPin": "同時固定 {{name}},使它不再被升級",
-    "previousCaskNote": "Homebrew 無法回復 cask,所以在這裡升級的應用程式沒有可安裝的上一個版本。"
+    "previousCaskNote": "Homebrew 無法回復 cask,所以在這裡升級的應用程式沒有可安裝的上一個版本。",
+    "errorTitle": "無法載入歷史記錄"
   },
   "settings": {
     "title": "設定",

@@ -124,7 +124,8 @@
     "scan": "扫描",
     "servicesRunning": "正在运行的服务",
     "servicesFailed": "出错的服务",
-    "review": "查看"
+    "review": "查看",
+    "noActivityHint": "安装、升级和卸载记录会显示在这里。"
   },
   "installed": {
     "title": "已安装",
@@ -210,7 +211,9 @@
         "name": "数据库",
         "description": "本地数据库服务器和客户端。"
       }
-    }
+    },
+    "errorTitle": "无法加载合集",
+    "empty": "没有可用的合集。"
   },
   "updates": {
     "title": "更新",
@@ -343,7 +346,8 @@
     "envRoot": "以 root 运行的服务，Homebrew 会忽略其环境变量文件。",
     "envRestartTitle": "重启 {{name}}？",
     "envRestartBody": "新的环境变量重启后才会生效，服务会短暂不可用。",
-    "envRestartConfirm": "立即重启"
+    "envRestartConfirm": "立即重启",
+    "errorTitle": "无法加载服务"
   },
   "adopt": {
     "title": "接管应用",
@@ -584,7 +588,8 @@
     "previousConfirmTitle": "安装 {{name}} {{version}}?",
     "previousConfirmBody": "这会在当前版本旁安装 {{name}}@{{version}}。它从源码构建,不会收到更新。{{name}} 命令仍然运行当前版本。要运行旧版本,请使用它自己的目录,例如 $(brew --prefix {{name}}@{{version}})/bin/{{name}}。",
     "previousPin": "同时固定 {{name}},使它不再被升级",
-    "previousCaskNote": "Homebrew 无法回滚 cask,所以在这里升级的应用没有可安装的上一个版本。"
+    "previousCaskNote": "Homebrew 无法回滚 cask,所以在这里升级的应用没有可安装的上一个版本。",
+    "errorTitle": "无法加载历史记录"
   },
   "settings": {
     "title": "设置",

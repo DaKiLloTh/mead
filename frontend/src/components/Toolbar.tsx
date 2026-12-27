@@ -116,9 +116,9 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           )}
           {t('common.updateHomebrew')}
         </button>
-        <span className="flex items-center gap-1 text-base-content/60">
-          <kbd className="kbd kbd-xs">{primaryShortcutModifierLabel(capabilities)}</kbd>
-          <kbd className="kbd kbd-xs">K</kbd>
+        <span className="flex items-center gap-1 text-base-content/70" aria-hidden="true">
+          <kbd className="kbd kbd-sm keycap">{primaryShortcutModifierLabel(capabilities)}</kbd>
+          <kbd className="kbd kbd-sm keycap">K</kbd>
         </span>
       </div>
     </header>

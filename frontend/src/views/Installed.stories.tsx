@@ -48,6 +48,7 @@ export const Empty: Story = {
   parameters: { backend: { 'app.App.ListInstalled': () => [] } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('No packages match.')).toBeVisible()
+    await expect(canvas.queryByRole('table')).toBeNull()
   },
 }
 
