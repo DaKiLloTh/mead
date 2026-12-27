@@ -104,7 +104,8 @@
       "exporting": "Dışa aktarılıyor…",
       "dismiss": "Kapat",
       "saved": "Brewfile {{path}} konumuna kaydedildi"
-    }
+    },
+    "storeDamaged": "mead kayıtlı ayarlarını (favoriler, notlar, etiketler ve geçmiş) okuyamadı ve boş ayarlarla başladı. Eski dosya {{path}} konumunda saklandı."
   },
   "dashboard": {
     "title": "Pano",

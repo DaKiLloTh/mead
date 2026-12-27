@@ -30,6 +30,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -142,6 +143,11 @@ func handle(m msg) {
 			reply(m, map[string]any{"protocolVersion": "2024-11-05", "serverInfo": map[string]string{"name": "mcp"}})
 			return
 		}
+		if d := os.Getenv("FAKEAGENT_INIT_DELAY"); d != "" {
+			if dur, err := time.ParseDuration(d); err == nil {
+				time.Sleep(dur)
+			}
+		}
 		reply(m, map[string]any{
 			"protocolVersion":   1,
 			"agentCapabilities": map[string]any{"promptCapabilities": map[string]bool{}},
@@ -206,6 +212,12 @@ func prompt(m msg) {
 	case "hello":
 		text("Hello ")
 		text("from the fake agent.")
+		end(m, "end_turn")
+	case "long":
+		n, _ := strconv.Atoi(arg)
+		for i := 0; i < n; i++ {
+			text("tok ")
+		}
 		end(m, "end_turn")
 	case "search", "install":
 		tool(m, word, arg)

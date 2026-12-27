@@ -124,6 +124,9 @@ func (a *Agent) Start() error {
 	if a.executable == "" {
 		return nil // leave everything to the installed mead
 	}
+	if dryrun.Skip("settle the menu bar item: write its first-run marker, and remove the old mead-mon helper") {
+		return nil
+	}
 	hadHelper := exists(a.plistPath(oldLabel))
 	firstRun := !exists(a.defaultMarker)
 	if firstRun {

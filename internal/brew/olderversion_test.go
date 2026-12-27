@@ -36,13 +36,12 @@ func fakeBrewRepository(t *testing.T, repo string) {
 	if err := os.WriteFile(script, []byte("#!/bin/sh\necho "+repo+"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	brewPath, brewPathErr = script, nil
-	brewPathOnce.Do(func() {})
+	brewPath = script
 }
 
 func TestCoreTapped(t *testing.T) {
-	realPath, realErr := brewPath, brewPathErr
-	t.Cleanup(func() { brewPath, brewPathErr = realPath, realErr })
+	realPath := brewPath
+	t.Cleanup(func() { brewPath = realPath })
 	repo := t.TempDir()
 	fakeBrewRepository(t, repo)
 	if tapped, err := CoreTapped(context.Background()); err != nil || tapped {

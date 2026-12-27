@@ -107,7 +107,8 @@
       "exporting": "Esportazione…",
       "dismiss": "Chiudi",
       "saved": "Brewfile salvato in {{path}}"
-    }
+    },
+    "storeDamaged": "mead non è riuscito a leggere le impostazioni salvate (preferiti, note, tag e cronologia) e ha ricominciato da zero. Il vecchio file è stato conservato in {{path}}."
   },
   "dashboard": {
     "title": "Dashboard",

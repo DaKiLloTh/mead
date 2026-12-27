@@ -132,10 +132,15 @@ func (a *App) ChatSettings() ChatSettings {
 }
 
 // SetChatSettings turns the chat on or off and chooses the assistant. Turning
-// it off stops the assistant.
+// it off stops the assistant and forgets the conversation. Choosing a
+// different assistant stops the one running, and the chat starts the new one
+// the next time it is used.
 func (a *App) SetChatSettings(s ChatSettings) error {
+	m := a.chatManager()
 	if !s.Enabled {
-		a.chatManager().Stop()
+		m.Reset()
+	} else if running := m.Snapshot().Agent; running != "" && s.Agent != "" && running != s.Agent {
+		m.Stop()
 	}
 	return a.store.SetAssistant(s.Enabled, s.Agent)
 }

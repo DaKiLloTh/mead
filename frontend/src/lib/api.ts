@@ -117,6 +117,7 @@ export const api = {
   upgradeAll: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.UpgradeAll(greedy),
   intelNotice: () => App.IntelNotice(),
   dismissIntelNotice: () => App.DismissIntelNotice(),
+  damagedStore: () => App.DamagedStore(),
   discover: (kind: 'popular' | 'trending') => App.Discover(kind),
   searchPopularity: () => App.SearchPopularity(),
   discoverEnabled: () => App.DiscoverEnabled(),

@@ -104,7 +104,8 @@
       "exporting": "Wird exportiert…",
       "dismiss": "Schließen",
       "saved": "Brewfile gespeichert unter {{path}}"
-    }
+    },
+    "storeDamaged": "mead konnte seine gespeicherten Einstellungen (Favoriten, Notizen, Tags und Verlauf) nicht lesen und hat mit leeren neu begonnen. Die alte Datei wurde unter {{path}} aufbewahrt."
   },
   "dashboard": {
     "title": "Dashboard",

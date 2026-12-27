@@ -4,7 +4,6 @@ import (
 	"errors"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 )
 
@@ -104,9 +103,7 @@ func TestResolveMasPathErrorsWhenNotFoundAnywhere(t *testing.T) {
 // other test in this package that might call ResolveBrewPath for real.
 
 func resetBrewPathCache() {
-	brewPathOnce = sync.Once{}
 	brewPath = ""
-	brewPathErr = nil
 }
 
 func TestResolveBrewPathChecksWellKnownPathsFirst(t *testing.T) {
@@ -139,6 +136,31 @@ func TestResolveBrewPathErrorsWhenNotFoundAnywhere(t *testing.T) {
 		}
 		if !strings.Contains(err.Error(), "brew") {
 			t.Errorf("ResolveBrewPath() error = %q, want it to mention brew", err.Error())
+		}
+	})
+}
+
+// A failed lookup is not remembered: a user who installs Homebrew while mead
+// is open gets it found on the next call.
+func TestResolveBrewPathRetriesAfterAFailure(t *testing.T) {
+	resetBrewPathCache()
+	defer resetBrewPathCache()
+	withFakeLookPath(t, func(string) (string, error) { return "", errors.New("nope") }, func() {
+		if _, err := ResolveBrewPath(); err == nil {
+			t.Fatal("expected an error before Homebrew exists")
+		}
+	})
+	var checked []string
+	withFakeLookPath(t, fakeLookPath(&checked, "/opt/homebrew/bin/brew"), func() {
+		got, err := ResolveBrewPath()
+		if err != nil || got != "/opt/homebrew/bin/brew" {
+			t.Errorf("after Homebrew appeared: %q, %v", got, err)
+		}
+	})
+	// A success is kept without looking again.
+	withFakeLookPath(t, func(string) (string, error) { return "", errors.New("gone") }, func() {
+		if got, err := ResolveBrewPath(); err != nil || got != "/opt/homebrew/bin/brew" {
+			t.Errorf("cached: %q, %v", got, err)
 		}
 	})
 }
