@@ -659,7 +659,22 @@
     "assistantsActivityClear": "Leeren",
     "assistantsActivityFailed": "fehlgeschlagen",
     "assistantsActivityOff": "ausgeschaltet",
-    "assistantsHomebrewServer": "Der MCP-Server von Homebrew selbst (brew mcp-server) ist auch in {{assistants}} eingerichtet. Er kann ohne deine Freigabe etwas ändern, und die Schalter oben gelten für ihn nicht. Entferne ihn aus den Einstellungen dieser App, wenn jede Änderung auf deine Freigabe warten soll."
+    "assistantsHomebrewServer": "Der MCP-Server von Homebrew selbst (brew mcp-server) ist auch in {{assistants}} eingerichtet. Er kann ohne deine Freigabe etwas ändern, und die Schalter oben gelten für ihn nicht. Entferne ihn aus den Einstellungen dieser App, wenn jede Änderung auf deine Freigabe warten soll.",
+    "mirrorTitle": "Spiegelserver und Proxy",
+    "mirrorDescription": "Woher Homebrew lädt, hier und im Terminal. Gespeichert in <path>{{path}}</path>. Ein leeres Feld verwendet den Standard von Homebrew.",
+    "mirrorWarning": "Einem Spiegelserver wird zugetraut, die installierte Software korrekt auszuliefern. Verwende nur einen, dem du vertraust.",
+    "mirrorPreset": "Spiegelserver",
+    "mirrorNone": "Server von Homebrew",
+    "mirrorCustom": "Eigener",
+    "mirrorBottles": "Bottle-Downloads",
+    "mirrorApi": "Paketdaten (API)",
+    "mirrorGit": "Updates von Homebrew selbst (git)",
+    "proxyHttps": "HTTPS-Proxy",
+    "proxyAll": "Proxy für alles",
+    "mirrorInvalid": "Gib eine https://-Adresse ohne Leerzeichen oder Anführungszeichen ein.",
+    "proxyInvalid": "Gib eine http://-, https://- oder socks5://-Adresse ohne Leerzeichen oder Anführungszeichen ein.",
+    "mirrorNote": "mead selbst kontaktiert weiterhin dieselben Seiten wie bisher. Nur die Downloads von Homebrew gehen an den Spiegelserver.",
+    "mirrorFailedTitle": "Spiegelserver- und Proxy-Einstellungen konnten nicht gespeichert werden"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",

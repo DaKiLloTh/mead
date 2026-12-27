@@ -659,7 +659,22 @@
     "assistantsActivityClear": "Temizle",
     "assistantsActivityFailed": "başarısız",
     "assistantsActivityOff": "kapalı",
-    "assistantsHomebrewServer": "Homebrew'un kendi MCP sunucusu (brew mcp-server) {{assistants}} içinde de kurulu. Onayınız olmadan değişiklik yapabilir ve yukarıdaki anahtarlar onun için geçerli değildir. Her değişikliğin onayınızı beklemesini istiyorsanız onu o uygulamanın ayarlarından kaldırın."
+    "assistantsHomebrewServer": "Homebrew'un kendi MCP sunucusu (brew mcp-server) {{assistants}} içinde de kurulu. Onayınız olmadan değişiklik yapabilir ve yukarıdaki anahtarlar onun için geçerli değildir. Her değişikliğin onayınızı beklemesini istiyorsanız onu o uygulamanın ayarlarından kaldırın.",
+    "mirrorTitle": "Yansılar ve vekil sunucu",
+    "mirrorDescription": "Homebrew'un nereden indireceği, burada ve terminalde. <path>{{path}}</path> dosyasına kaydedilir. Boş alan Homebrew'un varsayılanını kullanır.",
+    "mirrorWarning": "Bir yansıya, kurduğunuz yazılımı sunma güveni verilir. Yalnızca güvendiğiniz birinin işlettiği yansıyı kullanın.",
+    "mirrorPreset": "Yansı",
+    "mirrorNone": "Homebrew sunucuları",
+    "mirrorCustom": "Özel",
+    "mirrorBottles": "Bottle indirmeleri",
+    "mirrorApi": "Paket verileri (API)",
+    "mirrorGit": "Homebrew'un kendi güncellemeleri (git)",
+    "proxyHttps": "HTTPS vekil sunucusu",
+    "proxyAll": "Her şey için vekil sunucu",
+    "mirrorInvalid": "Boşluk veya tırnak içermeyen bir https:// adresi girin.",
+    "proxyInvalid": "Boşluk veya tırnak içermeyen bir http://, https:// ya da socks5:// adresi girin.",
+    "mirrorNote": "mead'in kendisi eskisi gibi aynı sitelere bağlanır. Yalnızca Homebrew'un indirmeleri yansıya gider.",
+    "mirrorFailedTitle": "Yansı ve vekil sunucu ayarları kaydedilemedi"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",

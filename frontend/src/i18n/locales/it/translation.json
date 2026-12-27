@@ -673,7 +673,22 @@
     "assistantsActivityClear": "Cancella",
     "assistantsActivityFailed": "non riuscito",
     "assistantsActivityOff": "disattivato",
-    "assistantsHomebrewServer": "Il server MCP di Homebrew (brew mcp-server) è configurato anche in {{assistants}}. Può cambiare cose senza la tua approvazione e gli interruttori qui sopra non si applicano. Toglilo dalle impostazioni di quell'app se vuoi che ogni modifica aspetti la tua approvazione."
+    "assistantsHomebrewServer": "Il server MCP di Homebrew (brew mcp-server) è configurato anche in {{assistants}}. Può cambiare cose senza la tua approvazione e gli interruttori qui sopra non si applicano. Toglilo dalle impostazioni di quell'app se vuoi che ogni modifica aspetti la tua approvazione.",
+    "mirrorTitle": "Mirror e proxy",
+    "mirrorDescription": "Da dove scarica Homebrew, qui e nel terminale. Salvato in <path>{{path}}</path>. Lascia vuoto un campo per usare il valore predefinito di Homebrew.",
+    "mirrorWarning": "Un mirror è considerato affidabile per fornire il software che installi. Usane solo uno gestito da qualcuno di cui ti fidi.",
+    "mirrorPreset": "Mirror",
+    "mirrorNone": "Server di Homebrew",
+    "mirrorCustom": "Personalizzato",
+    "mirrorBottles": "Download dei bottle",
+    "mirrorApi": "Dati dei pacchetti (API)",
+    "mirrorGit": "Aggiornamenti di Homebrew (git)",
+    "proxyHttps": "Proxy HTTPS",
+    "proxyAll": "Proxy per tutto",
+    "mirrorInvalid": "Inserisci un indirizzo https://, senza spazi o virgolette.",
+    "proxyInvalid": "Inserisci un indirizzo http://, https:// o socks5://, senza spazi o virgolette.",
+    "mirrorNote": "mead contatta ancora gli stessi siti di prima. Solo i download di Homebrew vanno al mirror.",
+    "mirrorFailedTitle": "Impossibile salvare le impostazioni di mirror e proxy"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",

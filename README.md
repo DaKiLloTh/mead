@@ -19,6 +19,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Maintenance**: find packages broken by a missing library (`brew linkage`) and reinstall them, `brew doctor` with each warning explained in plain words (in every language mead speaks) and a Fix button, behind a confirm, where the fix is one safe command (linking an unlinked package, cleaning up broken links), repairs for a broken Homebrew (it checks for your own changes before a reset), cleanup (with dry-run + cache size), orphaned-dependency removal (`brew autoremove`) with a Keep button for the ones you want, Brewfile export (choose what goes in) and import (with or without upgrading), raw `brew config`
 - **History**: a local activity log of everything mead has done
 - **Homebrew settings**: keep old versions, how long downloads are kept, and whether upgrades quit running apps, saved in Homebrew's own `brew.env` so the terminal follows them too
+- **Mirrors and proxy**: pick a download mirror (Tsinghua or USTC, or your own https address) and an HTTPS or SOCKS proxy, saved in the same `brew.env` so mead and the terminal agree. A mirror is trusted to serve what you install
 - Favorites, tags, and private notes per package, all persisted locally
 - A live streaming console for every brew command, with cancel support
 - **Mac menus**: every page and main command in the menu bar with a shortcut, and a right-click menu on installed packages

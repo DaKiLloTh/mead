@@ -3,6 +3,8 @@ package brew
 import (
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -59,7 +61,7 @@ func TestSettingsDefaultsWithNoFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if all.Path != f.user || len(all.Settings) != 3 {
+	if all.Path != f.user || len(all.Settings) != len(settingNames) {
 		t.Fatalf("got %+v", all)
 	}
 	for _, s := range all.Settings {
@@ -250,5 +252,61 @@ func TestUserConfigDir(t *testing.T) {
 		if got := userConfigDir("/home/me", env(e)); got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}
+	}
+}
+
+func TestMirrorAndProxyValidation(t *testing.T) {
+	f := testEnvFiles(t, "", "", "", nil)
+	good := map[string]string{
+		envBottleDomain: "https://mirrors.ustc.edu.cn/homebrew-bottles",
+		envAPIDomain:    "https://mirrors.ustc.edu.cn/homebrew-bottles/api",
+		envBrewGit:      "https://mirrors.ustc.edu.cn/brew.git",
+		envHTTPSProxy:   "http://127.0.0.1:7890",
+		envAllProxy:     "socks5://user:pw@proxy.example:1080",
+	}
+	for name, v := range good {
+		if err := f.set(name, v); err != nil {
+			t.Errorf("%s=%s: %v", name, v, err)
+		}
+	}
+	for _, name := range mirrorSettings {
+		for _, v := range []string{"", "http://mirror.example", "ftp://mirror.example", "mirror.example", "https://", "https://a b",
+			"https://m.example/\"x", "https://m.example/$(id)", "https://m.example/?a=1", "https://m.example/#x", "https://m.example\nHOMEBREW_X=1"} {
+			if f.set(name, v) == nil {
+				t.Errorf("%s=%q: want an error", name, v)
+			}
+		}
+	}
+	for _, name := range proxySettings {
+		for _, v := range []string{"", "127.0.0.1:7890", "file:///x", "http://", "http://h;rm"} {
+			if f.set(name, v) == nil {
+				t.Errorf("%s=%q: want an error", name, v)
+			}
+		}
+	}
+	got := userFile(t, f)
+	if !strings.Contains(got, "https_proxy=http://127.0.0.1:7890\n") || strings.Contains(got, "HTTPS_PROXY") {
+		t.Errorf("lowercase proxy names expected, got %q", got)
+	}
+	if s := setting(t, f, envBottleDomain); s.Value != good[envBottleDomain] || !s.InUserFile {
+		t.Errorf("got %+v", s)
+	}
+	for _, name := range append(slices.Clone(mirrorSettings), proxySettings...) {
+		if err := f.reset(name); err != nil {
+			t.Errorf("reset %s: %v", name, err)
+		}
+	}
+	if got := userFile(t, f); strings.TrimSpace(got) != "" {
+		t.Errorf("after reset: %q", got)
+	}
+}
+
+func TestMirrorLockedBySystemFile(t *testing.T) {
+	f := testEnvFiles(t, "HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY=1\nHOMEBREW_BOTTLE_DOMAIN=https://corp.example/b\n", "", "", nil)
+	if s := setting(t, f, envBottleDomain); s.LockedBy != f.system {
+		t.Errorf("got %+v", s)
+	}
+	if f.set(envBottleDomain, "https://mirrors.ustc.edu.cn/homebrew-bottles") == nil {
+		t.Error("want an error")
 	}
 }

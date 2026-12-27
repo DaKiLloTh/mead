@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -18,10 +19,27 @@ const (
 	envCacheDays       = "HOMEBREW_CLEANUP_MAX_AGE_DAYS"
 	envDontQuitApps    = "HOMEBREW_NO_UPGRADE_QUIT_CASKS"
 
+	// Mirrors and proxies. bin/brew loads these lowercase proxy names from
+	// brew.env but not the uppercase ones.
+	envBottleDomain = "HOMEBREW_BOTTLE_DOMAIN"
+	envAPIDomain    = "HOMEBREW_API_DOMAIN"
+	envBrewGit      = "HOMEBREW_BREW_GIT_REMOTE"
+	envHTTPSProxy   = "https_proxy"
+	envAllProxy     = "all_proxy"
+
 	envSystemPriority = "HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY"
 )
 
-var settingNames = []string{envKeepOldVersions, envCacheDays, envDontQuitApps}
+var settingNames = []string{
+	envKeepOldVersions, envCacheDays, envDontQuitApps,
+	envBottleDomain, envAPIDomain, envBrewGit, envHTTPSProxy, envAllProxy,
+}
+
+// mirrorSettings take an https URL.
+var mirrorSettings = []string{envBottleDomain, envAPIDomain, envBrewGit}
+
+// proxySettings take a proxy URL.
+var proxySettings = []string{envHTTPSProxy, envAllProxy}
 
 // Setting is one Homebrew setting as brew sees it.
 type Setting struct {
@@ -147,8 +165,8 @@ func (f envFiles) set(name, value string) error {
 }
 
 func (f envFiles) reset(name string) error {
-	if err := checkSetting(name, ""); err != nil && name != envCacheDays {
-		return err
+	if !slices.Contains(settingNames, name) {
+		return fmt.Errorf("mead can't change %q", name)
 	}
 	return f.edit(name, func(content string) string { return removeEnvLine(content, name) })
 }
@@ -178,6 +196,12 @@ func checkSetting(name, value string) error {
 	if !slices.Contains(settingNames, name) {
 		return fmt.Errorf("mead can't change %q", name)
 	}
+	if slices.Contains(mirrorSettings, name) {
+		return checkURL(value, []string{"https"}, "https")
+	}
+	if slices.Contains(proxySettings, name) {
+		return checkURL(value, []string{"http", "https", "socks5", "socks5h"}, "http, https or socks5")
+	}
 	if name == envCacheDays {
 		if days, err := strconv.Atoi(value); err != nil || days < 1 {
 			return fmt.Errorf("%q isn't a whole number of days above 0", value)
@@ -186,6 +210,20 @@ func checkSetting(name, value string) error {
 	}
 	if value != "" && value != "1" {
 		return fmt.Errorf("%q isn't a value for %s", value, name)
+	}
+	return nil
+}
+
+// checkURL accepts a plain URL with one of the schemes and a host. brew.env
+// lines are exported as they are, so quotes, spaces and shell characters are
+// refused, and so is a query or fragment, which a mirror or proxy doesn't need.
+func checkURL(value string, schemes []string, want string) error {
+	u, err := url.Parse(value)
+	if err != nil || !slices.Contains(schemes, u.Scheme) || u.Hostname() == "" {
+		return fmt.Errorf("%q isn't a %s URL", value, want)
+	}
+	if strings.ContainsAny(value, " \t\r\n\"'`$\\;&|<>()#") || u.RawQuery != "" || u.Fragment != "" {
+		return fmt.Errorf("%q has characters a %s URL can't have here", value, want)
 	}
 	return nil
 }

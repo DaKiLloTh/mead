@@ -645,7 +645,22 @@
     "assistantsActivityClear": "清除",
     "assistantsActivityFailed": "失败",
     "assistantsActivityOff": "已关闭",
-    "assistantsHomebrewServer": "Homebrew 自带的 MCP 服务器 (brew mcp-server) 也已在 {{assistants}} 中配置。它可以在没有你批准的情况下做出更改,上面的开关对它不起作用。如果希望每次更改都等你批准,请从该应用的设置中删除它。"
+    "assistantsHomebrewServer": "Homebrew 自带的 MCP 服务器 (brew mcp-server) 也已在 {{assistants}} 中配置。它可以在没有你批准的情况下做出更改,上面的开关对它不起作用。如果希望每次更改都等你批准,请从该应用的设置中删除它。",
+    "mirrorTitle": "镜像与代理",
+    "mirrorDescription": "Homebrew 的下载来源，在这里和终端中都生效。保存在 <path>{{path}}</path>。留空则使用 Homebrew 的默认值。",
+    "mirrorWarning": "镜像会被信任来提供你安装的软件。请只使用你信任的运营方提供的镜像。",
+    "mirrorPreset": "镜像",
+    "mirrorNone": "Homebrew 官方服务器",
+    "mirrorCustom": "自定义",
+    "mirrorBottles": "Bottle 下载",
+    "mirrorApi": "软件包数据（API）",
+    "mirrorGit": "Homebrew 自身更新（git）",
+    "proxyHttps": "HTTPS 代理",
+    "proxyAll": "全部流量代理",
+    "mirrorInvalid": "请输入 https:// 地址，不含空格或引号。",
+    "proxyInvalid": "请输入 http://、https:// 或 socks5:// 地址，不含空格或引号。",
+    "mirrorNote": "mead 本身仍然访问和以前相同的网站，只有 Homebrew 的下载会走镜像。",
+    "mirrorFailedTitle": "无法保存镜像和代理设置"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

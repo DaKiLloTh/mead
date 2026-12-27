@@ -659,7 +659,22 @@
     "assistantsActivityClear": "Clear",
     "assistantsActivityFailed": "failed",
     "assistantsActivityOff": "turned off",
-    "assistantsHomebrewServer": "Homebrew's own MCP server (brew mcp-server) is also set up in {{assistants}}. It can change things with no approval from you, and the switches above don't apply to it. Remove it from that app's settings if you want every change to wait for you."
+    "assistantsHomebrewServer": "Homebrew's own MCP server (brew mcp-server) is also set up in {{assistants}}. It can change things with no approval from you, and the switches above don't apply to it. Remove it from that app's settings if you want every change to wait for you.",
+    "mirrorTitle": "Mirrors and proxy",
+    "mirrorDescription": "Where Homebrew downloads from, here and in the terminal. Saved in <path>{{path}}</path>. Leave a field empty to use Homebrew's default.",
+    "mirrorWarning": "A mirror is trusted to serve the software you install. Only use one run by someone you trust.",
+    "mirrorPreset": "Mirror",
+    "mirrorNone": "Homebrew's servers",
+    "mirrorCustom": "Custom",
+    "mirrorBottles": "Bottle downloads",
+    "mirrorApi": "Package data (API)",
+    "mirrorGit": "Homebrew's own updates (git)",
+    "proxyHttps": "HTTPS proxy",
+    "proxyAll": "Proxy for everything",
+    "mirrorInvalid": "Enter an https:// address, with no spaces or quotes.",
+    "proxyInvalid": "Enter an http://, https:// or socks5:// address, with no spaces or quotes.",
+    "mirrorNote": "mead itself still contacts the same sites as before. Only Homebrew's downloads go to the mirror.",
+    "mirrorFailedTitle": "Couldn't save the mirror and proxy settings"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

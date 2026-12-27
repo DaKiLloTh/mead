@@ -673,7 +673,22 @@
     "assistantsActivityClear": "Effacer",
     "assistantsActivityFailed": "échec",
     "assistantsActivityOff": "désactivé",
-    "assistantsHomebrewServer": "Le serveur MCP de Homebrew (brew mcp-server) est aussi configuré dans {{assistants}}. Il peut modifier des choses sans votre approbation, et les réglages ci-dessus ne s'y appliquent pas. Retirez-le des réglages de cette app si vous voulez que chaque changement attende votre accord."
+    "assistantsHomebrewServer": "Le serveur MCP de Homebrew (brew mcp-server) est aussi configuré dans {{assistants}}. Il peut modifier des choses sans votre approbation, et les réglages ci-dessus ne s'y appliquent pas. Retirez-le des réglages de cette app si vous voulez que chaque changement attende votre accord.",
+    "mirrorTitle": "Miroirs et proxy",
+    "mirrorDescription": "D'où Homebrew télécharge, ici et dans le terminal. Enregistré dans <path>{{path}}</path>. Laissez un champ vide pour utiliser la valeur par défaut de Homebrew.",
+    "mirrorWarning": "On fait confiance à un miroir pour fournir les logiciels que vous installez. N'en utilisez qu'un géré par quelqu'un de confiance.",
+    "mirrorPreset": "Miroir",
+    "mirrorNone": "Serveurs de Homebrew",
+    "mirrorCustom": "Personnalisé",
+    "mirrorBottles": "Téléchargements des bottles",
+    "mirrorApi": "Données des paquets (API)",
+    "mirrorGit": "Mises à jour de Homebrew (git)",
+    "proxyHttps": "Proxy HTTPS",
+    "proxyAll": "Proxy pour tout",
+    "mirrorInvalid": "Saisissez une adresse https://, sans espaces ni guillemets.",
+    "proxyInvalid": "Saisissez une adresse http://, https:// ou socks5://, sans espaces ni guillemets.",
+    "mirrorNote": "mead contacte toujours les mêmes sites qu'avant. Seuls les téléchargements de Homebrew vont vers le miroir.",
+    "mirrorFailedTitle": "Impossible d'enregistrer les réglages de miroir et de proxy"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
