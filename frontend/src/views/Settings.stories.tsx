@@ -38,7 +38,9 @@ export const HomebrewServerWarning: Story = {
     },
   },
   play: async ({ canvas }) => {
-    const alert = await canvas.findByRole('alert')
+    // Settings has more than one alert (the mirror warning too), so find this one by its text.
+    const alert = (await canvas.findByText(/brew mcp-server/)).closest('[role="alert"]')
+    await expect(alert).not.toBeNull()
     await expect(alert).toHaveTextContent('Claude Desktop, Cursor')
     await expect(alert).toHaveTextContent('brew mcp-server')
     await expect(await canvas.findByText('Job output (to explain failures)')).toBeVisible()
