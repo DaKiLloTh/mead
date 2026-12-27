@@ -294,7 +294,14 @@
     "noLog": "Questo servizio non conserva un log.",
     "logEmpty": "Non è stato ancora registrato nulla.",
     "logTail": "Questa è la fine di un log più lungo.",
-    "logError": "Impossibile leggere il log"
+    "logError": "Impossibile leggere il log",
+    "kill": "Forza arresto",
+    "killTooltip": "Forza arresto (kill)",
+    "killConfirmTitle": "Forzare l'arresto di {{name}}?",
+    "killConfirmBody": "Il processo viene terminato subito, senza uno spegnimento pulito, e i dati non salvati possono andare persi. Il servizio resta impostato per avviarsi al login. Usalo quando Arresta non funziona.",
+    "killConfirmLabel": "Forza arresto",
+    "serviceFile": "File del servizio",
+    "revealServiceFile": "Mostra file del servizio"
   },
   "adopt": {
     "title": "Adotta app esistenti",

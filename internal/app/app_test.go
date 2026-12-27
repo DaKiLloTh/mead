@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"os"
 	"path/filepath"
@@ -232,5 +233,12 @@ func TestIncludeCasksRoundTrip(t *testing.T) {
 	}
 	if got := a.IncludeCasks(); got != (brew.Greedy{Latest: true}) {
 		t.Errorf("after save = %+v", got)
+	}
+}
+
+func TestRevealServiceFileRefusesBadNames(t *testing.T) {
+	a := &App{ctx: context.Background()}
+	if err := a.RevealServiceFile("--all"); err == nil {
+		t.Error("want an error for a name that isn't a service")
 	}
 }

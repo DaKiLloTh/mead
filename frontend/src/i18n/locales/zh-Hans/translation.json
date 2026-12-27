@@ -278,7 +278,14 @@
     "noLog": "此服务不保存日志。",
     "logEmpty": "尚无日志记录。",
     "logTail": "这是较长日志的末尾部分。",
-    "logError": "无法读取日志"
+    "logError": "无法读取日志",
+    "kill": "强制停止",
+    "killTooltip": "强制停止 (kill)",
+    "killConfirmTitle": "强制停止 {{name}}?",
+    "killConfirmBody": "这会立即终止进程,不会正常关闭,未保存的数据可能丢失。该服务仍会在登录时启动。当“停止”不起作用时使用。",
+    "killConfirmLabel": "强制停止",
+    "serviceFile": "服务文件",
+    "revealServiceFile": "显示服务文件"
   },
   "adopt": {
     "title": "接管现有应用",
