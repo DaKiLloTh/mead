@@ -71,14 +71,17 @@ type Backend interface {
 
 // Package is an installed or found package.
 type Package struct {
-	Name        string   `json:"name"`
-	Cask        bool     `json:"cask"`
-	Version     string   `json:"version,omitempty"`
-	Description string   `json:"description,omitempty"`
-	Outdated    bool     `json:"outdated,omitempty"`
-	Pinned      bool     `json:"pinned,omitempty"`
-	Favorite    bool     `json:"favorite,omitempty"`
-	Tags        []string `json:"tags,omitempty"`
+	Name        string `json:"name"`
+	Cask        bool   `json:"cask"`
+	Version     string `json:"version,omitempty"`
+	Description string `json:"description,omitempty"`
+	Outdated    bool   `json:"outdated,omitempty"`
+	// LatestVersion is the version an upgrade would install. Only set when
+	// the package is outdated.
+	LatestVersion string   `json:"latestVersion,omitempty"`
+	Pinned        bool     `json:"pinned,omitempty"`
+	Favorite      bool     `json:"favorite,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
 }
 
 // Update is an outdated package.
@@ -287,7 +290,7 @@ func New(b Backend, version string) *mcp.Server {
 			"To install several packages, call install once with all of them, so the user approves once. Changes only work if the user has allowed them in mead.",
 	})
 	g := guard{s: s, b: b, p: b.Permissions()}
-	addTool(g, readOnly("list_installed", "Every installed formula and cask, with version, whether it's outdated or pinned, and the user's favorites and tags if they share them."),
+	addTool(g, readOnly("list_installed", "Every installed formula and cask, with version, whether it's outdated (with latestVersion, the version an upgrade would install) or pinned, and the user's favorites and tags if they share them."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Installed(ctx))
 		})
@@ -304,7 +307,7 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Search(ctx, q))
 		})
-	addTool(g, readOnly("package_info", "One package's details: description, version, homepage, license, dependencies, caveats, and the user's note, tags and favorite if they share them."),
+	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, and the user's note, tags and favorite if they share them."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
 			if err := checkName(p, a.Name); err != nil {
 				return nil, nil, err
