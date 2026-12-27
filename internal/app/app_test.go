@@ -294,3 +294,27 @@ func TestDoctorFixArgs(t *testing.T) {
 		}
 	}
 }
+
+func TestDamagedStoreIsReportedOnce(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	cfg, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(cfg, "mead"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfg, "mead", "store.json"), []byte(`{"history":[{"time":5}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a := New(false)
+	got := a.DamagedStore()
+	if want := filepath.Join(cfg, "mead", "store.json.broken-"); len(got) <= len(want) || got[:len(want)] != want {
+		t.Fatalf("DamagedStore() = %q", got)
+	}
+	if again := a.DamagedStore(); again != "" {
+		t.Errorf("second call = %q", again)
+	}
+}

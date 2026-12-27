@@ -101,7 +101,8 @@
       "exporting": "正在导出…",
       "dismiss": "关闭",
       "saved": "Brewfile 已保存到 {{path}}"
-    }
+    },
+    "storeDamaged": "mead 无法读取已保存的设置（收藏、备注、标签和历史记录），已改用空设置启动。旧文件保存在 {{path}}。"
   },
   "dashboard": {
     "title": "仪表盘",

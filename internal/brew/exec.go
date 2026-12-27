@@ -63,10 +63,12 @@ func ValidTap(tap string) error {
 	return nil
 }
 
+// brewPath is where brew was found. Only a success is kept: if Homebrew
+// isn't there yet, the next call looks again, so a user who installs it while
+// mead is open doesn't have to relaunch.
 var (
-	brewPathOnce sync.Once
-	brewPath     string
-	brewPathErr  error
+	brewPathMu sync.Mutex
+	brewPath   string
 )
 
 // lookPath is exec.LookPath by default, overridden in tests so
@@ -83,22 +85,24 @@ var lookPath = exec.LookPath
 // Apple Silicon / Intel / Linuxbrew install locations before falling back to
 // PATH lookup.
 func ResolveBrewPath() (string, error) {
-	brewPathOnce.Do(func() {
-		candidates := []string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/home/linuxbrew/.linuxbrew/bin/brew"}
-		for _, c := range candidates {
-			if p, err := lookPath(c); err == nil {
-				brewPath = p
-				return
-			}
+	brewPathMu.Lock()
+	defer brewPathMu.Unlock()
+	if brewPath != "" {
+		return brewPath, nil
+	}
+	candidates := []string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/home/linuxbrew/.linuxbrew/bin/brew"}
+	for _, c := range candidates {
+		if p, err := lookPath(c); err == nil {
+			brewPath = p
+			return p, nil
 		}
-		p, err := lookPath("brew")
-		if err != nil {
-			brewPathErr = errors.New("could not find the `brew` executable on this system; is Homebrew installed")
-			return
-		}
-		brewPath = p
-	})
-	return brewPath, brewPathErr
+	}
+	p, err := lookPath("brew")
+	if err != nil {
+		return "", errors.New("could not find the `brew` executable on this system; is Homebrew installed")
+	}
+	brewPath = p
+	return p, nil
 }
 
 // masPathCandidates returns the well-known locations to check for `mas`

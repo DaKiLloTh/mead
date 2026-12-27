@@ -53,8 +53,8 @@ import {
 } from './AssistantChatSignal'
 
 const agents = [
-  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp' },
-  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini' },
+  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp', source: '' },
+  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini', source: '' },
 ]
 const emit = (data: unknown) => m.handler!({ data })
 const flush = () => new Promise((r) => setTimeout(r, 0))
@@ -102,6 +102,37 @@ describe('settings', () => {
     await saveChatSettings(false, 'claude')
     expect(panelOpenSignal.value).toBe(false)
     expect(chatSignal.value.items).toEqual([])
+  })
+
+  it('choosing another assistant starts it when the panel is open, and waits for the panel when it is closed', async () => {
+    chatEnabledSignal.value = true
+    chatAgentSignal.value = 'claude'
+    chatAgentsSignal.value = agents
+    agentNameSignal.value = 'Claude Code'
+    panelOpenSignal.value = true
+    await saveChatSettings(true, 'gemini')
+    await flush()
+    await flush()
+    expect(m.api.assistantStart).toHaveBeenCalledWith('gemini')
+    expect(agentNameSignal.value).toBe('')
+
+    m.api.assistantStart.mockClear()
+    panelOpenSignal.value = false
+    await saveChatSettings(true, 'claude')
+    await flush()
+    expect(m.api.assistantStart).not.toHaveBeenCalled()
+    // Saving the same choice again changes nothing.
+    panelOpenSignal.value = true
+    await saveChatSettings(true, 'claude')
+    await flush()
+    expect(m.api.assistantStart).not.toHaveBeenCalled()
+  })
+
+  it('turning the chat off forgets the assistant name too', async () => {
+    chatEnabledSignal.value = true
+    agentNameSignal.value = 'Claude Code'
+    await saveChatSettings(false, 'claude')
+    expect(agentNameSignal.value).toBe('')
   })
 
   it('closes the panel when the chat turns out to be off', async () => {
@@ -232,6 +263,35 @@ describe('the panel', () => {
     expect(panelOpenSignal.value).toBe(true)
     togglePanel()
     expect(panelOpenSignal.value).toBe(false)
+  })
+
+  it('closing the panel mid-answer stops the answer, and closing an idle one does not', async () => {
+    m.api.assistantCancel.mockResolvedValue(undefined)
+    chatSignal.value = { seq: 2, state: 'ready', items: [] }
+    panelOpenSignal.value = true
+    closePanel()
+    expect(m.api.assistantCancel).not.toHaveBeenCalled()
+    chatSignal.value = { seq: 3, state: 'busy', items: [] }
+    panelOpenSignal.value = true
+    togglePanel()
+    expect(panelOpenSignal.value).toBe(false)
+    expect(m.api.assistantCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('opening twice quickly starts the assistant once', async () => {
+    chatEnabledSignal.value = true
+    chatAgentSignal.value = 'claude'
+    let finish!: () => void
+    m.api.assistantStart.mockReturnValue(new Promise<void>((r) => (finish = r)))
+    const first = startChat()
+    const second = startChat()
+    expect(second).toBe(first)
+    await flush()
+    finish()
+    await first
+    expect(m.api.assistantStart).toHaveBeenCalledTimes(1)
+    await startChat()
+    expect(m.api.assistantStart).toHaveBeenCalledTimes(2)
   })
 
   it('does not start an assistant that is already running', async () => {

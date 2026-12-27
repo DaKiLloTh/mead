@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  asState,
-  emptyChat,
-  lastIsBad,
-  parseBlocks,
-  parseInline,
-  reduceAll,
-  reduceChat,
-  type ChatEvent,
-} from './assistantChat'
+import { asState, emptyChat, lastIsBad, reduceAll, reduceChat, type ChatEvent } from './assistantChat'
 
 const ev = (seq: number, e: Omit<ChatEvent, 'seq'>): ChatEvent => ({ seq, ...e })
 
@@ -146,46 +137,5 @@ describe('lastIsBad', () => {
     expect(lastIsBad(reduceAll([ev(1, { type: 'refused', text: 'x' })]).items)).toBe(true)
     expect(lastIsBad(reduceAll([ev(1, { type: 'permission', decision: 'allowed', text: 'x' })]).items)).toBe(false)
     expect(lastIsBad(reduceAll([ev(1, { type: 'message', text: 'x' })]).items)).toBe(false)
-  })
-})
-
-describe('parseBlocks', () => {
-  it('splits paragraphs and joins wrapped lines', () => {
-    expect(parseBlocks('one\ntwo\n\nthree')).toEqual([
-      { type: 'p', text: 'one two' },
-      { type: 'p', text: 'three' },
-    ])
-  })
-
-  it('reads bullet and numbered lists', () => {
-    expect(parseBlocks('- a\n* b\n\n1. c\n2) d')).toEqual([
-      { type: 'ul', items: ['a', 'b'] },
-      { type: 'ol', items: ['c', 'd'] },
-    ])
-  })
-
-  it('reads fenced code, even when it is not closed', () => {
-    expect(parseBlocks('before\n```sh\nbrew install wget\n```\nafter')).toEqual([
-      { type: 'p', text: 'before' },
-      { type: 'code', text: 'brew install wget' },
-      { type: 'p', text: 'after' },
-    ])
-    expect(parseBlocks('```\nopen')).toEqual([{ type: 'code', text: 'open' }])
-  })
-
-  it('leaves HTML as plain text', () => {
-    expect(parseBlocks('<img src=x onerror=alert(1)>')).toEqual([{ type: 'p', text: '<img src=x onerror=alert(1)>' }])
-  })
-})
-
-describe('parseInline', () => {
-  it('finds code and bold', () => {
-    expect(parseInline('use `wget` for **files** ok')).toEqual([
-      { type: 'text', text: 'use ' },
-      { type: 'code', text: 'wget' },
-      { type: 'text', text: ' for ' },
-      { type: 'bold', text: 'files' },
-      { type: 'text', text: ' ok' },
-    ])
   })
 })

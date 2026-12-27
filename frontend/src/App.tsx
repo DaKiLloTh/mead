@@ -108,6 +108,11 @@ function AppShell() {
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
       startIntelNoticeLoad()
+      // Told once, when mead had to set aside a settings file it couldn't read.
+      api
+        .damagedStore()
+        .then((path) => path && notify('error', t('app.storeDamaged', { path })))
+        .catch((e) => console.error('Failed to check the settings file:', e))
       startAssistantEvents()
       void startWindowSync()
     })

@@ -110,7 +110,8 @@
       "exporting": "Eksportowanie…",
       "dismiss": "Zamknij",
       "saved": "Brewfile zapisano w {{path}}"
-    }
+    },
+    "storeDamaged": "mead nie mógł odczytać zapisanych ustawień (ulubionych, notatek, tagów i historii), więc zaczął od pustych. Stary plik zachowano w {{path}}."
   },
   "dashboard": {
     "title": "Pulpit",

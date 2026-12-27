@@ -104,7 +104,8 @@
       "exporting": "Exportando…",
       "dismiss": "Descartar",
       "saved": "Brewfile guardado en {{path}}"
-    }
+    },
+    "storeDamaged": "mead no pudo leer sus ajustes guardados (favoritos, notas, etiquetas e historial) y empezó con unos vacíos. El archivo anterior se conservó en {{path}}."
   },
   "dashboard": {
     "title": "Panel",

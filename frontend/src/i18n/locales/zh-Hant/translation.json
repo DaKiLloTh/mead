@@ -101,7 +101,8 @@
       "exporting": "正在匯出…",
       "dismiss": "關閉",
       "saved": "Brewfile 已儲存至 {{path}}"
-    }
+    },
+    "storeDamaged": "mead 無法讀取已儲存的設定（收藏、備註、標籤和歷史記錄），已改用空白設定啟動。舊檔案保留在 {{path}}。"
   },
   "dashboard": {
     "title": "總覽",

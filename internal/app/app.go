@@ -205,7 +205,7 @@ func (a *App) recordUpgrades(before map[string]string, names ...string) func(suc
 // ---- read-only queries ----
 
 func (a *App) GetSystemInfo() (*brew.SystemInfo, error) {
-	return brew.GetSystemInfo(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) (*brew.SystemInfo, error) { return brew.GetSystemInfo(ctx) })
 }
 
 // Capabilities reports which OS-level features this platform actually
@@ -222,56 +222,56 @@ func (a *App) Capabilities() platform.Capabilities {
 }
 
 func (a *App) ListInstalled() ([]brew.BrewPackage, error) {
-	return brew.ListInstalled(a.ctx)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) ([]brew.BrewPackage, error) { return brew.ListInstalled(ctx) })
 }
 
 func (a *App) GetInfo(name string, isCask bool) (*brew.BrewPackage, error) {
-	return brew.GetInfo(a.ctx, name, isCask)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) (*brew.BrewPackage, error) { return brew.GetInfo(ctx, name, isCask) })
 }
 
 func (a *App) Search(query string, desc bool) ([]brew.SearchResult, error) {
-	return brew.Search(a.ctx, query, desc)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) ([]brew.SearchResult, error) { return brew.Search(ctx, query, desc) })
 }
 
 // Providers finds the formulae that provide a command.
 func (a *App) Providers(command string) ([]brew.SearchResult, error) {
-	return brew.Providers(a.ctx, command)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) ([]brew.SearchResult, error) { return brew.Providers(ctx, command) })
 }
 
 // Outdated is what brew says is outdated, with each package's wait (HeldDays)
 // from Settings.
 func (a *App) Outdated(greedy brew.Greedy) ([]brew.OutdatedPackage, error) {
-	return a.outdatedHeld(a.ctx, greedy)
+	return readTimeout(a.ctx, readSlow, func(ctx context.Context) ([]brew.OutdatedPackage, error) { return a.outdatedHeld(ctx, greedy) })
 }
 
 func (a *App) Missing() ([]string, error) {
-	return brew.Missing(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) ([]string, error) { return brew.Missing(ctx) })
 }
 
 func (a *App) Taps() ([]brew.Tap, error) {
-	return brew.Taps(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) ([]brew.Tap, error) { return brew.Taps(ctx) })
 }
 
 func (a *App) Services() ([]brew.Service, error) {
-	return brew.Services(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) ([]brew.Service, error) { return brew.Services(ctx) })
 }
 
 func (a *App) Leaves() ([]string, error) {
-	return brew.Leaves(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) ([]string, error) { return brew.Leaves(ctx) })
 }
 
 func (a *App) Uses(name string) ([]string, error) {
-	return brew.Uses(a.ctx, name)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) ([]string, error) { return brew.Uses(ctx, name) })
 }
 
 func (a *App) Deps(name string, isCask bool) (string, error) {
-	return brew.Deps(a.ctx, name, isCask)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) (string, error) { return brew.Deps(ctx, name, isCask) })
 }
 
 // DepsGraph returns a structured node/edge dependency graph for a package,
 // for the dependency graph visualization -- see brew.DepsGraph.
 func (a *App) DepsGraph(name string, isCask bool) (*brew.DependencyGraph, error) {
-	return brew.DepsGraph(a.ctx, name, isCask)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) (*brew.DependencyGraph, error) { return brew.DepsGraph(ctx, name, isCask) })
 }
 
 // ExportDependencyGraphPNG saves a PNG snapshot of the dependency graph view
@@ -317,18 +317,18 @@ func decodeDataURLPNG(dataURL string) ([]byte, error) {
 }
 
 func (a *App) GetCacheInfo() (*brew.CacheInfo, error) {
-	return brew.GetCacheInfo(a.ctx)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) (*brew.CacheInfo, error) { return brew.GetCacheInfo(ctx) })
 }
 
 // LargestInstalledPackages reports the largest installed formulae and casks
 // by on-disk size (top 20), so the user can see what's worth uninstalling to
 // free up space.
 func (a *App) LargestInstalledPackages() ([]brew.PackageSize, error) {
-	return brew.LargestInstalled(a.ctx, 20)
+	return readTimeout(a.ctx, readNormal, func(ctx context.Context) ([]brew.PackageSize, error) { return brew.LargestInstalled(ctx, 20) })
 }
 
 func (a *App) Config() (string, error) {
-	return brew.Config(a.ctx)
+	return readTimeout(a.ctx, readQuick, func(ctx context.Context) (string, error) { return brew.Config(ctx) })
 }
 
 // SystemLocale reports the current user's preferred locale (e.g.
@@ -570,6 +570,13 @@ func (a *App) IntelNotice() bool {
 		intel = platform.RunningOnIntelMac
 	}
 	return intel() && !a.store.IntelNoticeDismissed()
+}
+
+// DamagedStore is where mead moved its settings file, if it couldn't read it
+// when it started, so the user can be told. It returns the path once and a
+// blank after that.
+func (a *App) DamagedStore() string {
+	return a.store.TakeDamaged()
 }
 
 // DismissIntelNotice remembers that the user has closed the Intel Mac notice.
