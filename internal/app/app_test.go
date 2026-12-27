@@ -274,6 +274,8 @@ func TestIntelNoticeDefaultsToThePlatform(t *testing.T) {
 	a := &App{store: store.NewInMemory()}
 	if got, want := a.IntelNotice(), platform.RunningOnIntelMac(); got != want {
 		t.Errorf("IntelNotice() = %v, want %v", got, want)
+	}
+}
 
 func TestDoctorFixArgs(t *testing.T) {
 	title, args, err := doctorFixArgs("link", []string{"jq", "wget"})
