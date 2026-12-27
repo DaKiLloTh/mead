@@ -18,5 +18,5 @@ it("is only for screen readers when the window's toolbar shows the title", () =>
 })
 
 it('is drawn on the page when there is no toolbar', () => {
-  expect(show(false).className).toBe('text-2xl font-bold mb-1')
+  expect(show(false).className).toBe('text-[30px] leading-[33px] font-bold tracking-[-0.025em] mb-1')
 })

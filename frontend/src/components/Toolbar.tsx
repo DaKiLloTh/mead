@@ -81,7 +81,7 @@ function NativeToolbar({ titleKey, updating, onUpdate }: Props) {
 
   return (
     // In pixels because macOS doesn't scale the toolbar with mead's text size.
-    <div className="drag-region h-[52px] shrink-0 px-6 border-b border-base-300">
+    <div className="drag-region h-[52px] shrink-0 px-6 border-b border-base-300 bg-floor">
       <div ref={contentEl} />
     </div>
   )
@@ -92,8 +92,8 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
   const capabilities = useCapabilities()
   const systemInfo = systemInfoSignal.value.info
   return (
-    <header className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
-      <span className="min-w-0 truncate text-sm font-medium text-base-content/60">{t(titleKey.value)}</span>
+    <header className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300 bg-floor">
+      <span className="min-w-0 truncate text-sm font-semibold text-base-content/60">{t(titleKey.value)}</span>
       <div className="ml-auto pl-4 shrink-0 flex items-center gap-4">
         {systemInfo && (
           <div className="text-xs text-base-content/50 text-right no-drag hidden @3xl:block whitespace-nowrap leading-tight">

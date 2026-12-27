@@ -163,6 +163,7 @@ describe('Toolbar drawn on the page', () => {
     setCaps(false)
     render(<Toolbar titleKey={titleKey} updating={updating} onUpdate={onUpdate} />)
     expect(screen.getByText('en:dashboard')).toBeTruthy()
+    expect(screen.getByRole('banner').className).toContain('bg-floor')
     const button = screen.getByRole('button') as HTMLButtonElement
     fireEvent.click(button)
     expect(onUpdate).toHaveBeenCalledOnce()
