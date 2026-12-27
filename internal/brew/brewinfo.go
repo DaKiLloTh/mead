@@ -158,6 +158,7 @@ func caskToPackage(c map[string]any) BrewPackage {
 		Homepage:      mGetString(c, "homepage"),
 		Version:       mGetString(c, "version"),
 		Outdated:      mGetBool(c, "outdated"),
+		Pinned:        mGetBool(c, "pinned"),
 		Deprecated:    mGetBool(c, "deprecated"),
 		Disabled:      mGetBool(c, "disabled"),
 		AutoUpdates:   mGetBool(c, "auto_updates"),

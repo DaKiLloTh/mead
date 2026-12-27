@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Se necesita permiso de administrador",
     "elevateUninstallBody": "Se necesita permiso de administrador para eliminar algunos archivos. ¿Reintentar con permiso?",
     "elevateBulkUninstallBody": "Estos necesitan permiso de administrador para eliminar algunos archivos: {{names}}. ¿Reintentarlos con permiso?",
-    "elevateUninstallConfirmLabel": "Reintentar con permiso"
+    "elevateUninstallConfirmLabel": "Reintentar con permiso",
+    "pinCaskTooltip": "Fijar. Las apps que se actualizan solas pueden seguir actualizándose fuera de Homebrew."
   },
   "search": {
     "title": "Buscar",
@@ -706,7 +707,8 @@
     "olderConfirmTitle": "¿Instalar {{name}} {{version}}?",
     "olderConfirmBody": "Homebrew busca esta versión en su historial y la compila desde el código fuente, lo que puede tardar. Se instala como paquete aparte y no recibirá correcciones de errores ni de seguridad.",
     "olderConfirmHistory": "Para encontrarla, Homebrew descarga primero todo el historial de fórmulas, unos 1 GB. mead lo elimina después.",
-    "olderInstalled": "{{name}} instalado."
+    "olderInstalled": "{{name}} instalado.",
+    "pinCaskNote": "Las apps que se actualizan solas pueden seguir actualizándose fuera de Homebrew."
   },
   "jobConsole": {
     "activity": "Actividad",

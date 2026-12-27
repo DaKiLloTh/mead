@@ -522,18 +522,27 @@ func (a *App) Doctor() string {
 	return a.jobs.StartLenient("Doctor", "doctor")
 }
 
-func (a *App) Pin(name string) string {
+// pinArgs builds the brew arguments for pinning or unpinning. A cask needs
+// --cask because a formula can have the same name.
+func pinArgs(verb, name string, isCask bool) []string {
+	if isCask {
+		return []string{verb, "--cask", name}
+	}
+	return []string{verb, name}
+}
+
+func (a *App) Pin(name string, isCask bool) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Pin %s", name), err.Error())
 	}
-	return a.jobs.StartTracked(fmt.Sprintf("Pin %s", name), a.record("pin", name, false), "pin", name)
+	return a.jobs.StartTracked(fmt.Sprintf("Pin %s", name), a.record("pin", name, isCask), pinArgs("pin", name, isCask)...)
 }
 
-func (a *App) Unpin(name string) string {
+func (a *App) Unpin(name string, isCask bool) string {
 	if err := brew.ValidName(name); err != nil {
 		return a.jobs.Fail(fmt.Sprintf("Unpin %s", name), err.Error())
 	}
-	return a.jobs.StartTracked(fmt.Sprintf("Unpin %s", name), a.record("unpin", name, false), "unpin", name)
+	return a.jobs.StartTracked(fmt.Sprintf("Unpin %s", name), a.record("unpin", name, isCask), pinArgs("unpin", name, isCask)...)
 }
 
 // BrewSettings are the Homebrew settings mead can change, as brew sees them.

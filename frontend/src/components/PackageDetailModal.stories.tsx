@@ -142,6 +142,16 @@ export const Cask: Story = {
   },
 }
 
+/** A cask can be pinned, and one that updates itself says it may still update. */
+export const PinnedCask: Story = {
+  args: { name: 'visual-studio-code', isCask: true, dependencies: '', autoUpdates: true, pinned: true },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: /Unpin/ })
+    await waitFor(() => expect(button).toBeVisible())
+    await expect(button.getAttribute('title')).toMatch(/update outside Homebrew/)
+  },
+}
+
 export const ReleaseNotesFromGitHub: Story = {
   args: { homepage: 'https://github.com/homebrew/homebrew-core' },
 }

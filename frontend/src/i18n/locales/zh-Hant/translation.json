@@ -148,7 +148,8 @@
     "elevateUninstallTitle": "需要管理者權限",
     "elevateUninstallBody": "移除部分檔案需要管理者權限。要以權限重試嗎？",
     "elevateBulkUninstallBody": "移除這些項目的部分檔案需要管理者權限：{{names}}。要以權限重試嗎？",
-    "elevateUninstallConfirmLabel": "以權限重試"
+    "elevateUninstallConfirmLabel": "以權限重試",
+    "pinCaskTooltip": "固定。會自動更新的應用程式仍可能在 Homebrew 之外更新。"
   },
   "search": {
     "title": "搜尋",
@@ -692,7 +693,8 @@
     "olderConfirmTitle": "要安裝 {{name}} {{version}} 嗎?",
     "olderConfirmBody": "Homebrew 會在歷史紀錄中找到這個版本並從原始碼建置,可能需要一段時間。它作為獨立的套件安裝,不會收到錯誤或安全性修正。",
     "olderConfirmHistory": "為了找到它,Homebrew 會先下載完整的公式歷史,約 1 GB。完成後 mead 會將其刪除。",
-    "olderInstalled": "已安裝 {{name}}。"
+    "olderInstalled": "已安裝 {{name}}。",
+    "pinCaskNote": "會自動更新的應用程式仍可能在 Homebrew 之外更新。"
   },
   "jobConsole": {
     "activity": "活動",

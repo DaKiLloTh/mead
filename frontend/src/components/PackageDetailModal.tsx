@@ -290,7 +290,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   async function doPinToggle() {
     if (!pkg) return
     busy.value = true
-    await runAction(() => (pkg.pinned ? api.unpin(viewTarget.value.name) : api.pin(viewTarget.value.name)))
+    await runAction(() =>
+      pkg.pinned ? api.unpin(viewTarget.value.name, pkg.isCask) : api.pin(viewTarget.value.name, pkg.isCask)
+    )
     busy.value = false
     refresh()
   }
@@ -837,8 +839,13 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                 {pkg.installedOnRequest ? t('packageDetail.unkeep') : t('packageDetail.keep')}
               </button>
             )}
-            {!pkg.isCask && pkg.installed && (
-              <button className="btn btn-sm" disabled={busy.value} onClick={doPinToggle}>
+            {pkg.installed && (
+              <button
+                className="btn btn-sm"
+                disabled={busy.value}
+                onClick={doPinToggle}
+                title={pkg.isCask && pkg.autoUpdates ? t('packageDetail.pinCaskNote') : undefined}
+              >
                 <PinIcon className="size-4" /> {pkg.pinned ? t('common.unpin') : t('common.pin')}
               </button>
             )}

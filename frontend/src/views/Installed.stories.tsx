@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
 import Installed from './Installed'
-import { fails } from '../../.storybook/mocks/wailsApi'
+import { fails, fakePackage } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof Installed> = {
   title: 'Views/Installed',
@@ -22,6 +22,24 @@ export const Empty: Story = {
   parameters: { backend: { 'app.App.ListInstalled': () => [] } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('No packages match.')).toBeVisible()
+  },
+}
+
+// Casks can be pinned too. One that updates itself says it may still update.
+export const PinnedCask: Story = {
+  parameters: {
+    backend: {
+      'app.App.ListInstalled': () => [
+        fakePackage('slack', true, { autoUpdates: true, pinned: true }),
+        fakePackage('iterm2', true),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const row = (await canvas.findByText('slack')).closest('tr')!
+    await expect(row.querySelector('button[title="Unpin"]')).toBeTruthy()
+    const other = (await canvas.findByText('iterm2')).closest('tr')!
+    await expect(other.querySelector('button[title="Pin"]')).toBeTruthy()
   },
 }
 

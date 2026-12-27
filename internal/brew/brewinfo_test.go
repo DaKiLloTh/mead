@@ -699,3 +699,13 @@ func TestParseDepsDot_NoDependencies(t *testing.T) {
 		t.Errorf("Edges = %+v, want none", g.Edges)
 	}
 }
+
+func TestCaskToPackage_Pinned(t *testing.T) {
+	pinned := caskToPackage(map[string]any{"token": "firefox", "installed": "1.0", "pinned": true})
+	if !pinned.Pinned {
+		t.Error("a pinned cask should come back Pinned")
+	}
+	if caskToPackage(map[string]any{"token": "firefox", "pinned": false}).Pinned {
+		t.Error("an unpinned cask should not be Pinned")
+	}
+}

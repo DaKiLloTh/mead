@@ -153,7 +153,8 @@
     "elevateUninstallTitle": "Administratorrechte erforderlich",
     "elevateUninstallBody": "Zum Entfernen einiger Dateien sind Administratorrechte erforderlich. Mit Berechtigung erneut versuchen?",
     "elevateBulkUninstallBody": "Zum Entfernen einiger Dateien sind Administratorrechte erforderlich: {{names}}. Mit Berechtigung erneut versuchen?",
-    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen"
+    "elevateUninstallConfirmLabel": "Mit Berechtigung erneut versuchen",
+    "pinCaskTooltip": "Fixieren. Apps, die sich selbst aktualisieren, können sich trotzdem außerhalb von Homebrew aktualisieren."
   },
   "search": {
     "title": "Suche",
@@ -706,7 +707,8 @@
     "olderConfirmTitle": "{{name}} {{version}} installieren?",
     "olderConfirmBody": "Homebrew sucht diese Version in seiner Historie und baut sie aus dem Quellcode, das kann dauern. Sie wird als eigenes Paket installiert und bekommt keine Fehler- oder Sicherheitskorrekturen.",
     "olderConfirmHistory": "Dafür lädt Homebrew zuerst seine komplette Formel-Historie, etwa 1 GB. mead entfernt sie danach wieder.",
-    "olderInstalled": "{{name}} installiert."
+    "olderInstalled": "{{name}} installiert.",
+    "pinCaskNote": "Apps, die sich selbst aktualisieren, können sich trotzdem außerhalb von Homebrew aktualisieren."
   },
   "jobConsole": {
     "activity": "Aktivität",
