@@ -12,6 +12,7 @@ import AnalyticsSetting from '../components/AnalyticsSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import AssistantsSetting from '../components/AssistantsSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
+import MirrorSettings from '../components/MirrorSettings'
 import PageTitle from '../components/PageTitle'
 
 // Language names in a language picker are conventionally shown in their own
@@ -131,6 +132,8 @@ export default function Settings() {
       )}
 
       <HomebrewSettings />
+
+      <MirrorSettings />
 
       <MenuBarSetting />
 

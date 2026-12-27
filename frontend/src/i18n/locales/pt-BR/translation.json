@@ -673,7 +673,22 @@
     "assistantsActivityClear": "Limpar",
     "assistantsActivityFailed": "falhou",
     "assistantsActivityOff": "desativado",
-    "assistantsHomebrewServer": "O servidor MCP do próprio Homebrew (brew mcp-server) também está configurado em {{assistants}}. Ele pode mudar coisas sem a sua aprovação, e as chaves acima não valem para ele. Remova-o das configurações desse app se quiser que toda mudança espere a sua aprovação."
+    "assistantsHomebrewServer": "O servidor MCP do próprio Homebrew (brew mcp-server) também está configurado em {{assistants}}. Ele pode mudar coisas sem a sua aprovação, e as chaves acima não valem para ele. Remova-o das configurações desse app se quiser que toda mudança espere a sua aprovação.",
+    "mirrorTitle": "Espelhos e proxy",
+    "mirrorDescription": "De onde o Homebrew baixa, aqui e no terminal. Salvo em <path>{{path}}</path>. Deixe um campo vazio para usar o padrão do Homebrew.",
+    "mirrorWarning": "Um espelho recebe a confiança de fornecer o software que você instala. Use apenas um mantido por alguém em quem você confia.",
+    "mirrorPreset": "Espelho",
+    "mirrorNone": "Servidores do Homebrew",
+    "mirrorCustom": "Personalizado",
+    "mirrorBottles": "Downloads de bottles",
+    "mirrorApi": "Dados dos pacotes (API)",
+    "mirrorGit": "Atualizações do próprio Homebrew (git)",
+    "proxyHttps": "Proxy HTTPS",
+    "proxyAll": "Proxy para tudo",
+    "mirrorInvalid": "Digite um endereço https://, sem espaços nem aspas.",
+    "proxyInvalid": "Digite um endereço http://, https:// ou socks5://, sem espaços nem aspas.",
+    "mirrorNote": "O próprio mead continua acessando os mesmos sites de antes. Só os downloads do Homebrew vão para o espelho.",
+    "mirrorFailedTitle": "Não foi possível salvar as configurações de espelho e proxy"
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",

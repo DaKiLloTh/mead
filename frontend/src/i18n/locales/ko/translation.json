@@ -659,7 +659,22 @@
     "assistantsActivityClear": "지우기",
     "assistantsActivityFailed": "실패",
     "assistantsActivityOff": "꺼짐",
-    "assistantsHomebrewServer": "Homebrew 자체 MCP 서버(brew mcp-server)가 {{assistants}}에도 설정되어 있습니다. 승인 없이 변경할 수 있고 위의 스위치가 적용되지 않습니다. 모든 변경이 승인을 기다리게 하려면 해당 앱의 설정에서 제거하세요."
+    "assistantsHomebrewServer": "Homebrew 자체 MCP 서버(brew mcp-server)가 {{assistants}}에도 설정되어 있습니다. 승인 없이 변경할 수 있고 위의 스위치가 적용되지 않습니다. 모든 변경이 승인을 기다리게 하려면 해당 앱의 설정에서 제거하세요.",
+    "mirrorTitle": "미러와 프록시",
+    "mirrorDescription": "Homebrew가 내려받는 위치입니다. 여기와 터미널 모두에 적용됩니다. <path>{{path}}</path>에 저장됩니다. 비워 두면 Homebrew 기본값을 사용합니다.",
+    "mirrorWarning": "미러는 설치하는 소프트웨어를 제공하는 곳으로 신뢰받습니다. 믿을 수 있는 곳이 운영하는 미러만 사용하세요.",
+    "mirrorPreset": "미러",
+    "mirrorNone": "Homebrew 서버",
+    "mirrorCustom": "직접 입력",
+    "mirrorBottles": "bottle 다운로드",
+    "mirrorApi": "패키지 데이터(API)",
+    "mirrorGit": "Homebrew 자체 업데이트(git)",
+    "proxyHttps": "HTTPS 프록시",
+    "proxyAll": "모든 연결용 프록시",
+    "mirrorInvalid": "공백이나 따옴표 없이 https:// 주소를 입력하세요.",
+    "proxyInvalid": "공백이나 따옴표 없이 http://, https:// 또는 socks5:// 주소를 입력하세요.",
+    "mirrorNote": "mead 자체는 이전과 같은 사이트에 연결합니다. 미러로 가는 것은 Homebrew의 다운로드뿐입니다.",
+    "mirrorFailedTitle": "미러와 프록시 설정을 저장할 수 없습니다"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",

@@ -645,7 +645,22 @@
     "assistantsActivityClear": "消去",
     "assistantsActivityFailed": "失敗",
     "assistantsActivityOff": "オフ",
-    "assistantsHomebrewServer": "Homebrew 自身の MCP サーバー (brew mcp-server) が {{assistants}} にも設定されています。承認なしで変更でき、上のスイッチは適用されません。すべての変更を承認待ちにするには、そのアプリの設定から削除してください。"
+    "assistantsHomebrewServer": "Homebrew 自身の MCP サーバー (brew mcp-server) が {{assistants}} にも設定されています。承認なしで変更でき、上のスイッチは適用されません。すべての変更を承認待ちにするには、そのアプリの設定から削除してください。",
+    "mirrorTitle": "ミラーとプロキシ",
+    "mirrorDescription": "Homebrewのダウンロード元です。ここでもターミナルでも使われます。保存先: <path>{{path}}</path>。空欄はHomebrewの既定値を使います。",
+    "mirrorWarning": "ミラーは、インストールするソフトウェアの配信を任されます。信頼できる運営者のものだけを使ってください。",
+    "mirrorPreset": "ミラー",
+    "mirrorNone": "Homebrewのサーバー",
+    "mirrorCustom": "カスタム",
+    "mirrorBottles": "bottleのダウンロード",
+    "mirrorApi": "パッケージ情報(API)",
+    "mirrorGit": "Homebrew自体の更新(git)",
+    "proxyHttps": "HTTPSプロキシ",
+    "proxyAll": "すべての通信のプロキシ",
+    "mirrorInvalid": "スペースや引用符を含まないhttps://のアドレスを入力してください。",
+    "proxyInvalid": "スペースや引用符を含まないhttp://、https://、socks5://のアドレスを入力してください。",
+    "mirrorNote": "mead自体のアクセス先はこれまでと変わりません。ミラーに向かうのはHomebrewのダウンロードだけです。",
+    "mirrorFailedTitle": "ミラーとプロキシの設定を保存できませんでした"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

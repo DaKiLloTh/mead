@@ -687,7 +687,22 @@
     "assistantsActivityClear": "Wyczyść",
     "assistantsActivityFailed": "nie powiodło się",
     "assistantsActivityOff": "wyłączone",
-    "assistantsHomebrewServer": "Własny serwer MCP Homebrew (brew mcp-server) jest też skonfigurowany w: {{assistants}}. Może zmieniać rzeczy bez Twojej zgody, a przełączniki powyżej go nie dotyczą. Usuń go z ustawień tej aplikacji, jeśli chcesz, by każda zmiana czekała na Twoją zgodę."
+    "assistantsHomebrewServer": "Własny serwer MCP Homebrew (brew mcp-server) jest też skonfigurowany w: {{assistants}}. Może zmieniać rzeczy bez Twojej zgody, a przełączniki powyżej go nie dotyczą. Usuń go z ustawień tej aplikacji, jeśli chcesz, by każda zmiana czekała na Twoją zgodę.",
+    "mirrorTitle": "Mirrory i proxy",
+    "mirrorDescription": "Skąd Homebrew pobiera pliki, tutaj i w terminalu. Zapisane w <path>{{path}}</path>. Puste pole oznacza ustawienie domyślne Homebrew.",
+    "mirrorWarning": "Mirror ma Twoje zaufanie jako źródło instalowanego oprogramowania. Używaj tylko takiego, który prowadzi ktoś zaufany.",
+    "mirrorPreset": "Mirror",
+    "mirrorNone": "Serwery Homebrew",
+    "mirrorCustom": "Własny",
+    "mirrorBottles": "Pobieranie bottle",
+    "mirrorApi": "Dane pakietów (API)",
+    "mirrorGit": "Aktualizacje samego Homebrew (git)",
+    "proxyHttps": "Proxy HTTPS",
+    "proxyAll": "Proxy dla wszystkiego",
+    "mirrorInvalid": "Wpisz adres https://, bez spacji i cudzysłowów.",
+    "proxyInvalid": "Wpisz adres http://, https:// lub socks5://, bez spacji i cudzysłowów.",
+    "mirrorNote": "Sam mead nadal łączy się z tymi samymi witrynami co dotąd. Do mirrora trafiają tylko pobrania Homebrew.",
+    "mirrorFailedTitle": "Nie udało się zapisać ustawień mirrora i proxy"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",

@@ -687,7 +687,22 @@
     "assistantsActivityClear": "Очистить",
     "assistantsActivityFailed": "ошибка",
     "assistantsActivityOff": "выключено",
-    "assistantsHomebrewServer": "Собственный MCP-сервер Homebrew (brew mcp-server) также настроен в: {{assistants}}. Он может вносить изменения без вашего подтверждения, и переключатели выше на него не действуют. Удалите его из настроек этого приложения, если хотите, чтобы каждое изменение ждало вашего подтверждения."
+    "assistantsHomebrewServer": "Собственный MCP-сервер Homebrew (brew mcp-server) также настроен в: {{assistants}}. Он может вносить изменения без вашего подтверждения, и переключатели выше на него не действуют. Удалите его из настроек этого приложения, если хотите, чтобы каждое изменение ждало вашего подтверждения.",
+    "mirrorTitle": "Зеркала и прокси",
+    "mirrorDescription": "Откуда Homebrew скачивает файлы, здесь и в терминале. Сохраняется в <path>{{path}}</path>. Пустое поле означает значение Homebrew по умолчанию.",
+    "mirrorWarning": "Зеркалу доверяют поставку устанавливаемых программ. Используйте только то, которым управляют надёжные люди.",
+    "mirrorPreset": "Зеркало",
+    "mirrorNone": "Серверы Homebrew",
+    "mirrorCustom": "Своё",
+    "mirrorBottles": "Загрузка bottle",
+    "mirrorApi": "Данные о пакетах (API)",
+    "mirrorGit": "Обновления самого Homebrew (git)",
+    "proxyHttps": "HTTPS-прокси",
+    "proxyAll": "Прокси для всего",
+    "mirrorInvalid": "Введите адрес https:// без пробелов и кавычек.",
+    "proxyInvalid": "Введите адрес http://, https:// или socks5:// без пробелов и кавычек.",
+    "mirrorNote": "Сам mead по-прежнему обращается к тем же сайтам. К зеркалу идут только загрузки Homebrew.",
+    "mirrorFailedTitle": "Не удалось сохранить настройки зеркала и прокси"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

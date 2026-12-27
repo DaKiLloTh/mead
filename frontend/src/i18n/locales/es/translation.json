@@ -659,7 +659,22 @@
     "assistantsActivityClear": "Borrar",
     "assistantsActivityFailed": "falló",
     "assistantsActivityOff": "desactivado",
-    "assistantsHomebrewServer": "El servidor MCP de Homebrew (brew mcp-server) también está configurado en {{assistants}}. Puede cambiar cosas sin tu aprobación y los interruptores de arriba no se aplican a él. Quítalo de los ajustes de esa app si quieres que cada cambio espere tu aprobación."
+    "assistantsHomebrewServer": "El servidor MCP de Homebrew (brew mcp-server) también está configurado en {{assistants}}. Puede cambiar cosas sin tu aprobación y los interruptores de arriba no se aplican a él. Quítalo de los ajustes de esa app si quieres que cada cambio espere tu aprobación.",
+    "mirrorTitle": "Réplicas y proxy",
+    "mirrorDescription": "De dónde descarga Homebrew, aquí y en la terminal. Se guarda en <path>{{path}}</path>. Deja un campo vacío para usar el valor predeterminado de Homebrew.",
+    "mirrorWarning": "Una réplica tiene la confianza de servir el software que instalas. Usa solo una gestionada por alguien de confianza.",
+    "mirrorPreset": "Réplica",
+    "mirrorNone": "Servidores de Homebrew",
+    "mirrorCustom": "Personalizada",
+    "mirrorBottles": "Descargas de bottles",
+    "mirrorApi": "Datos de paquetes (API)",
+    "mirrorGit": "Actualizaciones de Homebrew (git)",
+    "proxyHttps": "Proxy HTTPS",
+    "proxyAll": "Proxy para todo",
+    "mirrorInvalid": "Introduce una dirección https://, sin espacios ni comillas.",
+    "proxyInvalid": "Introduce una dirección http://, https:// o socks5://, sin espacios ni comillas.",
+    "mirrorNote": "mead sigue contactando con los mismos sitios que antes. Solo las descargas de Homebrew van a la réplica.",
+    "mirrorFailedTitle": "No se pudieron guardar los ajustes de réplica y proxy"
   },
   "packageDetail": {
     "closeAriaLabel": "Cerrar",
