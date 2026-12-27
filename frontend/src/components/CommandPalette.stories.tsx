@@ -80,3 +80,14 @@ export const KeyboardSelection: Story = {
     })
   },
 }
+
+/** Issue #388: opened with showModal(), so the page behind is inert and focus starts in the search box. */
+export const TrapsFocus: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const input = await canvas.findByRole('textbox')
+    const dialog = canvasElement.querySelector('dialog') as HTMLDialogElement
+    await waitFor(() => expect(dialog.matches(':modal')).toBe(true))
+    await waitFor(() => expect(document.activeElement).toBe(input))
+  },
+}

@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect, waitFor } from 'storybook/test'
 import Toasts from './Toasts'
-import { mockToastsSignal, type Toast } from '../../.storybook/mocks/JobsContext'
+import JobConsole from './JobConsole'
+import {
+  mockToastsSignal,
+  mockJobsSignal,
+  mockConsoleOpenSignal,
+  type Toast,
+  type JobState,
+} from '../../.storybook/mocks/JobsContext'
 
 // Toasts reads from useJobs() -- the .storybook/main.ts alias redirects
 // that import to .storybook/mocks/JobsContext.tsx, whose `toasts` field is
@@ -54,4 +62,55 @@ export const Multiple: Story = {
       return <Story />
     },
   ],
+}
+
+/** Issue #389: toasts sit on the measured top edge of the console, collapsed or open, at any text size. */
+function ToastsWithConsole() {
+  return (
+    <div
+      style={{
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <JobConsole />
+      <Toasts />
+    </div>
+  )
+}
+
+const runningJob: JobState = {
+  id: 'install-wget',
+  title: 'Install wget',
+  status: 'running',
+  startedAt: 0,
+  quiet: false,
+  interactive: false,
+  lines: [{ stream: 'stdout', text: '==> Downloading wget' }],
+}
+
+export const AboveConsole: Story = {
+  render: () => <ToastsWithConsole />,
+  decorators: [
+    (Story) => {
+      mockJobsSignal.value = [runningJob]
+      mockConsoleOpenSignal.value = false
+      mockToastsSignal.value = [{ id: '1', type: 'success', message: 'wget installed successfully' }]
+      return <Story />
+    },
+  ],
+  play: async ({ canvasElement }) => {
+    const toast = () => canvasElement.querySelector('.toast') as HTMLElement
+    const consoleEl = () => canvasElement.querySelector('.border-t') as HTMLElement
+    const clear = () => toast().getBoundingClientRect().bottom <= consoleEl().getBoundingClientRect().top + 1
+    await waitFor(() => expect(clear()).toBe(true))
+    mockConsoleOpenSignal.value = true
+    await waitFor(() => expect(consoleEl().getBoundingClientRect().height).toBeGreaterThan(200))
+    await waitFor(() => expect(clear()).toBe(true))
+    canvasElement.ownerDocument.documentElement.style.fontSize = '24px'
+    await waitFor(() => expect(clear()).toBe(true))
+    canvasElement.ownerDocument.documentElement.style.fontSize = ''
+  },
 }

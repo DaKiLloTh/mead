@@ -1,38 +1,49 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render } from '@testing-library/preact'
+import { act, cleanup, render } from '@testing-library/preact'
 
 const state = vi.hoisted(() => ({
-  value: { toasts: [] as { id: string; type: string; message: string }[], jobs: [] as unknown[], consoleOpen: false },
+  value: { toasts: [] as { id: string; type: string; message: string }[] },
 }))
 vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ ...state.value, dismissToast: vi.fn() }) }))
 
 import Toasts from './Toasts'
+import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  consoleHeightSignal.value = 0
+})
 
 const toast = { id: '1', type: 'success', message: 'wget installed' }
 
 describe('Toasts', () => {
   it('is a polite live region that stays mounted so announcements are heard', () => {
-    state.value = { toasts: [], jobs: [], consoleOpen: false }
+    state.value = { toasts: [] }
     const { container } = render(<Toasts />)
     expect(container.querySelector('[aria-live="polite"]')).toBeTruthy()
   })
 
   it('marks errors as alerts', () => {
-    state.value = { toasts: [{ ...toast, type: 'error' }], jobs: [], consoleOpen: false }
+    state.value = { toasts: [{ ...toast, type: 'error' }] }
     const { container } = render(<Toasts />)
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('wget installed')
   })
 
-  it.each([
-    [[], false, '0px'],
-    [[{}], false, '40px'],
-    [[{}], true, '280px'],
-  ])('sits above the job console (jobs %j, open %s)', (jobs, consoleOpen, bottom) => {
-    state.value = { toasts: [toast], jobs, consoleOpen }
+  it.each([[0], [40], [280], [333]])('sits above a job console measured at %ipx', (height) => {
+    state.value = { toasts: [toast] }
+    consoleHeightSignal.value = height
     const { container } = render(<Toasts />)
-    expect((container.querySelector('.toast') as HTMLElement).style.bottom).toBe(bottom)
+    expect((container.querySelector('.toast') as HTMLElement).style.bottom).toBe(`${height}px`)
+  })
+
+  it('moves when the console is resized', async () => {
+    state.value = { toasts: [toast] }
+    consoleHeightSignal.value = 40
+    const { container } = render(<Toasts />)
+    act(() => {
+      consoleHeightSignal.value = 90
+    })
+    await vi.waitFor(() => expect((container.querySelector('.toast') as HTMLElement).style.bottom).toBe('90px'))
   })
 })
