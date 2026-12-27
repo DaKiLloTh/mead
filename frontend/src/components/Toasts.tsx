@@ -17,7 +17,7 @@ export default function Toasts() {
         <div
           key={toast.id}
           role={toast.type === 'error' ? 'alert' : undefined}
-          className={`alert ${toast.type === 'success' ? 'alert-success' : toast.type === 'error' ? 'alert-error' : 'alert-info'} shadow-lg`}
+          className={`alert bg-surface-hi text-base-content border border-base-300 border-l-4 shadow-card ${toast.type === 'success' ? 'border-l-success' : toast.type === 'error' ? 'border-l-error' : 'border-l-primary'}`}
           onMouseEnter={() => pauseToast(toast.id)}
           onMouseLeave={() => resumeToast(toast.id)}
           onFocusIn={() => pauseToast(toast.id)}

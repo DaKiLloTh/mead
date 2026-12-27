@@ -324,6 +324,11 @@ Shared pieces that carry the semantics, so a new view gets them by using them:
   opener when the dialog closes or unmounts. Every `<dialog>` is named with
   `aria-labelledby` pointing at its heading (or an `aria-label`). The click-outside
   layer is `DialogBackdrop`: translated, `tabindex="-1"` and `aria-hidden`.
+- **Dialog look**: `.modal-box` is `surface-hi` with the card shadow and a soft honey
+  glow edge. The command palette adds a honey border and a `nav-active` row for the
+  selected option. Toasts are `bg-surface-hi` cards with a coloured left edge
+  (success, error, primary for info). The job console keeps its dark terminal pane
+  and status icons. No bee in confirm dialogs or the job console.
 - **Alerts**: `ErrorAlert` and hand-written errors use `role="alert"`; success and
   warning callouts use `role="status"`.
 - **Toasts**: each has a dismiss button. Errors stay until dismissed; success and

@@ -122,7 +122,7 @@ describe('CommandPalette selected row (issue #354)', () => {
     const active = () => [...container.querySelectorAll('li[data-active="true"]')]
 
     expect(active()).toHaveLength(1)
-    expect(active()[0].className).toContain('bg-primary')
+    expect(active()[0].className).toContain('nav-active')
 
     const second = container.querySelectorAll('li[role="option"]')[1]
     fireEvent.mouseEnter(second)

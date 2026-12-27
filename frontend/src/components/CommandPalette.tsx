@@ -171,7 +171,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     <>
       <dialog className="modal" ref={dialogRef} onCancel={onCancel} aria-label={t('commandPalette.dialogLabel')}>
         {open.value && <HoldToolbar />}
-        <div className="modal-box max-w-lg p-0 overflow-hidden">
+        <div className="modal-box max-w-lg p-0 overflow-hidden border-primary/50">
           <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">
             <SearchIcon className="size-4 opacity-50" />
             <input
@@ -218,8 +218,8 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
                 data-active={i === activeIndex.value}
                 className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm text-left border-l-2 cursor-pointer ${
                   i === activeIndex.value
-                    ? 'bg-primary/25 border-primary font-medium'
-                    : 'border-transparent hover:bg-base-200/60'
+                    ? 'nav-active border-primary font-semibold'
+                    : 'border-transparent hover:bg-base-200'
                 }`}
                 onMouseEnter={() => (activeIndex.value = i)}
                 onClick={() => selectRow(row)}
