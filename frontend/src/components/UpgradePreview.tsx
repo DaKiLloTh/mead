@@ -82,7 +82,9 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
           ) : p.raw ? (
             <>
               <p className="text-sm text-base-content/70 mb-2">{t('updates.previewRaw')}</p>
-              <pre className="text-xs bg-base-200 rounded-box p-3 whitespace-pre-wrap">{p.raw}</pre>
+              <pre className="text-xs bg-base-200 border border-base-300 rounded-box p-3 whitespace-pre-wrap">
+                {p.raw}
+              </pre>
             </>
           ) : (
             <>

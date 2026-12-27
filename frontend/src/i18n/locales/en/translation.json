@@ -377,7 +377,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "Adopt and update",
     "adoptAndDowngradeButton": "Adopt and downgrade",
-    "appStoreWarning": "Installed from the App Store. It updates through the App Store, so that's probably the better way to keep it current."
+    "appStoreWarning": "Installed from the App Store. It updates through the App Store, so that's probably the better way to keep it current.",
+    "statFound": "Apps found",
+    "statPossible": "Possible matches"
   },
   "appstore": {
     "title": "App Store",
@@ -470,7 +472,14 @@
     "verifyUnreachable": "Couldn't reach Homebrew to check: {{names}}. Check your internet connection and try again.",
     "colProblem": "Problem",
     "verifyOtherTap": "Not signed by Homebrew, from other taps: {{names}}",
-    "verifyUnchecked": "No signed build for this Mac, for example built from source: {{names}}"
+    "verifyUnchecked": "No signed build for this Mac, for example built from source: {{names}}",
+    "heroIdleTitle": "Check what's installed",
+    "heroClearTitle": "No known vulnerabilities",
+    "heroOpenTitle": "Known vulnerabilities found",
+    "statChecked": "Checked",
+    "statAffected": "Affected",
+    "statPatched": "Patched",
+    "statUnchecked": "Not checked"
   },
   "maintenance": {
     "title": "Maintenance",
@@ -572,7 +581,8 @@
     "brokenNone": "Nothing is broken.",
     "brokenMissing": "Can't find:",
     "brokenReinstallAll": "Reinstall them all",
-    "brokenError": "Couldn't check for broken packages"
+    "brokenError": "Couldn't check for broken packages",
+    "doctorIdleTitle": "Check your Homebrew setup"
   },
   "history": {
     "title": "History",
@@ -718,7 +728,11 @@
     "coolOffDays_other": "{{count}} days",
     "discoverTitle": "Discover",
     "discoverDescription": "Discover and sorting search by most installed download Homebrew's public install statistics from formulae.brew.sh, at most once a day. Nothing about you or your packages is sent.",
-    "discoverToggle": "Download install statistics for Discover"
+    "discoverToggle": "Download install statistics for Discover",
+    "groupGeneral": "General",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Privacy and connections",
+    "groupData": "Your data"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",

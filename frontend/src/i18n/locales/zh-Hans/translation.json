@@ -369,7 +369,9 @@
     "caskLabel": "Cask：",
     "adoptAndUpdateButton": "接管并更新",
     "adoptAndDowngradeButton": "接管并降级",
-    "appStoreWarning": "此应用安装自 App Store，并通过 App Store 更新，因此用 App Store 保持最新可能更合适。"
+    "appStoreWarning": "此应用安装自 App Store，并通过 App Store 更新，因此用 App Store 保持最新可能更合适。",
+    "statFound": "找到的应用",
+    "statPossible": "可能匹配"
   },
   "appstore": {
     "title": "App Store",
@@ -462,7 +464,14 @@
     "verifyUnreachable": "无法连接 Homebrew 进行检查:{{names}}。请检查网络连接后重试。",
     "colProblem": "问题",
     "verifyOtherTap": "未经 Homebrew 签名,来自其他 tap:{{names}}",
-    "verifyUnchecked": "没有适用于这台 Mac 的签名构建,例如从源代码构建:{{names}}"
+    "verifyUnchecked": "没有适用于这台 Mac 的签名构建,例如从源代码构建:{{names}}",
+    "heroIdleTitle": "检查已安装的软件",
+    "heroClearTitle": "没有已知漏洞",
+    "heroOpenTitle": "发现已知漏洞",
+    "statChecked": "已检查",
+    "statAffected": "受影响",
+    "statPatched": "已修补",
+    "statUnchecked": "未检查"
   },
   "maintenance": {
     "title": "维护",
@@ -558,7 +567,8 @@
     "brokenNone": "没有损坏的软件包。",
     "brokenMissing": "找不到:",
     "brokenReinstallAll": "全部重新安装",
-    "brokenError": "无法检查损坏的软件包"
+    "brokenError": "无法检查损坏的软件包",
+    "doctorIdleTitle": "检查你的 Homebrew 环境"
   },
   "history": {
     "title": "历史记录",
@@ -704,7 +714,11 @@
     "coolOffDays_one": "{{count}} 天",
     "discoverTitle": "发现",
     "discoverDescription": "“发现”和按安装量排序搜索会从 formulae.brew.sh 下载 Homebrew 的公开安装统计，每天最多一次。不会发送任何关于您或您的软件包的信息。",
-    "discoverToggle": "为“发现”下载安装统计"
+    "discoverToggle": "为“发现”下载安装统计",
+    "groupGeneral": "常规",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "隐私与连接",
+    "groupData": "你的数据"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",

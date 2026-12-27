@@ -55,7 +55,7 @@ export default function History() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <PageTitle>{t('history.title')}</PageTitle>
-          <p className="text-base-content/60 text-sm">{t('history.subtitle')}</p>
+          <p className="text-(--text-muted) text-sm">{t('history.subtitle')}</p>
           {hasCaskUpgrade(all) && <p className="text-base-content/50 text-xs mt-1">{t('history.previousCaskNote')}</p>}
         </div>
         {sorted.length > 0 && (
@@ -70,17 +70,17 @@ export default function History() {
       ) : sorted.length === 0 ? (
         <EmptyState icon={ClockIcon}>{t('history.noActivity')}</EmptyState>
       ) : (
-        <ul className="timeline timeline-vertical timeline-compact">
+        <ul className="timeline timeline-vertical timeline-compact rounded-box border border-base-300 bg-base-200 shadow-card p-4">
           {sorted.map(({ e, index }, i) => (
             <li key={i}>
               {i > 0 && <hr />}
-              <div className="timeline-start text-xs text-base-content/50 whitespace-nowrap">
+              <div className="timeline-start text-xs text-(--text-muted) whitespace-nowrap">
                 {new Date(e.time).toLocaleString()}
               </div>
               <div className="timeline-middle">
                 {e.success ? <CheckIcon className="size-4 text-success" /> : <XIcon className="size-4 text-error" />}
               </div>
-              <div className="timeline-end timeline-box">
+              <div className="timeline-end timeline-box bg-surface-hi border-base-300">
                 <span className="capitalize font-medium">{e.action}</span> {e.name}
                 {e.isCask && (
                   <span className="badge badge-xs badge-secondary badge-outline ml-2">{t('history.caskBadge')}</span>

@@ -100,9 +100,9 @@ export default function HomebrewSettings() {
   const days = find(CACHE_DAYS)
 
   return (
-    <div className="card card-border card-sm bg-base-200">
+    <div className="card card-border bg-base-200 shadow-card">
       <div className="card-body">
-        <h2 className="card-title text-base">Homebrew</h2>
+        <h3 className="card-title text-[15px] font-semibold">Homebrew</h3>
         <p className="text-sm text-base-content/70">
           <Trans
             i18nKey="settings.homebrewDescription"

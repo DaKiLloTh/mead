@@ -43,6 +43,8 @@ export const Doctor: Story = {
     await expect(await canvas.findByText(/aren't linked into Homebrew's folders/)).toBeVisible()
     await expect(canvas.getByText(/bin folder isn't in your PATH/)).toBeVisible()
     await expect(canvas.getByText(/has no plain explanation/)).toBeVisible()
+    // The banner carries the count, once.
+    await expect(canvas.getByRole('heading', { name: /Homebrew found 3 problems/ })).toBeVisible()
     // Only the unlinked keg has a fix.
     await expect(canvas.getAllByRole('button', { name: 'Fix' })).toHaveLength(1)
   },

@@ -377,7 +377,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "Übernehmen und aktualisieren",
     "adoptAndDowngradeButton": "Übernehmen und zurückstufen",
-    "appStoreWarning": "Aus dem App Store installiert. Updates erfolgen über den App Store -- das ist wahrscheinlich der bessere Weg, um diese App aktuell zu halten."
+    "appStoreWarning": "Aus dem App Store installiert. Updates erfolgen über den App Store -- das ist wahrscheinlich der bessere Weg, um diese App aktuell zu halten.",
+    "statFound": "Gefundene Apps",
+    "statPossible": "Mögliche Treffer"
   },
   "appstore": {
     "title": "App Store",
@@ -470,7 +472,14 @@
     "verifyUnreachable": "Homebrew war nicht erreichbar für: {{names}}. Prüfe deine Internetverbindung und versuch es noch einmal.",
     "colProblem": "Problem",
     "verifyOtherTap": "Nicht von Homebrew signiert, aus anderen Taps: {{names}}",
-    "verifyUnchecked": "Kein signierter Build für diesen Mac, etwa aus dem Quellcode gebaut: {{names}}"
+    "verifyUnchecked": "Kein signierter Build für diesen Mac, etwa aus dem Quellcode gebaut: {{names}}",
+    "heroIdleTitle": "Prüfen, was installiert ist",
+    "heroClearTitle": "Keine bekannten Schwachstellen",
+    "heroOpenTitle": "Bekannte Schwachstellen gefunden",
+    "statChecked": "Geprüft",
+    "statAffected": "Betroffen",
+    "statPatched": "Gepatcht",
+    "statUnchecked": "Nicht geprüft"
   },
   "maintenance": {
     "title": "Wartung",
@@ -572,7 +581,8 @@
     "brokenNone": "Nichts ist defekt.",
     "brokenMissing": "Nicht gefunden:",
     "brokenReinstallAll": "Alle neu installieren",
-    "brokenError": "Defekte Pakete konnten nicht gesucht werden"
+    "brokenError": "Defekte Pakete konnten nicht gesucht werden",
+    "doctorIdleTitle": "Prüfen Sie Ihre Homebrew-Installation"
   },
   "history": {
     "title": "Verlauf",
@@ -718,7 +728,11 @@
     "coolOffDays_other": "{{count}} Tage",
     "discoverTitle": "Entdecken",
     "discoverDescription": "Entdecken und die Sortierung nach Installationen laden höchstens einmal täglich die öffentlichen Installationsstatistiken von Homebrew von formulae.brew.sh herunter. Es werden keine Daten über dich oder deine Pakete gesendet.",
-    "discoverToggle": "Installationsstatistiken für Entdecken herunterladen"
+    "discoverToggle": "Installationsstatistiken für Entdecken herunterladen",
+    "groupGeneral": "Allgemein",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Datenschutz und Verbindungen",
+    "groupData": "Ihre Daten"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",

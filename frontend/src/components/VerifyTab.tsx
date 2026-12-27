@@ -91,7 +91,7 @@ export default function VerifyTab() {
               <div role="alert" className="alert alert-error alert-soft text-sm">
                 {t('security.verifyFailedHint')}
               </div>
-              <div className="overflow-x-auto rounded-box border border-base-300">
+              <div className="overflow-x-auto rounded-box border border-base-300 bg-base-200 shadow-card">
                 <table className="table table-sm table-fixed">
                   <colgroup>
                     <col className="w-40" />
@@ -109,7 +109,7 @@ export default function VerifyTab() {
                   </thead>
                   <tbody>
                     {failed.map((r) => (
-                      <tr key={r.name} className="hover:bg-base-200">
+                      <tr key={r.name}>
                         <td className="font-medium truncate">{r.name}</td>
                         <td className="font-mono text-xs truncate" title={r.version}>
                           {r.version}

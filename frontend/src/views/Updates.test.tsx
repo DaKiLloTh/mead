@@ -148,3 +148,11 @@ it('opens the release notes of one package at a time, and closes them again', ()
   fireEvent.click(screen.getAllByRole('button', { name: /releaseNotes.toggle/ })[1])
   expect(screen.queryByText(/notes for/)).toBeNull()
 })
+
+it('opens release notes on a raised row', async () => {
+  render(<Updates />)
+  expect(screen.getByTestId('updates-summary').textContent).toContain('updates.subtitleCanUpgrade')
+  fireEvent.click(screen.getAllByLabelText('releaseNotes.toggle')[0])
+  const notes = await screen.findByText(/notes for/)
+  expect(notes.closest('td')?.className).toContain('bg-surface-hi')
+})

@@ -1,4 +1,6 @@
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import type { ComponentChildren } from 'preact'
+import { useId } from 'preact/hooks'
 import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { SIZES, textSizeSignal } from '../context/TextSizeSignal'
@@ -22,6 +24,23 @@ import PageTitle from '../components/PageTitle'
 // English or French) rather than translated -- so this map is intentionally
 // separate from the i18n resource files. Extend it alongside `resources` in
 // i18n/index.ts as new locales are added.
+/** A titled group of setting cards. */
+function Group({ title, children }: { title: string; children: ComponentChildren }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <h2
+        id={id}
+        className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-(--text-primary)"
+      >
+        {title}
+        <span aria-hidden="true" className="h-px flex-1 bg-base-300" />
+      </h2>
+      <div className="grid gap-4 max-w-4xl">{children}</div>
+    </section>
+  )
+}
+
 export default function Settings() {
   const { t, i18n } = useTranslation()
   const { notify } = useJobs()
@@ -102,127 +121,134 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-8">
       <div>
         <PageTitle className="mb-1">{t('settings.title')}</PageTitle>
-        <p className="text-base-content/60 text-sm">{t('settings.subtitle')}</p>
+        <p className="text-(--text-muted) text-sm">{t('settings.subtitle')}</p>
       </div>
 
-      <AnalyticsSetting />
-
-      {capabilities.hasAppBundles && (
-        <div className="card card-border card-sm bg-base-200">
+      <Group title={t('settings.groupGeneral')}>
+        <div className="card card-border bg-base-200 shadow-card">
           <div className="card-body">
-            <h2 className="card-title text-base">{t('settings.casksTitle')}</h2>
+            <h3 className="card-title text-[15px] font-semibold">{t('settings.languageTitle')}</h3>
+            <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
+            <select
+              aria-label={t('settings.languageTitle')}
+              className="select select-sm w-fit"
+              value={i18n.resolvedLanguage ?? i18n.language}
+              disabled={supportedLngs.length <= 1}
+              onChange={(e) => void i18n.changeLanguage(e.currentTarget.value)}
+            >
+              {supportedLngs.map((lng) => (
+                <option key={lng} value={lng}>
+                  {nativeLanguageName(lng)}
+                </option>
+              ))}
+            </select>
+            {supportedLngs.length <= 1 && (
+              <p className="text-xs text-base-content/50 mt-1">{t('settings.languageAutoHint')}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="card card-border bg-base-200 shadow-card">
+          <div className="card-body">
+            <h3 className="card-title text-[15px] font-semibold">{t('settings.appearanceTitle')}</h3>
+            <p className="text-sm text-base-content/70">{t('settings.appearanceDescription')}</p>
+            <div className="join w-fit">
+              {SIZES.map((s) => (
+                <button
+                  type="button"
+                  key={s.key}
+                  className={`btn btn-sm join-item ${textSizeSignal.value === s.key ? 'btn-primary' : ''}`}
+                  onClick={() => (textSizeSignal.value = s.key)}
+                >
+                  {t(s.labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <MenuBarSetting />
+      </Group>
+
+      <Group title={t('settings.groupHomebrew')}>
+        {capabilities.hasAppBundles && (
+          <div className="card card-border bg-base-200 shadow-card">
+            <div className="card-body">
+              <h3 className="card-title text-[15px] font-semibold">{t('settings.casksTitle')}</h3>
+              <p className="text-sm text-base-content/70">
+                <Trans
+                  i18nKey="settings.casksDescription"
+                  components={{ path: <span className="font-mono" /> } as any}
+                />
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  className="input input-sm flex-1"
+                  placeholder={t('settings.appDirPlaceholder')}
+                  value={appDir.value}
+                  onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
+                />
+                <button type="button" className="btn btn-sm btn-primary" onClick={saveAppDir}>
+                  {appDirSaved.value ? t('common.saved') : t('common.save')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <HomebrewSettings />
+        <MirrorSettings />
+        <CoolOffSetting />
+      </Group>
+
+      <Group title={t('settings.groupPrivacy')}>
+        <AnalyticsSetting />
+        <DiscoverSetting />
+        <AssistantsSetting />
+      </Group>
+
+      <Group title={t('settings.groupData')}>
+        <div className="card card-border bg-base-200 shadow-card">
+          <div className="card-body">
+            <h3 className="card-title text-[15px] font-semibold">{t('settings.dataTitle')}</h3>
             <p className="text-sm text-base-content/70">
-              <Trans i18nKey="settings.casksDescription" components={{ path: <span className="font-mono" /> } as any} />
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                className="input input-sm flex-1"
-                placeholder={t('settings.appDirPlaceholder')}
-                value={appDir.value}
-                onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
+              <Trans
+                i18nKey="settings.dataDescription"
+                values={{ path: dataPath.value }}
+                components={{ path: <span className="font-mono" /> } as any}
               />
-              <button type="button" className="btn btn-sm btn-primary" onClick={saveAppDir}>
-                {appDirSaved.value ? t('common.saved') : t('common.save')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
+                {capabilities.hasFinder ? t('settings.revealInFinder') : t('common.openFolder')}
+              </button>
+              <button type="button" className="btn btn-sm" disabled={exportingData.value} onClick={exportData}>
+                {exportingData.value ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <DownloadIcon className="size-4" />
+                )}
+                {t('settings.exportData')}
+              </button>
+              <button type="button" className="btn btn-sm" disabled={importingData.value} onClick={importData}>
+                {importingData.value ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <ImportIcon className="size-4" />
+                )}
+                {t('settings.importData')}
+              </button>
+              <button type="button" className="btn btn-sm btn-error" onClick={clearAllData}>
+                {t('settings.clearAllData')}
               </button>
             </div>
           </div>
         </div>
-      )}
-
-      <HomebrewSettings />
-
-      <MirrorSettings />
-
-      <CoolOffSetting />
-
-      <DiscoverSetting />
-
-      <MenuBarSetting />
-
-      <AssistantsSetting />
-
-      <div className="card card-border card-sm bg-base-200">
-        <div className="card-body">
-          <h2 className="card-title text-base">{t('settings.languageTitle')}</h2>
-          <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
-          <select
-            aria-label={t('settings.languageTitle')}
-            className="select select-sm w-fit"
-            value={i18n.resolvedLanguage ?? i18n.language}
-            disabled={supportedLngs.length <= 1}
-            onChange={(e) => void i18n.changeLanguage(e.currentTarget.value)}
-          >
-            {supportedLngs.map((lng) => (
-              <option key={lng} value={lng}>
-                {nativeLanguageName(lng)}
-              </option>
-            ))}
-          </select>
-          {supportedLngs.length <= 1 && (
-            <p className="text-xs text-base-content/50 mt-1">{t('settings.languageAutoHint')}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="card card-border card-sm bg-base-200">
-        <div className="card-body">
-          <h2 className="card-title text-base">{t('settings.appearanceTitle')}</h2>
-          <p className="text-sm text-base-content/70">{t('settings.appearanceDescription')}</p>
-          <div className="join w-fit">
-            {SIZES.map((s) => (
-              <button
-                type="button"
-                key={s.key}
-                className={`btn btn-sm join-item ${textSizeSignal.value === s.key ? 'btn-primary' : ''}`}
-                onClick={() => (textSizeSignal.value = s.key)}
-              >
-                {t(s.labelKey)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="card card-border card-sm bg-base-200">
-        <div className="card-body">
-          <h2 className="card-title text-base">{t('settings.dataTitle')}</h2>
-          <p className="text-sm text-base-content/70">
-            <Trans
-              i18nKey="settings.dataDescription"
-              values={{ path: dataPath.value }}
-              components={{ path: <span className="font-mono" /> } as any}
-            />
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
-              {capabilities.hasFinder ? t('settings.revealInFinder') : t('common.openFolder')}
-            </button>
-            <button type="button" className="btn btn-sm" disabled={exportingData.value} onClick={exportData}>
-              {exportingData.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <DownloadIcon className="size-4" />
-              )}
-              {t('settings.exportData')}
-            </button>
-            <button type="button" className="btn btn-sm" disabled={importingData.value} onClick={importData}>
-              {importingData.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <ImportIcon className="size-4" />
-              )}
-              {t('settings.importData')}
-            </button>
-            <button type="button" className="btn btn-sm btn-error" onClick={clearAllData}>
-              {t('settings.clearAllData')}
-            </button>
-          </div>
-        </div>
-      </div>
+      </Group>
     </div>
   )
 }

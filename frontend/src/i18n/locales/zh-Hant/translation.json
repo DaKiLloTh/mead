@@ -369,7 +369,9 @@
     "caskLabel": "Cask：",
     "adoptAndUpdateButton": "接管並更新",
     "adoptAndDowngradeButton": "接管並降級",
-    "appStoreWarning": "此 App 是從 App Store 安裝的。它會透過 App Store 更新，因此用 App Store 保持最新可能更合適。"
+    "appStoreWarning": "此 App 是從 App Store 安裝的。它會透過 App Store 更新，因此用 App Store 保持最新可能更合適。",
+    "statFound": "找到的 App",
+    "statPossible": "可能相符"
   },
   "appstore": {
     "title": "App Store",
@@ -462,7 +464,14 @@
     "verifyUnreachable": "無法連線到 Homebrew 進行檢查:{{names}}。請檢查網路連線後再試一次。",
     "colProblem": "問題",
     "verifyOtherTap": "未經 Homebrew 簽署,來自其他 tap:{{names}}",
-    "verifyUnchecked": "沒有適用於這台 Mac 的簽署建置,例如從原始碼建置:{{names}}"
+    "verifyUnchecked": "沒有適用於這台 Mac 的簽署建置,例如從原始碼建置:{{names}}",
+    "heroIdleTitle": "檢查已安裝的軟體",
+    "heroClearTitle": "沒有已知漏洞",
+    "heroOpenTitle": "發現已知漏洞",
+    "statChecked": "已檢查",
+    "statAffected": "受影響",
+    "statPatched": "已修補",
+    "statUnchecked": "未檢查"
   },
   "maintenance": {
     "title": "維護",
@@ -558,7 +567,8 @@
     "brokenNone": "沒有損壞的套件。",
     "brokenMissing": "找不到:",
     "brokenReinstallAll": "全部重新安裝",
-    "brokenError": "無法檢查損壞的套件"
+    "brokenError": "無法檢查損壞的套件",
+    "doctorIdleTitle": "檢查你的 Homebrew 環境"
   },
   "history": {
     "title": "記錄",
@@ -704,7 +714,11 @@
     "coolOffDays_one": "{{count}} 天",
     "discoverTitle": "探索",
     "discoverDescription": "「探索」與依安裝量排序搜尋會從 formulae.brew.sh 下載 Homebrew 的公開安裝統計，每天最多一次。不會傳送任何關於您或您的套件的資訊。",
-    "discoverToggle": "為「探索」下載安裝統計"
+    "discoverToggle": "為「探索」下載安裝統計",
+    "groupGeneral": "一般",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "隱私與連線",
+    "groupData": "你的資料"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",

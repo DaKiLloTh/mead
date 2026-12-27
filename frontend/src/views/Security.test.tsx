@@ -74,6 +74,25 @@ async function scan(results: unknown[]) {
 }
 
 describe('Security vulnerabilities tab', () => {
+  it('starts with the guard bee banner and a scan button', () => {
+    const view = render(<Security />)
+    expect(view.getByRole('heading', { name: 'security.heroIdleTitle' })).toBeTruthy()
+    expect(view.getByTestId('honeycomb')).toBeTruthy()
+    expect(view.queryByText('security.statAffected')).toBeNull()
+  })
+
+  it('says vulnerabilities were found and counts them in the stat tiles', async () => {
+    const view = await scan([result({ name: 'openssl@3', open: [vuln('CVE-1', 'high')] }), result({ name: 'jq' })])
+    expect(view.getByRole('heading', { name: 'security.heroOpenTitle' })).toBeTruthy()
+    expect(view.getByText('security.statAffected').nextElementSibling?.textContent).toBe('1')
+    expect(view.getByText('security.statChecked').nextElementSibling?.textContent).toBe('2')
+  })
+
+  it('says it is all clear in the banner', async () => {
+    const view = await scan([result({ name: 'jq' })])
+    expect(view.getByRole('heading', { name: 'security.heroClearTitle' })).toBeTruthy()
+  })
+
   it('shows the all-clear when nothing is open or patched', async () => {
     const view = await scan([result({ name: 'jq' })])
     expect(view.getByText('security.noVulnerabilities')).toBeTruthy()

@@ -88,8 +88,13 @@ export const SecurityFix: Story = {
     backend: { 'app.App.Outdated': () => [held('curl', 0, { securityFix: true }), held('wait-a-bit', 3)] },
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Security fix')).toBeVisible()
-    await expect(canvas.getByText('Held: 3 days left')).toBeVisible()
+    const security = await canvas.findByText('Security fix')
+    await expect(security).toBeVisible()
+    await expect(security.closest('.badge')).toHaveClass('badge-error')
+    const heldBadge = canvas.getByText('Held: 3 days left')
+    await expect(heldBadge).toBeVisible()
+    await expect(heldBadge.closest('.badge')).toHaveClass('badge-outline', 'badge-warning')
+    await expect(canvas.getByTestId('updates-summary')).toHaveTextContent(/1/)
   },
 }
 
@@ -100,7 +105,9 @@ export const ReleaseNotes: Story = {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     toggle.focus()
     await userEvent.keyboard('{Enter}')
-    await expect(await canvas.findByText('Node 24.2.0')).toBeVisible()
+    const heading = await canvas.findByText('Node 24.2.0')
+    await expect(heading).toBeVisible()
+    await expect(heading.closest('td')).toHaveClass('bg-surface-hi')
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(canvas.queryByText('Node 24.2.0')).toBeNull())

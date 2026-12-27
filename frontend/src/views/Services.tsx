@@ -15,10 +15,10 @@ import PageTitle from '../components/PageTitle'
 
 function statusBadge(status: string) {
   const s = status.toLowerCase()
-  if (s === 'started') return 'badge-success'
-  if (s === 'error') return 'badge-error'
+  if (s === 'started') return 'badge-success badge-soft'
+  if (s === 'error') return 'badge-error badge-soft'
   if (s === 'stopped' || s === 'none') return 'badge-ghost'
-  return 'badge-info'
+  return 'badge-info badge-soft'
 }
 
 export default function Services() {
@@ -123,8 +123,8 @@ export default function Services() {
           <tbody>
             {services.map((s) => (
               <Fragment key={s.name}>
-                <tr className="hover:bg-base-200">
-                  <td className="font-medium">
+                <tr className={open.value?.name === s.name ? 'bg-surface-hi' : ''}>
+                  <td className="font-semibold">
                     <button
                       type="button"
                       className="flex items-center gap-1.5 max-w-full cursor-pointer"
@@ -192,7 +192,7 @@ export default function Services() {
                 </tr>
                 {open.value?.name === s.name && (
                   <tr>
-                    <td colSpan={5}>
+                    <td colSpan={5} className="bg-surface-hi border-t border-base-300 px-4">
                       <ServiceDetails
                         key={`${s.name} ${s.pid} ${open.value.errors}`}
                         service={s}

@@ -377,7 +377,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "Devral ve güncelle",
     "adoptAndDowngradeButton": "Devral ve sürümü düşür",
-    "appStoreWarning": "App Store'dan yüklendi. App Store üzerinden güncellenir, bu yüzden güncel tutmanın muhtemelen en iyi yolu budur."
+    "appStoreWarning": "App Store'dan yüklendi. App Store üzerinden güncellenir, bu yüzden güncel tutmanın muhtemelen en iyi yolu budur.",
+    "statFound": "Bulunan uygulamalar",
+    "statPossible": "Olası eşleşmeler"
   },
   "appstore": {
     "title": "App Store",
@@ -470,7 +472,14 @@
     "verifyUnreachable": "Denetlemek için Homebrew'a ulaşılamadı: {{names}}. İnternet bağlantını kontrol edip yeniden dene.",
     "colProblem": "Sorun",
     "verifyOtherTap": "Homebrew tarafından imzalanmamış, başka tap'lerden: {{names}}",
-    "verifyUnchecked": "Bu Mac için imzalı derleme yok, örneğin kaynaktan derlenmiş: {{names}}"
+    "verifyUnchecked": "Bu Mac için imzalı derleme yok, örneğin kaynaktan derlenmiş: {{names}}",
+    "heroIdleTitle": "Yüklü olanları denetleyin",
+    "heroClearTitle": "Bilinen güvenlik açığı yok",
+    "heroOpenTitle": "Bilinen güvenlik açıkları bulundu",
+    "statChecked": "Denetlenen",
+    "statAffected": "Etkilenen",
+    "statPatched": "Yamalanan",
+    "statUnchecked": "Denetlenmeyen"
   },
   "maintenance": {
     "title": "Bakım",
@@ -572,7 +581,8 @@
     "brokenNone": "Bozuk bir şey yok.",
     "brokenMissing": "Bulunamadı:",
     "brokenReinstallAll": "Hepsini yeniden yükle",
-    "brokenError": "Bozuk paketler aranamadı"
+    "brokenError": "Bozuk paketler aranamadı",
+    "doctorIdleTitle": "Homebrew kurulumunuzu denetleyin"
   },
   "history": {
     "title": "Geçmiş",
@@ -718,7 +728,11 @@
     "coolOffDays_other": "{{count}} gün",
     "discoverTitle": "Keşfet",
     "discoverDescription": "Keşfet ve aramayı en çok yüklenene göre sıralama, Homebrew'un herkese açık yükleme istatistiklerini formulae.brew.sh'tan en fazla günde bir kez indirir. Senin veya paketlerin hakkında hiçbir şey gönderilmez.",
-    "discoverToggle": "Keşfet için yükleme istatistiklerini indir"
+    "discoverToggle": "Keşfet için yükleme istatistiklerini indir",
+    "groupGeneral": "Genel",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Gizlilik ve bağlantılar",
+    "groupData": "Verileriniz"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
