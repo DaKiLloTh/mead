@@ -15,6 +15,7 @@ import PackageDetailModal, { type DetailTarget } from './PackageDetailModal'
 import TypeBadge from './TypeBadge'
 import { PackageIcon, SearchIcon } from './Icons'
 import { HoldToolbar } from '../context/ToolbarSignal'
+import { useModalDialog } from '../lib/useModalDialog'
 
 interface Props {
   onNavigate: (view: ViewKey) => void
@@ -57,6 +58,8 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
   const detail = useSignal<DetailTarget | null>(null)
   const inputEl = useSignalRef<HTMLInputElement | null>(null)
   const listEl = useSignalRef<HTMLUListElement | null>(null)
+  // showModal() traps Tab inside the palette and makes the page behind it inert.
+  const { ref: dialogRef, onCancel } = useModalDialog(() => setOpen(false), open)
 
   // Opening resets the transient state; the input is focused by the effect
   // below once the dialog is actually visible.
@@ -165,7 +168,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
 
   return (
     <>
-      <dialog className={`modal ${open.value ? 'modal-open' : ''}`}>
+      <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
         {open.value && <HoldToolbar />}
         <div className="modal-box max-w-lg p-0 overflow-hidden">
           <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">

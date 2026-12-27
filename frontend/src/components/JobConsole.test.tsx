@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/preact'
+import { act, cleanup, render, screen } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -33,6 +33,7 @@ vi.mock('../context/JobsContext', async () => {
 vi.mock('../lib/api', () => ({ api: { sendJobInput: vi.fn(), gistLogs: vi.fn() } }))
 
 import JobConsole from './JobConsole'
+import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 
 afterEach(cleanup)
 
@@ -72,5 +73,36 @@ describe('JobConsole', () => {
     const header = container.querySelector('[aria-expanded="true"]')!
     expect(header.querySelector('svg')).toBeTruthy()
     expect(header.textContent).not.toMatch(/[▾▴]/)
+  })
+
+  it('publishes its measured height for the toasts, and clears it when it goes away', async () => {
+    let resize: () => void = () => {}
+    let height = 40
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resize = cb
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => ({ height }) as DOMRect)
+    mockJobs.value = [
+      { id: 'j1', title: 'Install wget', status: 'running', startedAt: 0, quiet: false, interactive: false, lines: [] },
+    ]
+    mockJobs.open = false
+    const { unmount } = render(<JobConsole />)
+    await vi.waitFor(() => expect(consoleHeightSignal.value).toBe(40))
+    height = 123
+    act(() => resize())
+    expect(consoleHeightSignal.value).toBe(123)
+    unmount()
+    await vi.waitFor(() => expect(consoleHeightSignal.value).toBe(0))
+    rect.mockRestore()
+    vi.unstubAllGlobals()
   })
 })
