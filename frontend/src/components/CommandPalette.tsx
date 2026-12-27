@@ -56,6 +56,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
   const packagesLoading = installedPackagesSignal.value.loading
   const detail = useSignal<DetailTarget | null>(null)
   const inputEl = useSignalRef<HTMLInputElement | null>(null)
+  const listEl = useSignalRef<HTMLUListElement | null>(null)
 
   // Opening resets the transient state; the input is focused by the effect
   // below once the dialog is actually visible.
@@ -138,13 +139,23 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     setOpen(false)
   }
 
+  // Keeps the keyboard-selected row visible. Runs after Preact has painted the
+  // new selection; the mouse doesn't use it so hovering never moves the list.
+  function scrollActiveRowIntoView() {
+    requestAnimationFrame(() => {
+      listEl.peek()?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+
   function handleInputKeyDown(e: TargetedKeyboardEvent<HTMLInputElement>) {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       activeIndex.value = Math.min(activeIndex.value + 1, results.value.length - 1)
+      scrollActiveRowIntoView()
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       activeIndex.value = Math.max(activeIndex.value - 1, 0)
+      scrollActiveRowIntoView()
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const row = results.value[activeIndex.value]
@@ -171,7 +182,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
               onKeyDown={handleInputKeyDown}
             />
           </label>
-          <ul className="max-h-80 overflow-y-auto py-2">
+          <ul ref={listEl} className="max-h-80 overflow-y-auto py-2">
             {results.value.length === 0 && (
               <li className="px-4 py-6 text-center text-sm text-base-content/50">
                 {packagesLoading ? t('commandPalette.loadingPackages') : t('commandPalette.noMatches')}
@@ -181,8 +192,11 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
               <li key={row.rowKey}>
                 <button
                   type="button"
-                  className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm text-left ${
-                    i === activeIndex.value ? 'bg-base-200' : 'hover:bg-base-200/60'
+                  data-active={i === activeIndex.value}
+                  className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm text-left border-l-2 ${
+                    i === activeIndex.value
+                      ? 'bg-primary/25 border-primary font-medium'
+                      : 'border-transparent hover:bg-base-200/60'
                   }`}
                   onMouseEnter={() => (activeIndex.value = i)}
                   onClick={() => selectRow(row)}

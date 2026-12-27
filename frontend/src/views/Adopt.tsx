@@ -125,7 +125,7 @@ export default function Adopt() {
                       >
                         {c.possibleDowngrade && <AlertIcon className="size-3 shrink-0" />}
                         <span>{c.installedVersion || t('adopt.versionUnknown')}</span>
-                        <span className="text-base-content/40 shrink-0">→</span>
+                        <span className="text-base-content/60 shrink-0">→</span>
                         <span>{c.caskVersion || t('adopt.versionUnknown')}</span>
                       </div>
                     }

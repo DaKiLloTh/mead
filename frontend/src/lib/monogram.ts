@@ -8,18 +8,19 @@
 
 // A small fixed palette of hex background/foreground pairs, rather than a
 // computed HSL hue, so contrast against the letter is guaranteed by
-// construction instead of merely likely for an arbitrary hue.
+// construction instead of merely likely for an arbitrary hue. Every pair
+// reaches 4.5:1 (WCAG AA), which monogram.test.ts checks.
 const PALETTE: { bg: string; fg: string }[] = [
-  { bg: '#ef4444', fg: '#ffffff' }, // red
-  { bg: '#f97316', fg: '#ffffff' }, // orange
+  { bg: '#b91c1c', fg: '#ffffff' }, // red
+  { bg: '#c2410c', fg: '#ffffff' }, // orange
   { bg: '#eab308', fg: '#1c1917' }, // yellow
-  { bg: '#22c55e', fg: '#ffffff' }, // green
-  { bg: '#14b8a6', fg: '#ffffff' }, // teal
-  { bg: '#06b6d4', fg: '#ffffff' }, // cyan
-  { bg: '#3b82f6', fg: '#ffffff' }, // blue
-  { bg: '#8b5cf6', fg: '#ffffff' }, // violet
-  { bg: '#d946ef', fg: '#ffffff' }, // fuchsia
-  { bg: '#ec4899', fg: '#ffffff' }, // pink
+  { bg: '#15803d', fg: '#ffffff' }, // green
+  { bg: '#0f766e', fg: '#ffffff' }, // teal
+  { bg: '#0e7490', fg: '#ffffff' }, // cyan
+  { bg: '#1d4ed8', fg: '#ffffff' }, // blue
+  { bg: '#6d28d9', fg: '#ffffff' }, // violet
+  { bg: '#a21caf', fg: '#ffffff' }, // fuchsia
+  { bg: '#be185d', fg: '#ffffff' }, // pink
 ]
 
 /**

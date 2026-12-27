@@ -121,6 +121,87 @@
 }
 
 /*
+ * Text-safe tones (issue #353). The brand colours above are fills: dark text
+ * on amber/teal/green passes, but the same colours used as text on the cream
+ * and white surfaces measure 2.1 to 3.0:1. These variables hold a text
+ * version of each tone that reaches 4.5:1 (WCAG AA) on every surface the app
+ * puts text on. Dark mode keeps the brand tones, except error, whose red
+ * measures 3.6 to 3.9:1 on the dark surfaces. Ratios are listed in
+ * docs/design-language.md.
+ */
+:root {
+  --text-primary: #7d5810;
+  --text-secondary: #1b6874;
+  --text-success: #2f7050;
+  --text-error: #a53f2e;
+  --text-muted: color-mix(in oklab, var(--color-base-content) 70%, var(--color-base-100));
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-primary: #d4a24c;
+    --text-secondary: #4fb6c6;
+    --text-success: #4e9b6e;
+    --text-error: #e8715d;
+    --text-muted: color-mix(in oklab, var(--color-base-content) 60%, var(--color-base-100));
+  }
+}
+
+.text-primary,
+.text-warning,
+.badge-outline.badge-primary,
+.badge-outline.badge-warning,
+.badge-soft.badge-primary,
+.badge-soft.badge-warning,
+.alert-soft.alert-warning,
+.btn-outline.btn-primary,
+.btn-outline.btn-warning {
+  color: var(--text-primary);
+}
+.text-secondary,
+.badge-outline.badge-secondary,
+.badge-soft.badge-secondary {
+  color: var(--text-secondary);
+}
+.text-success,
+.badge-outline.badge-success,
+.badge-soft.badge-success,
+.alert-soft.alert-success {
+  color: var(--text-success);
+}
+.text-error,
+.badge-outline.badge-error,
+.badge-soft.badge-error,
+.alert-soft.alert-error {
+  color: var(--text-error);
+}
+
+/* daisyUI's own muted text: inactive tabs, sidebar group titles, table headings, form labels. */
+.tab:not(.tab-active, [aria-selected='true'], :checked),
+.menu-title,
+.label,
+.table :where(thead, tfoot) {
+  color: var(--text-muted);
+}
+
+/*
+ * Muted text in light mode: /40, /50 and /60 of the text colour measure 2.4
+ * to 4.3:1 on cream, so they are raised to the /70 level (5.9:1). Dark mode
+ * already clears 4.5:1 for /50 and above.
+ */
+@media not (prefers-color-scheme: dark) {
+  .text-base-content\/40,
+  .text-base-content\/50,
+  .text-base-content\/60 {
+    color: var(--text-muted);
+  }
+}
+
+/* daisyUI draws checkboxes with the selector radius, which makes a circle. */
+.checkbox {
+  border-radius: 0.25rem;
+}
+
+/*
  * Manrope for all UI text, Instrument Serif (italic) for the "mead"
  * wordmark only (see .font-wordmark, used in Sidebar.tsx). Both vendored
  * locally under src/assets/fonts (SIL OFL licensed) rather than fetched
