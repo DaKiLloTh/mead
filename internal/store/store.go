@@ -50,6 +50,11 @@ type Settings struct {
 	// formulae.brew.sh for Discover and popularity sorting. It is a "off"
 	// flag so that existing settings files keep Discover on.
 	DiscoverOff bool `json:"discoverOff"`
+	// AssistantOn turns on the chat with an AI assistant (see
+	// internal/assistant). It is off until the user says so.
+	AssistantOn bool `json:"assistantOn,omitempty"`
+	// AssistantAgent is the ID of the assistant they chose.
+	AssistantAgent string `json:"assistantAgent,omitempty"`
 }
 
 // SeenVersion is the latest version of an outdated package and when mead
@@ -384,6 +389,22 @@ func (s *Store) CaskAppDir() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.CaskAppDir
+}
+
+// SetAssistant saves whether the chat is on and which agent it uses.
+func (s *Store) SetAssistant(on bool, agent string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.AssistantOn = on
+	s.data.Settings.AssistantAgent = agent
+	return s.saveLocked()
+}
+
+// Assistant is whether the chat is on and which agent it uses.
+func (s *Store) Assistant() (on bool, agent string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.AssistantOn, s.data.Settings.AssistantAgent
 }
 
 // MaxCoolOffDays is the longest wait the store accepts.

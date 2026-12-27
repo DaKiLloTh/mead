@@ -1,0 +1,363 @@
+package app
+
+import (
+	"context"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"mead/internal/approve"
+	"mead/internal/assistant"
+	"mead/internal/mcpserver"
+	"mead/internal/store"
+)
+
+var fakeAgentBin string
+
+// chatBackend is mead's real MCP server with only the Homebrew search faked.
+// Changes go to the real bridge in the app under test.
+type chatBackend struct {
+	*mcpserver.Real
+}
+
+func (chatBackend) Search(_ context.Context, q string) ([]mcpserver.Package, error) {
+	return []mcpserver.Package{{Name: q + "-found"}}, nil
+}
+
+func TestMain(m *testing.M) {
+	// The fake agent starts "this program --mcp", as a real agent starts mead.
+	if slices.Contains(os.Args[1:], mcpserver.Flag) {
+		real := &mcpserver.Real{PermissionsPath: mcpserver.PermissionsFile(), Launch: func() error { return os.ErrNotExist }}
+		if err := mcpserver.Run(context.Background(), chatBackend{real}, "test"); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	dir, err := os.MkdirTemp("", "fakeagent")
+	if err != nil {
+		panic(err)
+	}
+	fakeAgentBin = filepath.Join(dir, "fake")
+	if out, err := exec.Command("go", "build", "-o", fakeAgentBin, "../assistant/testdata/fakeagent").CombinedOutput(); err != nil {
+		panic(string(out))
+	}
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+type chatEnv struct {
+	app    *App
+	jobs   *jobEvents
+	marker string
+	mu     sync.Mutex
+	events []assistant.Event
+	asked  []string
+	agents string
+}
+
+// newChatEnv is an App on the real job code in dry run, the real bridge and
+// the real MCP server, with the fake agent installed as Claude Code's adapter.
+func newChatEnv(t *testing.T, perms mcpserver.Permissions) *chatEnv {
+	t.Helper()
+	t.Setenv("MEAD_DRY_RUN", "1")
+	home, err := os.MkdirTemp("/tmp", "h") // short: unix socket paths are limited
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(home) })
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", "")
+	if err := mcpserver.SavePermissions(mcpserver.PermissionsFile(), perms); err != nil {
+		t.Fatal(err)
+	}
+	a, ev, marker := dryRunApp(t)
+	e := &chatEnv{app: a, jobs: ev, marker: marker, agents: t.TempDir()}
+	data, _ := os.ReadFile(fakeAgentBin)
+	if err := os.WriteFile(filepath.Join(e.agents, "claude-agent-acp"), data, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a.chat.dirs = func() []string { return []string{e.agents} }
+	a.chat.dir = func() string { return filepath.Join(home, "work") }
+	a.chat.emit = func(ev assistant.Event) { e.mu.Lock(); e.events = append(e.events, ev); e.mu.Unlock() }
+	a.chat.mcp = func() assistant.MCPServer {
+		exe, _ := os.Executable()
+		return assistant.MCPServer{Name: "mead", Command: exe, Args: []string{mcpserver.Flag}}
+	}
+	realAsk, realTap := approve.Ask, packageTap
+	t.Cleanup(func() { approve.Ask, packageTap, lastRefusal = realAsk, realTap, time.Time{} })
+	lastRefusal = time.Time{}
+	approve.Ask = func(reason string) (bool, error) {
+		e.mu.Lock()
+		e.asked = append(e.asked, reason)
+		e.mu.Unlock()
+		return true, nil
+	}
+	packageTap = func(context.Context, string, bool) (string, error) { return "homebrew/core", nil }
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	a.startAssistantBridge(ctx)
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		if _, err := os.Stat(mcpserver.SocketPath()); err == nil || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Cleanup(a.chatManager().Stop)
+	if err := a.store.SetAssistant(true, "claude"); err != nil {
+		t.Fatal(err)
+	}
+	return e
+}
+
+func (e *chatEnv) send(t *testing.T, text string) assistant.Chat {
+	t.Helper()
+	if err := e.app.AssistantSend(text); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		c := e.app.AssistantChat()
+		if c.State == assistant.StateReady {
+			return c
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("the turn never ended: %+v", e.app.AssistantChat())
+	return assistant.Chat{}
+}
+
+func chatText(c assistant.Chat) string {
+	s := ""
+	for _, ev := range c.Events {
+		if ev.Type == assistant.EventMessage {
+			s += ev.Text
+		}
+	}
+	return s
+}
+
+func lastTool(c assistant.Chat) assistant.Tool {
+	var t assistant.Tool
+	for _, ev := range c.Events {
+		if ev.Type == assistant.EventTool {
+			t = *ev.Tool
+		}
+	}
+	return t
+}
+
+func TestChatIsOffUntilTurnedOn(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: false, Agent: "claude"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantStart(""); err == nil || !strings.Contains(err.Error(), "off") {
+		t.Errorf("start while off = %v", err)
+	}
+	if err := e.app.AssistantSend("hello"); err == nil {
+		t.Error("send while off worked")
+	}
+	if s := e.app.ChatSettings(); s.Enabled || s.Agent != "claude" {
+		t.Errorf("settings = %+v", s)
+	}
+	if got := e.app.AssistantAgents(); len(got) != 1 || got[0].ID != "claude" {
+		t.Errorf("agents = %+v", got)
+	}
+}
+
+func TestChatDefaultsToOff(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	if s := a.ChatSettings(); s.Enabled || s.Agent != "" {
+		t.Errorf("default settings = %+v", s)
+	}
+}
+
+func TestChatSearchGoesThroughMeadsMCPServer(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "search wget")
+	if got := chatText(c); !strings.Contains(got, "wget-found") {
+		t.Errorf("reply = %q", got)
+	}
+	if tool := lastTool(c); tool.Status != "completed" || tool.Title != "search wget" {
+		t.Errorf("tool = %+v", tool)
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if len(e.events) != len(c.Events) {
+		t.Errorf("emitted %d events, kept %d", len(e.events), len(c.Events))
+	}
+}
+
+func TestChatInstallAsksForApprovalAndRunsNothingInDryRun(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart("claude"); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "install wget")
+	e.mu.Lock()
+	asked := slices.Clone(e.asked)
+	e.mu.Unlock()
+	if len(asked) != 1 || !strings.HasPrefix(asked[0], "install the formula wget, because ") || !strings.HasSuffix(asked[0], " asked") {
+		t.Errorf("approval prompts = %q", asked)
+	}
+	if tool := lastTool(c); tool.Status != "completed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	e.jobs.wait(t, 1)
+	if out := e.jobs.joined(); !strings.Contains(out, "dry run: would run") || !strings.Contains(out, "install wget") {
+		t.Errorf("job output = %q", out)
+	}
+	if _, err := os.Stat(e.marker); err == nil {
+		t.Error("brew was run in dry run")
+	}
+	h := e.app.store.Snapshot().History
+	if len(h) != 1 || h[0].Name != "wget" || h[0].Action != "install" || h[0].Via == "" {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestChatInstallDeclinedByTheUserChangesNothing(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	approve.Ask = func(reason string) (bool, error) {
+		e.mu.Lock()
+		e.asked = append(e.asked, reason)
+		e.mu.Unlock()
+		return false, nil
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "install wget")
+	if tool := lastTool(c); tool.Status != "failed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	if got := chatText(c); !strings.Contains(got, "didn't approve") {
+		t.Errorf("reply = %q", got)
+	}
+	if len(e.app.store.Snapshot().History) != 0 || e.jobs.joined() != "" {
+		t.Error("something ran after the user said no")
+	}
+}
+
+func TestChatInstallRespectsTheSettingsSwitches(t *testing.T) {
+	// Installing is off by default. The assistant is not offered the tool.
+	e := newChatEnv(t, mcpserver.DefaultPermissions())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "install wget")
+	if tool := lastTool(c); tool.Status != "failed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	e.mu.Lock()
+	n := len(e.asked)
+	e.mu.Unlock()
+	if n != 0 || e.jobs.joined() != "" {
+		t.Errorf("asked %d times, ran %q", n, e.jobs.joined())
+	}
+	// Switching installing on while it's connected still doesn't bypass
+	// approval: the change path itself checks the switch on every call.
+	p := mcpserver.DefaultPermissions()
+	p.Enabled = false
+	if err := mcpserver.SavePermissions(mcpserver.PermissionsFile(), p); err != nil {
+		t.Fatal(err)
+	}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "x"})
+	if res.Done || !strings.Contains(res.Message, "hasn't allowed") {
+		t.Errorf("change = %+v", res)
+	}
+}
+
+func TestChatRefusesFilesAndCommandsFromTheAssistant(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	e.send(t, "fs")
+	c := e.send(t, "terminal")
+	n := 0
+	for _, ev := range c.Events {
+		if ev.Type == assistant.EventRefused {
+			n++
+		}
+	}
+	if n != 2 {
+		t.Errorf("refused %d requests", n)
+	}
+	if e.jobs.joined() != "" {
+		t.Error("something ran")
+	}
+}
+
+func TestTurningTheChatOffStopsTheAssistant(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	if e.app.AssistantChat().State != assistant.StateReady {
+		t.Fatal("not ready")
+	}
+	if err := e.app.SetChatSettings(ChatSettings{Enabled: false}); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.app.AssistantChat(); c.State != assistant.StateOff {
+		t.Errorf("state = %q", c.State)
+	}
+}
+
+func TestAssistantCancelStopAndShutdown(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantSend("slow"); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	e.app.AssistantCancel()
+	deadline := time.Now().Add(10 * time.Second)
+	for e.app.AssistantChat().State != assistant.StateReady && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if e.app.AssistantChat().State != assistant.StateReady {
+		t.Fatal("cancel didn't end the turn")
+	}
+	e.app.AssistantStop()
+	if e.app.AssistantChat().State != assistant.StateOff {
+		t.Error("stop didn't stop")
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.ServiceShutdown(); err != nil || e.app.AssistantChat().State != assistant.StateOff {
+		t.Errorf("shutdown left it %q (%v)", e.app.AssistantChat().State, err)
+	}
+	if err := (&App{}).ServiceShutdown(); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestChatMCPDefaultIsMeadItself(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	m := a.chatManager()
+	if m == nil {
+		t.Fatal("no manager")
+	}
+	if got := a.AssistantAgents(); got == nil {
+		t.Error("agents is nil, the UI would get null")
+	}
+	if meadProgram() == "" {
+		t.Error("no program")
+	}
+}
