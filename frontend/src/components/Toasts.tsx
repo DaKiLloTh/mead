@@ -12,7 +12,12 @@ export default function Toasts() {
   const lift = consoleHeightSignal.value
 
   return (
-    <div className="toast toast-end toast-bottom z-50" style={{ bottom: `${lift}px` }} role="status" aria-live="polite">
+    <div
+      className="toast toast-end toast-bottom z-50 max-w-[min(26rem,calc(100vw-2rem))]"
+      style={{ bottom: `${lift}px` }}
+      role="status"
+      aria-live="polite"
+    >
       {toasts.map((toast) => (
         <div
           key={toast.id}

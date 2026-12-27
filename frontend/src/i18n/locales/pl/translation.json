@@ -133,7 +133,8 @@
     "scan": "Skanuj",
     "servicesRunning": "Działające usługi",
     "servicesFailed": "Usługi z błędami",
-    "review": "Przejrzyj"
+    "review": "Przejrzyj",
+    "noActivityHint": "Instalacje, aktualizacje i usunięcia pojawią się tutaj."
   },
   "installed": {
     "title": "Zainstalowane",
@@ -225,7 +226,9 @@
         "name": "Bazy danych",
         "description": "Lokalne serwery i klienty baz danych."
       }
-    }
+    },
+    "errorTitle": "Nie udało się wczytać kolekcji",
+    "empty": "Brak dostępnych kolekcji."
   },
   "updates": {
     "title": "Aktualizacje",
@@ -371,7 +374,8 @@
     "envRoot": "Homebrew ignoruje pliki środowiska dla usług działających jako root.",
     "envRestartTitle": "Uruchomić ponownie {{name}}?",
     "envRestartBody": "Nowe środowisko zacznie obowiązywać dopiero po ponownym uruchomieniu. Usługa będzie na chwilę niedostępna.",
-    "envRestartConfirm": "Uruchom ponownie teraz"
+    "envRestartConfirm": "Uruchom ponownie teraz",
+    "errorTitle": "Nie udało się wczytać usług"
   },
   "adopt": {
     "title": "Przejmij aplikacje",
@@ -630,7 +634,8 @@
     "previousConfirmTitle": "Zainstalować {{name}} {{version}}?",
     "previousConfirmBody": "To instaluje {{name}}@{{version}} obok bieżącej wersji. Jest budowany ze źródeł i nie dostaje aktualizacji. Polecenie {{name}} nadal uruchamia bieżącą wersję. Starą uruchomisz z jej własnego folderu, na przykład $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Przypnij też {{name}}, aby nie był dalej aktualizowany",
-    "previousCaskNote": "Homebrew nie potrafi cofnąć cask, więc aplikacje zaktualizowane tutaj nie mają poprzedniej wersji do zainstalowania."
+    "previousCaskNote": "Homebrew nie potrafi cofnąć cask, więc aplikacje zaktualizowane tutaj nie mają poprzedniej wersji do zainstalowania.",
+    "errorTitle": "Nie udało się wczytać historii"
   },
   "settings": {
     "title": "Ustawienia",

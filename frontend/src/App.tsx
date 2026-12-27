@@ -308,9 +308,9 @@ function AppShell() {
               {view.value === 'settings' && <Settings />}
             </div>
           </main>
+          <JobConsole />
         </div>
       </div>
-      <JobConsole />
       <Toasts />
       <CommandPalette onNavigate={changeView} />
       <AppMenu

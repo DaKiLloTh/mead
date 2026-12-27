@@ -127,7 +127,8 @@
     "scan": "Tara",
     "servicesRunning": "Çalışan servisler",
     "servicesFailed": "Hatalı servisler",
-    "review": "İncele"
+    "review": "İncele",
+    "noActivityHint": "Kurulumlar, yükseltmeler ve kaldırmalar burada görünecek."
   },
   "installed": {
     "title": "Yüklü",
@@ -215,7 +216,9 @@
         "name": "Veritabanları",
         "description": "Yerel veritabanı sunucuları ve istemcileri."
       }
-    }
+    },
+    "errorTitle": "Koleksiyonlar yüklenemedi",
+    "empty": "Kullanılabilir koleksiyon yok."
   },
   "updates": {
     "title": "Güncellemeler",
@@ -351,7 +354,8 @@
     "envRoot": "Homebrew, root olarak çalışan hizmetlerin ortam dosyalarını yok sayar.",
     "envRestartTitle": "{{name}} yeniden başlatılsın mı?",
     "envRestartBody": "Yeni ortam yalnızca yeniden başlatmadan sonra geçerli olur. Hizmet kısa süre kullanılamaz.",
-    "envRestartConfirm": "Şimdi yeniden başlat"
+    "envRestartConfirm": "Şimdi yeniden başlat",
+    "errorTitle": "Hizmetler yüklenemedi"
   },
   "adopt": {
     "title": "Uygulamaları devral",
@@ -598,7 +602,8 @@
     "previousConfirmTitle": "{{name}} {{version}} kurulsun mu?",
     "previousConfirmBody": "Bu, {{name}}@{{version}} sürümünü mevcut sürümün yanına kurar. Kaynaktan derlenir ve güncelleme almaz. {{name}} komutu hâlâ mevcut sürümü çalıştırır. Eskisini kendi klasöründen çalıştırın, örneğin $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "{{name}} daha fazla yükseltilmesin diye sabitle",
-    "previousCaskNote": "Homebrew bir cask'i geri alamaz, bu yüzden burada yükseltilen uygulamaların kurulacak bir önceki sürümü yoktur."
+    "previousCaskNote": "Homebrew bir cask'i geri alamaz, bu yüzden burada yükseltilen uygulamaların kurulacak bir önceki sürümü yoktur.",
+    "errorTitle": "Geçmiş yüklenemedi"
   },
   "settings": {
     "title": "Ayarlar",

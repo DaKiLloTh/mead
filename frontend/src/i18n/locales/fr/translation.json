@@ -130,7 +130,8 @@
     "scan": "Analyser",
     "servicesRunning": "Services en cours",
     "servicesFailed": "Services en erreur",
-    "review": "Examiner"
+    "review": "Examiner",
+    "noActivityHint": "Les installations, mises à jour et suppressions apparaîtront ici."
   },
   "installed": {
     "title": "Installés",
@@ -220,7 +221,9 @@
         "name": "Bases de données",
         "description": "Serveurs et clients de bases de données locales."
       }
-    }
+    },
+    "errorTitle": "Impossible de charger les collections",
+    "empty": "Aucune collection disponible."
   },
   "updates": {
     "title": "Mises à jour",
@@ -359,7 +362,8 @@
     "envRoot": "Homebrew ignore les fichiers d'environnement des services exécutés en root.",
     "envRestartTitle": "Redémarrer {{name}} ?",
     "envRestartBody": "Le nouvel environnement ne s'applique qu'après un redémarrage. Le service sera brièvement indisponible.",
-    "envRestartConfirm": "Redémarrer maintenant"
+    "envRestartConfirm": "Redémarrer maintenant",
+    "errorTitle": "Impossible de charger les services"
   },
   "adopt": {
     "title": "Adopter des apps",
@@ -612,7 +616,8 @@
     "previousConfirmTitle": "Installer {{name}} {{version}} ?",
     "previousConfirmBody": "Cela installe {{name}}@{{version}} à côté de la version actuelle. Il est compilé depuis les sources et ne reçoit pas de mises à jour. La commande {{name}} lance toujours la version actuelle. Pour lancer l'ancienne, utilisez son propre dossier, par exemple $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Épingler aussi {{name}} pour qu'il ne soit plus mis à jour",
-    "previousCaskNote": "Homebrew ne peut pas revenir en arrière sur un cask, donc les apps mises à jour ici n'ont pas de version précédente à installer."
+    "previousCaskNote": "Homebrew ne peut pas revenir en arrière sur un cask, donc les apps mises à jour ici n'ont pas de version précédente à installer.",
+    "errorTitle": "Impossible de charger l'historique"
   },
   "settings": {
     "title": "Réglages",

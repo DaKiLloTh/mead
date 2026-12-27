@@ -209,6 +209,7 @@ describe('Installed list', () => {
     expect(names()).toEqual(['iterm2'])
     fireEvent.input(box, { target: { value: 'nothing matches this' } })
     expect(screen.getByText('installed.noMatches')).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
   })
 
   it('puts an exact name match first, not buried among the others (the rar case)', () => {

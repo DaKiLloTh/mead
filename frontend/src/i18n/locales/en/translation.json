@@ -127,7 +127,8 @@
     "scan": "Scan",
     "servicesRunning": "Services running",
     "servicesFailed": "Services with errors",
-    "review": "Review"
+    "review": "Review",
+    "noActivityHint": "Installs, upgrades and removals will show up here."
   },
   "installed": {
     "title": "Installed",
@@ -215,7 +216,9 @@
         "name": "Databases",
         "description": "Local database servers and clients."
       }
-    }
+    },
+    "errorTitle": "Couldn't load collections",
+    "empty": "No collections available."
   },
   "updates": {
     "title": "Updates",
@@ -351,7 +354,8 @@
     "envRoot": "Homebrew ignores environment files for services that run as root.",
     "envRestartTitle": "Restart {{name}}?",
     "envRestartBody": "The new environment only applies after a restart. The service will be briefly unavailable.",
-    "envRestartConfirm": "Restart now"
+    "envRestartConfirm": "Restart now",
+    "errorTitle": "Couldn't load services"
   },
   "adopt": {
     "title": "Adopt apps",
@@ -598,7 +602,8 @@
     "previousConfirmTitle": "Install {{name}} {{version}}?",
     "previousConfirmBody": "This installs {{name}}@{{version}} beside the current version. It is built from source and gets no updates. The {{name}} command still runs the current version. To run the old one, use its own folder, such as $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Also pin {{name}} so it isn't upgraded further",
-    "previousCaskNote": "Homebrew can't roll back a cask, so apps upgraded here have no previous version to install."
+    "previousCaskNote": "Homebrew can't roll back a cask, so apps upgraded here have no previous version to install.",
+    "errorTitle": "Couldn't load history"
   },
   "settings": {
     "title": "Settings",

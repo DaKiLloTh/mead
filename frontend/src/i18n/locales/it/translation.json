@@ -130,7 +130,8 @@
     "scan": "Analizza",
     "servicesRunning": "Servizi in esecuzione",
     "servicesFailed": "Servizi con errori",
-    "review": "Rivedi"
+    "review": "Rivedi",
+    "noActivityHint": "Installazioni, aggiornamenti e rimozioni compariranno qui."
   },
   "installed": {
     "title": "Installati",
@@ -220,7 +221,9 @@
         "name": "Database",
         "description": "Server e client di database locali."
       }
-    }
+    },
+    "errorTitle": "Impossibile caricare le raccolte",
+    "empty": "Nessuna raccolta disponibile."
   },
   "updates": {
     "title": "Aggiornamenti",
@@ -359,7 +362,8 @@
     "envRoot": "Homebrew ignora i file di ambiente per i servizi eseguiti come root.",
     "envRestartTitle": "Riavviare {{name}}?",
     "envRestartBody": "Il nuovo ambiente si applica solo dopo un riavvio. Il servizio sarà brevemente non disponibile.",
-    "envRestartConfirm": "Riavvia ora"
+    "envRestartConfirm": "Riavvia ora",
+    "errorTitle": "Impossibile caricare i servizi"
   },
   "adopt": {
     "title": "Adotta app",
@@ -612,7 +616,8 @@
     "previousConfirmTitle": "Installare {{name}} {{version}}?",
     "previousConfirmBody": "Installa {{name}}@{{version}} accanto alla versione attuale. Viene compilato dai sorgenti e non riceve aggiornamenti. Il comando {{name}} esegue ancora la versione attuale. Per eseguire quella vecchia, usa la sua cartella, ad esempio $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Blocca anche {{name}} perché non venga più aggiornato",
-    "previousCaskNote": "Homebrew non può ripristinare un cask, quindi le app aggiornate qui non hanno una versione precedente da installare."
+    "previousCaskNote": "Homebrew non può ripristinare un cask, quindi le app aggiornate qui non hanno una versione precedente da installare.",
+    "errorTitle": "Impossibile caricare la cronologia"
   },
   "settings": {
     "title": "Impostazioni",

@@ -72,3 +72,13 @@ it('says plainly that casks have no previous version, and offers no button for t
   await view.findByText('history.previousCaskNote')
   expect(view.queryByText('history.previousButton')).toBeNull()
 })
+
+it('leaves loading and shows the error with a retry when the history cannot be read', async () => {
+  m.api.getUserData.mockRejectedValueOnce(new Error('disk gone'))
+  const { findByText, queryByText, getByText } = render(<History />)
+  expect(await findByText(/disk gone/)).toBeTruthy()
+  expect(queryByText('common.loading')).toBeNull()
+  m.api.getUserData.mockResolvedValue({ history: [] })
+  fireEvent.click(getByText('common.tryAgain'))
+  expect(await findByText('history.noActivity')).toBeTruthy()
+})

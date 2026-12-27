@@ -185,3 +185,23 @@ it('shows the service file and reveals it', async () => {
   fireEvent.click(within(dl).getByText('packageDetail.revealInFinder'))
   expect(api.revealServiceFile).toHaveBeenCalledWith('nginx')
 })
+
+it('shows the bee error alert with Try again, and no table, when services fail to load', async () => {
+  api.services.mockRejectedValue(new Error('brew services failed'))
+  loadServices()
+  render(<Services />)
+  expect(await screen.findByText(/brew services failed/)).toBeTruthy()
+  expect(screen.getByText('services.errorTitle')).toBeTruthy()
+  expect(screen.queryByRole('table')).toBeNull()
+  api.services.mockResolvedValue([redis])
+  fireEvent.click(screen.getByText('common.tryAgain'))
+  expect(await screen.findByText('redis')).toBeTruthy()
+})
+
+it('keeps the name column and hides User and PID below a container width', async () => {
+  await show(redis)
+  const cols = document.querySelectorAll('col')
+  expect(cols[2].className).toContain('hidden')
+  expect(cols[3].className).toContain('hidden')
+  expect(cols[1].className).not.toContain('hidden')
+})

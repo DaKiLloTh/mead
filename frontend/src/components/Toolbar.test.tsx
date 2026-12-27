@@ -173,4 +173,12 @@ describe('Toolbar drawn on the page', () => {
     expect(button.disabled).toBe(true)
     expect(setToolbar).not.toHaveBeenCalled()
   })
+
+  it('shows the shortcut as two readable keycaps', () => {
+    setCaps(false)
+    render(<Toolbar titleKey={titleKey} updating={updating} onUpdate={onUpdate} />)
+    const keys = Array.from(document.querySelectorAll('kbd'))
+    expect(keys.map((k) => k.textContent)).toEqual(['\u2318', 'K'])
+    for (const k of keys) expect(k.className).toContain('keycap')
+  })
 })

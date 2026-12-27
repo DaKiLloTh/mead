@@ -11,6 +11,7 @@ import { ChevronDownIcon, PlayIcon, RefreshIcon, SquareIcon } from '../component
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
+import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
 
 function statusBadge(status: string) {
@@ -91,125 +92,123 @@ export default function Services() {
         </div>
       </div>
 
-      {error && (
-        <div role="alert" className="alert alert-error alert-soft text-sm mb-4">
-          {error}
-        </div>
-      )}
-
-      {loading && services.length === 0 ? (
+      {error ? (
+        <ErrorAlert title={t('services.errorTitle')} message={error} onRetry={loadServices} />
+      ) : loading && services.length === 0 ? (
         <LoadingRow>{t('common.loading')}</LoadingRow>
-      ) : services.length === 0 && !error ? (
+      ) : services.length === 0 ? (
         <EmptyState>{t('services.noServices')}</EmptyState>
       ) : (
-        <TableShell
-          colgroup={[
-            <col />,
-            <col className="w-32" />,
-            <col className="w-32" />,
-            <col className="w-20" />,
-            <col className="w-24" />,
-          ]}
-        >
-          <thead>
-            <tr>
-              <th>{t('services.colName')}</th>
-              <th>{t('services.colStatus')}</th>
-              <th>{t('services.colUser')}</th>
-              <th>{t('services.colPid')}</th>
-              <th className="text-right">{t('services.colActions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {services.map((s) => (
-              <Fragment key={s.name}>
-                <tr className={open.value?.name === s.name ? 'bg-surface-hi' : ''}>
-                  <td className="font-semibold">
-                    <button
-                      type="button"
-                      className="flex items-center gap-1.5 max-w-full cursor-pointer"
-                      aria-expanded={open.value?.name === s.name}
-                      onClick={() => toggle(s.name, open.peek()?.name === s.name && open.peek()?.errors)}
-                    >
-                      <ChevronDownIcon
-                        className={`size-3.5 shrink-0 transition-transform ${open.value?.name === s.name ? '' : '-rotate-90'}`}
-                      />
-                      <span className="truncate" title={s.name}>
-                        {s.name}
-                      </span>
-                    </button>
-                  </td>
-                  <td>
-                    <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
-                    {!s.running && !!s.exitCode && (
+        <div className="@container">
+          <TableShell
+            colgroup={[
+              <col />,
+              <col className="w-28 @2xl:w-32" />,
+              <col className="hidden @2xl:table-column w-32" />,
+              <col className="hidden @xl:table-column w-20" />,
+              <col className="w-24" />,
+            ]}
+          >
+            <thead>
+              <tr>
+                <th>{t('services.colName')}</th>
+                <th>{t('services.colStatus')}</th>
+                <th className="hidden @2xl:table-cell">{t('services.colUser')}</th>
+                <th className="hidden @xl:table-cell">{t('services.colPid')}</th>
+                <th className="text-right">{t('services.colActions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((s) => (
+                <Fragment key={s.name}>
+                  <tr className={open.value?.name === s.name ? 'bg-surface-hi' : ''}>
+                    <td className="font-semibold">
                       <button
                         type="button"
-                        className="link link-error block text-xs mt-1"
-                        onClick={() => (open.value = { name: s.name, errors: true })}
+                        className="flex items-center gap-1.5 max-w-full cursor-pointer"
+                        aria-expanded={open.value?.name === s.name}
+                        onClick={() => toggle(s.name, open.peek()?.name === s.name && open.peek()?.errors)}
                       >
-                        {t('services.exited', { code: s.exitCode })}
+                        <ChevronDownIcon
+                          className={`size-3.5 shrink-0 transition-transform ${open.value?.name === s.name ? '' : '-rotate-90'}`}
+                        />
+                        <span className="truncate" title={s.name}>
+                          {s.name}
+                        </span>
                       </button>
-                    )}
-                  </td>
-                  <td className="text-xs text-base-content/60 truncate" title={s.user}>
-                    {s.user}
-                  </td>
-                  <td className="font-mono text-xs truncate">{s.pid || '-'}</td>
-                  <td>
-                    <div className="flex justify-end gap-1">
-                      {s.running ? (
+                    </td>
+                    <td>
+                      <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
+                      {!s.running && !!s.exitCode && (
+                        <button
+                          type="button"
+                          className="link link-error block text-xs mt-1"
+                          onClick={() => (open.value = { name: s.name, errors: true })}
+                        >
+                          {t('services.exited', { code: s.exitCode })}
+                        </button>
+                      )}
+                    </td>
+                    <td className="hidden @2xl:table-cell text-xs text-base-content/60 truncate" title={s.user}>
+                      {s.user}
+                    </td>
+                    <td className="hidden @xl:table-cell font-mono text-xs truncate">{s.pid || '-'}</td>
+                    <td>
+                      <div className="flex justify-end gap-1">
+                        {s.running ? (
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost"
+                            disabled={rowBusy.value === s.name}
+                            onClick={() => act(s.name, () => api.serviceStop(s.name))}
+                            title={t('services.stopTooltip')}
+                          >
+                            <SquareIcon className="size-4" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost text-success"
+                            disabled={rowBusy.value === s.name}
+                            onClick={() => (open.value = { name: s.name, errors: false })}
+                            title={t('services.startTooltip')}
+                          >
+                            <PlayIcon className="size-4" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn btn-xs btn-ghost"
                           disabled={rowBusy.value === s.name}
-                          onClick={() => act(s.name, () => api.serviceStop(s.name))}
-                          title={t('services.stopTooltip')}
+                          onClick={() => act(s.name, () => api.serviceRestart(s.name))}
+                          title={t('services.restartTooltip')}
                         >
-                          <SquareIcon className="size-4" />
+                          <RefreshIcon className="size-4" />
                         </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-xs btn-ghost text-success"
-                          disabled={rowBusy.value === s.name}
-                          onClick={() => (open.value = { name: s.name, errors: false })}
-                          title={t('services.startTooltip')}
-                        >
-                          <PlayIcon className="size-4" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-xs btn-ghost"
-                        disabled={rowBusy.value === s.name}
-                        onClick={() => act(s.name, () => api.serviceRestart(s.name))}
-                        title={t('services.restartTooltip')}
-                      >
-                        <RefreshIcon className="size-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                {open.value?.name === s.name && (
-                  <tr>
-                    <td colSpan={5} className="bg-surface-hi border-t border-base-300 px-4">
-                      <ServiceDetails
-                        key={`${s.name} ${s.pid} ${open.value.errors}`}
-                        service={s}
-                        showErrors={open.value.errors}
-                        busy={rowBusy.value === s.name}
-                        onRun={() => act(s.name, () => api.serviceRun(s.name))}
-                        onStart={() => act(s.name, () => api.serviceStart(s.name))}
-                        onKill={() => kill(s.name)}
-                        onRestart={() => act(s.name, () => api.serviceRestart(s.name))}
-                      />
+                      </div>
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </TableShell>
+                  {open.value?.name === s.name && (
+                    <tr>
+                      <td colSpan={5} className="bg-surface-hi border-t border-base-300 px-4">
+                        <ServiceDetails
+                          key={`${s.name} ${s.pid} ${open.value.errors}`}
+                          service={s}
+                          showErrors={open.value.errors}
+                          busy={rowBusy.value === s.name}
+                          onRun={() => act(s.name, () => api.serviceRun(s.name))}
+                          onStart={() => act(s.name, () => api.serviceStart(s.name))}
+                          onKill={() => kill(s.name)}
+                          onRestart={() => act(s.name, () => api.serviceRestart(s.name))}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </TableShell>
+        </div>
       )}
     </div>
   )

@@ -130,7 +130,8 @@
     "scan": "Verificar",
     "servicesRunning": "Serviços em execução",
     "servicesFailed": "Serviços com erros",
-    "review": "Revisar"
+    "review": "Revisar",
+    "noActivityHint": "Instalações, atualizações e remoções aparecerão aqui."
   },
   "installed": {
     "title": "Instalados",
@@ -220,7 +221,9 @@
         "name": "Bancos de dados",
         "description": "Servidores e clientes de bancos de dados locais."
       }
-    }
+    },
+    "errorTitle": "Não foi possível carregar as coleções",
+    "empty": "Nenhuma coleção disponível."
   },
   "updates": {
     "title": "Atualizações",
@@ -359,7 +362,8 @@
     "envRoot": "O Homebrew ignora arquivos de ambiente de serviços executados como root.",
     "envRestartTitle": "Reiniciar {{name}}?",
     "envRestartBody": "O novo ambiente só vale após um reinício. O serviço ficará indisponível por um instante.",
-    "envRestartConfirm": "Reiniciar agora"
+    "envRestartConfirm": "Reiniciar agora",
+    "errorTitle": "Não foi possível carregar os serviços"
   },
   "adopt": {
     "title": "Adotar apps",
@@ -612,7 +616,8 @@
     "previousConfirmTitle": "Instalar {{name}} {{version}}?",
     "previousConfirmBody": "Isto instala {{name}}@{{version}} ao lado da versão atual. Ele é compilado a partir do código-fonte e não recebe atualizações. O comando {{name}} continua executando a versão atual. Para executar a antiga, use a pasta dela, como $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Fixar também {{name}} para que não seja mais atualizado",
-    "previousCaskNote": "O Homebrew não consegue reverter um cask, então apps atualizados aqui não têm versão anterior para instalar."
+    "previousCaskNote": "O Homebrew não consegue reverter um cask, então apps atualizados aqui não têm versão anterior para instalar.",
+    "errorTitle": "Não foi possível carregar o histórico"
   },
   "settings": {
     "title": "Ajustes",
