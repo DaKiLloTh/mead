@@ -96,6 +96,8 @@ export const api = {
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
   upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),
   upgradeAll: (greedy: Greedy = { autoUpdates: false, latest: false }) => App.UpgradeAll(greedy),
+  intelNotice: () => App.IntelNotice(),
+  dismissIntelNotice: () => App.DismissIntelNotice(),
   includeCasks: () => App.IncludeCasks(),
   setIncludeCasks: (greedy: Greedy) => App.SetIncludeCasks(greedy),
   previewUpgradeAll: (greedy: Greedy) => App.PreviewUpgradeAll(greedy),

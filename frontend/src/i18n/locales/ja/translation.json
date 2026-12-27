@@ -89,6 +89,14 @@
     "restartBanner": {
       "message": "meadをバージョン{{version}}にアップデートしました。新しいバージョンを使用するには再起動してください。",
       "restartButton": "今すぐ再起動"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 は Intel Mac をティア 3 に移しました。2027 年 9 月 1 日以降は Intel Mac で動作しなくなります。",
+      "learnMore": "お知らせを読む",
+      "exportButton": "Brewfile を書き出す",
+      "exporting": "書き出し中…",
+      "dismiss": "閉じる",
+      "saved": "Brewfile を {{path}} に保存しました"
     }
   },
   "dashboard": {
