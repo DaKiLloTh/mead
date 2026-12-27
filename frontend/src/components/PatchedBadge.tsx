@@ -18,7 +18,7 @@ interface Props {
 export default function PatchedBadge({ size = 'sm', className = '' }: Props) {
   const { t } = useTranslation()
   return (
-    <span className={`badge badge-${size} badge-outline badge-success gap-1 ${className}`}>
+    <span className={`badge badge-${size} badge-outline badge-success font-medium gap-1 ${className}`}>
       <CheckIcon className="size-3" />
       {t('security.patchedBadge')}
     </span>

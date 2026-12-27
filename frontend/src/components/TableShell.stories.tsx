@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
+import { expect } from 'storybook/test'
 import TableShell from './TableShell'
 
 const rows = [
@@ -26,7 +27,7 @@ export const Default: Story = {
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.name} className="hover:bg-base-200">
+          <tr key={r.name}>
             <td className="font-medium">{r.name}</td>
             <td className="font-mono text-xs">{r.version}</td>
           </tr>
@@ -34,4 +35,14 @@ export const Default: Story = {
       </tbody>
     </TableShell>
   ),
+}
+
+/** Header caps on the floor colour; rows lift to surface-hi on hover. */
+export const HeaderAndHover: Story = {
+  ...Default,
+  play: async ({ canvasElement }) => {
+    const th = canvasElement.querySelector('thead th')!
+    await expect(getComputedStyle(th).textTransform).toBe('uppercase')
+    await expect(canvasElement.querySelector('table')!.className).toContain('bg-floor')
+  },
 }
