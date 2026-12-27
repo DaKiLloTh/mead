@@ -417,10 +417,10 @@ func TestInspectDownloadedDMGMountFailureCleansUp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	before, err := os.ReadDir(os.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
+	base := t.TempDir()
+	old := verifyTempBase
+	verifyTempBase = base
+	t.Cleanup(func() { verifyTempBase = old })
 
 	info := &PreInstallSecurityInfo{Container: ContainerDMG}
 	inspectDownloadedDMG(context.Background(), bogusPath, info)
@@ -435,12 +435,12 @@ func TestInspectDownloadedDMGMountFailureCleansUp(t *testing.T) {
 		t.Errorf("Signed/GatekeeperOK should stay false on a mount failure, got Signed=%v GatekeeperOK=%v", info.Signed, info.GatekeeperOK)
 	}
 
-	after, err := os.ReadDir(os.TempDir())
+	left, err := os.ReadDir(base)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(after) > len(before) {
-		t.Errorf("os.TempDir() grew from %d entries to %d after a failed mount; a temp dir was left behind", len(before), len(after))
+	if len(left) > 0 {
+		t.Errorf("%d entries left in the private temp dir after a failed mount; a temp dir was left behind", len(left))
 	}
 }
 
@@ -526,10 +526,10 @@ func TestInspectDownloadedZipExtractFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	before, err := os.ReadDir(os.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
+	base := t.TempDir()
+	old := verifyTempBase
+	verifyTempBase = base
+	t.Cleanup(func() { verifyTempBase = old })
 
 	info := &PreInstallSecurityInfo{Container: ContainerZIP}
 	inspectDownloadedZip(context.Background(), bogusPath, info)
@@ -541,12 +541,12 @@ func TestInspectDownloadedZipExtractFailure(t *testing.T) {
 		t.Errorf("Note is empty, want an explanation of the extraction failure")
 	}
 
-	after, err := os.ReadDir(os.TempDir())
+	left, err := os.ReadDir(base)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(after) > len(before) {
-		t.Errorf("os.TempDir() grew from %d entries to %d after a failed extraction; a temp dir was left behind", len(before), len(after))
+	if len(left) > 0 {
+		t.Errorf("%d entries left in the private temp dir after a failed extraction; a temp dir was left behind", len(left))
 	}
 }
 
