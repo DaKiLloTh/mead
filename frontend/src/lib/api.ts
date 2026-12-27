@@ -28,6 +28,7 @@ export type BrokenPackage = Plain<brew.BrokenPackage>
 export type ServiceLog = Plain<brew.ServiceLog>
 export type ServiceEnv = Plain<brew.ServiceEnv>
 export type BrewPackage = Plain<brew.BrewPackage>
+export type Deprecation = Plain<brew.Deprecation>
 export type CacheInfo = Plain<brew.CacheInfo>
 export type OutdatedPackage = Plain<brew.OutdatedPackage>
 export type ReleaseNotes = Plain<releasenotes.Notes>

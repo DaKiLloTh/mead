@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals'
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import PackageDetailModal from './PackageDetailModal'
 import { installBackend } from '../../.storybook/mocks/wails'
 import { fakePackage, defaultGoMocks } from '../../.storybook/mocks/wailsApi'
@@ -18,6 +18,9 @@ interface StoryArgs {
   conflictsWith: string
   caveats: string
   deprecated: boolean
+  disabled: boolean
+  deprecationReason: string
+  deprecationReplacement: string
   pinned: boolean
   linked: boolean
   kegOnly: boolean
@@ -75,6 +78,18 @@ function Modal(args: StoryArgs) {
         conflictsWith: csv(args.conflictsWith),
         caveats: args.caveats,
         deprecated: args.deprecated,
+        disabled: args.disabled,
+        deprecation:
+          args.deprecated || args.disabled
+            ? {
+                disabled: args.disabled,
+                reason: args.deprecationReason,
+                deprecatedOn: '2025-07-19',
+                disableOn: args.disabled ? '2026-07-19' : '2099-07-19',
+                replacement: args.deprecationReplacement,
+                replacementIsCask: false,
+              }
+            : null,
         pinned: args.pinned,
         linked: args.linked,
         kegOnly: args.kegOnly,
@@ -114,6 +129,9 @@ const meta: Meta<StoryArgs> = {
     conflictsWith: { control: 'text', description: 'Comma-separated' },
     caveats: { control: 'text' },
     deprecated: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+    deprecationReason: { control: 'text', description: 'A Homebrew keyword such as repo_archived, or free text' },
+    deprecationReplacement: { control: 'text' },
     pinned: { control: 'boolean' },
     linked: { control: 'boolean' },
     kegOnly: { control: 'boolean' },
@@ -136,6 +154,9 @@ const meta: Meta<StoryArgs> = {
     conflictsWith: '',
     caveats: '',
     deprecated: false,
+    disabled: false,
+    deprecationReason: 'unmaintained',
+    deprecationReplacement: '',
     pinned: false,
     linked: true,
     kegOnly: false,
@@ -189,6 +210,50 @@ export const OutdatedAndPinned: Story = {
 
 export const DeprecatedUnlinkedKegOnly: Story = {
   args: { deprecated: true, linked: false, kegOnly: true },
+}
+
+/** Why it's deprecated, since when, when Homebrew disables it and what to switch to. */
+export const DeprecatedWithReplacement: Story = {
+  args: { name: 'asdf', deprecated: true, deprecationReason: 'repo_archived', deprecationReplacement: 'mise' },
+  play: async ({ canvas }) => {
+    const card = await canvas.findByRole('status', { name: 'Deprecated' })
+    await waitFor(() => expect(card).toBeVisible())
+    await expect(card).toHaveTextContent('its source repository was archived')
+    await expect(card).toHaveTextContent('Deprecated on Jul 19, 2025.')
+    await expect(card).toHaveTextContent('Homebrew will disable it on Jul 19, 2099.')
+    await expect(within(card).getByRole('button', { name: 'mise' })).toBeEnabled()
+  },
+}
+
+/** The switch button is reachable from the keyboard and works with the dialogs mocked as confirmed. */
+export const SwitchFromKeyboard: Story = {
+  args: { name: 'asdf', deprecated: true, deprecationReason: 'repo_archived', deprecationReplacement: 'mise' },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: 'Switch to mise' })
+    await waitFor(() => expect(button).toBeEnabled())
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Switch to mise' })).toBeEnabled())
+  },
+}
+
+export const Disabled: Story = {
+  args: { name: 'vagrant', isCask: true, disabled: true, deprecated: true, deprecationReason: 'discontinued' },
+  play: async ({ canvas }) => {
+    const card = await canvas.findByRole('status', { name: 'Disabled' })
+    await expect(card).toHaveTextContent('Disabled on Jul 19, 2026.')
+    await expect(card).toHaveTextContent("Homebrew doesn't name a replacement.")
+  },
+}
+
+/** Free text from Homebrew is shown as written, however long. */
+export const DeprecatedLongFreeTextReason: Story = {
+  args: {
+    deprecated: true,
+    deprecationReplacement: 'a-very-long-replacement-formula-name-that-keeps-going',
+    deprecationReason:
+      'needs end-of-life Qt 5, which no longer gets security fixes and does not build on current macOS releases',
+  },
 }
 
 export const WithCaveatsAndConflicts: Story = {

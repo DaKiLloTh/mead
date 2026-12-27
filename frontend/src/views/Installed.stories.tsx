@@ -18,6 +18,19 @@ export const Default: Story = {
   },
 }
 
+/** A deprecated package says why and what to use instead, right in its row. */
+export const DeprecatedRowNotice: Story = {
+  play: async ({ canvas }) => {
+    const row = (await canvas.findByText('old-tool')).closest('tr') as HTMLElement
+    const notice = within(row).getByTestId('deprecation-notice')
+    await expect(notice).toBeVisible()
+    await expect(notice).toHaveTextContent('Deprecated: nobody maintains it any more. Use new-tool.')
+    await expect(
+      within((await canvas.findByText('git')).closest('tr') as HTMLElement).queryByTestId('deprecation-notice')
+    ).toBeNull()
+  },
+}
+
 /** Every row checkbox is named after its package, and the header one selects all. */
 export const CheckboxesAreNamed: Story = {
   play: async ({ canvas, userEvent }) => {

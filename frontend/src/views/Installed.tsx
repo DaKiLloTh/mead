@@ -28,6 +28,7 @@ import { useUninstall, useUninstallMany } from '../lib/useUninstall'
 import { rankBySearch } from '../lib/searchRelevance'
 import { showContextMenu } from '../lib/contextMenu'
 import PageTitle from '../components/PageTitle'
+import { DeprecationNotice } from '../components/DeprecationCard'
 
 export type Filter = 'all' | 'formula' | 'cask' | 'outdated' | 'favorites' | 'deprecated' | 'disabled' | 'pinned'
 
@@ -381,6 +382,7 @@ export default function Installed({ initialFilter }: Props) {
                           </button>
                         </div>
                         {p.desc && <div className="text-xs text-(--text-muted) truncate">{p.desc}</div>}
+                        {p.deprecation && <DeprecationNotice deprecation={p.deprecation} />}
                         <div className="@3xl:hidden mt-1 flex flex-wrap items-center gap-1">
                           <TypeBadge isCask={p.isCask} />
                           <span className="@2xl:hidden contents">{statusBadges(p)}</span>

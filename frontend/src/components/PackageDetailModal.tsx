@@ -32,6 +32,8 @@ import PackageIcon from './PackageIcon'
 import TypeBadge from './TypeBadge'
 import DependencyGraph from './DependencyGraph'
 import UntrustedTapNotice from './UntrustedTapNotice'
+import DeprecationCard from './DeprecationCard'
+import { useSwitchToReplacement } from '../lib/useSwitchToReplacement'
 import { deriveChangelogUrl } from '../lib/changelog'
 import { useUninstall } from '../lib/useUninstall'
 import { untrustedTapIn } from '../lib/tapTrust'
@@ -76,6 +78,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
   const uninstallWithElevation = useUninstall()
+  const switchToReplacement = useSwitchToReplacement()
   const userData = useUserData()
   const capabilities = useCapabilities()
   // The fetched package, tagged with the key it was fetched for. pkg and
@@ -227,6 +230,14 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
     await runAction(() => api.install(viewTarget.value.name, viewTarget.value.isCask))
     busy.value = false
     refresh()
+  }
+
+  async function doSwitch() {
+    if (!pkg?.deprecation) return
+    busy.value = true
+    const switched = await switchToReplacement(pkg, pkg.deprecation)
+    busy.value = false
+    if (switched) refresh()
   }
 
   async function doUpgrade() {
@@ -514,6 +525,12 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                     {t('common.badgeDeprecated')}
                   </span>
                 )}
+                {pkg.disabled && (
+                  <span className="badge badge-sm badge-error gap-1">
+                    <BadgeBrokenIcon className="size-3" />
+                    {t('common.badgeDisabled')}
+                  </span>
+                )}
                 {pkg.kegOnly && <span className="badge badge-sm badge-ghost">{t('common.badgeKegOnly')}</span>}
                 {pkg.isCask && pkg.autoUpdates && (
                   <span className="badge badge-sm badge-ghost">{t('common.badgeAutoUpdates')}</span>
@@ -601,6 +618,21 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           <TabPanel idBase="detail" value={tab.value}>
             {tab.value === 'overview' && (
               <div className="mt-3 space-y-3 text-sm">
+                {pkg.deprecation && (
+                  <DeprecationCard
+                    deprecation={pkg.deprecation}
+                    installed={pkg.installed}
+                    busy={busy.value}
+                    onOpenReplacement={() =>
+                      pkg.deprecation &&
+                      (viewTarget.value = {
+                        name: pkg.deprecation.replacement,
+                        isCask: pkg.deprecation.replacementIsCask,
+                      })
+                    }
+                    onSwitch={() => void doSwitch()}
+                  />
+                )}
                 {pkg.caveats && (
                   <div role="status" className="alert alert-warning alert-soft text-xs whitespace-pre-wrap">
                     {pkg.caveats}

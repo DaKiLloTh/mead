@@ -1,7 +1,7 @@
 import { Fragment } from 'preact'
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api, type Greedy, OutdatedPackage } from '../lib/api'
+import { api, type Deprecation, type Greedy, OutdatedPackage } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useUserData } from '../context/UserDataContext'
 import { outdatedSignal, useOutdated } from '../context/OutdatedSignal'
@@ -17,6 +17,8 @@ import { ArrowUpCircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon
 import SnoozeMenu from '../components/SnoozeMenu'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
+import { DeprecationNotice } from '../components/DeprecationCard'
+import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 
 export default function Updates() {
   const { t } = useTranslation()
@@ -48,6 +50,16 @@ export default function Updates() {
   const detail = useSignal<DetailTarget | null>(null)
   // The package whose release notes are open, as 'f:name' or 'c:name'.
   const notesOpen = useSignal<string | null>(null)
+
+  // Which of the outdated packages Homebrew has deprecated or disabled, from the
+  // installed list the rest of the app already keeps.
+  const deprecations = useComputed(() => {
+    const found = new Map<string, Deprecation>()
+    for (const p of installedPackagesSignal.value.packages ?? []) {
+      if (p.deprecation) found.set(`${p.isCask ? 'c' : 'f'}:${p.name}`, p.deprecation)
+    }
+    return found
+  })
 
   const items = useComputed(() => (anyGreedy.value ? greedyItems.value : (outdatedSignal.value.items ?? [])))
   const loading = anyGreedy.value ? greedyLoading.value : outdated.loading
@@ -263,6 +275,9 @@ export default function Updates() {
                           </span>
                         )}
                       </div>
+                      {deprecations.value.get(rowKey) && (
+                        <DeprecationNotice deprecation={deprecations.value.get(rowKey) as Deprecation} />
+                      )}
                     </td>
                     <td className="hidden lg:table-cell">
                       <TypeBadge isCask={p.isCask} />

@@ -517,6 +517,21 @@ func details(p *brew.BrewPackage, data store.UserData, latest map[string]string)
 	return &Details{
 		Package: pkg, Homepage: p.Homepage, License: p.License, Installed: p.Installed,
 		Dependencies: p.Dependencies, Caveats: p.Caveats, Note: data.Notes[store.PkgKey(p.Name, p.IsCask)],
+		Deprecation: deprecation(p.Deprecation),
+	}
+}
+
+func deprecation(d *brew.Deprecation) *Deprecation {
+	if d == nil {
+		return nil
+	}
+	status := "deprecated"
+	if d.Disabled {
+		status = "disabled"
+	}
+	return &Deprecation{
+		Status: status, Reason: d.Reason, DeprecatedOn: d.DeprecatedOn, DisableOn: d.DisableOn,
+		Replacement: d.Replacement, ReplacementCask: d.ReplacementIsCask,
 	}
 }
 

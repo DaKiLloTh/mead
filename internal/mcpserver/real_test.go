@@ -146,3 +146,18 @@ func TestHeldUsesWhatTheAppSaw(t *testing.T) {
 		t.Errorf("held while off: %+v", got)
 	}
 }
+
+func TestDetailsDeprecation(t *testing.T) {
+	if d := details(&brew.BrewPackage{Name: "wget"}, data, nil); d.Deprecation != nil {
+		t.Errorf("a current package has no deprecation: %+v", d.Deprecation)
+	}
+	d := details(&brew.BrewPackage{Name: "old", Deprecation: &brew.Deprecation{Reason: "unmaintained", DeprecatedOn: "2025-01-02", DisableOn: "2026-01-02", Replacement: "new"}}, data, nil)
+	want := &Deprecation{Status: "deprecated", Reason: "unmaintained", DeprecatedOn: "2025-01-02", DisableOn: "2026-01-02", Replacement: "new"}
+	if !reflect.DeepEqual(d.Deprecation, want) {
+		t.Errorf("deprecation = %+v", d.Deprecation)
+	}
+	d = details(&brew.BrewPackage{Name: "gone", IsCask: true, Deprecation: &brew.Deprecation{Disabled: true, ReplacementIsCask: true, Replacement: "x"}}, data, nil)
+	if d.Deprecation.Status != "disabled" || !d.Deprecation.ReplacementCask {
+		t.Errorf("disabled = %+v", d.Deprecation)
+	}
+}

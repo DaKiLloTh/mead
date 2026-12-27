@@ -7,6 +7,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
       opts && 'count' in opts ? `${key}:${opts.count}` : opts && 'names' in opts ? `${key}:${opts.names}` : key,
+    i18n: { resolvedLanguage: 'en' },
   }),
 }))
 
@@ -189,6 +190,28 @@ describe('Installed list', () => {
     expect(names()).toEqual(['jq'])
     tab('tabAll')
     expect(names()).toHaveLength(7)
+  })
+
+  it('puts a notice with the reason and replacement under a deprecated package', () => {
+    show(
+      pkg('wget'),
+      pkg('rar', {
+        isCask: true,
+        deprecated: true,
+        deprecation: {
+          disabled: false,
+          reason: 'discontinued',
+          deprecatedOn: '2025-01-02',
+          disableOn: '',
+          replacement: 'keka',
+          replacementIsCask: true,
+        },
+      })
+    )
+    renderInstalled()
+    const notice = within(row('rar')).getByTestId('deprecation-notice')
+    expect(notice.textContent).toBe('deprecation.noticeDeprecated deprecation.noticeUse')
+    expect(within(row('wget')).queryByTestId('deprecation-notice')).toBeNull()
   })
 
   it('starts on the filter it is given', () => {

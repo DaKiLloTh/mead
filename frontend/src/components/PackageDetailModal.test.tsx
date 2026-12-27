@@ -5,7 +5,11 @@ import type { BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/a
 import { fakePackage } from '../../.storybook/mocks/wailsApi'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, o?: Record<string, string>) =>
+      o?.name && key.startsWith('deprecation.') ? `${key}:${o.name}` : key,
+    i18n: { resolvedLanguage: 'en' },
+  }),
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
 
@@ -19,10 +23,19 @@ const { notify, linkPreview, link, setKeep, brewfileEntries, addToBrewfile, remo
   setKeep: vi.fn(),
 }))
 vi.mock('../context/JobsContext', () => ({
-  useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()), notify }),
+  useJobs: () => ({
+    runAction: async (action: () => Promise<string>) => {
+      await action()
+      return { status: 'success' }
+    },
+    notify,
+  }),
 }))
 
-const confirmMock = vi.fn(async () => ({ ok: true, checked: [] }))
+const confirmMock = vi.fn(async (_opts: { title: string; danger?: boolean }) => ({
+  ok: true,
+  checked: [] as boolean[],
+}))
 vi.mock('../context/ConfirmContext', () => ({
   useConfirm: () => confirmMock,
 }))
@@ -455,5 +468,86 @@ describe('PackageDetailModal Brewfile button', () => {
     render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={vi.fn()} />)
     fireEvent.click(await screen.findByLabelText('keptBrewfile.addToBrewfile'))
     await waitFor(() => expect(notify).toHaveBeenCalledWith('error', 'read-only'))
+  })
+})
+
+describe('deprecation card', () => {
+  const dep = {
+    disabled: false,
+    reason: 'repo_archived',
+    deprecatedOn: '2026-06-05',
+    disableOn: '2099-06-05',
+    replacement: 'openimageio',
+    replacementIsCask: false,
+  }
+  const open = async (over: Partial<BrewPackage> = {}) => {
+    getInfo.mockImplementation(async (name: string) =>
+      name === 'openimageio'
+        ? fakePackage('openimageio', false, { installed: false })
+        : fakePackage('oiio', false, { deprecated: true, deprecation: dep, ...over })
+    )
+    render(<PackageDetailModal target={{ name: 'oiio', isCask: false }} onClose={vi.fn()} />)
+    return screen.findByRole('status', { name: 'deprecation.titleDeprecated' })
+  }
+
+  it('says why, since when, when it gets disabled and what replaces it', async () => {
+    const card = await open()
+    expect(card.textContent).toContain('deprecation.reasonLine')
+    expect(card.textContent).toContain('deprecation.deprecatedOn')
+    expect(card.textContent).toContain('deprecation.willDisableOn')
+    expect(card.textContent).toContain('openimageio')
+  })
+
+  it('has no card for a package that is not deprecated', async () => {
+    getInfo.mockResolvedValue(fakePackage('wget', false))
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={vi.fn()} />)
+    await screen.findByText('wget')
+    expect(screen.queryByText('deprecation.titleDeprecated')).toBeNull()
+  })
+
+  it('titles a disabled package as disabled', async () => {
+    getInfo.mockResolvedValue(fakePackage('gone', true, { disabled: true, deprecation: { ...dep, disabled: true } }))
+    render(<PackageDetailModal target={{ name: 'gone', isCask: true }} onClose={vi.fn()} />)
+    expect(await screen.findByRole('status', { name: 'deprecation.titleDisabled' })).toBeTruthy()
+  })
+
+  it('opens the replacement in the same dialog', async () => {
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'openimageio' }))
+    await waitFor(() => expect(getInfo).toHaveBeenCalledWith('openimageio', false))
+  })
+
+  it('asks, installs the replacement, then offers to uninstall the old package', async () => {
+    await open()
+    fireEvent.click(screen.getByText('deprecation.switchTo:openimageio'))
+    await waitFor(() => expect(api.install).toHaveBeenCalledWith('openimageio', false))
+    await waitFor(() => expect(confirmMock).toHaveBeenCalledTimes(2))
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({ title: 'deprecation.switchConfirmTitle:openimageio' })
+    expect(confirmMock.mock.calls[1][0]).toMatchObject({ title: 'deprecation.removeOldTitle:oiio', danger: true })
+    await waitFor(() => expect(api.uninstall).toHaveBeenCalledWith('oiio', false, false, undefined))
+  })
+
+  it('keeps the old package when the user says to keep both', async () => {
+    await open()
+    confirmMock.mockResolvedValueOnce({ ok: true, checked: [] }).mockResolvedValueOnce({ ok: false, checked: [] })
+    fireEvent.click(screen.getByText('deprecation.switchTo:openimageio'))
+    await waitFor(() => expect(confirmMock).toHaveBeenCalledTimes(2))
+    expect(api.install).toHaveBeenCalledWith('openimageio', false)
+    expect(api.uninstall).not.toHaveBeenCalled()
+  })
+
+  it('installs nothing when the first question is declined', async () => {
+    await open()
+    confirmMock.mockResolvedValueOnce({ ok: false, checked: [] })
+    fireEvent.click(screen.getByText('deprecation.switchTo:openimageio'))
+    await waitFor(() => expect(confirmMock).toHaveBeenCalledTimes(1))
+    expect(api.install).not.toHaveBeenCalled()
+  })
+
+  it('says to install the replacement when the old one is not installed, and asks nothing more', async () => {
+    await open({ installed: false })
+    fireEvent.click(screen.getByText('deprecation.installReplacement:openimageio'))
+    await waitFor(() => expect(api.install).toHaveBeenCalledWith('openimageio', false))
+    expect(confirmMock).toHaveBeenCalledTimes(1)
   })
 })
