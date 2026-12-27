@@ -1,13 +1,13 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
+import { api, type Greedy, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 import LoadingRow from './LoadingRow'
 import { HoldToolbar } from '../context/ToolbarSignal'
 import { useModalDialog } from '../lib/useModalDialog'
 
 interface Props {
-  greedy: boolean
+  greedy: Greedy
   onClose: () => void
   onUpgrade: () => void
 }

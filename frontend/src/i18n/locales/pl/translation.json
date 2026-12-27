@@ -198,7 +198,7 @@
     "subtitleSnoozedSuffix_few": " · {{count}} odłożone",
     "subtitleSnoozedSuffix_many": " · {{count}} odłożonych",
     "subtitleSnoozedSuffix_other": " · {{count}} odłożonego",
-    "includeAutoUpdatingCasks": "Uwzględnij caski, które aktualizują się same",
+    "includeAutoUpdatingCasks": "Uwzględnij aplikacje, które aktualizują się same",
     "showActive": "Pokaż aktywne",
     "showSnoozed": "Pokaż odłożone ({{count}})",
     "errorTitle": "Nie udało się sprawdzić aktualizacji",
@@ -222,7 +222,8 @@
     "previewSnoozed": "Odłożone, ale potrzebne",
     "previewDownload": "Co najmniej {{size}} do pobrania",
     "previewRaw": "mead nie może odczytać planu Homebrew. Oto jego oryginalny tekst.",
-    "previewError": "Nie udało się przygotować planu"
+    "previewError": "Nie udało się przygotować planu",
+    "includeLatestCasks": "Uwzględnij aplikacje z wersją „latest”"
   },
   "applications": {
     "title": "Aplikacje",

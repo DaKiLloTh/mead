@@ -24,6 +24,23 @@ export const UpToDate: Story = {
   },
 }
 
+// Each kind of cask has its own switch, and both are saved.
+export const IncludeCasksSwitches: Story = {
+  play: async ({ canvas }) => {
+    const auto = await canvas.findByLabelText('Include apps that update themselves')
+    const latest = canvas.getByLabelText('Include apps marked latest')
+    await expect(auto).not.toBeChecked()
+    await expect(latest).not.toBeChecked()
+    await userEvent.click(latest)
+    await expect(latest).toBeChecked()
+    await expect(auto).not.toBeChecked()
+    // Both are reachable from the keyboard.
+    auto.focus()
+    await userEvent.keyboard(' ')
+    await expect(auto).toBeChecked()
+  },
+}
+
 export const Preview: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText('Preview'))

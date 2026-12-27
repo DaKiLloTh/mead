@@ -191,7 +191,7 @@
     "subtitleSnoozedSuffix_one": " · {{count}} posticipato",
     "subtitleSnoozedSuffix_many": " · {{count}} di posticipati",
     "subtitleSnoozedSuffix_other": " · {{count}} posticipati",
-    "includeAutoUpdatingCasks": "Includi i cask con aggiornamento automatico",
+    "includeAutoUpdatingCasks": "Includi le app che si aggiornano da sole",
     "showActive": "Mostra attivi",
     "showSnoozed": "Mostra posticipati ({{count}})",
     "errorTitle": "Impossibile cercare aggiornamenti",
@@ -215,7 +215,8 @@
     "previewSnoozed": "Posticipato, ma necessario",
     "previewDownload": "Almeno {{size}} da scaricare",
     "previewRaw": "mead non è riuscito a leggere il piano di Homebrew. Ecco il testo originale.",
-    "previewError": "Impossibile preparare il piano"
+    "previewError": "Impossibile preparare il piano",
+    "includeLatestCasks": "Includi le app con versione «latest»"
   },
   "applications": {
     "title": "Applicazioni",

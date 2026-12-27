@@ -184,7 +184,7 @@
     "subtitleCanUpgrade_other": "{{count}} paket yükseltilebilir",
     "subtitleSnoozedSuffix_one": " · {{count}} ertelendi",
     "subtitleSnoozedSuffix_other": " · {{count}} ertelendi",
-    "includeAutoUpdatingCasks": "Otomatik güncellenen cask'leri dahil et",
+    "includeAutoUpdatingCasks": "Kendini güncelleyen uygulamaları dahil et",
     "showActive": "Etkin olanları göster",
     "showSnoozed": "Ertelenenleri göster ({{count}})",
     "errorTitle": "Güncellemeler denetlenemedi",
@@ -208,7 +208,8 @@
     "previewSnoozed": "Ertelendi ama gerekli",
     "previewDownload": "En az {{size}} indirilecek",
     "previewRaw": "mead, Homebrew planını okuyamadı. Özgün metin aşağıda.",
-    "previewError": "Plan hazırlanamadı"
+    "previewError": "Plan hazırlanamadı",
+    "includeLatestCasks": "Sürümü “latest” olan uygulamaları dahil et"
   },
   "applications": {
     "title": "Uygulamalar",

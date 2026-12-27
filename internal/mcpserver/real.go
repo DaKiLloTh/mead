@@ -82,7 +82,7 @@ func (r *Real) CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, 
 }
 
 func (r *Real) Outdated(ctx context.Context) ([]Update, error) {
-	pkgs, err := brew.Outdated(ctx, false)
+	pkgs, err := brew.Outdated(ctx, brew.Greedy{})
 	if err != nil {
 		return nil, err
 	}
@@ -178,14 +178,14 @@ func (r *Real) Doctor(ctx context.Context) ([]string, error) {
 
 // Plan is what upgrading everything would do. It changes nothing.
 func (r *Real) Plan(ctx context.Context) (*Plan, error) {
-	outdated, err := brew.Outdated(ctx, false)
+	outdated, err := brew.Outdated(ctx, brew.Greedy{})
 	if err != nil {
 		return nil, err
 	}
 	data := r.data()
 	snoozed := func(name string, cask bool) bool { return store.SnoozeActive(data.Snoozed[store.PkgKey(name, cask)]) }
 	skipped := leftOut(outdated, data)
-	cmds := brew.UpgradeAllCommands(outdated, snoozed, false, data.Settings.CaskAppDir)
+	cmds := brew.UpgradeAllCommands(outdated, snoozed, brew.Greedy{}, data.Settings.CaskAppDir)
 	if len(cmds) == 0 {
 		return &Plan{Upgrades: []PlanItem{}, LeftOut: skipped}, nil
 	}

@@ -184,7 +184,7 @@
     "subtitleCanUpgrade_other": "{{count}} packages can be upgraded",
     "subtitleSnoozedSuffix_one": " · {{count}} snoozed",
     "subtitleSnoozedSuffix_other": " · {{count}} snoozed",
-    "includeAutoUpdatingCasks": "Include auto-updating casks",
+    "includeAutoUpdatingCasks": "Include apps that update themselves",
     "showActive": "Show active",
     "showSnoozed": "Show snoozed ({{count}})",
     "errorTitle": "Couldn't check for updates",
@@ -208,7 +208,8 @@
     "previewSnoozed": "Snoozed, but needed",
     "previewDownload": "At least {{size}} to download",
     "previewRaw": "mead couldn't read Homebrew's plan, so here is its own text.",
-    "previewError": "Couldn't work out the plan"
+    "previewError": "Couldn't work out the plan",
+    "includeLatestCasks": "Include apps marked latest"
   },
   "applications": {
     "title": "Applications",

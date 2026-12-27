@@ -1,6 +1,6 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api, OutdatedPackage } from '../lib/api'
+import { api, type Greedy, OutdatedPackage } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useUserData } from '../context/UserDataContext'
 import { outdatedSignal, useOutdated } from '../context/OutdatedSignal'
@@ -26,7 +26,7 @@ export default function Updates() {
   // exactly what made the sidebar badge and this page's own count disagree
   // for a moment after every refresh, even with nothing snoozed (issue
   // #124). The greedy toggle below is a genuinely different query
-  // (`--greedy` pulls in a superset Homebrew normally excludes), so it
+  // (`--greedy-*` pulls in a superset Homebrew normally excludes), so it
   // isn't served by the shared cache and still runs its own fetch, only
   // while active.
   const outdated = useOutdated()
@@ -37,28 +37,56 @@ export default function Updates() {
   const upgradingAll = useSignal(false)
   const previewing = useSignal(false)
   const showSnoozed = useSignal(false)
-  const greedy = useSignal(false)
+  // The two switches are saved, so they come back as they were left.
+  const autoUpdating = useSignal(false)
+  const latest = useSignal(false)
+  const switchTouched = useSignal(false)
+  const greedy = useComputed<Greedy>(() => ({ autoUpdates: autoUpdating.value, latest: latest.value }))
+  const anyGreedy = useComputed(() => autoUpdating.value || latest.value)
   const detail = useSignal<DetailTarget | null>(null)
 
-  const items = useComputed(() => (greedy.value ? greedyItems.value : (outdatedSignal.value.items ?? [])))
-  const loading = greedy.value ? greedyLoading.value : outdated.loading
-  const error = greedy.value ? greedyError.value : outdated.error
+  const items = useComputed(() => (anyGreedy.value ? greedyItems.value : (outdatedSignal.value.items ?? [])))
+  const loading = anyGreedy.value ? greedyLoading.value : outdated.loading
+  const error = anyGreedy.value ? greedyError.value : outdated.error
 
   function loadGreedy() {
     greedyLoading.value = true
     greedyError.value = null
     api
-      .outdated(true)
+      .outdated(greedy.peek())
       .then((v) => (greedyItems.value = v))
       .catch((e) => (greedyError.value = String(e)))
       .finally(() => (greedyLoading.value = false))
+  }
+
+  useSignalEffect(() => {
+    let open = true
+    untracked(() => {
+      api
+        .includeCasks()
+        .then((g) => {
+          if (!open || !g || switchTouched.peek()) return
+          autoUpdating.value = g.autoUpdates
+          latest.value = g.latest
+        })
+        .catch(() => {})
+    })
+    return () => (open = false)
+  })
+
+  function setSwitch(which: 'autoUpdates' | 'latest', on: boolean) {
+    switchTouched.value = true
+    if (which === 'autoUpdates') autoUpdating.value = on
+    else latest.value = on
+    void api.setIncludeCasks({ autoUpdates: autoUpdating.value, latest: latest.value }).catch(() => {})
   }
 
   // Re-fetches the greedy list when the toggle turns on and on every bump()
   // while it's on.
   useSignalEffect(() => {
     void refreshSignal.value
-    if (greedy.value) untracked(loadGreedy)
+    void greedy.value
+    if (anyGreedy.value) untracked(loadGreedy)
   })
 
   // snoozedUntil reads the user data signal, so this recomputes when a
@@ -84,7 +112,7 @@ export default function Updates() {
     rowBusy.value = p.name
     await runAction(() => api.upgrade(p.name, p.isCask))
     rowBusy.value = null
-    if (greedy.value) loadGreedy()
+    if (anyGreedy.value) loadGreedy()
     bump()
   }
 
@@ -92,7 +120,7 @@ export default function Updates() {
     upgradingAll.value = true
     await runAction(() => api.upgradeAll(greedy.value))
     upgradingAll.value = false
-    if (greedy.value) loadGreedy()
+    if (anyGreedy.value) loadGreedy()
     bump()
   }
 
@@ -117,10 +145,19 @@ export default function Updates() {
             <input
               type="checkbox"
               className="checkbox checkbox-sm"
-              checked={greedy.value}
-              onChange={(e) => (greedy.value = e.currentTarget.checked)}
+              checked={autoUpdating.value}
+              onChange={(e) => setSwitch('autoUpdates', e.currentTarget.checked)}
             />
             <span className="text-base-content">{t('updates.includeAutoUpdatingCasks')}</span>
+          </label>
+          <label className="label cursor-pointer gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-sm"
+              checked={latest.value}
+              onChange={(e) => setSwitch('latest', e.currentTarget.checked)}
+            />
+            <span className="text-base-content">{t('updates.includeLatestCasks')}</span>
           </label>
           {snoozed.length > 0 && (
             <button className="btn btn-sm btn-ghost" onClick={() => (showSnoozed.value = !showSnoozed.value)}>
@@ -247,7 +284,7 @@ export default function Updates() {
         target={detail.value}
         onClose={() => (detail.value = null)}
         onChanged={() => {
-          if (greedy.value) loadGreedy()
+          if (anyGreedy.value) loadGreedy()
           bump()
         }}
       />

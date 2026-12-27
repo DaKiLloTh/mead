@@ -7,6 +7,9 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"mead/internal/brew"
+	"mead/internal/store"
 )
 
 // TestGistURLRegexExcludesTrailingPunctuation guards against gistURLRe's
@@ -202,5 +205,32 @@ func TestPinArgs(t *testing.T) {
 		if !slices.Equal(got, tc.want) {
 			t.Errorf("pinArgs(%q, %q, %v) = %v, want %v", tc.verb, tc.name, tc.isCask, got, tc.want)
 		}
+	}
+}
+
+func TestUpgradeAllTitle(t *testing.T) {
+	for want, g := range map[string]brew.Greedy{
+		"Upgrade all packages":                                            {},
+		"Upgrade all packages (including auto-updating casks)":            {AutoUpdates: true},
+		"Upgrade all packages (including casks marked latest)":            {Latest: true},
+		"Upgrade all packages (including auto-updating and latest casks)": {AutoUpdates: true, Latest: true},
+	} {
+		if got := upgradeAllTitle(g); got != want {
+			t.Errorf("upgradeAllTitle(%+v) = %q, want %q", g, got, want)
+		}
+	}
+}
+
+// The two Updates switches are saved and read back through the App.
+func TestIncludeCasksRoundTrip(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	if got := a.IncludeCasks(); got != (brew.Greedy{}) {
+		t.Fatalf("default = %+v, want both off", got)
+	}
+	if err := a.SetIncludeCasks(brew.Greedy{Latest: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.IncludeCasks(); got != (brew.Greedy{Latest: true}) {
+		t.Errorf("after save = %+v", got)
 	}
 }

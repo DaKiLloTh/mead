@@ -177,7 +177,7 @@
     "subtitleUpToDate": "所有項目皆為最新。",
     "subtitleCanUpgrade_other": "有 {{count}} 個套件可以升級",
     "subtitleSnoozedSuffix_other": " · {{count}} 個已延後",
-    "includeAutoUpdatingCasks": "包含會自動更新的 casks",
+    "includeAutoUpdatingCasks": "包含會自動更新的應用程式",
     "showActive": "顯示作用中項目",
     "showSnoozed": "顯示已延後項目（{{count}}）",
     "errorTitle": "無法檢查更新",
@@ -201,7 +201,8 @@
     "previewSnoozed": "已延後，但需要",
     "previewDownload": "至少需下載 {{size}}",
     "previewRaw": "mead 無法讀取 Homebrew 的計畫，以下是其原文。",
-    "previewError": "無法擬定計畫"
+    "previewError": "無法擬定計畫",
+    "includeLatestCasks": "包含版本為 latest 的應用程式"
   },
   "applications": {
     "title": "應用程式",

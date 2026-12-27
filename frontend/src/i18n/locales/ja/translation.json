@@ -177,7 +177,7 @@
     "subtitleUpToDate": "すべて最新です。",
     "subtitleCanUpgrade_other": "{{count}}個のパッケージをアップグレードできます",
     "subtitleSnoozedSuffix_other": " · {{count}}件をスヌーズ中",
-    "includeAutoUpdatingCasks": "自動アップデートするCaskを含める",
+    "includeAutoUpdatingCasks": "自動で更新されるアプリを含める",
     "showActive": "有効なものを表示",
     "showSnoozed": "スヌーズ中を表示({{count}})",
     "errorTitle": "アップデートを確認できませんでした",
@@ -201,7 +201,8 @@
     "previewSnoozed": "スヌーズ中ですが必要です",
     "previewDownload": "ダウンロード：{{size}}以上",
     "previewRaw": "Homebrewの出力を読み取れなかったため、そのまま表示しています。",
-    "previewError": "内容を確認できませんでした"
+    "previewError": "内容を確認できませんでした",
+    "includeLatestCasks": "バージョンが latest のアプリを含める"
   },
   "applications": {
     "title": "アプリケーション",
