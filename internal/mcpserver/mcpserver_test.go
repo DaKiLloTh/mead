@@ -65,6 +65,9 @@ func (f *fake) Verify(context.Context) (*Verification, error) {
 func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
 }
+func (f *fake) Outlook(context.Context) (*brew.Outlook, error) {
+	return &brew.Outlook{Arch: "x86_64", Relevant: true, Status: brew.OutlookIntel, NoBottle: []brew.OutlookPackage{{Name: "terraform"}}}, f.err
+}
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
 func (f *fake) Changes(_ context.Context, since, until time.Time) ([]Change, error) {
 	f.since, f.until = since, until
@@ -171,7 +174,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -189,6 +192,7 @@ func TestTools(t *testing.T) {
 		{"check_vulnerabilities", nil, "CVE-1 (high)"},
 		{"verify_packages", nil, `"verified": 9`},
 		{"find_broken_packages", nil, "libx265.so"},
+		{"check_mac_outlook", nil, `"noBottle"`},
 		{"homebrew_health", nil, `"homebrew": "5.0.0"`},
 		{"run_doctor", nil, `"check": "check_for_unlinked_but_not_keg_only"`},
 	} {

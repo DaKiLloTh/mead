@@ -26,6 +26,31 @@ export const Repair: Story = {
   },
 }
 
+/** An Intel Mac sees its outlook above the doctor. */
+export const IntelOutlook: Story = {
+  parameters: {
+    backend: {
+      'app.App.MacOutlook': () => ({
+        arch: 'x86_64',
+        macos: '14.7.1',
+        macosName: 'Sonoma',
+        bottleTag: 'sonoma',
+        status: 'intel',
+        relevant: true,
+        events: [{ kind: 'intelStops', date: '2027-09-01' }],
+        checked: 40,
+        builtFromSource: [{ name: 'terraform', version: '1.5.7' }],
+        noBottle: [{ name: 'terraform', version: '1.5.7' }],
+        atRisk: [{ name: 'wget', version: '1.25' }],
+      }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('heading', { name: "Your Mac's outlook" })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /Run doctor/ })).toBeVisible()
+  },
+}
+
 /** A package that lost a library in an upgrade. */
 export const BrokenPackages: Story = {
   play: async ({ canvas, userEvent }) => {

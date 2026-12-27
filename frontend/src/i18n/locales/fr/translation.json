@@ -118,9 +118,9 @@
     "statCasksInstalled": "Casks installés",
     "runDoctor": "Lancer doctor",
     "healthTitle": "État de santé",
-    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
+    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont",
     "deprecated": "Dépréciés",
-    "disabledTooltip": "Formules/casks désactivés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
+    "disabledTooltip": "Formules/casks désactivés en amont",
     "disabled": "Désactivés",
     "pinnedTooltip": "Formules épinglées",
     "pinned": "Épinglés",
@@ -1257,5 +1257,39 @@
     "settingLatestCasks": "Casks « latest » dans Mises à jour",
     "settingCoolOff": "Délai avant les nouvelles versions",
     "settingDiscover": "Téléchargements de Découvrir"
+  },
+  "outlook": {
+    "title": "Perspectives pour votre Mac",
+    "hostIntel": "Mac Intel sous macOS {{os}}",
+    "hostApple": "Mac Apple Silicon sous macOS {{os}}",
+    "status": {
+      "intel": "Homebrew 7 a classé les Mac Intel en Tier 3 en septembre 2026 : non pris en charge, et plus aucune nouvelle bottle n'est construite.",
+      "tier3": "Homebrew ne teste plus macOS {{os}} (Tier 3), des bottles peuvent donc manquer.",
+      "unsupported": "Homebrew a annoncé qu'il cessera de prendre en charge macOS {{os}}.",
+      "approaching": "macOS {{os}} est pleinement pris en charge aujourd'hui (Tier 1). La page des niveaux de support de Homebrew prévoit que cela change l'an prochain."
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew cesse de fonctionner sur les Mac Intel : vous ne pourrez plus installer, mettre à jour ni supprimer de paquets avec lui. Homebrew oriente vers un Mac Apple Silicon ou un autre gestionnaire de paquets comme MacPorts."
+      },
+      "tierShift": {
+        "tier3": "Prévu : les niveaux de Homebrew avancent. macOS 12 à 14 restent en Tier 3 et Big Sur 11 n'est plus pris en charge.",
+        "unsupported": "Prévu : Big Sur 11 n'est plus pris en charge. Mettre à jour macOS vous garde dans le support.",
+        "approaching": "Prévu : le Tier 1 passe à macOS 26, 27 et 28, donc macOS 15 tombe en Tier 3."
+      }
+    },
+    "sourceTitle": "Compilés depuis les sources sur ce Mac",
+    "sourceHelp": "Ils ont été compilés ici, pas installés depuis une bottle. Ils restent tels quels jusqu'à leur mise à jour.",
+    "noBottleTitle": "Pas de bottle pour ce Mac",
+    "noBottleHelp": "Homebrew ne liste aucune bottle utilisable sur ce Mac pour ces paquets : les installer ou les mettre à jour les compile depuis les sources. C'est plus lent et demande les Xcode Command Line Tools.",
+    "atRiskTitle": "Une bottle aujourd'hui, peut-être plus demain",
+    "atRiskHelp": "Ces paquets ont une bottle pour ce Mac maintenant. Homebrew ne promet plus de nouvelles bottles pour lui : une version future devra peut-être être compilée.",
+    "allGood": "Chaque formule installée a une bottle pour ce Mac, et aucune n'a été compilée depuis les sources.",
+    "truncated": "Les longues listes sont tronquées.",
+    "checked": "{{formulae}} formules installées examinées, avec leurs bottles {{tag}}.",
+    "sources": "Sources :",
+    "sourcePost": "Annonce de Homebrew 7.0.0",
+    "sourceTiers": "Niveaux de support de Homebrew",
+    "checkedOn": "Vérifié en décembre 2026."
   }
 }

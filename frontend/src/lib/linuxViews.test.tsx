@@ -66,6 +66,7 @@ vi.mock('./api', () => ({
       homebrewServer: [],
     }),
     cacheInfo: async () => null,
+    macOutlook: async () => null,
     largestInstalledPackages: async () => [],
   },
 }))

@@ -115,9 +115,9 @@
     "statCasksInstalled": "Yüklü cask",
     "runDoctor": "Doctor'ı çalıştır",
     "healthTitle": "Durum",
-    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
+    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler",
     "deprecated": "Kullanımdan kaldırıldı",
-    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
+    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler",
     "disabled": "Devre dışı",
     "pinnedTooltip": "Sabitlenen formula'lar",
     "pinned": "Sabitlendi",
@@ -1242,5 +1242,39 @@
     "settingLatestCasks": "Güncellemeler'de latest cask'ler",
     "settingCoolOff": "Yeni sürümler için bekleme",
     "settingDiscover": "Keşfet indirmeleri"
+  },
+  "outlook": {
+    "title": "Mac'inizin görünümü",
+    "hostIntel": "macOS {{os}} çalıştıran Intel Mac",
+    "hostApple": "macOS {{os}} çalıştıran Apple Silicon Mac",
+    "status": {
+      "intel": "Homebrew 7, Eylül 2026'da Intel Mac'leri Tier 3'e aldı: desteklenmiyor ve yeni bottle üretilmiyor.",
+      "tier3": "Homebrew artık macOS {{os}} sürümünü test etmiyor (Tier 3), bu yüzden bottle'lar eksik kalabilir.",
+      "unsupported": "Homebrew, macOS {{os}} desteğini bırakacağını söyledi.",
+      "approaching": "macOS {{os}} bugün tam destekleniyor (Tier 1). Homebrew'un destek seviyeleri sayfası bunun gelecek yıl değişmesini bekliyor."
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew Intel Mac'lerde çalışmayı bırakıyor, yani onunla paket kuramaz, güncelleyemez veya kaldıramazsınız. Homebrew bir Apple Silicon Mac'i veya MacPorts gibi başka bir paket yöneticisini öneriyor."
+      },
+      "tierShift": {
+        "tier3": "Beklenen: Homebrew'un seviyeleri ilerliyor. macOS 12 ile 14 Tier 3'te kalıyor, Big Sur 11 desteklenmez oluyor.",
+        "unsupported": "Beklenen: Big Sur 11 desteklenmez oluyor. macOS'u güncellemek desteği korur.",
+        "approaching": "Beklenen: Tier 1, macOS 26, 27 ve 28'e geçiyor; macOS 15 Tier 3'e düşüyor."
+      }
+    },
+    "sourceTitle": "Bu Mac'te kaynaktan derlenenler",
+    "sourceHelp": "Bunlar bottle'dan açılmadı, burada derlendi. Siz güncelleyene kadar olduğu gibi kalırlar.",
+    "noBottleTitle": "Bu Mac için bottle yok",
+    "noBottleHelp": "Homebrew bunlar için bu Mac'te çalışan bir bottle listelemiyor; kurmak veya güncellemek kaynaktan derler. Bu daha yavaştır ve Xcode Command Line Tools gerektirir.",
+    "atRiskTitle": "Bugün bottle var, kaybolabilir",
+    "atRiskHelp": "Bunların şu an bu Mac için bottle'ı var. Homebrew artık bunun için yeni bottle sözü vermiyor, bu yüzden gelecek bir sürüm kaynaktan derlenmek zorunda kalabilir.",
+    "allGood": "Kurulu her formülün bu Mac için bir bottle'ı var ve hiçbiri kaynaktan derlenmedi.",
+    "truncated": "Uzun listeler kısaltılır.",
+    "checked": "{{formulae}} kurulu formül ve {{tag}} bottle'ları incelendi.",
+    "sources": "Kaynaklar:",
+    "sourcePost": "Homebrew 7.0.0 duyurusu",
+    "sourceTiers": "Homebrew destek seviyeleri",
+    "checkedOn": "Aralık 2026'da kontrol edildi."
   }
 }

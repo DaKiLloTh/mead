@@ -39,6 +39,7 @@ import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
+import MacOutlookCard from '../components/MacOutlookCard'
 import ErrorAlert from '../components/ErrorAlert'
 
 type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'move' | 'config'
@@ -428,6 +429,7 @@ export default function Maintenance() {
       <TabPanel idBase="maintenance" value={tab.value}>
         {tab.value === 'doctor' && (
           <div className="space-y-4">
+            <MacOutlookCard />
             <StatusBanner
               tone={doctorOutput.value === null ? 'idle' : doctorOutput.value.length === 0 ? 'ok' : 'warn'}
               title={

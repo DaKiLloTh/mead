@@ -112,9 +112,9 @@
     "statCasksInstalled": "已安裝的 casks",
     "runDoctor": "執行 doctor",
     "healthTitle": "健康狀態",
-    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
+    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks",
     "deprecated": "已棄用",
-    "disabledTooltip": "上游已停用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
+    "disabledTooltip": "上游已停用的 formulae／casks",
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 formulae",
     "pinned": "已固定",
@@ -1226,5 +1226,39 @@
     "settingLatestCasks": "「更新」中的 latest cask",
     "settingCoolOff": "等待新版本",
     "settingDiscover": "「探索」的下載"
+  },
+  "outlook": {
+    "title": "你的 Mac 前景",
+    "hostIntel": "執行 macOS {{os}} 的 Intel Mac",
+    "hostApple": "執行 macOS {{os}} 的 Apple 晶片 Mac",
+    "status": {
+      "intel": "Homebrew 7 在 2026 年 9 月把 Intel Mac 降為 Tier 3：不再受支援，也不再建置新的 bottle。",
+      "tier3": "Homebrew 不再測試 macOS {{os}}（Tier 3），因此它的 bottle 可能會缺少。",
+      "unsupported": "Homebrew 已表示將停止支援 macOS {{os}}。",
+      "approaching": "macOS {{os}} 目前受到完整支援（Tier 1）。Homebrew 的支援層級頁面預期明年會有變化。"
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew 將停止在 Intel Mac 上執行，之後你無法再用它安裝、升級或移除套件。Homebrew 建議改用 Apple 晶片 Mac 或 MacPorts 等其他套件管理工具。"
+      },
+      "tierShift": {
+        "tier3": "預期：Homebrew 的層級會調整。macOS 12 至 14 仍為 Tier 3，Big Sur 11 將不再受支援。",
+        "unsupported": "預期：Big Sur 11 將不再受支援。更新 macOS 可繼續獲得支援。",
+        "approaching": "預期：Tier 1 將調整為 macOS 26、27 和 28，macOS 15 會降為 Tier 3。"
+      }
+    },
+    "sourceTitle": "在這台 Mac 上從原始碼建置",
+    "sourceHelp": "這些是在本機編譯的，不是從 bottle 解開的。升級之前它們保持不變。",
+    "noBottleTitle": "這台 Mac 沒有 bottle",
+    "noBottleHelp": "Homebrew 沒有列出適用於這台 Mac 的 bottle，所以安裝或升級時會從原始碼建置。這樣較慢，而且需要 Xcode 命令列工具。",
+    "atRiskTitle": "現在有 bottle，可能會失去",
+    "atRiskHelp": "它們現在有適用於這台 Mac 的 bottle。Homebrew 不再承諾為它提供新的 bottle，所以未來的版本可能要從原始碼建置。",
+    "allGood": "每個已安裝的 formula 都有適用於這台 Mac 的 bottle，且沒有從原始碼建置的。",
+    "truncated": "過長的清單會被截短。",
+    "checked": "已檢查 {{formulae}} 個已安裝的 formula 及其 {{tag}} bottle。",
+    "sources": "來源：",
+    "sourcePost": "Homebrew 7.0.0 公告",
+    "sourceTiers": "Homebrew 支援層級",
+    "checkedOn": "2026 年 12 月核對。"
   }
 }
