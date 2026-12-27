@@ -72,7 +72,8 @@
       "history": "기록",
       "settings": "설정",
       "discover": "둘러보기"
-    }
+    },
+    "sidebarLabel": "기본 탐색"
   },
   "app": {
     "viewTitles": {
@@ -837,7 +838,10 @@
     "uploading": "업로드 중…",
     "inputPlaceholder": "암호를 요청하면 여기에 입력하고 Return 키를 누르십시오…",
     "notifyDone": "완료됨",
-    "notifyFailed": "실패했습니다. 클릭하여 문제를 확인하세요."
+    "notifyFailed": "실패했습니다. 클릭하여 문제를 확인하세요.",
+    "statusSuccess": "성공",
+    "statusFailed": "실패",
+    "outputLabel": "작업 출력"
   },
   "confirmDialog": {
     "cancel": "취소",

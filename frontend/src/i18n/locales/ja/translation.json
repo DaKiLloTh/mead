@@ -69,7 +69,8 @@
       "history": "履歴",
       "settings": "設定",
       "discover": "見つける"
-    }
+    },
+    "sidebarLabel": "メインナビゲーション"
   },
   "app": {
     "viewTitles": {
@@ -822,7 +823,10 @@
     "uploading": "アップロード中…",
     "inputPlaceholder": "パスワードを求められた場合は、ここに入力してEnterキーを押してください…",
     "notifyDone": "完了しました",
-    "notifyFailed": "失敗しました。クリックして原因を確認してください。"
+    "notifyFailed": "失敗しました。クリックして原因を確認してください。",
+    "statusSuccess": "成功",
+    "statusFailed": "失敗",
+    "outputLabel": "ジョブの出力"
   },
   "confirmDialog": {
     "cancel": "キャンセル",

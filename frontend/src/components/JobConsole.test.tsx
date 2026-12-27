@@ -65,14 +65,39 @@ describe('JobConsole', () => {
     const err = container.querySelector('[data-stream="stderr"]')!
     expect(out.className).toContain('whitespace-pre-wrap')
     expect(err.className).toContain('whitespace-pre-wrap')
-    expect(err.className).toContain('text-error')
-    expect(out.className).not.toContain('text-error')
+    expect(err.className).toContain('console-error')
+    expect(out.className).not.toContain('console-error')
     const close = screen.getByLabelText('jobConsole.closeTooltip')
     expect(close.querySelector('svg')).toBeTruthy()
     expect(close.textContent).toBe('')
     const header = container.querySelector('[aria-expanded="true"]')!
     expect(header.querySelector('svg')).toBeTruthy()
     expect(header.textContent).not.toMatch(/[▾▴]/)
+  })
+
+  it('exposes the output as a log and gives every job state a text label, not only a colour', () => {
+    const base = { startedAt: 0, endedAt: 1, quiet: false, interactive: false, lines: [] }
+    mockJobs.value = [
+      { ...base, id: 'a', title: 'Install a', status: 'success' },
+      { ...base, id: 'b', title: 'Install b', status: 'error', exitCode: 1 },
+      { ...base, id: 'c', title: 'Install c', status: 'running' },
+    ]
+    mockJobs.open = true
+    const { container } = render(<JobConsole />)
+    expect(screen.getByRole('log', { name: 'jobConsole.outputLabel' })).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'jobConsole.statusSuccess' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('img', { name: 'jobConsole.statusFailed' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('img', { name: 'jobConsole.runningStatus' }).length).toBeGreaterThan(0)
+    expect(container.querySelector('.status-error, .status-success')).toBeNull()
+  })
+
+  it('sizes the console in rem so it follows the text size setting', () => {
+    mockJobs.value = [
+      { id: 'j1', title: 'Install wget', status: 'running', startedAt: 0, quiet: false, interactive: false, lines: [] },
+    ]
+    mockJobs.open = false
+    const { container } = render(<JobConsole />)
+    expect((container.firstElementChild as HTMLElement).style.height).toBe('2.5rem')
   })
 
   it('publishes its measured height for the toasts, and clears it when it goes away', async () => {

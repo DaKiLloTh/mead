@@ -75,7 +75,8 @@
       "history": "Histórico",
       "settings": "Ajustes",
       "discover": "Descobrir"
-    }
+    },
+    "sidebarLabel": "Navegação principal"
   },
   "app": {
     "viewTitles": {
@@ -852,7 +853,10 @@
     "uploading": "Enviando…",
     "inputPlaceholder": "Se for pedida uma senha, digite aqui e pressione Enter…",
     "notifyDone": "Concluído",
-    "notifyFailed": "Falhou. Clique para ver o que deu errado."
+    "notifyFailed": "Falhou. Clique para ver o que deu errado.",
+    "statusSuccess": "Concluído",
+    "statusFailed": "Falhou",
+    "outputLabel": "Saída da tarefa"
   },
   "confirmDialog": {
     "cancel": "Cancelar",

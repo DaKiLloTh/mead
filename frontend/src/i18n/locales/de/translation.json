@@ -72,7 +72,8 @@
       "history": "Verlauf",
       "settings": "Einstellungen",
       "discover": "Entdecken"
-    }
+    },
+    "sidebarLabel": "Hauptnavigation"
   },
   "app": {
     "viewTitles": {
@@ -837,7 +838,10 @@
     "uploading": "Wird hochgeladen…",
     "inputPlaceholder": "Falls ein Passwort verlangt wird, hier eingeben und Enter drücken…",
     "notifyDone": "Fertig",
-    "notifyFailed": "Fehlgeschlagen. Klicke, um zu sehen, was schiefgelaufen ist."
+    "notifyFailed": "Fehlgeschlagen. Klicke, um zu sehen, was schiefgelaufen ist.",
+    "statusSuccess": "Erfolgreich",
+    "statusFailed": "Fehlgeschlagen",
+    "outputLabel": "Ausgabe des Auftrags"
   },
   "confirmDialog": {
     "cancel": "Abbrechen",

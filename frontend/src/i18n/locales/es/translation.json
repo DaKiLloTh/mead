@@ -72,7 +72,8 @@
       "history": "Historial",
       "settings": "Ajustes",
       "discover": "Descubrir"
-    }
+    },
+    "sidebarLabel": "Navegación principal"
   },
   "app": {
     "viewTitles": {
@@ -837,7 +838,10 @@
     "uploading": "Subiendo…",
     "inputPlaceholder": "Si se pide una contraseña, escríbela aquí y pulsa Intro…",
     "notifyDone": "Terminado",
-    "notifyFailed": "Ha fallado. Haz clic para ver qué ha ocurrido."
+    "notifyFailed": "Ha fallado. Haz clic para ver qué ha ocurrido.",
+    "statusSuccess": "Correcto",
+    "statusFailed": "Fallido",
+    "outputLabel": "Salida de la tarea"
   },
   "confirmDialog": {
     "cancel": "Cancelar",

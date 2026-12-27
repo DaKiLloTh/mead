@@ -7,14 +7,36 @@ import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { tapsSignal } from '../context/TapsSignal'
-import { ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
 
+// Colour is never the only signal: each state has its own shape and a screen reader label.
 function StatusIcon({ status }: { status: 'running' | 'success' | 'error' }) {
-  if (status === 'running') return <span className="loading loading-spinner loading-xs text-primary" />
-  if (status === 'success') return <span className="status status-success" />
-  return <span className="status status-error" />
+  const { t } = useTranslation()
+  if (status === 'running') {
+    return (
+      <span className="status-icon inline-flex shrink-0" role="img" aria-label={t('jobConsole.runningStatus')}>
+        <span className="loading loading-spinner loading-xs text-primary" aria-hidden="true" />
+      </span>
+    )
+  }
+  if (status === 'success') {
+    return (
+      <span
+        className="status-icon inline-flex shrink-0 text-success"
+        role="img"
+        aria-label={t('jobConsole.statusSuccess')}
+      >
+        <CheckIcon className="size-3.5" aria-hidden="true" />
+      </span>
+    )
+  }
+  return (
+    <span className="status-icon inline-flex shrink-0 text-error" role="img" aria-label={t('jobConsole.statusFailed')}>
+      <XIcon className="size-3.5" aria-hidden="true" />
+    </span>
+  )
 }
 
 const gistableTitleRe = /^(?:Install|Upgrade|Reinstall) (\S+)/
@@ -131,7 +153,7 @@ export default function JobConsole() {
     <div
       ref={rootEl}
       className="border-t border-base-300 bg-base-100 flex flex-col shrink-0"
-      style={{ height: consoleOpen ? 280 : 40 }}
+      style={{ height: consoleOpen ? '17.5rem' : '2.5rem' }}
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">
         <button
@@ -212,12 +234,18 @@ export default function JobConsole() {
                 <UntrustedTapNotice taps={[blockingTap.value]} />
               </div>
             )}
-            <div ref={bodyEl} className="flex-1 overflow-y-auto bg-neutral text-neutral-content font-mono text-xs p-3">
+            <div
+              ref={bodyEl}
+              role="log"
+              aria-label={t('jobConsole.outputLabel')}
+              tabIndex={0}
+              className="console-pane flex-1 overflow-y-auto font-mono text-xs p-3"
+            >
               {selected?.lines.length ? (
                 selected.lines.map((l, i) => (
                   <div
                     key={i}
-                    className={`whitespace-pre-wrap break-words ${l.stream === 'stderr' ? 'text-error font-semibold' : ''}`}
+                    className={`whitespace-pre-wrap break-words ${l.stream === 'stderr' ? 'console-error font-semibold' : ''}`}
                     data-stream={l.stream}
                   >
                     {l.text}
@@ -227,7 +255,7 @@ export default function JobConsole() {
                 <div className="opacity-50">{t('jobConsole.waitingForOutput')}</div>
               )}
               {selected?.error && (
-                <div className="text-warning mt-1 whitespace-pre-wrap break-words">{selected.error}</div>
+                <div className="console-warning mt-1 whitespace-pre-wrap break-words">{selected.error}</div>
               )}
             </div>
             {selected?.interactive && selected.status === 'running' && (

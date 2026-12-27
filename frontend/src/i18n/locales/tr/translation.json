@@ -72,7 +72,8 @@
       "history": "Geçmiş",
       "settings": "Ayarlar",
       "discover": "Keşfet"
-    }
+    },
+    "sidebarLabel": "Ana gezinme"
   },
   "app": {
     "viewTitles": {
@@ -837,7 +838,10 @@
     "uploading": "Yükleniyor…",
     "inputPlaceholder": "Parola istenirse buraya yazıp Return'e basın…",
     "notifyDone": "Tamamlandı",
-    "notifyFailed": "Başarısız oldu. Neyin ters gittiğini görmek için tıklayın."
+    "notifyFailed": "Başarısız oldu. Neyin ters gittiğini görmek için tıklayın.",
+    "statusSuccess": "Başarılı",
+    "statusFailed": "Başarısız",
+    "outputLabel": "İş çıktısı"
   },
   "confirmDialog": {
     "cancel": "İptal",

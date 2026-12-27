@@ -75,7 +75,8 @@
       "history": "Historique",
       "settings": "Réglages",
       "discover": "Découvrir"
-    }
+    },
+    "sidebarLabel": "Navigation principale"
   },
   "app": {
     "viewTitles": {
@@ -852,7 +853,10 @@
     "uploading": "Envoi en cours…",
     "inputPlaceholder": "Si un mot de passe est demandé, saisissez-le ici et appuyez sur Entrée…",
     "notifyDone": "Terminé",
-    "notifyFailed": "Échec. Cliquez pour voir ce qui n’a pas fonctionné."
+    "notifyFailed": "Échec. Cliquez pour voir ce qui n’a pas fonctionné.",
+    "statusSuccess": "Réussi",
+    "statusFailed": "Échec",
+    "outputLabel": "Sortie de la tâche"
   },
   "confirmDialog": {
     "cancel": "Annuler",

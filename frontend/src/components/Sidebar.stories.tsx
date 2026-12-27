@@ -152,3 +152,18 @@ export const HighlightWidth: Story = {
     await expect(active.getBoundingClientRect().right - badge.right).toBeLessThan(20)
   },
 }
+
+/** The sidebar is a labelled navigation landmark and keyboard focus draws a 2px outline. */
+export const LandmarkAndFocusRing: Story = {
+  args: { view: 'dashboard' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
+    await userEvent.tab()
+    const focused = canvas.getByRole('button', { name: /Dashboard/ })
+    await expect(focused).toHaveFocus()
+    const cs = getComputedStyle(focused)
+    await expect(cs.outlineStyle).toBe('solid')
+    await expect(parseFloat(cs.outlineWidth)).toBe(2)
+  },
+}
