@@ -351,7 +351,16 @@ export default function Installed({ initialFilter }: Props) {
                     <div className="font-medium flex items-center gap-1.5 min-w-0">
                       <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
                       {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
-                      <span className="truncate">{p.name}</span>
+                      <button
+                        type="button"
+                        className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          detail.value = { name: p.name, isCask: p.isCask }
+                        }}
+                      >
+                        {p.name}
+                      </button>
                     </div>
                     {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
                   </td>

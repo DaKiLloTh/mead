@@ -58,9 +58,9 @@ daisyUI's built-in `light`/`dark` themes entirely.
 | `base-content` | `#241C13` | `#F3EADA` | Body text (handoff's `text` token). |
 | `primary` | `#D4A24C` | `#D4A24C` | The honey amber accent itself, the drink's own color, so it's the app's main interactive color (primary buttons, active states, links). |
 | `primary-content` | `#241C13` | `#17130F` | Text/icon color on top of primary-colored surfaces. White-on-amber measures roughly 2.3:1 contrast (fails WCAG AA); the theme's own dark text/background color measures 7:1+ against the same amber, so dark text was used instead of white. |
-| `secondary` | `#8B6224` | `#8B6224` | Accent dark: a deeper amber/bronze, aged wood. Used for a secondary emphasis level below primary. |
-| `secondary-content` | `#F6E7CC` | `#F6E7CC` | Cream, contrast-checked against `#8B6224` (~4.45:1). |
-| `accent` (daisyUI's third slot, distinct from "the accent amber" token) | `#6B4B1B` | `#6B4B1B` | Accent darker: a deeper wood tone, chosen so daisyUI's `accent` reads as visibly different from `primary` rather than a lighter/darker copy of the same amber. Used for cask badges (`badge-accent`) versus formula badges (`badge-primary`). |
+| `secondary` | `#4FB6C6` | `#4FB6C6` | Glass teal, the handoff's fourth pillar. Matched to primary's lightness and saturation on purpose: earlier bronze values (`#8B6224`, then `#6B4B1B`) made the cask badge look disabled next to the amber formula badge. Used for the cask side of the cask/formula badge pair. |
+| `secondary-content` | `#241C13` | `#17130F` | The theme's own dark color on the teal fill (7:1+). |
+| `accent` (daisyUI's third slot, distinct from "the accent amber" token) | `#6B4B1B` | `#6B4B1B` | Accent darker: a deeper wood tone, chosen so daisyUI's `accent` reads as visibly different from `primary` rather than a lighter/darker copy of the same amber. Currently unused for badges (cask badges use `secondary`); kept for lower-emphasis chrome. |
 | `accent-content` | `#F6E7CC` | `#F6E7CC` | Cream, ~6.5:1 contrast against `#6B4B1B`. |
 | `neutral` | `#6B4B1B` | `#6B4B1B` | Accent darker again, kept identical across both themes (mirrors how daisyUI's own built-in themes keep `neutral` constant between light and dark). Used for e.g. the active sidebar nav item background. |
 | `neutral-content` | `#F6E7CC` | `#F6E7CC` | Cream. |
@@ -78,6 +78,33 @@ defaults (`--radius-selector: 0.5rem`, `--radius-field: 0.25rem`,
 `--radius-box: 0.5rem`, `--size-selector: 0.25rem`, `--size-field: 0.25rem`,
 `--border: 1px`, `--depth: 1`, `--noise: 0`) in both themes, so this pass is
 a color and typography change only, not a shape change.
+
+### Text-safe tones (WCAG AA)
+
+The brand colors are fills. Used as text on the light surfaces they fail
+4.5:1 (amber 2.06, teal 2.11, green 2.99, error red 4.17 on `#F7F1E6`), so
+`frontend/src/style.css` defines `--text-primary`, `--text-secondary`,
+`--text-success` and `--text-error`, and applies them to `text-primary`,
+`text-warning`, `text-secondary`, `text-success`, `text-error`, and the
+outline and soft badge and soft alert variants of those colors. Dark mode
+keeps the brand tones except error, which is lightened.
+
+| Text token | Light | Dark | Ratio, light on `#F7F1E6` / `#FFFFFF` | Ratio, dark on `#17130F` / `#211B15` |
+|---|---|---|---|---|
+| `--text-primary` (amber, warning) | `#7D5810` | `#D4A24C` | 5.70 / 6.41 | 7.98 / 7.36 |
+| `--text-secondary` (teal) | `#1B6874` | `#4FB6C6` | 5.70 / 6.40 | 7.78 / 7.17 |
+| `--text-success` (green) | `#2F7050` | `#4E9B6E` | 5.26 / 5.91 | 5.49 / 5.06 |
+| `--text-error` (red) | `#A53F2E` | `#E8715D` | 5.58 / 6.27 | 6.12 / 5.64 |
+
+Muted text: in light mode `text-base-content/40`, `/50` and `/60` are drawn
+at the `/70` level (5.87:1 on cream) through `--text-muted`. In dark mode `/50`
+and above already pass (4.5:1 or better), so do not use `/40` there. New code
+should use `/70` for muted text.
+
+Checkboxes use a 0.25rem radius. daisyUI's `--radius-selector` (0.5rem) would
+turn them into circles.
+
+Command palette: the selected row uses `bg-primary/25` with a 2px primary left border, and is scrolled into view with the arrow keys.
 
 Muted text in body copy still uses opacity modifiers on `base-content`
 (e.g. `text-base-content/70`, `/50`) rather than a dedicated muted color

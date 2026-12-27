@@ -111,3 +111,29 @@ describe('CommandPalette keyboard shortcut (issue #192)', () => {
     expect(primaryShortcutModifierLabel(linuxCaps)).toBe('Ctrl')
   })
 })
+
+describe('CommandPalette selected row (issue #354)', () => {
+  it('marks the selected row, and scrolls it into view on ArrowDown and ArrowUp only', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const { container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    const input = container.querySelector('input')!
+    const active = () => [...container.querySelectorAll('button[data-active="true"]')]
+
+    expect(active()).toHaveLength(1)
+    expect(active()[0].className).toContain('bg-primary')
+
+    const second = container.querySelectorAll('li button')[1]
+    fireEvent.mouseEnter(second)
+    await vi.waitFor(() => expect(active()[0]).toBe(second))
+    await new Promise((r) => requestAnimationFrame(() => r(null)))
+    expect(scroll).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'nearest' }))
+    scroll.mockClear()
+    fireEvent.keyDown(input, { key: 'ArrowUp' })
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'nearest' }))
+  })
+})

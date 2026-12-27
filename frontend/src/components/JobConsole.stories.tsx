@@ -78,7 +78,25 @@ const awaitingPasswordJob: JobState = {
   ],
 }
 
+// Aligned columns, as brew prints them, then an error.
+const columnsJob: JobState = {
+  id: 'outdated-columns',
+  title: 'Upgrade all',
+  status: 'error',
+  exitCode: 1,
+  startedAt: Date.now() - 30_000,
+  endedAt: Date.now() - 29_000,
+  quiet: false,
+  interactive: false,
+  lines: [
+    { stream: 'stdout', text: 'Name        Current     Latest' },
+    { stream: 'stdout', text: 'wget        1.24.5      1.25.0' },
+    { stream: 'stderr', text: 'Error: wget: no bottle available' },
+  ],
+}
+
 const scenarios = {
+  columns: [columnsJob],
   empty: [],
   running: [runningJob],
   runningAndFinished: [finishedJob, runningJob],
@@ -150,5 +168,17 @@ export const UntrustedTap: Story = {
   args: { scenario: 'untrustedTap' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Trust hashicorp/tap' })).toBeVisible()
+  },
+}
+
+/** Brew's spacing survives and errors stand out. */
+export const ColumnsAndErrors: Story = {
+  args: { scenario: 'columns' },
+  play: async ({ canvas }) => {
+    const line = await canvas.findByText(/wget\s+1\.24\.5/)
+    await expect(getComputedStyle(line).whiteSpace).toBe('pre-wrap')
+    const err = canvas.getByText('Error: wget: no bottle available')
+    await expect(getComputedStyle(err).fontWeight).not.toBe(getComputedStyle(line).fontWeight)
+    await expect(canvas.getByRole('button', { name: 'Close' })).toBeVisible()
   },
 }

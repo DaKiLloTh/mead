@@ -57,6 +57,17 @@ describe('UpgradePreview', () => {
     await waitFor(() => expect(api.cancelUpgradePreview).toHaveBeenCalledOnce())
   })
 
+  it('opens as a modal and cancels on Escape', async () => {
+    api.previewUpgradeAll.mockReturnValue(new Promise(() => {}))
+    const { container } = show()
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.open).toBe(true)
+    const cancel = new Event('cancel', { cancelable: true })
+    fireEvent(dialog, cancel)
+    expect(cancel.defaultPrevented).toBe(true)
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it("shows Homebrew's own text when the plan can't be read", async () => {
     api.previewUpgradeAll.mockResolvedValue({ packages: [], needed: [], download: '', raw: 'Upgrading soon: node' })
     show()

@@ -102,7 +102,7 @@ const renderInstalled = (props: Partial<Parameters<typeof Installed>[0]> = {}) =
 const row = (name: string) => screen.getByText(name).closest('tr') as HTMLTableRowElement
 const tab = (label: string) => fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^installed\\.${label}`) }))
 const names = () =>
-  [...document.querySelectorAll('tbody tr td:nth-child(2) .font-medium span')].map((e) => e.textContent)
+  [...document.querySelectorAll('tbody tr td:nth-child(2) .font-medium button')].map((e) => e.textContent)
 const check = (name: string) => fireEvent.click(within(row(name)).getAllByRole('checkbox')[0])
 
 beforeEach(() => {

@@ -34,6 +34,7 @@ import { useUninstall } from '../lib/useUninstall'
 import { untrustedTapIn } from '../lib/tapTrust'
 import { refreshSignal } from '../context/RefreshSignal'
 import { HoldToolbar } from '../context/ToolbarSignal'
+import { useModalDialog } from '../lib/useModalDialog'
 
 export interface DetailTarget {
   name: string
@@ -450,8 +451,8 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             >
               <StarIcon filled={favorite} className={`size-4 ${favorite ? 'text-warning' : ''}`} />
             </button>
-            <div>
-              <h3 className="font-bold text-xl">{pkg.fullName || pkg.name}</h3>
+            <div className="min-w-0">
+              <h3 className="font-bold text-xl break-words [overflow-wrap:anywhere]">{pkg.fullName || pkg.name}</h3>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 <TypeBadge isCask={pkg.isCask} />
                 {pkg.installed && (
@@ -886,7 +887,16 @@ interface FrameProps {
 function Frame({ inWindow, wide, onClose, children }: FrameProps) {
   if (inWindow) return <div className="p-6">{children}</div>
   return (
-    <dialog className="modal modal-open">
+    <DialogFrame wide={wide} onClose={onClose}>
+      {children}
+    </DialogFrame>
+  )
+}
+
+function DialogFrame({ wide, onClose, children }: Omit<FrameProps, 'inWindow'>) {
+  const { ref: dialogRef, onCancel } = useModalDialog(onClose)
+  return (
+    <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
       <HoldToolbar />
       <div className={`modal-box ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>{children}</div>
       <form method="dialog" className="modal-backdrop">
