@@ -4,6 +4,7 @@ import { api, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 import LoadingRow from './LoadingRow'
 import { HoldToolbar } from '../context/ToolbarSignal'
+import { useModalDialog } from '../lib/useModalDialog'
 
 interface Props {
   greedy: boolean
@@ -64,8 +65,9 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
   })
 
   const p = plan.value
+  const { ref: dialogRef, onCancel } = useModalDialog(onClose)
   return (
-    <dialog className="modal modal-open" aria-labelledby="upgrade-preview-title">
+    <dialog className="modal" ref={dialogRef} onCancel={onCancel} aria-labelledby="upgrade-preview-title">
       <HoldToolbar />
       <div className="modal-box max-w-2xl flex flex-col">
         <h3 id="upgrade-preview-title" className="font-bold text-lg">
