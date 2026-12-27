@@ -21,9 +21,28 @@ describe('isInBrewfile', () => {
     { kind: 'brew', name: 'hashicorp/tap/terraform' },
     { kind: 'cask', name: 'Firefox' },
   ]
-  it('matches short and full names, case-insensitively', () => {
-    expect(isInBrewfile(entries, 'terraform', false)).toBe(true)
+  it('matches a tap package by its full name, case-insensitively', () => {
+    expect(isInBrewfile(entries, 'terraform', false, 'hashicorp/tap')).toBe(true)
+    expect(isInBrewfile(entries, 'hashicorp/tap/terraform', false)).toBe(true)
     expect(isInBrewfile(entries, 'firefox', true)).toBe(true)
+  })
+  it('does not count a core package for a same-named tap entry', () => {
+    expect(isInBrewfile(entries, 'terraform', false)).toBe(false)
+    expect(isInBrewfile(entries, 'terraform', false, 'homebrew/core')).toBe(false)
+    expect(isInBrewfile(entries, 'terraform', false, 'other/tap')).toBe(false)
+  })
+  it('does not count a tap package for a plain entry', () => {
+    const plain = [{ kind: 'brew', name: 'node' }]
+    expect(isInBrewfile(plain, 'node', false, 'a/b')).toBe(false)
+    expect(isInBrewfile(plain, 'node', false, 'homebrew/core')).toBe(true)
+  })
+  it('treats the official tap prefixes as optional', () => {
+    const e = [
+      { kind: 'brew', name: 'homebrew/core/wget' },
+      { kind: 'cask', name: 'homebrew/cask/firefox' },
+    ]
+    expect(isInBrewfile(e, 'wget', false)).toBe(true)
+    expect(isInBrewfile(e, 'firefox', true, 'homebrew/cask')).toBe(true)
   })
   it('does not mix formulae and casks', () => {
     expect(isInBrewfile(entries, 'firefox', false)).toBe(false)
@@ -60,5 +79,15 @@ describe('toggleInBrewfile', () => {
     m.api.brewfileEntries.mockResolvedValue([])
     expect(await toggleInBrewfile('firefox', '', true)).toBe(false)
     expect(m.api.removeFromBrewfile).toHaveBeenCalledWith('firefox', true)
+  })
+  it('removes a tap package by its full name, leaving a core one of the same name', async () => {
+    brewfileEntries.value = [
+      { kind: 'brew', name: 'a/b/node' },
+      { kind: 'brew', name: 'node' },
+    ]
+    m.api.removeFromBrewfile.mockResolvedValue(undefined)
+    m.api.brewfileEntries.mockResolvedValue([{ kind: 'brew', name: 'node' }])
+    expect(await toggleInBrewfile('node', 'a/b', false)).toBe(false)
+    expect(m.api.removeFromBrewfile).toHaveBeenCalledWith('a/b/node', false)
   })
 })

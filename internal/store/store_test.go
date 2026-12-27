@@ -297,3 +297,52 @@ func TestStoreWritesAtomicallyAndPrivately(t *testing.T) {
 		}
 	}
 }
+
+// A package that stays outdated keeps its first-seen time past the 90 days.
+func TestNoteVersionsKeepsWhatIsStillListed(t *testing.T) {
+	s := &Store{data: newUserData()}
+	t0 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	v := []SeenVersion{{Key: "formula:foo", Version: "2.0"}}
+	_ = s.NoteVersions(v, t0)
+	_ = s.NoteVersions(v, t0.AddDate(0, 0, seenKeepDays+1))
+	if got, ok := s.FirstSeen("formula:foo", "2.0"); !ok || !got.Equal(t0) {
+		t.Errorf("first seen moved to %v (found %v)", got, ok)
+	}
+	_ = s.NoteVersions(v, t0.AddDate(0, 0, 2*seenKeepDays))
+	if got, _ := s.FirstSeen("formula:foo", "2.0"); !got.Equal(t0) {
+		t.Errorf("first seen moved later: %v", got)
+	}
+}
+
+// A settings file from before the newer settings existed loads with the old
+// behaviour: Discover on, no cool-off.
+func TestOldSettingsFileLoadsWithDefaults(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "store.json")
+	old := `{"favorites":{"formula:git":true},"tags":{},"notes":{},"snoozed":{},"history":[{"time":"2026-01-01T00:00:00Z","action":"install","name":"git","success":true}],"settings":{"caskAppDir":"~/Apps","includeAutoUpdatingCasks":true}}`
+	if err := os.WriteFile(path, []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := &Store{path: path, data: newUserData()}
+	s.load()
+	if !s.DiscoverEnabled() {
+		t.Error("Discover should stay on for an old file")
+	}
+	if s.CoolOffDays() != 0 {
+		t.Errorf("cool-off = %d", s.CoolOffDays())
+	}
+	if s.BrewfilePath() != "" || s.IntelNoticeDismissed() {
+		t.Error("new settings should be blank")
+	}
+	if s.CaskAppDir() != "~/Apps" {
+		t.Error("old setting lost")
+	}
+	if snap := s.Snapshot(); !snap.Favorites["formula:git"] || len(snap.History) != 1 {
+		t.Error("old data lost")
+	}
+	if _, ok := s.FirstSeen("formula:git", "1"); ok {
+		t.Error("no first-seen data should exist")
+	}
+	if err := s.NoteVersions([]SeenVersion{{Key: "formula:git", Version: "1"}}, time.Now()); err != nil {
+		t.Errorf("a nil first-seen map broke saving: %v", err)
+	}
+}

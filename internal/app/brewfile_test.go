@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"mead/internal/brew"
@@ -152,5 +153,100 @@ func TestAddToBrewfileRefusesBadNamesThroughApp(t *testing.T) {
 	}
 	if _, err := os.Stat(file); err == nil {
 		t.Error("a Brewfile was written")
+	}
+}
+
+// Edits that overlap each keep their change: the read, edit and write of the
+// file are one step.
+func TestBrewfileEditsDoNotLoseEachOther(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "Brewfile")
+	a := &App{store: store.NewInMemory()}
+	_ = a.SetBrewfilePath(file)
+	names := []string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"}
+	var wg sync.WaitGroup
+	for _, n := range names {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := a.AddToBrewfile(n, "homebrew/core", false); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	got := read(t, file)
+	for _, n := range names {
+		if !strings.Contains(got, "brew \""+n+"\"\n") {
+			t.Errorf("%s was lost:\n%s", n, got)
+		}
+	}
+	for _, n := range names[:6] {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := a.RemoveFromBrewfile(n, false); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	got = read(t, file)
+	for i, n := range names {
+		if has := strings.Contains(got, "brew \""+n+"\"\n"); has != (i >= 6) {
+			t.Errorf("%s listed = %v:\n%s", n, has, got)
+		}
+	}
+}
+
+func TestBrewfileEditKeepsLineEndingsThroughApp(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "Brewfile")
+	if err := os.WriteFile(file, []byte("brew \"a\"\r\nbrew \"b\"\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &App{store: store.NewInMemory()}
+	_ = a.SetBrewfilePath(file)
+	if err := a.AddToBrewfile("c", "homebrew/core", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, file); got != "brew \"a\"\r\nbrew \"b\"\r\nbrew \"c\"\r\n" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestBrewfileEditLeavesAnUnreadableFileAlone(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "Brewfile")
+	text := "brew \"foo\", args: {\n  HEAD: true\nbrew \"bar\"\n"
+	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &App{store: store.NewInMemory()}
+	_ = a.SetBrewfilePath(file)
+	if err := a.RemoveFromBrewfile("bar", false); err == nil {
+		t.Error("remove should refuse")
+	}
+	if err := a.AddToBrewfile("baz", "homebrew/core", false); err == nil {
+		t.Error("add should refuse")
+	}
+	if err := a.RemoveEntryFromBrewfile("brew", "bar"); err == nil {
+		t.Error("remove entry should refuse")
+	}
+	if got := read(t, file); got != text {
+		t.Errorf("file changed: %q", got)
+	}
+}
+
+// A tap's package and a core one with the same short name are different.
+func TestRemoveTapPackageKeepsCoreOne(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "Brewfile")
+	if err := os.WriteFile(file, []byte("tap \"a/b\"\nbrew \"a/b/node\"\nbrew \"node\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &App{store: store.NewInMemory()}
+	_ = a.SetBrewfilePath(file)
+	if err := a.RemoveFromBrewfile("a/b/node", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, file); got != "tap \"a/b\"\nbrew \"node\"\n" {
+		t.Errorf("got %q", got)
 	}
 }
