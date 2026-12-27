@@ -85,6 +85,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     }
   },
   'app.App.ListInstalled': () => installed,
+  'app.App.IncludeCasks': () => ({ autoUpdates: false, latest: false }),
+  'app.App.SetIncludeCasks': () => null,
   'app.App.Outdated': () => [
     { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
     { name: 'firefox', isCask: true, installedVersions: ['140.0'], currentVersion: '141.0', pinned: false },

@@ -198,7 +198,7 @@
     "subtitleSnoozedSuffix_few": " · отложено {{count}}",
     "subtitleSnoozedSuffix_many": " · отложено {{count}}",
     "subtitleSnoozedSuffix_other": " · отложено {{count}}",
-    "includeAutoUpdatingCasks": "Включать cask с автообновлением",
+    "includeAutoUpdatingCasks": "Включать приложения, которые обновляются сами",
     "showActive": "Показать активные",
     "showSnoozed": "Показать отложенные ({{count}})",
     "errorTitle": "Не удалось проверить обновления",
@@ -222,7 +222,8 @@
     "previewSnoozed": "Отложен, но нужен",
     "previewDownload": "Загрузка: не менее {{size}}",
     "previewRaw": "mead не удалось разобрать план Homebrew. Вот его исходный текст.",
-    "previewError": "Не удалось составить план"
+    "previewError": "Не удалось составить план",
+    "includeLatestCasks": "Включать приложения с версией latest"
   },
   "applications": {
     "title": "Приложения",

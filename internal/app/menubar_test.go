@@ -98,7 +98,7 @@ func TestUpdateCheck(t *testing.T) {
 	var sent []string
 	check := updateCheck{
 		refresh:  func(context.Context) error { return errors.New("offline") }, // not fatal
-		outdated: func(context.Context, bool) ([]brew.OutdatedPackage, error) { return outdated, failure },
+		outdated: func(context.Context, brew.Greedy) ([]brew.OutdatedPackage, error) { return outdated, failure },
 		snoozed:  func(name string, _ bool) bool { return name == "snoozed" },
 		notify: func(id, title, body string) error {
 			sent = append(sent, strings.Join([]string{id, title, body}, "|"))

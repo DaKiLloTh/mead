@@ -138,7 +138,7 @@ func (a *App) Providers(command string) ([]brew.SearchResult, error) {
 	return brew.Providers(a.ctx, command)
 }
 
-func (a *App) Outdated(greedy bool) ([]brew.OutdatedPackage, error) {
+func (a *App) Outdated(greedy brew.Greedy) ([]brew.OutdatedPackage, error) {
 	return brew.Outdated(a.ctx, greedy)
 }
 
@@ -427,12 +427,33 @@ func buildUpgradeFormulaeArgs(names []string) ([]string, error) {
 
 const nothingToUpgrade = "Nothing to upgrade: everything outdated is snoozed or pinned"
 
-// UpgradeAll upgrades every outdated package that isn't snoozed.
-func (a *App) UpgradeAll(greedy bool) string {
-	title := "Upgrade all packages"
-	if greedy {
-		title = "Upgrade all packages (including auto-updating casks)"
+// upgradeAllTitle names the Upgrade all job, saying which extra casks it takes.
+func upgradeAllTitle(g brew.Greedy) string {
+	switch {
+	case g.AutoUpdates && g.Latest:
+		return "Upgrade all packages (including auto-updating and latest casks)"
+	case g.AutoUpdates:
+		return "Upgrade all packages (including auto-updating casks)"
+	case g.Latest:
+		return "Upgrade all packages (including casks marked latest)"
 	}
+	return "Upgrade all packages"
+}
+
+// IncludeCasks returns the saved Updates switches.
+func (a *App) IncludeCasks() brew.Greedy {
+	autoUpdating, latest := a.store.IncludeCasks()
+	return brew.Greedy{AutoUpdates: autoUpdating, Latest: latest}
+}
+
+// SetIncludeCasks saves the Updates switches.
+func (a *App) SetIncludeCasks(g brew.Greedy) error {
+	return a.store.SetIncludeCasks(g.AutoUpdates, g.Latest)
+}
+
+// UpgradeAll upgrades every outdated package that isn't snoozed.
+func (a *App) UpgradeAll(greedy brew.Greedy) string {
+	title := upgradeAllTitle(greedy)
 	var outdated []brew.OutdatedPackage
 	if a.store.HasSnoozes() {
 		var err error
@@ -449,7 +470,7 @@ func (a *App) UpgradeAll(greedy bool) string {
 
 // PreviewUpgradeAll works out what UpgradeAll would do, without doing it. A
 // new preview replaces one that's still running.
-func (a *App) PreviewUpgradeAll(greedy bool) (brew.UpgradePlan, error) {
+func (a *App) PreviewUpgradeAll(greedy brew.Greedy) (brew.UpgradePlan, error) {
 	ctx, done := a.preview.start(a.ctx)
 	defer done()
 	outdated, err := brew.Outdated(ctx, greedy)

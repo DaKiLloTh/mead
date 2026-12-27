@@ -184,7 +184,7 @@
     "subtitleCanUpgrade_other": "Se pueden actualizar {{count}} paquetes",
     "subtitleSnoozedSuffix_one": " · {{count}} pospuesto",
     "subtitleSnoozedSuffix_other": " · {{count}} pospuestos",
-    "includeAutoUpdatingCasks": "Incluir casks con actualización automática",
+    "includeAutoUpdatingCasks": "Incluir apps que se actualizan solas",
     "showActive": "Mostrar activos",
     "showSnoozed": "Mostrar pospuestos ({{count}})",
     "errorTitle": "No se pudieron buscar actualizaciones",
@@ -208,7 +208,8 @@
     "previewSnoozed": "Pospuesto, pero necesario",
     "previewDownload": "Al menos {{size}} por descargar",
     "previewRaw": "mead no pudo interpretar el plan de Homebrew. Este es su texto original.",
-    "previewError": "No se pudo preparar el plan"
+    "previewError": "No se pudo preparar el plan",
+    "includeLatestCasks": "Incluir apps con versión «latest»"
   },
   "applications": {
     "title": "Aplicaciones",

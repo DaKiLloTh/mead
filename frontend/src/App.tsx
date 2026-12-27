@@ -169,7 +169,7 @@ function AppShell() {
   // Upgrade all from the menu bar item, shown on the Updates page.
   const runUpgradeAll = () => {
     changeView('updates')
-    runAction(() => api.upgradeAll(false))
+    runAction(() => api.upgradeAll())
       .catch((e) => {
         console.error('Upgrade all failed:', e)
       })

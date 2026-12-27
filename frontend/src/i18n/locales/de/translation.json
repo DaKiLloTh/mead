@@ -184,7 +184,7 @@
     "subtitleCanUpgrade_other": "{{count}} Pakete können aktualisiert werden",
     "subtitleSnoozedSuffix_one": " · {{count}} zurückgestellt",
     "subtitleSnoozedSuffix_other": " · {{count}} zurückgestellt",
-    "includeAutoUpdatingCasks": "Auto-aktualisierende Casks einbeziehen",
+    "includeAutoUpdatingCasks": "Apps einbeziehen, die sich selbst aktualisieren",
     "showActive": "Aktive anzeigen",
     "showSnoozed": "Zurückgestellte anzeigen ({{count}})",
     "errorTitle": "Updates konnten nicht geprüft werden",
@@ -208,7 +208,8 @@
     "previewSnoozed": "Zurückgestellt, aber benötigt",
     "previewDownload": "Mindestens {{size}} herunterzuladen",
     "previewRaw": "mead konnte den Plan von Homebrew nicht lesen. Hier ist der Originaltext.",
-    "previewError": "Plan konnte nicht erstellt werden"
+    "previewError": "Plan konnte nicht erstellt werden",
+    "includeLatestCasks": "Apps mit Version „latest“ einbeziehen"
   },
   "applications": {
     "title": "Anwendungen",

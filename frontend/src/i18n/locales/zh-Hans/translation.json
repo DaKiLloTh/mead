@@ -177,7 +177,7 @@
     "subtitleUpToDate": "所有软件均为最新。",
     "subtitleCanUpgrade_other": "有 {{count}} 个软件包可升级",
     "subtitleSnoozedSuffix_other": " · {{count}} 个已推迟",
-    "includeAutoUpdatingCasks": "包含自动更新的 Cask",
+    "includeAutoUpdatingCasks": "包含会自动更新的应用",
     "showActive": "显示未推迟项",
     "showSnoozed": "显示已推迟项（{{count}}）",
     "errorTitle": "无法检查更新",
@@ -201,7 +201,8 @@
     "previewSnoozed": "已暂缓，但需要",
     "previewDownload": "至少需下载 {{size}}",
     "previewRaw": "mead 无法读取 Homebrew 的计划，以下是其原文。",
-    "previewError": "无法制定计划"
+    "previewError": "无法制定计划",
+    "includeLatestCasks": "包含版本为 latest 的应用"
   },
   "applications": {
     "title": "应用程序",

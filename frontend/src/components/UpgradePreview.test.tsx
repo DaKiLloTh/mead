@@ -14,7 +14,8 @@ const node = { name: 'node', from: '24.1', to: '24.2', size: '19MB', snoozed: fa
 const icu = { name: 'icu4c', from: '78.1', to: '78.2', size: '', snoozed: true }
 const onClose = vi.fn()
 const onUpgrade = vi.fn()
-const show = (greedy = false) => render(<UpgradePreview greedy={greedy} onClose={onClose} onUpgrade={onUpgrade} />)
+const off = { autoUpdates: false, latest: false }
+const show = (greedy = off) => render(<UpgradePreview greedy={greedy} onClose={onClose} onUpgrade={onUpgrade} />)
 const upgrade = () => screen.getByText('common.upgrade') as HTMLButtonElement
 
 beforeEach(() => {
@@ -25,9 +26,9 @@ beforeEach(() => {
 describe('UpgradePreview', () => {
   it('lists the packages, what else they need and the download size', async () => {
     api.previewUpgradeAll.mockResolvedValue({ packages: [node], needed: [icu], download: '19MB', raw: '' })
-    const { container, unmount } = show(true)
+    const { container, unmount } = show({ autoUpdates: true, latest: true })
     await screen.findByText('node')
-    expect(api.previewUpgradeAll).toHaveBeenCalledWith(true)
+    expect(api.previewUpgradeAll).toHaveBeenCalledWith({ autoUpdates: true, latest: true })
     const [asked, needed] = [...container.querySelectorAll('table')].map((el) => el.textContent)
     expect(asked).toBe('node24.1 → 24.219MB')
     expect(needed).toContain('icu4cupdates.previewSnoozed')
