@@ -85,6 +85,9 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 	a.startAssistantBridge(ctx)
 	// Clicking the Dock icon, or opening mead again, when its window is closed.
 	application.Get().Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) { a.openMain("") })
+	application.Get().Event.OnApplicationEvent(events.Common.ApplicationLaunchedWithUrl, func(e *application.ApplicationEvent) {
+		a.openLink(e.Context().URL())
+	})
 	if !a.background {
 		a.openMain("")
 	} else if !a.menuBar.isOn() {

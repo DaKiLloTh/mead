@@ -41,11 +41,20 @@ const updating = signal(false)
 const onUpdate = vi.fn()
 const onNavigate = vi.fn()
 const onUpgradeAll = vi.fn()
+const onLink = vi.fn()
 const sent = () => JSON.stringify(setMenuBar.mock.lastCall?.[0] ?? null)
 
 async function show(hasNativeMenus = true) {
   capabilitiesSignal.value = { caps: { ...defaultCapabilities, hasNativeMenus }, loading: false, error: null }
-  render(<AppMenu updating={updating} onUpdate={onUpdate} onUpgradeAll={onUpgradeAll} onNavigate={onNavigate} />)
+  render(
+    <AppMenu
+      updating={updating}
+      onUpdate={onUpdate}
+      onUpgradeAll={onUpgradeAll}
+      onNavigate={onNavigate}
+      onLink={onLink}
+    />
+  )
   await vi.waitFor(() => expect(handlers.has('menu:command')).toBe(true))
 }
 const choose = (id: string) => act(() => handlers.get('menu:command')!({ data: id }))
@@ -117,5 +126,30 @@ it("runs what the menu bar item opened the window for, and gives it the user's l
   await vi.waitFor(() => expect(onUpgradeAll).toHaveBeenCalledOnce())
   await vi.waitFor(() => expect(setMenuBarLabels).toHaveBeenCalled())
   expect(setMenuBarLabels.mock.lastCall![0]).toMatchObject({ open: 'en:menu.openMead', quit: 'en:menu.quit' })
+  thisWindow.run = undefined
+})
+
+it('carries out a mead:// link and brings the window forward', async () => {
+  await show()
+  choose('link:search:wget')
+  expect(onLink).toHaveBeenCalledExactlyOnceWith({ kind: 'search', query: 'wget' })
+  expect(focus).toHaveBeenCalledExactlyOnceWith('main')
+  choose('link:install:cask:firefox')
+  expect(onLink).toHaveBeenLastCalledWith({ kind: 'install', name: 'firefox', type: 'cask' })
+  expect(onNavigate).not.toHaveBeenCalled()
+})
+
+it('ignores a link command it does not know', async () => {
+  await show()
+  choose('link:install::--force')
+  choose('link:uninstall::jq')
+  expect(onLink).not.toHaveBeenCalled()
+  expect(onNavigate).not.toHaveBeenCalled()
+})
+
+it('opens the link the window was made for', async () => {
+  thisWindow.run = 'link:updates'
+  await show()
+  expect(onLink).toHaveBeenCalledExactlyOnceWith({ kind: 'updates' })
   thisWindow.run = undefined
 })
