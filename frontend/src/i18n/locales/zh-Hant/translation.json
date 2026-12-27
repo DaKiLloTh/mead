@@ -169,7 +169,29 @@
   "collections": {
     "title": "精選集",
     "subtitle": "為常見工作流程精選的套件組合，一次全部安裝。",
-    "installAll": "全部安裝"
+    "installAll": "全部安裝",
+    "items": {
+      "webDev": {
+        "name": "Web 開發",
+        "description": "Node、套件管理器，以及前端與後端 Web 開發所需的基本工具。"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "容器、編排與雲端命令列工具。"
+      },
+      "dataScience": {
+        "name": "資料科學",
+        "description": "Python、Notebook 與資料工具。"
+      },
+      "systemsRust": {
+        "name": "系統與 Rust",
+        "description": "Rust 工具鏈與現代命令列替代工具。"
+      },
+      "databases": {
+        "name": "資料庫",
+        "description": "本機資料庫伺服器與用戶端。"
+      }
+    }
   },
   "updates": {
     "title": "更新",

@@ -62,7 +62,7 @@ export default function Services() {
 
   return (
     <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4">
         <div>
           <PageTitle>{t('services.title')}</PageTitle>
           <p className="text-base-content/60 text-sm">
@@ -89,9 +89,9 @@ export default function Services() {
         <TableShell
           colgroup={[
             <col />,
-            <col className="w-28" />,
-            <col className="w-24" />,
-            <col className="w-18" />,
+            <col className="w-32" />,
+            <col className="w-32" />,
+            <col className="w-20" />,
             <col className="w-24" />,
           ]}
         >

@@ -5,6 +5,7 @@ import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
 import { DownloadIcon, GridIcon } from '../components/Icons'
 import PageTitle from '../components/PageTitle'
+import { collectionKey } from '../lib/collectionText'
 
 export default function Collections() {
   const { t } = useTranslation()
@@ -35,9 +36,12 @@ export default function Collections() {
           <div key={c.name} className="card bg-base-200">
             <div className="card-body">
               <h2 className="card-title text-base">
-                <GridIcon className="size-4" /> {c.name}
+                <GridIcon className="size-4" />{' '}
+                {t(`collections.items.${collectionKey(c.name)}.name`, { defaultValue: c.name })}
               </h2>
-              <p className="text-sm text-base-content/60">{c.description}</p>
+              <p className="text-sm text-base-content/60">
+                {t(`collections.items.${collectionKey(c.name)}.description`, { defaultValue: c.description })}
+              </p>
               <div className="flex flex-wrap gap-1 mt-1">
                 {c.packages.map((p) => (
                   <span key={p.name} className="badge badge-sm badge-ghost">

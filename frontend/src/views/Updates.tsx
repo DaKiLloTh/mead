@@ -196,8 +196,8 @@ export default function Updates() {
           colgroup={[
             <col />,
             <col className="hidden lg:table-column w-24" />,
-            <col className="w-24 lg:w-40" />,
-            <col className="w-24 lg:w-28" />,
+            <col className="w-28 lg:w-40" />,
+            <col className="w-28 lg:w-36" />,
             <col className="w-36 lg:w-40" />,
           ]}
         >

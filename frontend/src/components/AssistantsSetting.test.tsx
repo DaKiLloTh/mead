@@ -155,3 +155,9 @@ it('says every change needs approving', async () => {
   const view = render(<AssistantsSetting />)
   await view.findByText('settings.assistantsApproveHint')
 })
+
+it('keeps each hint inside its switch label so it lines up with the label text', async () => {
+  const { findByText } = render(<AssistantsSetting />)
+  const hint = await findByText('settings.assistantsShareNotesHint')
+  expect(hint.closest('label')?.querySelector('input[type="checkbox"]')).not.toBeNull()
+})

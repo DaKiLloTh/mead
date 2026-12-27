@@ -135,7 +135,7 @@
     "tabCasks": "Cask ({{count}})",
     "tabOutdated": "Устаревшие ({{count}})",
     "tabFavorites": "Избранное ({{count}})",
-    "tabDeprecated": "Deprecated ({{count}})",
+    "tabDeprecated": "Устаревшие ({{count}})",
     "tabDisabled": "Отключённые ({{count}})",
     "tabPinned": "Закреплённые ({{count}})",
     "selectedCount": "Выбрано: {{count}}",
@@ -145,7 +145,7 @@
     "colVersion": "Версия",
     "colStatus": "Статус",
     "colActions": "Действия",
-    "badgeLeaf": "leaf",
+    "badgeLeaf": "самостоятельный",
     "upgradeTooltip": "Обновить",
     "pinTooltip": "Закрепить",
     "unpinTooltip": "Открепить",
@@ -184,7 +184,29 @@
   "collections": {
     "title": "Коллекции",
     "subtitle": "Готовые наборы для типичных задач. Установите всё за один раз.",
-    "installAll": "Установить все"
+    "installAll": "Установить все",
+    "items": {
+      "webDev": {
+        "name": "Веб-разработка",
+        "description": "Node, менеджеры пакетов и всё необходимое для фронтенд- и бэкенд-разработки."
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Контейнеры, оркестрация и облачные CLI."
+      },
+      "dataScience": {
+        "name": "Наука о данных",
+        "description": "Python, ноутбуки и инструменты для работы с данными."
+      },
+      "systemsRust": {
+        "name": "Системы и Rust",
+        "description": "Набор инструментов Rust и современные замены классических команд."
+      },
+      "databases": {
+        "name": "Базы данных",
+        "description": "Локальные серверы и клиенты баз данных."
+      }
+    }
   },
   "updates": {
     "title": "Обновления",

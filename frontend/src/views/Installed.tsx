@@ -311,7 +311,7 @@ export default function Installed({ initialFilter }: Props) {
             <col className="w-8" />,
             <col />,
             <col className="hidden lg:table-column w-24" />,
-            <col className="w-24 lg:w-32" />,
+            <col className="w-28 lg:w-40 xl:w-52" />,
             <col className="w-32 lg:w-40 xl:w-56" />,
             <col className="w-28" />,
           ]}
