@@ -51,6 +51,27 @@ func ServiceLogPath(ctx context.Context, name string, errorLog bool) (string, er
 	return "", errNoServiceLog
 }
 
+// ServiceFile is the plist or unit file Homebrew keeps for a service.
+func ServiceFile(ctx context.Context, name string) (string, error) {
+	service, err := serviceInfo(ctx, name)
+	if err != nil {
+		return "", err
+	}
+	if service.File == "" {
+		return "", errors.New("this service has no file")
+	}
+	return service.File, nil
+}
+
+// ServiceKillArgs is the `brew services kill` command for a service. Kill
+// stops the process but leaves the service registered to start at login.
+func ServiceKillArgs(name string) ([]string, error) {
+	if err := ValidName(name); err != nil {
+		return nil, err
+	}
+	return []string{"services", "kill", name}, nil
+}
+
 // logFile is the error log or the normal one, or the other when only that
 // one is set.
 func (s Service) logFile(errorLog bool) string {

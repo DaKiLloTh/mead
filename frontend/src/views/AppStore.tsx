@@ -1,10 +1,17 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
-import { api, type TouchIDStatus } from '../lib/api'
+import { api, type MasSearchResult, type TouchIDStatus } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { appStoreSignal, ensureAppStoreLoaded, loadAppStore } from '../context/AppStoreSignal'
-import { ArrowUpCircleIcon, DownloadIcon, ExternalLinkIcon, StoreIcon } from '../components/Icons'
+import {
+  ArrowUpCircleIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  SearchIcon,
+  StoreIcon,
+  TrashIcon,
+} from '../components/Icons'
 import ExternalLink from '../components/ExternalLink'
 import PackageIcon from '../components/PackageIcon'
 import { appStoreUrl } from '../lib/appStoreUrl'
@@ -28,6 +35,10 @@ export default function AppStore() {
   const upgradingAll = useSignal(false)
   const touchId = useSignal<TouchIDStatus | null>(null)
   const awaitingTouchId = useSignal(false)
+  const query = useSignal('')
+  const results = useSignal<MasSearchResult[] | null>(null)
+  const searching = useSignal(false)
+  const searchError = useSignal<string | null>(null)
 
   function loadTouchIdStatus() {
     api
@@ -113,6 +124,50 @@ export default function AppStore() {
     loadAppStore()
   }
 
+  // Searches only on submit: mas search goes to Apple's servers, so it isn't
+  // run on every keystroke.
+  async function search() {
+    const term = query.value.trim()
+    if (!term) return
+    searching.value = true
+    searchError.value = null
+    try {
+      results.value = await api.masSearch(term)
+    } catch (e) {
+      results.value = null
+      searchError.value = String(e)
+    }
+    searching.value = false
+  }
+
+  async function installApp(r: MasSearchResult) {
+    const { ok } = await confirm({
+      title: t('appstore.installConfirmTitle', { name: r.name }),
+      body: t(r.free ? 'appstore.installConfirmBodyFree' : 'appstore.installConfirmBodyPaid', { price: r.price }),
+      confirmLabel: t('common.install'),
+    })
+    if (!ok) return
+    rowBusy.value = r.id
+    await runAction(() => api.masInstall(r.id, r.free))
+    rowBusy.value = null
+    loadAppStore()
+  }
+
+  async function uninstallApp(id: string, name: string) {
+    const { ok } = await confirm({
+      title: t('appstore.uninstallConfirmTitle', { name }),
+      body: t('appstore.uninstallConfirmBody'),
+      confirmLabel: t('common.uninstall'),
+      danger: true,
+    })
+    if (!ok) return
+    rowBusy.value = id
+    await runAction(() => api.masUninstall(id))
+    rowBusy.value = null
+    loadAppStore()
+  }
+
+  const installedIds = new Set(apps.map((a) => a.id))
   const outdatedIds = new Set(outdated.map((o) => o.id))
 
   return (
@@ -186,6 +241,88 @@ export default function AppStore() {
             )}
           </div>
 
+          <form
+            className="flex gap-2 mb-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void search()
+            }}
+          >
+            <label className="input input-sm flex-1">
+              <SearchIcon className="size-4 opacity-50" />
+              <input
+                type="search"
+                placeholder={t('appstore.searchPlaceholder')}
+                aria-label={t('appstore.searchPlaceholder')}
+                value={query.value}
+                onInput={(e) => (query.value = e.currentTarget.value)}
+              />
+            </label>
+            <button type="submit" className="btn btn-sm btn-primary" disabled={searching.value || !query.value.trim()}>
+              {searching.value ? <span className="loading loading-spinner loading-xs" /> : t('appstore.searchButton')}
+            </button>
+          </form>
+          {searchError.value && (
+            <div role="alert" className="alert alert-error alert-soft text-sm mb-3">
+              {searchError.value}
+            </div>
+          )}
+          {results.value && (
+            <div className="mb-6" data-testid="appstore-results">
+              <div className="flex items-center justify-between mb-1">
+                <h2 className="text-sm font-semibold">{t('appstore.searchResultsTitle')}</h2>
+                <button className="btn btn-xs btn-ghost" onClick={() => (results.value = null)}>
+                  {t('appstore.clearResults')}
+                </button>
+              </div>
+              <TableShell
+                colgroup={[<col />, <col className="w-24" />, <col className="w-24" />, <col className="w-28" />]}
+              >
+                <tbody>
+                  {results.value.map((r) => (
+                    <tr key={r.id} className="hover:bg-base-200">
+                      <td className="font-medium">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <PackageIcon name={r.name} isCask={false} isMas className="size-5" />
+                          <span className="truncate" title={r.name}>
+                            {r.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="font-mono text-xs">{r.version}</td>
+                      <td className="text-xs">{r.free ? t('appstore.priceFree') : r.price}</td>
+                      <td className="text-right">
+                        {installedIds.has(r.id) ? (
+                          <span className="badge badge-sm badge-ghost">{t('common.badgeInstalled')}</span>
+                        ) : (
+                          <button
+                            className="btn btn-xs btn-primary"
+                            disabled={rowBusy.value === r.id}
+                            onClick={() => void installApp(r)}
+                          >
+                            {rowBusy.value === r.id ? (
+                              <span className="loading loading-spinner loading-xs" />
+                            ) : (
+                              t('common.install')
+                            )}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {results.value.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="text-center text-base-content/50 py-6">
+                        {t('appstore.searchNoResults')}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </TableShell>
+              <p className="text-xs text-base-content/60 mt-1">{t('appstore.signInHint')}</p>
+            </div>
+          )}
+
           <TableShell colgroup={[<col />, <col className="w-56" />, <col className="w-28" />]}>
             <thead>
               <tr>
@@ -236,6 +373,15 @@ export default function AppStore() {
                           )}
                         </button>
                       )}
+                      <button
+                        className="btn btn-xs btn-ghost btn-square text-error"
+                        disabled={rowBusy.value === app.id}
+                        title={t('appstore.uninstallTooltip')}
+                        aria-label={t('appstore.uninstallAria', { name: app.name })}
+                        onClick={() => void uninstallApp(app.id, app.name)}
+                      >
+                        <TrashIcon className="size-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>

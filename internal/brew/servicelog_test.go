@@ -158,3 +158,28 @@ func TestReadJournalWithoutSystemd(t *testing.T) {
 		t.Error("want an error without journalctl")
 	}
 }
+
+func TestServiceKillArgs(t *testing.T) {
+	got, err := ServiceKillArgs("postgresql@16")
+	if err != nil || strings.Join(got, " ") != "services kill postgresql@16" {
+		t.Errorf("got %v, %v", got, err)
+	}
+	for _, bad := range []string{"", "--all", "a b", "../x"} {
+		if _, err := ServiceKillArgs(bad); err == nil {
+			t.Errorf("%q should be refused", bad)
+		}
+	}
+}
+
+func TestServiceFile(t *testing.T) {
+	fakeBrewScript(t, `echo '[{"name": "redis", "file": "/opt/homebrew/opt/redis/sh.brew.redis.plist"}, {"name": "nginx"}]'`)
+	ctx := context.Background()
+	if got, err := ServiceFile(ctx, "redis"); err != nil || got != "/opt/homebrew/opt/redis/sh.brew.redis.plist" {
+		t.Errorf("got %q, %v", got, err)
+	}
+	for _, name := range []string{"nginx", "missing", "--all"} {
+		if _, err := ServiceFile(ctx, name); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}

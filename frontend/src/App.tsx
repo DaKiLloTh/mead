@@ -21,6 +21,8 @@ import Toolbar from './components/Toolbar'
 import JobConsole from './components/JobConsole'
 import Toasts from './components/Toasts'
 import RestartBanner from './components/RestartBanner'
+import IntelNotice from './components/IntelNotice'
+import { dismissIntelNotice, intelNoticeSignal, startIntelNoticeLoad } from './context/IntelNoticeSignal'
 import CommandPalette from './components/CommandPalette'
 import Dashboard from './views/Dashboard'
 import Installed, { type Filter as InstalledFilter } from './views/Installed'
@@ -69,13 +71,14 @@ const viewTitleKeys: Record<ViewKey, string> = {
 
 function AppShell() {
   const { t } = useTranslation()
-  const { runAction } = useJobs()
+  const { runAction, notify } = useJobs()
   const { version: updateAvailableVersion } = useUpdateAvailable()
   const capabilities = useCapabilities()
   const view = useSignal<ViewKey>('dashboard')
   const installedInitialFilter = useSignal<InstalledFilter | undefined>(undefined)
   const searchInitialQuery = useSignal('')
   const updating = useSignal(false)
+  const exportingBrewfile = useSignal(false)
   const titleKey = useComputed(() => viewTitleKeys[view.value])
 
   // Starts the app's signal stores exactly once, for the life of the app.
@@ -95,6 +98,7 @@ function AppShell() {
       startUpdateCount()
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
+      startIntelNoticeLoad()
       void startWindowSync()
     })
   )
@@ -219,8 +223,27 @@ function AppShell() {
     return () => clearInterval(interval)
   })
 
-  const restartBanner = updateAvailableVersion && (
-    <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />
+  // The Intel Mac notice offers the same export as Maintenance > Brewfile,
+  // with everything included, for the user's next Mac.
+  const exportBrewfile = async () => {
+    exportingBrewfile.value = true
+    try {
+      const path = await api.exportBrewfileToFile([])
+      if (path) notify('success', t('app.intelNotice.saved', { path }))
+    } catch (e) {
+      notify('error', String(e))
+    } finally {
+      exportingBrewfile.value = false
+    }
+  }
+
+  const restartBanner = (
+    <>
+      {updateAvailableVersion && <RestartBanner version={updateAvailableVersion} onRestart={handleRestart} />}
+      {intelNoticeSignal.value && (
+        <IntelNotice exporting={exportingBrewfile.value} onExport={exportBrewfile} onDismiss={dismissIntelNotice} />
+      )}
+    </>
   )
 
   return (

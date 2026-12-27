@@ -95,6 +95,14 @@
     "restartBanner": {
       "message": "mead è stato aggiornato alla versione {{version}}. Riavvia per usare la nuova versione.",
       "restartButton": "Riavvia ora"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 ha spostato i Mac Intel al Tier 3 e smetterà di funzionare su di essi dopo il 1° settembre 2027.",
+      "learnMore": "Leggi l'annuncio",
+      "exportButton": "Esporta Brewfile",
+      "exporting": "Esportazione…",
+      "dismiss": "Chiudi",
+      "saved": "Brewfile salvato in {{path}}"
     }
   },
   "dashboard": {
@@ -316,7 +324,14 @@
     "noLog": "Questo servizio non conserva un log.",
     "logEmpty": "Non è stato ancora registrato nulla.",
     "logTail": "Questa è la fine di un log più lungo.",
-    "logError": "Impossibile leggere il log"
+    "logError": "Impossibile leggere il log",
+    "kill": "Forza arresto",
+    "killTooltip": "Forza arresto (kill)",
+    "killConfirmTitle": "Forzare l'arresto di {{name}}?",
+    "killConfirmBody": "Il processo viene terminato subito, senza uno spegnimento pulito, e i dati non salvati possono andare persi. Il servizio resta impostato per avviarsi al login. Usalo quando Arresta non funziona.",
+    "killConfirmLabel": "Forza arresto",
+    "serviceFile": "File del servizio",
+    "revealServiceFile": "Mostra file del servizio"
   },
   "adopt": {
     "title": "Adotta app esistenti",
@@ -365,7 +380,21 @@
     "touchIdConfirmBody": "Si apre una finestra del Terminale che aggiunge una riga a /etc/pam.d/sudo_local, così sudo accetta la tua impronta digitale. Lì digiterai la password una sola volta. Vale per sudo su tutto questo Mac e resiste agli aggiornamenti di macOS. Per annullare, elimina quel file.",
     "touchIdConfirmLabel": "Apri Terminale",
     "touchIdEnabledToast": "Touch ID è ora attivo per sudo.",
-    "touchIdWaiting": "Completa l'operazione nella finestra del Terminale appena aperta. Questo avviso scompare al termine."
+    "touchIdWaiting": "Completa l'operazione nella finestra del Terminale appena aperta. Questo avviso scompare al termine.",
+    "searchPlaceholder": "Cerca nell'App Store",
+    "searchButton": "Cerca",
+    "searchResultsTitle": "Risultati della ricerca",
+    "clearResults": "Cancella",
+    "searchNoResults": "Nessuna app trovata.",
+    "priceFree": "Gratis",
+    "signInHint": "Per installare devi aver effettuato l'accesso all'App Store. macOS potrebbe chiedere la password o Touch ID.",
+    "installConfirmTitle": "Installare {{name}}?",
+    "installConfirmBodyFree": "Scarica l'app gratuita dall'App Store e la installa. macOS potrebbe chiedere la password da amministratore o Touch ID.",
+    "installConfirmBodyPaid": "Questa app costa {{price}}. mas può installarla solo se l'hai già acquistata e non acquista app per te. macOS potrebbe chiedere la password da amministratore o Touch ID.",
+    "uninstallTooltip": "Rimuovi da questo Mac",
+    "uninstallAria": "Rimuovi {{name}}",
+    "uninstallConfirmTitle": "Rimuovere {{name}}?",
+    "uninstallConfirmBody": "L'app viene eliminata dalla cartella Applicazioni. Serve l'accesso da amministratore. L'acquisto resta sul tuo ID Apple, quindi potrai reinstallarla più tardi."
   },
   "security": {
     "title": "Sicurezza",

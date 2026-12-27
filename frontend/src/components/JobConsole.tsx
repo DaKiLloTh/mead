@@ -5,6 +5,7 @@ import { jobsSignal, selectedJobIdSignal, useJobs } from '../context/JobsContext
 import { duration } from '../lib/format'
 import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
+import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { tapsSignal } from '../context/TapsSignal'
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
@@ -64,6 +65,24 @@ export default function JobConsole() {
   const { t } = useTranslation()
   const { jobs, activeCount, consoleOpen, setConsoleOpen, setSelectedJobId, cancelJob, clearFinishedJobs } = useJobs()
   const bodyEl = useSignalRef<HTMLDivElement | null>(null)
+  const rootEl = useSignalRef<HTMLDivElement | null>(null)
+
+  // Publishes the console's drawn height so toasts can sit above it.
+  useSignalEffect(() => {
+    const el = rootEl.value
+    if (!el) {
+      consoleHeightSignal.value = 0
+      return
+    }
+    const publish = () => (consoleHeightSignal.value = el.getBoundingClientRect().height)
+    publish()
+    const observer = new ResizeObserver(publish)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      consoleHeightSignal.value = 0
+    }
+  })
 
   const selectedSignal = useComputed(() => {
     const all = jobsSignal.value
@@ -110,6 +129,7 @@ export default function JobConsole() {
 
   return (
     <div
+      ref={rootEl}
       className="border-t border-base-300 bg-base-100 flex flex-col shrink-0"
       style={{ height: consoleOpen ? 280 : 40 }}
     >

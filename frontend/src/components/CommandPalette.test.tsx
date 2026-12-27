@@ -62,7 +62,7 @@ describe('CommandPalette from the window toolbar', () => {
 
     await vi.waitFor(() => expect(handlers.has('toolbar:search')).toBe(true))
     act(() => handlers.get('toolbar:search')!())
-    expect(container.querySelector('dialog')!.className).toContain('modal-open')
+    expect(container.querySelector('dialog')!.open).toBe(true)
     await vi.waitFor(() => expect(dialogOpenSignal.value).toBe(true))
 
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -74,32 +74,32 @@ describe('CommandPalette from the window toolbar', () => {
 })
 
 describe('CommandPalette keyboard shortcut (issue #192)', () => {
-  it('on a platform with a Cmd key, Cmd+K opens and toggles it, Ctrl+K does nothing', () => {
+  it('on a platform with a Cmd key, Cmd+K opens and toggles it, Ctrl+K does nothing', async () => {
     capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
     const { container } = render(<CommandPalette onNavigate={vi.fn()} />)
-    const isOpen = () => container.querySelector('dialog')!.className.includes('modal-open')
+    const isOpen = () => container.querySelector('dialog')!.open
     expect(isOpen()).toBe(false)
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
     expect(isOpen()).toBe(false)
 
     fireEvent.keyDown(window, { key: 'k', metaKey: true })
-    expect(isOpen()).toBe(true)
+    await vi.waitFor(() => expect(isOpen()).toBe(true))
 
     fireEvent.keyDown(window, { key: 'k', metaKey: true })
-    expect(isOpen()).toBe(false)
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
   })
 
-  it('on a platform with no Cmd key, Ctrl+K opens it and Cmd+K does nothing', () => {
+  it('on a platform with no Cmd key, Ctrl+K opens it and Cmd+K does nothing', async () => {
     capabilitiesSignal.value = { caps: linuxCaps, loading: false, error: null }
     const { container } = render(<CommandPalette onNavigate={vi.fn()} />)
-    const isOpen = () => container.querySelector('dialog')!.className.includes('modal-open')
+    const isOpen = () => container.querySelector('dialog')!.open
 
     fireEvent.keyDown(window, { key: 'k', metaKey: true })
     expect(isOpen()).toBe(false)
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
-    expect(isOpen()).toBe(true)
+    await vi.waitFor(() => expect(isOpen()).toBe(true))
   })
 
   it('shows the Cmd glyph in App.tsx-style hints only on a platform with a Cmd key', async () => {
@@ -135,5 +135,20 @@ describe('CommandPalette selected row (issue #354)', () => {
     scroll.mockClear()
     fireEvent.keyDown(input, { key: 'ArrowUp' })
     await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'nearest' }))
+  })
+})
+
+describe('CommandPalette as a modal dialog (issue #388)', () => {
+  it('opens with showModal so focus is trapped, and Escape asks it to close', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    const { container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    const dialog = container.querySelector('dialog')!
+    await vi.waitFor(() => expect(dialog.open).toBe(true))
+    expect(dialog.className).not.toContain('modal-open')
+
+    const cancel = new Event('cancel', { cancelable: true })
+    fireEvent(dialog, cancel)
+    expect(cancel.defaultPrevented).toBe(true)
+    await vi.waitFor(() => expect(dialog.open).toBe(false))
   })
 })

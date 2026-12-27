@@ -58,6 +58,9 @@ type App struct {
 	background bool
 	window     windowState
 	preview    onlyLatest // the upgrade preview that's being worked out
+	// intelMac reports whether this is an Intel Mac. Nil means ask the
+	// platform; tests set it to stand in for hardware they aren't running on.
+	intelMac func() bool
 }
 
 // New creates a new App application struct. background starts it with only its
@@ -446,6 +449,22 @@ func (a *App) IncludeCasks() brew.Greedy {
 	return brew.Greedy{AutoUpdates: autoUpdating, Latest: latest}
 }
 
+// IntelNotice reports whether to tell the user that Homebrew is ending
+// support for Intel Macs: this is an Intel Mac and they haven't closed the
+// notice yet.
+func (a *App) IntelNotice() bool {
+	intel := a.intelMac
+	if intel == nil {
+		intel = platform.RunningOnIntelMac
+	}
+	return intel() && !a.store.IntelNoticeDismissed()
+}
+
+// DismissIntelNotice remembers that the user has closed the Intel Mac notice.
+func (a *App) DismissIntelNotice() error {
+	return a.store.SetIntelNoticeDismissed(true)
+}
+
 // SetIncludeCasks saves the Updates switches.
 func (a *App) SetIncludeCasks(g brew.Greedy) error {
 	return a.store.SetIncludeCasks(g.AutoUpdates, g.Latest)
@@ -791,6 +810,26 @@ func (a *App) ServiceStop(name string) string {
 		return a.jobs.Fail(fmt.Sprintf("Stop service %s", name), err.Error())
 	}
 	return a.jobs.Start(fmt.Sprintf("Stop service %s", name), "services", "stop", name)
+}
+
+// ServiceKill stops a stuck service's process but leaves it registered to
+// start at login.
+func (a *App) ServiceKill(name string) string {
+	title := fmt.Sprintf("Kill service %s", name)
+	args, err := brew.ServiceKillArgs(name)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	return a.jobs.Start(title, args...)
+}
+
+// RevealServiceFile shows a service's plist or unit file in the file manager.
+func (a *App) RevealServiceFile(name string) error {
+	path, err := brew.ServiceFile(a.ctx, name)
+	if err != nil {
+		return err
+	}
+	return security.RevealPath(a.ctx, existingOrFolder(path))
 }
 
 func (a *App) ServiceRestart(name string) string {
@@ -1353,6 +1392,55 @@ func (a *App) MasUpgrade(id string) string {
 		return a.jobs.Fail("App Store upgrade", "missing app id")
 	}
 	return a.jobs.StartMas(buildMasUpgradeTitle(id), buildMasUpgradeArgs(id)...)
+}
+
+// MasSearch searches the App Store. It reaches Apple's servers through mas.
+func (a *App) MasSearch(term string) ([]brew.MasSearchResult, error) {
+	return brew.MasSearch(a.ctx, term)
+}
+
+// validMasID reports whether id is a numeric App Store ID, so a stray value
+// can't turn into a mas flag.
+func validMasID(id string) bool {
+	if id == "" {
+		return false
+	}
+	for _, r := range id {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// buildMasInstallArgs: `mas get` for free apps (it also installs apps the
+// user already got), `mas install` for paid apps, which only works if the
+// user bought them before.
+func buildMasInstallArgs(id string, free bool) []string {
+	if free {
+		return []string{"get", id}
+	}
+	return []string{"install", id}
+}
+
+func buildMasUninstallArgs(id string) []string {
+	return []string{"uninstall", id}
+}
+
+// MasInstall and MasUninstall run as mas jobs like MasUpgrade, so mas asks
+// for administrator access through the job's pty (Touch ID or password).
+func (a *App) MasInstall(id string, free bool) string {
+	if !validMasID(id) {
+		return a.jobs.Fail("App Store install", "invalid app id")
+	}
+	return a.jobs.StartMas("Install App Store app "+id, buildMasInstallArgs(id, free)...)
+}
+
+func (a *App) MasUninstall(id string) string {
+	if !validMasID(id) {
+		return a.jobs.Fail("App Store uninstall", "invalid app id")
+	}
+	return a.jobs.StartMas("Uninstall App Store app "+id, buildMasUninstallArgs(id)...)
 }
 
 func (a *App) MasUpgradeAll() string {

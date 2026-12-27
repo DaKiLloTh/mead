@@ -92,6 +92,14 @@
     "restartBanner": {
       "message": "mead wurde auf Version {{version}} aktualisiert. Starte die App neu, um die neue Version zu verwenden.",
       "restartButton": "Jetzt neu starten"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 hat Intel-Macs auf Tier 3 verschoben und läuft nach dem 1. September 2027 nicht mehr darauf.",
+      "learnMore": "Ankündigung lesen",
+      "exportButton": "Brewfile exportieren",
+      "exporting": "Wird exportiert…",
+      "dismiss": "Schließen",
+      "saved": "Brewfile gespeichert unter {{path}}"
     }
   },
   "dashboard": {
@@ -308,7 +316,14 @@
     "noLog": "Dieser Dienst führt kein Protokoll.",
     "logEmpty": "Es wurde noch nichts protokolliert.",
     "logTail": "Das ist das Ende eines längeren Protokolls.",
-    "logError": "Protokoll konnte nicht gelesen werden"
+    "logError": "Protokoll konnte nicht gelesen werden",
+    "kill": "Beenden erzwingen",
+    "killTooltip": "Beenden erzwingen (kill)",
+    "killConfirmTitle": "{{name}} zwangsweise beenden?",
+    "killConfirmBody": "Der Prozess wird sofort beendet, ohne sauber herunterzufahren, wobei nicht gespeicherte Daten verloren gehen können. Der Dienst startet weiterhin bei der Anmeldung. Verwende dies, wenn Stoppen nicht funktioniert.",
+    "killConfirmLabel": "Beenden erzwingen",
+    "serviceFile": "Dienstdatei",
+    "revealServiceFile": "Dienstdatei anzeigen"
   },
   "adopt": {
     "title": "Vorhandene Apps übernehmen",
@@ -357,7 +372,21 @@
     "touchIdConfirmBody": "Dadurch öffnet sich ein Terminal-Fenster, das /etc/pam.d/sudo_local eine Zeile hinzufügt, damit sudo deinen Fingerabdruck akzeptiert. Dein Passwort gibst du dort einmal ein. Das gilt für sudo auf diesem Mac überall und übersteht macOS-Updates. Zum Rückgängigmachen lösche diese Datei.",
     "touchIdConfirmLabel": "Terminal öffnen",
     "touchIdEnabledToast": "Touch ID ist jetzt für sudo aktiviert.",
-    "touchIdWaiting": "Schließe den Vorgang im gerade geöffneten Terminal-Fenster ab. Dieser Hinweis verschwindet, sobald es erledigt ist."
+    "touchIdWaiting": "Schließe den Vorgang im gerade geöffneten Terminal-Fenster ab. Dieser Hinweis verschwindet, sobald es erledigt ist.",
+    "searchPlaceholder": "Im App Store suchen",
+    "searchButton": "Suchen",
+    "searchResultsTitle": "Suchergebnisse",
+    "clearResults": "Leeren",
+    "searchNoResults": "Keine Apps gefunden.",
+    "priceFree": "Kostenlos",
+    "signInHint": "Zum Installieren musst du in der App Store App angemeldet sein. macOS fragt eventuell nach deinem Passwort oder Touch ID.",
+    "installConfirmTitle": "{{name}} installieren?",
+    "installConfirmBodyFree": "Die kostenlose App wird aus dem App Store geladen und installiert. macOS fragt eventuell nach deinem Administratorpasswort oder Touch ID.",
+    "installConfirmBodyPaid": "Diese App kostet {{price}}. mas kann sie nur installieren, wenn du sie schon gekauft hast, und kauft keine Apps für dich. macOS fragt eventuell nach deinem Administratorpasswort oder Touch ID.",
+    "uninstallTooltip": "Von diesem Mac entfernen",
+    "uninstallAria": "{{name}} entfernen",
+    "uninstallConfirmTitle": "{{name}} entfernen?",
+    "uninstallConfirmBody": "Die App wird aus deinem Programme-Ordner gelöscht. Dafür ist Administratorzugriff nötig. Dein Kauf bleibt in deiner Apple-ID, du kannst die App später erneut installieren."
   },
   "security": {
     "title": "Sicherheit",

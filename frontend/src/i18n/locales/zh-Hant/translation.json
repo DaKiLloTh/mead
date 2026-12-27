@@ -89,6 +89,14 @@
     "restartBanner": {
       "message": "mead 已更新至 {{version}} 版。請重新啟動以使用新版本。",
       "restartButton": "立即重新啟動"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 已將 Intel Mac 降為 Tier 3，2027 年 9 月 1 日之後將不再在 Intel Mac 上執行。",
+      "learnMore": "閱讀公告",
+      "exportButton": "匯出 Brewfile",
+      "exporting": "正在匯出…",
+      "dismiss": "關閉",
+      "saved": "Brewfile 已儲存至 {{path}}"
     }
   },
   "dashboard": {
@@ -300,7 +308,14 @@
     "noLog": "此服務不保存記錄。",
     "logEmpty": "尚無記錄。",
     "logTail": "這是較長記錄的結尾部分。",
-    "logError": "無法讀取記錄"
+    "logError": "無法讀取記錄",
+    "kill": "強制停止",
+    "killTooltip": "強制停止 (kill)",
+    "killConfirmTitle": "強制停止 {{name}}?",
+    "killConfirmBody": "這會立即終止程序,不會正常關閉,未儲存的資料可能遺失。該服務仍會在登入時啟動。當「停止」無效時使用。",
+    "killConfirmLabel": "強制停止",
+    "serviceFile": "服務檔案",
+    "revealServiceFile": "顯示服務檔案"
   },
   "adopt": {
     "title": "接管現有 App",
@@ -349,7 +364,21 @@
     "touchIdConfirmBody": "這會打開一個「終端機」視窗，並在 /etc/pam.d/sudo_local 中加入一行，讓 sudo 接受你的指紋。你需要在該視窗中輸入一次密碼。此設定會套用到這部 Mac 上所有的 sudo，且在 macOS 更新後仍會保留。若要還原，請刪除該檔案。",
     "touchIdConfirmLabel": "打開「終端機」",
     "touchIdEnabledToast": "已為 sudo 啟用 Touch ID。",
-    "touchIdWaiting": "請在剛打開的「終端機」視窗中完成操作。完成後，此橫幅會自動消失。"
+    "touchIdWaiting": "請在剛打開的「終端機」視窗中完成操作。完成後，此橫幅會自動消失。",
+    "searchPlaceholder": "搜尋 App Store",
+    "searchButton": "搜尋",
+    "searchResultsTitle": "搜尋結果",
+    "clearResults": "清除",
+    "searchNoResults": "找不到 App。",
+    "priceFree": "免費",
+    "signInHint": "安裝需要先登入 App Store。macOS 可能會要求輸入密碼或使用 Touch ID。",
+    "installConfirmTitle": "安裝 {{name}}？",
+    "installConfirmBodyFree": "這會從 App Store 取得免費 App 並安裝。macOS 可能會要求輸入管理員密碼或使用 Touch ID。",
+    "installConfirmBodyPaid": "此 App 售價 {{price}}。mas 只能安裝你之前已購買的 App,不能替你購買。macOS 可能會要求輸入管理員密碼或使用 Touch ID。",
+    "uninstallTooltip": "從此 Mac 移除",
+    "uninstallAria": "移除 {{name}}",
+    "uninstallConfirmTitle": "移除 {{name}}？",
+    "uninstallConfirmBody": "這會從「應用程式」資料夾刪除該 App,需要管理員權限。購買紀錄保留在你的 Apple 帳號中,之後可以再次安裝。"
   },
   "security": {
     "title": "安全性",

@@ -92,6 +92,14 @@
     "restartBanner": {
       "message": "mead {{version}} sürümüne güncellendi. Yeni sürümü kullanmak için yeniden başlatın.",
       "restartButton": "Şimdi yeniden başlat"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7, Intel Mac'leri Tier 3'e taşıdı ve 1 Eylül 2027'den sonra bunlarda çalışmayı bırakacak.",
+      "learnMore": "Duyuruyu oku",
+      "exportButton": "Brewfile dışa aktar",
+      "exporting": "Dışa aktarılıyor…",
+      "dismiss": "Kapat",
+      "saved": "Brewfile {{path}} konumuna kaydedildi"
     }
   },
   "dashboard": {
@@ -308,7 +316,14 @@
     "noLog": "Bu hizmet günlük tutmuyor.",
     "logEmpty": "Henüz hiçbir şey kaydedilmedi.",
     "logTail": "Bu, daha uzun bir günlüğün sonudur.",
-    "logError": "Günlük okunamadı"
+    "logError": "Günlük okunamadı",
+    "kill": "Zorla durdur",
+    "killTooltip": "Zorla durdur (kill)",
+    "killConfirmTitle": "{{name}} zorla durdurulsun mu?",
+    "killConfirmBody": "İşlem temiz bir kapanış yapmadan hemen sonlandırılır ve kaydedilmemiş veriler kaybolabilir. Hizmet oturum açılışında başlayacak şekilde ayarlı kalır. Durdur işe yaramadığında kullanın.",
+    "killConfirmLabel": "Zorla durdur",
+    "serviceFile": "Hizmet dosyası",
+    "revealServiceFile": "Hizmet dosyasını göster"
   },
   "adopt": {
     "title": "Mevcut uygulamaları devral",
@@ -357,7 +372,21 @@
     "touchIdConfirmBody": "Bu işlem bir Terminal penceresi açar ve sudo'nun parmak izinizi kabul etmesi için /etc/pam.d/sudo_local dosyasına bir satır ekler. Orada parolanızı bir kez yazacaksınız. Bu Mac'te her yerde sudo için geçerli olur ve macOS güncellemelerinden etkilenmez. Geri almak için bu dosyayı silin.",
     "touchIdConfirmLabel": "Terminal'i aç",
     "touchIdEnabledToast": "Touch ID artık sudo için açık.",
-    "touchIdWaiting": "Az önce açılan Terminal penceresinde işlemi tamamlayın. Bu başlık işlem bitince kaybolur."
+    "touchIdWaiting": "Az önce açılan Terminal penceresinde işlemi tamamlayın. Bu başlık işlem bitince kaybolur.",
+    "searchPlaceholder": "App Store'da ara",
+    "searchButton": "Ara",
+    "searchResultsTitle": "Arama sonuçları",
+    "clearResults": "Temizle",
+    "searchNoResults": "Uygulama bulunamadı.",
+    "priceFree": "Ücretsiz",
+    "signInHint": "Yüklemek için App Store'a giriş yapmış olmanız gerekir. macOS parolanızı veya Touch ID'yi isteyebilir.",
+    "installConfirmTitle": "{{name}} yüklensin mi?",
+    "installConfirmBodyFree": "Ücretsiz uygulamayı App Store'dan alır ve yükler. macOS yönetici parolanızı veya Touch ID'yi isteyebilir.",
+    "installConfirmBodyPaid": "Bu uygulamanın fiyatı {{price}}. mas yalnızca daha önce satın aldığınız uygulamaları yükleyebilir, sizin yerinize uygulama satın almaz. macOS yönetici parolanızı veya Touch ID'yi isteyebilir.",
+    "uninstallTooltip": "Bu Mac'ten kaldır",
+    "uninstallAria": "{{name}} uygulamasını kaldır",
+    "uninstallConfirmTitle": "{{name}} kaldırılsın mı?",
+    "uninstallConfirmBody": "Uygulama Uygulamalar klasörünüzden silinir. Yönetici erişimi gerekir. Satın alımınız Apple Hesabınızda kalır, daha sonra yeniden yükleyebilirsiniz."
   },
   "security": {
     "title": "Güvenlik",
