@@ -136,6 +136,15 @@ Command palette: the selected row uses `bg-primary/25` with a 2px primary left b
 Package icon fallback: `frontend/src/lib/monogram.ts` keeps its fixed palette of
 background and letter pairs, each at 4.5:1 or better (checked by `monogram.test.ts`).
 
+## The bee
+
+`components/Bee.tsx` draws the mead bee (cute but mean) in six poses: `smirk` (default, empty states), `smug` (everything is up to date), `annoyed` (errors), `guard` (security, placed in the Security view), `buzz` (loading) and `hero`. It is decorative by default (`aria-hidden`); pass `label` to expose it as an image. Only `buzz` and `hero` move, and `prefers-reduced-motion` leaves the still frame.
+
+- At most one bee per view. None in tables, confirmation dialogs or the job console. Every state also has text.
+- Props: `EmptyState` takes `pose` (or `false` for the icon), `ErrorAlert` and `LoadingRow` take `bee={false}` for dense places (settings rows, panels, dialogs).
+- Colours: the outline of parts that sit on the page uses `--bee-edge` (dark amber on light, muted cream on dark, 3:1 on every page background). Features on the gold body stay dark amber.
+- `Honeycomb` is a faint, edge-faded patch that sits only behind the bee, never behind text.
+
 ## Typography
 
 - **Instrument Serif (italic)**: used only for the "mead" wordmark in the

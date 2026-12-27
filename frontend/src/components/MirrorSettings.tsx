@@ -166,7 +166,7 @@ export default function MirrorSettings() {
         {field(ALL_PROXY, 'socks5://127.0.0.1:1080')}
         <p className="text-xs text-base-content/60">{t('settings.mirrorNote')}</p>
         {error.value && (
-          <ErrorAlert title={t('settings.mirrorFailedTitle')} message={error.value} className="text-sm" />
+          <ErrorAlert title={t('settings.mirrorFailedTitle')} message={error.value} className="text-sm" bee={false} />
         )}
         <div className="flex gap-2">
           <button

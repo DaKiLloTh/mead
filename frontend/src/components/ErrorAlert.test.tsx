@@ -34,4 +34,13 @@ describe('ErrorAlert', () => {
     rerender(<ErrorAlert title="t" message="m" className="mb-4" />)
     expect((container.firstElementChild as HTMLElement).className).toBe('alert alert-error alert-soft mb-4')
   })
+
+  it('shows a decorative annoyed bee unless turned off', () => {
+    const { container, rerender } = render(<ErrorAlert title="t" message="m" />)
+    const bee = container.querySelector('svg.bee')!
+    expect(bee.getAttribute('data-pose')).toBe('annoyed')
+    expect(bee.getAttribute('aria-hidden')).toBe('true')
+    rerender(<ErrorAlert title="t" message="m" bee={false} />)
+    expect(container.querySelector('svg.bee')).toBeNull()
+  })
 })

@@ -139,7 +139,7 @@ export default function HomebrewSettings() {
           </div>
         )}
         {error.value && (
-          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" />
+          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
         )}
       </div>
     </div>

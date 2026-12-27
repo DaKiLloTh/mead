@@ -56,7 +56,7 @@ export default function CoolOffSetting() {
           </select>
         </label>
         {error.value && (
-          <ErrorAlert title={t('settings.coolOffFailedTitle')} message={error.value} className="text-sm" />
+          <ErrorAlert title={t('settings.coolOffFailedTitle')} message={error.value} className="text-sm" bee={false} />
         )}
       </div>
     </div>

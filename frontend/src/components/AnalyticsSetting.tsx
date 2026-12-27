@@ -62,7 +62,7 @@ export default function AnalyticsSetting() {
         )}
         {blocked.value && <p className="text-xs text-base-content/60">{t('settings.analyticsBlocked')}</p>}
         {error.value && (
-          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" />
+          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
         )}
       </div>
     </div>
