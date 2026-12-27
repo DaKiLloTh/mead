@@ -152,7 +152,7 @@ export default function JobConsole() {
   return (
     <div
       ref={rootEl}
-      className="border-t border-base-300 bg-base-100 flex flex-col shrink-0"
+      className="border-t border-primary/40 bg-base-200 flex flex-col shrink-0"
       style={{ height: consoleOpen ? '17.5rem' : '2.5rem' }}
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">

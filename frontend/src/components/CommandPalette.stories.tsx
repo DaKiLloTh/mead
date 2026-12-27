@@ -68,7 +68,7 @@ export const KeyboardSelection: Story = {
     const canvas = within(canvasElement)
     const input = await canvas.findByRole('combobox')
     const active = () => canvasElement.querySelector('li[data-active="true"]') as HTMLElement
-    await expect(active().className).toContain('bg-primary')
+    await expect(active().className).toContain('nav-active')
     for (let i = 0; i < 12; i++) await userEvent.keyboard('{ArrowDown}')
     input.focus()
     const list = canvasElement.querySelector('ul') as HTMLElement

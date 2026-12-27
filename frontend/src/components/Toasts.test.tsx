@@ -31,6 +31,18 @@ describe('Toasts', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('wget installed')
   })
 
+  it.each([
+    ['success', 'border-l-success'],
+    ['error', 'border-l-error'],
+    ['info', 'border-l-primary'],
+  ])('marks a %s toast with the honey surface and a %s edge', (type, edge) => {
+    state.value = { toasts: [{ ...toast, type }] }
+    const { container } = render(<Toasts />)
+    const el = container.querySelector('.alert') as HTMLElement
+    expect(el.className).toContain('bg-surface-hi')
+    expect(el.className).toContain(edge)
+  })
+
   it.each([[0], [40], [280], [333]])('sits above a job console measured at %ipx', (height) => {
     state.value = { toasts: [toast] }
     consoleHeightSignal.value = height

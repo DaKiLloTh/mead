@@ -23,28 +23,31 @@ blocks in `frontend/src/style.css`. The theme names did not change. Tokens that
 daisyUI has no slot for are CSS variables on `:root`, overridden in the
 `prefers-color-scheme: dark` block.
 
-| Token                       | Dark                  | Light                 | CSS variable                                     |
-| --------------------------- | --------------------- | --------------------- | ------------------------------------------------ |
-| bg (page)                   | `#0B0806`             | `#FBF4E2`             | `--color-base-100`                               |
-| floor                       | `#120D08`             | `#F5EBD0`             | `--floor` (`bg-floor`)                           |
-| surface (card)              | `#1A130C`             | `#FFFFFF`             | `--color-base-200`                               |
-| surface high                | `#251B10`             | `#FFF8E6`             | `--surface-hi` (`bg-surface-hi`); dialogs use it |
-| sidebar                     | `#0F0A06`             | `#F6EBCF`             | `--sidebar` (`bg-sidebar`)                       |
-| line                        | `#3A2C1A`             | `#E6D6AE`             | `--color-base-300`                               |
-| control border              | `#8C7650`             | `#8A7549`             | `--ctl`                                          |
-| text                        | `#F6ECD8`             | `#2B1F0E`             | `--color-base-content`                           |
-| muted text                  | `#BBAB8E`             | `#63563D`             | `--text-muted`                                   |
-| gold (text)                 | `#F2BE5A`             | `#7A4F00`             | `--text-primary`, `--focus-ring`                 |
-| honey gradient top / bottom | `#FFD98A` / `#EFA52B` | `#FFD27A` / `#EBA52B` | `--honey-top`, `--honey-bottom`                  |
-| text on honey               | `#1C1305`             | `#2B1A02`             | `--on-honey`                                     |
-| teal                        | `#6CCBDA`             | `#17606C`             | `--text-secondary`                               |
-| success                     | `#6FD39A`             | `#25674A`             | `--text-success`                                 |
-| error text                  | `#FF8F78`             | `#A23A28`             | `--text-error`                                   |
-| error fill                  | `#C1503D`             | `#B8452F`             | `--color-error`                                  |
-| nav active bg / text        | `#2E2111` / `#FFD98A` | `#FBE3A6` / `#4A2F00` | `--nav-active-bg`, `--nav-active-text`           |
-| warning callout bg          | `#2B1F0C`             | `#FFF0C9`             | `--warn-bg`                                      |
+| Token                       | Dark                  | Light                 | CSS variable                                                            |
+| --------------------------- | --------------------- | --------------------- | ----------------------------------------------------------------------- |
+| bg (page)                   | `#120A03`             | `#FFF4CC`             | `--color-base-100`                                                      |
+| floor                       | `#1D1206`             | `#FFE9A8`             | `--floor` (`bg-floor`)                                                  |
+| surface (card)              | `#2C1C0A`             | `#FFFFFF`             | `--color-base-200`                                                      |
+| surface high                | `#3D290F`             | `#FFFAEA`             | `--surface-hi` (`bg-surface-hi`); dialogs use it                        |
+| sidebar                     | `#0C0702`             | `#FFEDB5`             | `--sidebar` (`bg-sidebar`)                                              |
+| line                        | `#5C3F19`             | `#EFC864`             | `--color-base-300`                                                      |
+| control border              | `#9A8052`             | `#8A7040`             | `--ctl`                                                                 |
+| text                        | `#FFF3DC`             | `#2A1C06`             | `--color-base-content`                                                  |
+| muted text                  | `#C9B591`             | `#65552F`             | `--text-muted`                                                          |
+| gold (text)                 | `#FFC53D`             | `#8A5300`             | `--text-primary`, `--focus-ring`                                        |
+| honey gradient top / bottom | `#FFCB3D` / `#FF9A14` | `#FFD23D` / `#FFA117` | `--honey-top`, `--honey-bottom`                                         |
+| text on honey               | `#1F1200`             | `#2A1700`             | `--on-honey`                                                            |
+| teal                        | `#4FDFEB`             | `#0A6E7C`             | `--text-secondary`                                                      |
+| success                     | `#3DDC84`             | `#0F7A3C`             | `--text-success`                                                        |
+| error text                  | `#FF7A66`             | `#C2301B`             | `--text-error`                                                          |
+| error fill                  | `#D93A25`             | `#D93A25`             | `--color-error`                                                         |
+| nav active bg / text        | `#4A2F06` / `#FFD36B` | `#FFD966` / `#4A2D00` | `--nav-active-bg`, `--nav-active-text`                                  |
+| warning callout bg          | `#33210A`             | `#FFEAB0`             | `--warn-bg`                                                             |
+| info (blue)                 | `#6AB0FF`             | `#1F5FD6`             | `--text-info`                                                           |
+| berry (text / fill)         | `#FF7AB6` / `#FF5FA2` | `#B01F63` / `#E0357F` | `--text-berry`, `--berry` (`text-berry`, `bg-berry`)                    |
+| badge tints                 | see below             | see below             | `--tint-primary`, `-secondary`, `-success`, `-error`, `-info`, `-berry` |
 
-Also: `--glow` (primary button glow: `0 6px 18px` at 35% gold), `--shadow-card` (card
+Also: `--glow` (primary button glow: `0 6px 22px` at 50% orange-gold), `--shadow-card` (card
 and dialog shadow with a 1px top highlight) and `--page-glow` (a faint radial honey
 glow at the top right of the page, decoration only).
 
@@ -52,15 +55,15 @@ glow at the top right of the page, decoration only).
 
 | Slot                       | Dark                              | Light                             | Content colour (dark / light)        |
 | -------------------------- | --------------------------------- | --------------------------------- | ------------------------------------ |
-| `base-100` / `200` / `300` | `#0B0806` / `#1A130C` / `#3A2C1A` | `#FBF4E2` / `#FFFFFF` / `#E6D6AE` | `base-content` `#F6ECD8` / `#2B1F0E` |
-| `primary`                  | `#EFA52B`                         | `#EBA52B`                         | `#1C1305` / `#2B1A02`                |
-| `secondary`                | `#6CCBDA`                         | `#17606C`                         | `#0B0806` / `#FFFFFF`                |
-| `accent`                   | `#FFD98A`                         | `#7A4F00`                         | `#1C1305` / `#FFF8E6`                |
-| `neutral`                  | `#2E2111`                         | `#4A2F00`                         | `#FFD98A` / `#FBE3A6`                |
-| `success`                  | `#6FD39A`                         | `#25674A`                         | `#0B0806` / `#FFFFFF`                |
-| `warning`                  | `#F2BE5A`                         | `#EBA52B`                         | `#1C1305` / `#2B1A02`                |
-| `error`                    | `#C1503D`                         | `#B8452F`                         | `#FFFFFF`                            |
-| `info`                     | `#BBAB8E`                         | `#63563D`                         | `#0B0806` / `#FFFFFF`                |
+| `base-100` / `200` / `300` | `#120A03` / `#2C1C0A` / `#5C3F19` | `#FFF4CC` / `#FFFFFF` / `#EFC864` | `base-content` `#FFF3DC` / `#2A1C06` |
+| `primary`                  | `#FFA81F`                         | `#FFB11F`                         | `#1F1200` / `#2A1700`                |
+| `secondary`                | `#3DD9E6`                         | `#0A6E7C`                         | `#06161A` / `#FFFFFF`                |
+| `accent`                   | `#FFD36B`                         | `#8A5300`                         | `#1F1200` / `#FFFBEF`                |
+| `neutral`                  | `#3D2808`                         | `#4A2D00`                         | `#FFD36B` / `#FFE08A`                |
+| `success`                  | `#3DDC84`                         | `#0F7A3C`                         | `#04170C` / `#FFFFFF`                |
+| `warning`                  | `#FFC53D`                         | `#FFB11F`                         | `#1F1200` / `#2A1700`                |
+| `error`                    | `#D93A25`                         | `#D93A25`                         | `#FFFFFF`                            |
+| `info`                     | `#6AB0FF`                         | `#1F5FD6`                         | `#071428` / `#FFFFFF`                |
 
 Shape: `--radius-box: 1rem` (cards, dialogs), `--radius-field: 0.625rem` (buttons,
 inputs, nav items), `--radius-selector: 999px` (badges, chips, toggles). Checkboxes
@@ -77,6 +80,15 @@ variants keep their own look. `.bg-honey`, `.shadow-glow`, `.shadow-card` and
 `.nav-active` are available for new markup. The sidebar and menu active item uses
 `--nav-active-bg` and `--nav-active-text`.
 
+### Tinted badges
+
+Outline and soft badges (type pills, held, patched, severity) draw a tinted fill of
+their hue (`--tint-*`) with the text-safe tone on top and a hairline of the same hue.
+Solid primary and warning badges keep the honey gradient. A bare `badge-outline` uses
+the surface-high fill and the control border. Soft alerts for success, error and info
+use the same tints. Berry is a second accent for "new" and favourites: use it sparingly,
+as `text-berry` or `bg-berry`; it is not wired to any view yet.
+
 ### Text-safe tones (WCAG AA)
 
 Fills are for backgrounds. Text uses the `--text-*` variables, which
@@ -91,18 +103,20 @@ below drops under 4.5:1 (text) or 3:1 (UI parts), in both themes. Ratios:
 
 | Pair                                          | Dark                          | Light                         |
 | --------------------------------------------- | ----------------------------- | ----------------------------- |
-| text on page / card / surface high / sidebar  | 17.03 / 15.68 / 14.41 / 16.79 | 14.67 / 16.09 / 15.19 / 13.56 |
-| muted on page / card / surface high / sidebar | 8.87 / 8.17 / 7.51 / 8.75     | 6.53 / 7.17 / 6.77 / 6.04     |
-| gold text on page / card / surface high       | 11.69 / 10.76 / 9.89          | 6.50 / 7.13 / 6.73            |
-| on-honey on gradient top / bottom             | 13.58 / 8.81                  | 11.79 / 7.95                  |
-| nav active text on nav active bg              | 11.58                         | 9.80                          |
-| teal text on card                             | 9.80                          | 7.18                          |
-| success text on card                          | 10.03                         | 6.74                          |
-| error text on card / page                     | 8.27 / 8.99                   | 6.62 / 6.03                   |
-| white on error fill                           | 4.69                          | 5.34                          |
-| control border on page / card (3:1)           | 4.59 / 4.22                   | 4.05 / 4.45                   |
-| gold focus ring on page / card (3:1)          | 11.69 / 10.76                 | 6.50 / 7.13                   |
-| text on warning bg                            | 13.73                         | 14.22                         |
+| text on page / card / surface high / sidebar  | 17.85 / 14.95 / 12.55 / 18.25 | 15.04 / 16.57 / 15.87 / 14.23 |
+| muted on page / card / surface high / sidebar | 9.81 / 8.22 / 6.90 / 10.03    | 6.59 / 7.26 / 6.95 / 6.23     |
+| gold text on page / card / surface high       | 12.43 / 10.41 / 8.74          | 5.75 / 6.33 / 6.06            |
+| on-honey on gradient top / bottom             | 12.11 / 8.63                  | 11.91 / 8.49                  |
+| nav active text on nav active bg              | 8.69                          | 9.22                          |
+| teal text on card                             | 10.24 (tint 8.38)             | 5.94 (tint 5.04)              |
+| success text on card                          | 9.21 (tint 7.77)              | 5.43 (tint 4.68)              |
+| error text on card / page                     | 6.44 (tint 5.99)              | 5.63 (tint 4.53)              |
+| white on error fill                           | 4.58                          | 4.58                          |
+| control border on page / card (3:1)           | 5.22 / 4.37                   | 4.26 / 4.70                   |
+| gold focus ring on page / card (3:1)          | 12.43 / 10.41                 | 5.75 / 6.33                   |
+| blue (info) text on card / tint               | 7.25 / 6.21                   | 5.73 / 4.68                   |
+| berry text on card / tint                     | 6.82 / 6.01                   | 6.52 / 5.18                   |
+| text on warning bg                            | 14.02                         | 13.93                         |
 
 `--field-border` is the control border (`input`, `select`, `textarea`, `checkbox`, `toggle`,
 `radio`, `file-input`); `--checked-border` is the gold text tone, so a checked box or
@@ -324,6 +338,11 @@ Shared pieces that carry the semantics, so a new view gets them by using them:
   opener when the dialog closes or unmounts. Every `<dialog>` is named with
   `aria-labelledby` pointing at its heading (or an `aria-label`). The click-outside
   layer is `DialogBackdrop`: translated, `tabindex="-1"` and `aria-hidden`.
+- **Dialog look**: `.modal-box` is `surface-hi` with the card shadow and a soft honey
+  glow edge. The command palette adds a honey border and a `nav-active` row for the
+  selected option. Toasts are `bg-surface-hi` cards with a coloured left edge
+  (success, error, primary for info). The job console keeps its dark terminal pane
+  and status icons. No bee in confirm dialogs or the job console.
 - **Alerts**: `ErrorAlert` and hand-written errors use `role="alert"`; success and
   warning callouts use `role="status"`.
 - **Toasts**: each has a dismiss button. Errors stay until dismissed; success and
