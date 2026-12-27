@@ -53,8 +53,8 @@ import {
 } from './AssistantChatSignal'
 
 const agents = [
-  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp' },
-  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini' },
+  { id: 'claude', name: 'Claude Code', path: '/bin/claude-agent-acp', source: '' },
+  { id: 'gemini', name: 'Gemini CLI', path: '/bin/gemini', source: '' },
 ]
 const emit = (data: unknown) => m.handler!({ data })
 const flush = () => new Promise((r) => setTimeout(r, 0))

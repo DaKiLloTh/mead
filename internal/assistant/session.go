@@ -266,7 +266,7 @@ func (m *Manager) Start(ctx context.Context, id string) error {
 		// Replaced or stopped while starting: whoever did that sets the state.
 		m.mu.Unlock()
 		if p != nil {
-			m.kill(p)
+			killProc(p)
 		}
 		return nil
 	}
