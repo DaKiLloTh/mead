@@ -102,6 +102,7 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
           </span>
         ) : (
           <button
+            type="button"
             className="btn btn-xs btn-primary shrink-0"
             disabled={busy}
             onClick={(e) => {

@@ -74,7 +74,7 @@ export default function Adopt() {
         <Trans i18nKey="adopt.subtitle" components={{ path: <span className="font-mono" /> } as any} />
       </p>
 
-      <button className="btn btn-sm btn-primary mb-4" disabled={scanning} onClick={scanAdoptable}>
+      <button type="button" className="btn btn-sm btn-primary mb-4" disabled={scanning} onClick={scanAdoptable}>
         {scanning ? <span className="loading loading-spinner loading-xs" /> : <ImportIcon className="size-4" />}
         {candidates ? t('adopt.rescanButton') : t('adopt.scanButton')}
       </button>
@@ -86,7 +86,9 @@ export default function Adopt() {
       {candidates && !scanning && (
         <>
           {candidates.length === 0 ? (
-            <div className="alert alert-success alert-soft text-sm">{t('adopt.nothingToAdopt')}</div>
+            <div role="status" className="alert alert-success alert-soft text-sm">
+              {t('adopt.nothingToAdopt')}
+            </div>
           ) : (
             <div className="flex flex-col gap-3">
               {candidates.map((c) => {
@@ -131,6 +133,7 @@ export default function Adopt() {
                     }
                     footerRight={
                       <button
+                        type="button"
                         className="btn btn-xs btn-primary shrink-0"
                         disabled={adopting.value === c.caskToken}
                         onClick={() => adopt(c)}
@@ -147,6 +150,7 @@ export default function Adopt() {
                     <div className="text-xs wrap-break-word">
                       <span className="text-base-content/50">{t('adopt.caskLabel')} </span>
                       <button
+                        type="button"
                         className="font-mono link link-hover text-primary"
                         onClick={() => (detail.value = { name: c.caskToken, isCask: true })}
                       >
@@ -155,7 +159,7 @@ export default function Adopt() {
                     </div>
 
                     {c.isAppStoreApp && (
-                      <div className="alert alert-warning alert-soft text-xs py-2 px-3 items-start">
+                      <div role="status" className="alert alert-warning alert-soft text-xs py-2 px-3 items-start">
                         <AlertIcon className="size-3.5 shrink-0 mt-0.5" />
                         <span>{t('adopt.appStoreWarning')}</span>
                       </div>

@@ -27,6 +27,12 @@ export const Default: Story = {
   },
 }
 
+export const AddFieldIsNamed: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('textbox', { name: /^user\/repo/ })).toBeVisible()
+  },
+}
+
 export const TrustATap: Story = {
   parameters: { backend: { 'app.App.Taps': tapsTrustedAfterFirstLoad() } },
   play: async ({ canvas, userEvent }) => {

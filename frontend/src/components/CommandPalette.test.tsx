@@ -119,12 +119,12 @@ describe('CommandPalette selected row (issue #354)', () => {
     Element.prototype.scrollIntoView = scroll
     const { container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
     const input = container.querySelector('input')!
-    const active = () => [...container.querySelectorAll('button[data-active="true"]')]
+    const active = () => [...container.querySelectorAll('li[data-active="true"]')]
 
     expect(active()).toHaveLength(1)
     expect(active()[0].className).toContain('bg-primary')
 
-    const second = container.querySelectorAll('li button')[1]
+    const second = container.querySelectorAll('li[role="option"]')[1]
     fireEvent.mouseEnter(second)
     await vi.waitFor(() => expect(active()[0]).toBe(second))
     await new Promise((r) => requestAnimationFrame(() => r(null)))
@@ -150,5 +150,30 @@ describe('CommandPalette as a modal dialog (issue #388)', () => {
     fireEvent(dialog, cancel)
     expect(cancel.defaultPrevented).toBe(true)
     await vi.waitFor(() => expect(dialog.open).toBe(false))
+  })
+})
+
+describe('CommandPalette combobox semantics', () => {
+  it('names the dialog and wires the input to the listbox through aria-activedescendant', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    const { container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    const input = container.querySelector('[role="combobox"]')!
+    const list = container.querySelector('[role="listbox"]')!
+    expect(container.querySelector('dialog')?.getAttribute('aria-label')).toBe('commandPalette.dialogLabel')
+    expect(input.getAttribute('aria-controls')).toBe(list.id)
+    expect(input.getAttribute('aria-label')).toBeTruthy()
+    const options = container.querySelectorAll('[role="option"]')
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id)
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await vi.waitFor(() => expect(input.getAttribute('aria-activedescendant')).toBe(options[1].id))
+    expect(options[1].getAttribute('aria-selected')).toBe('true')
+    expect(options[0].getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('hides the backdrop close button from the tab order and the accessibility tree', () => {
+    const { container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    const backdrop = container.querySelector('.modal-backdrop button')!
+    expect(backdrop.getAttribute('tabindex')).toBe('-1')
+    expect(backdrop.getAttribute('aria-hidden')).toBe('true')
   })
 })

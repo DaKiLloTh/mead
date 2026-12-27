@@ -26,10 +26,10 @@ interface Props {
 export default function RestartBanner({ version, onRestart }: Props) {
   const { t } = useTranslation()
   return (
-    <div className="alert alert-info rounded-none justify-center gap-4 py-2 shrink-0">
+    <div role="status" className="alert alert-info rounded-none justify-center gap-4 py-2 shrink-0">
       <ArrowUpCircleIcon className="size-4" />
       <span className="text-sm">{t('app.restartBanner.message', { version })}</span>
-      <button className="btn btn-sm btn-primary" onClick={onRestart}>
+      <button type="button" className="btn btn-sm btn-primary" onClick={onRestart}>
         {t('app.restartBanner.restartButton')}
       </button>
     </div>

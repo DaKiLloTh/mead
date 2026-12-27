@@ -59,6 +59,7 @@ export default function RenamedPackages() {
               </span>
             </span>
             <button
+              type="button"
               className="btn btn-sm"
               aria-label={t('renamed.moveAria', { old: p.renamedFrom, name: p.name })}
               disabled={busy.value !== null}

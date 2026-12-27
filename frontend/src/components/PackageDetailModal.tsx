@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact'
+import DialogBackdrop from './DialogBackdrop'
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/api'
@@ -25,6 +26,7 @@ import {
   TrashIcon,
   XIcon,
 } from './Icons'
+import Tabs, { TabPanel } from './Tabs'
 import ExternalLink from './ExternalLink'
 import PackageIcon from './PackageIcon'
 import TypeBadge from './TypeBadge'
@@ -420,6 +422,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
         <div className="absolute right-3 top-3 flex gap-1">
           {capabilities.hasSeparateWindows && (
             <button
+              type="button"
               className="btn btn-sm btn-circle btn-ghost"
               onClick={openInWindow}
               title={t('menu.openInNewWindow')}
@@ -429,6 +432,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             </button>
           )}
           <button
+            type="button"
             className="btn btn-sm btn-circle btn-ghost"
             onClick={onClose}
             aria-label={t('packageDetail.closeAriaLabel')}
@@ -460,6 +464,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           <div className={`flex items-start gap-3 ${inWindow ? '' : 'pr-18'}`}>
             <PackageIcon name={viewTarget.value.name} isCask={viewTarget.value.isCask} className="size-10 mt-0.5" />
             <button
+              type="button"
               className="btn btn-sm btn-circle btn-ghost mt-0.5"
               onClick={() => userData.toggleFavorite(viewTarget.value.name, viewTarget.value.isCask)}
               aria-label={t('packageDetail.toggleFavoriteAriaLabel')}
@@ -468,6 +473,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             </button>
             {pkg.installed && (
               <button
+                type="button"
                 className="btn btn-sm btn-circle btn-ghost mt-0.5"
                 onClick={() => void toggleBrewfile()}
                 title={brewfileLabel}
@@ -477,7 +483,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </button>
             )}
             <div className="min-w-0">
-              <h3 className="font-bold text-xl break-words [overflow-wrap:anywhere]">{pkg.fullName || pkg.name}</h3>
+              <h3 id="package-detail-title" className="font-bold text-xl break-words [overflow-wrap:anywhere]">
+                {pkg.fullName || pkg.name}
+              </h3>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 <TypeBadge isCask={pkg.isCask} />
                 {pkg.installed && (
@@ -509,7 +517,11 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                 {tags.map((tag) => (
                   <span key={tag} className="badge badge-sm badge-neutral gap-1">
                     {tag}
-                    <button onClick={() => removeTag(tag)} aria-label={t('packageDetail.removeTagAriaLabel', { tag })}>
+                    <button
+                      type="button"
+                      onClick={() => removeTag(tag)}
+                      aria-label={t('packageDetail.removeTagAriaLabel', { tag })}
+                    >
                       <XIcon className="size-2.5" />
                     </button>
                   </span>
@@ -540,7 +552,11 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </ExternalLink>
             )}
             {pkg.installed && (
-              <button className="link link-hover" onClick={doReveal}>
+              <button
+                type="button"
+                className="link link-hover inline-flex items-center gap-1 cursor-pointer"
+                onClick={doReveal}
+              >
                 {capabilities.hasFinder ? t('packageDetail.revealInFinder') : t('common.openFolder')}
               </button>
             )}
@@ -550,6 +566,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             <TagIcon className="size-3.5 opacity-50" />
             <input
               type="text"
+              aria-label={t('packageDetail.tagPlaceholder')}
               placeholder={t('packageDetail.tagPlaceholder')}
               value={tagInput.value}
               onInput={(e) => (tagInput.value = e.currentTarget.value)}
@@ -562,311 +579,316 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             />
           </label>
 
-          <div role="tablist" className="tabs tabs-border mt-4">
-            <button
-              role="tab"
-              className={`tab ${tab.value === 'overview' ? 'tab-active' : ''}`}
-              onClick={() => (tab.value = 'overview')}
-            >
-              {t('packageDetail.tabOverview')}
-            </button>
-            <button
-              role="tab"
-              className={`tab ${tab.value === 'deps' ? 'tab-active' : ''}`}
-              onClick={() => {
-                tab.value = 'deps'
-                void loadTree()
-              }}
-            >
-              {t('packageDetail.tabDependencies')}
-            </button>
-            <button
-              role="tab"
-              className={`tab ${tab.value === 'graph' ? 'tab-active' : ''}`}
-              onClick={() => (tab.value = 'graph')}
-            >
-              {t('packageDetail.tabDependencyGraph')}
-            </button>
-            {pkg.isCask && capabilities.hasGatekeeper && (
-              <button
-                role="tab"
-                className={`tab ${tab.value === 'security' ? 'tab-active' : ''}`}
-                onClick={() => {
-                  tab.value = 'security'
-                  if (pkg.installed) void loadSecurity()
-                }}
-              >
-                {t('packageDetail.tabSecurity')}
-              </button>
-            )}
-          </div>
+          <Tabs
+            idBase="detail"
+            value={tab.value}
+            onChange={(id) => {
+              tab.value = id
+              if (id === 'deps') void loadTree()
+              if (id === 'security' && pkg.installed) void loadSecurity()
+            }}
+            items={[
+              { id: 'overview', label: t('packageDetail.tabOverview') },
+              { id: 'deps', label: t('packageDetail.tabDependencies') },
+              { id: 'graph', label: t('packageDetail.tabDependencyGraph') },
+              ...(pkg.isCask && capabilities.hasGatekeeper
+                ? [{ id: 'security' as const, label: t('packageDetail.tabSecurity') }]
+                : []),
+            ]}
+            className="tabs tabs-border mt-4"
+          />
 
-          {tab.value === 'overview' && (
-            <div className="mt-3 space-y-3 text-sm">
-              {pkg.caveats && (
-                <div className="alert alert-warning alert-soft text-xs whitespace-pre-wrap">{pkg.caveats}</div>
-              )}
-              {pkg.isCask && !pkg.installed && (pkg.artifacts?.length ?? 0) > 0 && (
-                <div>
-                  <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                    {t('packageDetail.whatThisInstalls')}
+          <TabPanel idBase="detail" value={tab.value}>
+            {tab.value === 'overview' && (
+              <div className="mt-3 space-y-3 text-sm">
+                {pkg.caveats && (
+                  <div role="status" className="alert alert-warning alert-soft text-xs whitespace-pre-wrap">
+                    {pkg.caveats}
                   </div>
-                  <ul className="text-xs text-base-content/70 list-disc list-inside">
-                    {pkg.artifacts.map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {pkg.isCask && capabilities.hasGatekeeper && <AppFilesPanel key={pkg.name} cask={pkg.name} />}
-              {!pkg.isCask && !pkg.name.includes('@') && (
-                <OlderVersionPanel key={pkg.name} name={pkg.name} current={pkg.version} />
-              )}
-              {(pkg.otherVersions?.length ?? 0) > 0 && (
-                <div>
-                  <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                    {t('packageDetail.otherVersions')}
+                )}
+                {pkg.isCask && !pkg.installed && (pkg.artifacts?.length ?? 0) > 0 && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.whatThisInstalls')}
+                    </div>
+                    <ul className="text-xs text-base-content/70 list-disc list-inside">
+                      {pkg.artifacts.map((a) => (
+                        <li key={a}>{a}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    {pkg.otherVersions.map((name) => (
-                      <button
-                        key={name}
-                        className="btn btn-xs"
-                        onClick={() => (viewTarget.value = { name, isCask: false })}
-                      >
-                        {name}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-base-content/50 text-xs mt-1">{t('packageDetail.otherVersionsHint')}</p>
-                </div>
-              )}
-              {!pkg.isCask && (
-                <div>
-                  <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                    {t('packageDetail.usedBy')}
-                  </div>
-                  {uses.value === null ? (
-                    <span className="text-base-content/50 text-xs">{t('common.loading')}</span>
-                  ) : uses.value.length === 0 ? (
-                    <span className="text-base-content/50 text-xs">{t('packageDetail.usedByNone')}</span>
-                  ) : (
+                )}
+                {pkg.isCask && capabilities.hasGatekeeper && <AppFilesPanel key={pkg.name} cask={pkg.name} />}
+                {!pkg.isCask && !pkg.name.includes('@') && (
+                  <OlderVersionPanel key={pkg.name} name={pkg.name} current={pkg.version} />
+                )}
+                {(pkg.otherVersions?.length ?? 0) > 0 && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.otherVersions')}
+                    </div>
                     <div className="flex flex-wrap gap-1">
-                      {uses.value.map((u) => (
-                        <span key={u} className="badge badge-ghost badge-sm">
-                          {u}
+                      {pkg.otherVersions.map((name) => (
+                        <button
+                          type="button"
+                          key={name}
+                          className="btn btn-xs"
+                          onClick={() => (viewTarget.value = { name, isCask: false })}
+                        >
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-base-content/50 text-xs mt-1">{t('packageDetail.otherVersionsHint')}</p>
+                  </div>
+                )}
+                {!pkg.isCask && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.usedBy')}
+                    </div>
+                    {uses.value === null ? (
+                      <span className="text-base-content/50 text-xs">{t('common.loading')}</span>
+                    ) : uses.value.length === 0 ? (
+                      <span className="text-base-content/50 text-xs">{t('packageDetail.usedByNone')}</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {uses.value.map((u) => (
+                          <span key={u} className="badge badge-ghost badge-sm">
+                            {u}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {(pkg.dependencies?.length ?? 0) > 0 && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.dependsOn')}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {pkg.dependencies.map((d) => (
+                        <span key={d} className="badge badge-ghost badge-sm">
+                          {d}
                         </span>
                       ))}
                     </div>
-                  )}
-                </div>
-              )}
-              {(pkg.dependencies?.length ?? 0) > 0 && (
+                  </div>
+                )}
+                {(pkg.conflictsWith?.length ?? 0) > 0 && (
+                  <div>
+                    <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
+                      {t('packageDetail.conflictsWith')}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {pkg.conflictsWith.map((d) => (
+                        <span key={d} className="badge badge-error badge-outline badge-sm">
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div>
                   <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                    {t('packageDetail.dependsOn')}
+                    {t('packageDetail.noteLabel')}
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    {pkg.dependencies.map((d) => (
-                      <span key={d} className="badge badge-ghost badge-sm">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
+                  <textarea
+                    aria-label={t('packageDetail.noteLabel')}
+                    className="textarea textarea-sm w-full"
+                    rows={2}
+                    placeholder={t('packageDetail.notePlaceholder')}
+                    value={noteDraft.value ?? userData.noteFor(viewTarget.value.name, viewTarget.value.isCask)}
+                    onInput={(e) => (noteDraft.value = e.currentTarget.value)}
+                    onBlur={() => void saveNote()}
+                  />
                 </div>
-              )}
-              {(pkg.conflictsWith?.length ?? 0) > 0 && (
-                <div>
-                  <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                    {t('packageDetail.conflictsWith')}
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {pkg.conflictsWith.map((d) => (
-                      <span key={d} className="badge badge-error badge-outline badge-sm">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div>
-                <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
-                  {t('packageDetail.noteLabel')}
-                </div>
-                <textarea
-                  className="textarea textarea-sm w-full"
-                  rows={2}
-                  placeholder={t('packageDetail.notePlaceholder')}
-                  value={noteDraft.value ?? userData.noteFor(viewTarget.value.name, viewTarget.value.isCask)}
-                  onInput={(e) => (noteDraft.value = e.currentTarget.value)}
-                  onBlur={() => void saveNote()}
-                />
               </div>
-            </div>
-          )}
+            )}
 
-          {tab.value === 'deps' && (
-            <div className="mt-3">
-              {treeLoading.value ? (
-                <div className="flex items-center gap-2 text-base-content/60 text-sm py-4">
-                  <span className="loading loading-spinner loading-xs" /> {t('packageDetail.loadingDepTree')}
-                </div>
-              ) : (
-                <pre className="mockup-code text-xs overflow-x-auto max-h-72">
-                  <code className="whitespace-pre px-4">{tree.value || t('packageDetail.noDependencies')}</code>
-                </pre>
-              )}
-            </div>
-          )}
-
-          {tab.value === 'graph' && (
-            <DependencyGraph key={viewKey} target={viewTarget.value} onSelectPackage={(t) => (viewTarget.value = t)} />
-          )}
-
-          {tab.value === 'security' && pkg.installed && (
-            <div className="mt-3 text-sm">
-              {securityLoading.value && (
-                <div className="flex items-center gap-2 text-base-content/60 py-4">
-                  <span className="loading loading-spinner loading-xs" /> {t('packageDetail.inspectingSignature')}
-                </div>
-              )}
-              {securityError.value && <div className="alert alert-error alert-soft text-xs">{securityError.value}</div>}
-              {security.value && !securityLoading.value && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    {security.value.gatekeeperOk ? (
-                      <CheckIcon className="size-4 text-success" />
-                    ) : (
-                      <ShieldIcon className="size-4 text-error" />
-                    )}
-                    <span>
-                      {security.value.gatekeeperOk
-                        ? t('packageDetail.gatekeeperPass')
-                        : t('packageDetail.gatekeeperFail')}
-                    </span>
+            {tab.value === 'deps' && (
+              <div className="mt-3">
+                {treeLoading.value ? (
+                  <div className="flex items-center gap-2 text-base-content/60 text-sm py-4">
+                    <span className="loading loading-spinner loading-xs" /> {t('packageDetail.loadingDepTree')}
                   </div>
-                  <div className="text-xs text-base-content/60 space-y-1">
-                    <div>
-                      {t('packageDetail.signed', {
-                        value: security.value.signed ? t('packageDetail.yes') : t('packageDetail.no'),
-                      })}
-                    </div>
-                    {security.value.authority && (
-                      <div>{t('packageDetail.authority', { authority: security.value.authority })}</div>
-                    )}
-                    {security.value.teamId && <div>{t('packageDetail.teamId', { teamId: security.value.teamId })}</div>}
-                    <div>
-                      {t('packageDetail.quarantineFlag', {
-                        value: security.value.quarantined
-                          ? t('packageDetail.quarantinePresent')
-                          : t('packageDetail.quarantineCleared'),
-                      })}
-                    </div>
-                  </div>
-                  {security.value.quarantined && (
-                    <button className="btn btn-xs" onClick={doRemoveQuarantine}>
-                      {t('packageDetail.removeQuarantine')}
-                    </button>
-                  )}
-                  <pre className="mockup-code text-xs overflow-x-auto max-h-40 mt-2">
-                    <code className="whitespace-pre px-4">{security.value.assessment}</code>
+                ) : (
+                  <pre className="mockup-code text-xs overflow-x-auto max-h-72">
+                    <code className="whitespace-pre px-4">{tree.value || t('packageDetail.noDependencies')}</code>
                   </pre>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
 
-          {tab.value === 'security' && !pkg.installed && (
-            <div className="mt-3 text-sm space-y-3">
-              <p className="text-xs text-base-content/60">
-                <Trans
-                  i18nKey="packageDetail.verifyBeforeInstallExplainer"
-                  components={{ path: <span className="font-mono" /> } as any}
-                />
-              </p>
-              {!preInstallSecurity.value && !preInstallLoading.value && (
-                <button className="btn btn-sm" onClick={verifyBeforeInstall}>
-                  <ShieldIcon className="size-4" /> {t('packageDetail.verifyBeforeInstallButton')}
-                </button>
-              )}
-              {preInstallLoading.value && (
-                <div className="flex items-center gap-2 text-base-content/60 py-4">
-                  <span className="loading loading-spinner loading-xs" /> {t('packageDetail.verifyingBeforeInstall')}
-                </div>
-              )}
-              {preInstallError.value && (
-                <div className="alert alert-error alert-soft text-xs">{preInstallError.value}</div>
-              )}
-              {preInstallSecurity.value && !preInstallLoading.value && (
-                <div className="space-y-2">
-                  {!preInstallSecurity.value.unsupported && (
+            {tab.value === 'graph' && (
+              <DependencyGraph
+                key={viewKey}
+                target={viewTarget.value}
+                onSelectPackage={(t) => (viewTarget.value = t)}
+              />
+            )}
+
+            {tab.value === 'security' && pkg.installed && (
+              <div className="mt-3 text-sm">
+                {securityLoading.value && (
+                  <div className="flex items-center gap-2 text-base-content/60 py-4">
+                    <span className="loading loading-spinner loading-xs" /> {t('packageDetail.inspectingSignature')}
+                  </div>
+                )}
+                {securityError.value && (
+                  <div role="alert" className="alert alert-error alert-soft text-xs">
+                    {securityError.value}
+                  </div>
+                )}
+                {security.value && !securityLoading.value && (
+                  <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      {preInstallSecurity.value.gatekeeperOk ? (
+                      {security.value.gatekeeperOk ? (
                         <CheckIcon className="size-4 text-success" />
                       ) : (
                         <ShieldIcon className="size-4 text-error" />
                       )}
                       <span>
-                        {preInstallSecurity.value.gatekeeperOk
+                        {security.value.gatekeeperOk
                           ? t('packageDetail.gatekeeperPass')
                           : t('packageDetail.gatekeeperFail')}
                       </span>
                     </div>
-                  )}
-                  <div className="text-xs text-base-content/60 space-y-1">
-                    {preInstallSecurity.value.downloadSizeHuman && (
-                      <div>{t('packageDetail.downloadSize', { size: preInstallSecurity.value.downloadSizeHuman })}</div>
+                    <div className="text-xs text-base-content/60 space-y-1">
+                      <div>
+                        {t('packageDetail.signed', {
+                          value: security.value.signed ? t('packageDetail.yes') : t('packageDetail.no'),
+                        })}
+                      </div>
+                      {security.value.authority && (
+                        <div>{t('packageDetail.authority', { authority: security.value.authority })}</div>
+                      )}
+                      {security.value.teamId && (
+                        <div>{t('packageDetail.teamId', { teamId: security.value.teamId })}</div>
+                      )}
+                      <div>
+                        {t('packageDetail.quarantineFlag', {
+                          value: security.value.quarantined
+                            ? t('packageDetail.quarantinePresent')
+                            : t('packageDetail.quarantineCleared'),
+                        })}
+                      </div>
+                    </div>
+                    {security.value.quarantined && (
+                      <button type="button" className="btn btn-xs" onClick={doRemoveQuarantine}>
+                        {t('packageDetail.removeQuarantine')}
+                      </button>
                     )}
-                    {!preInstallSecurity.value.unsupported && (
-                      <>
-                        <div>
-                          {t('packageDetail.signed', {
-                            value: preInstallSecurity.value.signed ? t('packageDetail.yes') : t('packageDetail.no'),
-                          })}
-                        </div>
-                        {preInstallSecurity.value.authority && (
-                          <div>{t('packageDetail.authority', { authority: preInstallSecurity.value.authority })}</div>
-                        )}
-                        {preInstallSecurity.value.teamId && (
-                          <div>{t('packageDetail.teamId', { teamId: preInstallSecurity.value.teamId })}</div>
-                        )}
-                        <div>
-                          {t('packageDetail.notarized', {
-                            value: preInstallSecurity.value.notarized ? t('packageDetail.yes') : t('packageDetail.no'),
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  {preInstallSecurity.value.note && (
-                    <div className="alert alert-warning alert-soft text-xs">{preInstallSecurity.value.note}</div>
-                  )}
-                  {preInstallSecurity.value.assessment && (
                     <pre className="mockup-code text-xs overflow-x-auto max-h-40 mt-2">
-                      <code className="whitespace-pre px-4">{preInstallSecurity.value.assessment}</code>
+                      <code className="whitespace-pre px-4">{security.value.assessment}</code>
                     </pre>
-                  )}
-                  <button className="btn btn-xs" onClick={verifyBeforeInstall}>
-                    {t('packageDetail.verifyBeforeInstallAgain')}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab.value === 'security' && !pkg.installed && (
+              <div className="mt-3 text-sm space-y-3">
+                <p className="text-xs text-base-content/60">
+                  <Trans
+                    i18nKey="packageDetail.verifyBeforeInstallExplainer"
+                    components={{ path: <span className="font-mono" /> } as any}
+                  />
+                </p>
+                {!preInstallSecurity.value && !preInstallLoading.value && (
+                  <button type="button" className="btn btn-sm" onClick={verifyBeforeInstall}>
+                    <ShieldIcon className="size-4" /> {t('packageDetail.verifyBeforeInstallButton')}
                   </button>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+                {preInstallLoading.value && (
+                  <div className="flex items-center gap-2 text-base-content/60 py-4">
+                    <span className="loading loading-spinner loading-xs" /> {t('packageDetail.verifyingBeforeInstall')}
+                  </div>
+                )}
+                {preInstallError.value && (
+                  <div role="alert" className="alert alert-error alert-soft text-xs">
+                    {preInstallError.value}
+                  </div>
+                )}
+                {preInstallSecurity.value && !preInstallLoading.value && (
+                  <div className="space-y-2">
+                    {!preInstallSecurity.value.unsupported && (
+                      <div className="flex items-center gap-2">
+                        {preInstallSecurity.value.gatekeeperOk ? (
+                          <CheckIcon className="size-4 text-success" />
+                        ) : (
+                          <ShieldIcon className="size-4 text-error" />
+                        )}
+                        <span>
+                          {preInstallSecurity.value.gatekeeperOk
+                            ? t('packageDetail.gatekeeperPass')
+                            : t('packageDetail.gatekeeperFail')}
+                        </span>
+                      </div>
+                    )}
+                    <div className="text-xs text-base-content/60 space-y-1">
+                      {preInstallSecurity.value.downloadSizeHuman && (
+                        <div>
+                          {t('packageDetail.downloadSize', { size: preInstallSecurity.value.downloadSizeHuman })}
+                        </div>
+                      )}
+                      {!preInstallSecurity.value.unsupported && (
+                        <>
+                          <div>
+                            {t('packageDetail.signed', {
+                              value: preInstallSecurity.value.signed ? t('packageDetail.yes') : t('packageDetail.no'),
+                            })}
+                          </div>
+                          {preInstallSecurity.value.authority && (
+                            <div>{t('packageDetail.authority', { authority: preInstallSecurity.value.authority })}</div>
+                          )}
+                          {preInstallSecurity.value.teamId && (
+                            <div>{t('packageDetail.teamId', { teamId: preInstallSecurity.value.teamId })}</div>
+                          )}
+                          <div>
+                            {t('packageDetail.notarized', {
+                              value: preInstallSecurity.value.notarized
+                                ? t('packageDetail.yes')
+                                : t('packageDetail.no'),
+                            })}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {preInstallSecurity.value.note && (
+                      <div role="status" className="alert alert-warning alert-soft text-xs">
+                        {preInstallSecurity.value.note}
+                      </div>
+                    )}
+                    {preInstallSecurity.value.assessment && (
+                      <pre className="mockup-code text-xs overflow-x-auto max-h-40 mt-2">
+                        <code className="whitespace-pre px-4">{preInstallSecurity.value.assessment}</code>
+                      </pre>
+                    )}
+                    <button type="button" className="btn btn-xs" onClick={verifyBeforeInstall}>
+                      {t('packageDetail.verifyBeforeInstallAgain')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </TabPanel>
 
           <div className="modal-action">
             {!pkg.isCask && pkg.installed && (
-              <button className="btn btn-sm" disabled={busy.value} onClick={doLinkToggle}>
+              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doLinkToggle}>
                 <RefreshIcon className="size-4" /> {pkg.linked ? t('common.unlink') : t('common.link')}
               </button>
             )}
             {!pkg.isCask && pkg.installed && (
-              <button className="btn btn-sm" disabled={busy.value} onClick={doKeepToggle}>
+              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doKeepToggle}>
                 {pkg.installedOnRequest ? t('packageDetail.unkeep') : t('packageDetail.keep')}
               </button>
             )}
             {pkg.installed && (
               <button
+                type="button"
                 className="btn btn-sm"
                 disabled={busy.value}
                 onClick={doPinToggle}
@@ -876,21 +898,21 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </button>
             )}
             {pkg.installed && pkg.outdated && (
-              <button className="btn btn-sm btn-warning" disabled={busy.value} onClick={doUpgrade}>
+              <button type="button" className="btn btn-sm btn-warning" disabled={busy.value} onClick={doUpgrade}>
                 <ArrowUpCircleIcon className="size-4" /> {t('common.upgrade')}
               </button>
             )}
             {pkg.installed && (
-              <button className="btn btn-sm" disabled={busy.value} onClick={doReinstall}>
+              <button type="button" className="btn btn-sm" disabled={busy.value} onClick={doReinstall}>
                 <RefreshIcon className="size-4" /> {t('common.reinstall')}
               </button>
             )}
             {pkg.installed ? (
-              <button className="btn btn-sm btn-error" disabled={busy.value} onClick={doUninstall}>
+              <button type="button" className="btn btn-sm btn-error" disabled={busy.value} onClick={doUninstall}>
                 <TrashIcon className="size-4" /> {t('common.uninstall')}
               </button>
             ) : (
-              <button className="btn btn-sm btn-primary" disabled={busy.value} onClick={doInstall}>
+              <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={doInstall}>
                 <DownloadIcon className="size-4" /> {t('common.install')}
               </button>
             )}
@@ -919,14 +941,19 @@ function Frame({ inWindow, wide, onClose, children }: FrameProps) {
 }
 
 function DialogFrame({ wide, onClose, children }: Omit<FrameProps, 'inWindow'>) {
+  const { t } = useTranslation()
   const { ref: dialogRef, onCancel } = useModalDialog(onClose)
   return (
-    <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
+    <dialog
+      className="modal"
+      ref={dialogRef}
+      onCancel={onCancel}
+      aria-labelledby="package-detail-title"
+      aria-label={t('packageDetail.dialogLabel')}
+    >
       <HoldToolbar />
       <div className={`modal-box ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>{children}</div>
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={onClose}>close</button>
-      </form>
+      <DialogBackdrop onClose={onClose} />
     </dialog>
   )
 }

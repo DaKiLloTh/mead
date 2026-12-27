@@ -143,6 +143,7 @@ export default function Taps() {
             <TapIcon className="size-4 opacity-50" />
             <input
               type="text"
+              aria-label={t('taps.addPlaceholder')}
               placeholder={t('taps.addPlaceholder')}
               value={newTap.value}
               onInput={(e) => (newTap.value = e.currentTarget.value)}
@@ -185,7 +186,9 @@ export default function Taps() {
           />
         )}
         {withAddress.value && /^\s*http:\/\//i.test(address.value) && (
-          <p className="alert alert-warning alert-soft text-sm">{t('taps.addressHttp')}</p>
+          <p role="status" className="alert alert-warning alert-soft text-sm">
+            {t('taps.addressHttp')}
+          </p>
         )}
         {addError.value && (
           <p role="alert" className="alert alert-error alert-soft text-sm">
@@ -205,6 +208,7 @@ export default function Taps() {
               <div className="flex flex-col items-stretch p-0!">
                 <div className="flex items-center gap-2 px-3 py-2">
                   <button
+                    type="button"
                     className="flex items-center gap-1.5 font-mono text-sm min-w-0"
                     aria-expanded={expanded.value === tap.name}
                     onClick={() => (expanded.value = expanded.value === tap.name ? null : tap.name)}
@@ -218,6 +222,7 @@ export default function Taps() {
                   <span className="flex-1" />
                   {(tap.trust === 'trusted' || tap.trust === 'untrusted') && (
                     <button
+                      type="button"
                       className={`btn btn-xs ${tap.trust === 'untrusted' ? 'btn-primary' : 'btn-ghost'}`}
                       disabled={rowBusy.value === tap.name}
                       onClick={() => void changeTrust(tap)}
@@ -226,6 +231,7 @@ export default function Taps() {
                     </button>
                   )}
                   <button
+                    type="button"
                     className="btn btn-xs btn-ghost text-error"
                     disabled={rowBusy.value === tap.name}
                     onClick={() => void removeTap(tap.name)}
@@ -251,9 +257,12 @@ export default function Taps() {
                 )}
                 {removeError.value[tap.name] && (
                   <div className="px-3 pb-3">
-                    <div className="alert alert-warning alert-soft text-xs flex items-center justify-between gap-2">
+                    <div
+                      role="status"
+                      className="alert alert-warning alert-soft text-xs flex items-center justify-between gap-2"
+                    >
                       <span>{removeError.value[tap.name]}</span>
-                      <button className="btn btn-xs" onClick={() => void forceRemoveTap(tap.name)}>
+                      <button type="button" className="btn btn-xs" onClick={() => void forceRemoveTap(tap.name)}>
                         {t('taps.forceUntap')}
                       </button>
                     </div>

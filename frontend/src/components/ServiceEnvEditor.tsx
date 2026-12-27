@@ -76,7 +76,13 @@ export default function ServiceEnvEditor({ name, running, user, onRestart }: Pro
 
   return (
     <div className="space-y-2">
-      <button className="btn btn-xs btn-ghost" aria-expanded={open.value} aria-controls={id} onClick={toggle}>
+      <button
+        type="button"
+        className="btn btn-xs btn-ghost"
+        aria-expanded={open.value}
+        aria-controls={id}
+        onClick={toggle}
+      >
         {t('services.environment')}
       </button>
       {open.value && (
@@ -109,11 +115,17 @@ export default function ServiceEnvEditor({ name, running, user, onRestart }: Pro
               />
               {error.value && <ErrorAlert title={t('services.envError')} message={error.value} />}
               <div className="flex flex-wrap items-center gap-2">
-                <button className="btn btn-xs btn-primary" disabled={busy.value || !dirty} onClick={() => void save()}>
+                <button
+                  type="button"
+                  className="btn btn-xs btn-primary"
+                  disabled={busy.value || !dirty}
+                  onClick={() => void save()}
+                >
                   {t('common.save')}
                 </button>
                 {dirty && (
                   <button
+                    type="button"
                     className="btn btn-xs btn-ghost"
                     disabled={busy.value}
                     onClick={() => (draft.value = env.value?.text ?? '')}

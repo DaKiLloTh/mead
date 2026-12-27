@@ -344,3 +344,12 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/*
+ * Selected tab: besides the fill, draw a 2px underline in the text colour so
+ * the selection reads at 3:1 or better in both themes (WCAG 1.4.11).
+ */
+.tabs-box .tab[aria-selected='true'] {
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--color-base-content);
+}

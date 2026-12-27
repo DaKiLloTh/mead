@@ -1,4 +1,5 @@
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import DialogBackdrop from './DialogBackdrop'
 import { useSignalRef } from '@preact/signals/utils'
 import type { VNode, TargetedKeyboardEvent } from 'preact'
 import { Events } from '@wailsio/runtime'
@@ -168,7 +169,7 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
 
   return (
     <>
-      <dialog className="modal" ref={dialogRef} onCancel={onCancel}>
+      <dialog className="modal" ref={dialogRef} onCancel={onCancel} aria-label={t('commandPalette.dialogLabel')}>
         {open.value && <HoldToolbar />}
         <div className="modal-box max-w-lg p-0 overflow-hidden">
           <label className="input input-lg w-full rounded-none border-0 border-b border-base-300 focus-within:outline-hidden">
@@ -176,6 +177,14 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
             <input
               ref={inputEl}
               type="text"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="command-palette-list"
+              aria-autocomplete="list"
+              aria-activedescendant={
+                results.value.length > 0 ? `command-palette-option-${activeIndex.value}` : undefined
+              }
+              aria-label={t('commandPalette.placeholder')}
               placeholder={t('commandPalette.placeholder')}
               value={query.value}
               onInput={(e) => {
@@ -185,40 +194,48 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
               onKeyDown={handleInputKeyDown}
             />
           </label>
-          <ul ref={listEl} className="max-h-80 overflow-y-auto py-2">
-            {results.value.length === 0 && (
-              <li className="px-4 py-6 text-center text-sm text-base-content/50">
-                {packagesLoading ? t('commandPalette.loadingPackages') : t('commandPalette.noMatches')}
-              </li>
-            )}
+          <div className="sr-only" role="status">
+            {results.value.length > 0 ? t('commandPalette.resultCount', { count: results.value.length }) : ''}
+          </div>
+          {results.value.length === 0 && (
+            <div role="status" className="px-4 py-6 text-center text-sm text-base-content/50">
+              {packagesLoading ? t('commandPalette.loadingPackages') : t('commandPalette.noMatches')}
+            </div>
+          )}
+          <ul
+            ref={listEl}
+            id="command-palette-list"
+            role="listbox"
+            aria-label={t('commandPalette.dialogLabel')}
+            className="max-h-80 overflow-y-auto py-2"
+          >
             {results.value.map((row, i) => (
-              <li key={row.rowKey}>
-                <button
-                  type="button"
-                  data-active={i === activeIndex.value}
-                  className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm text-left border-l-2 ${
-                    i === activeIndex.value
-                      ? 'bg-primary/25 border-primary font-medium'
-                      : 'border-transparent hover:bg-base-200/60'
-                  }`}
-                  onMouseEnter={() => (activeIndex.value = i)}
-                  onClick={() => selectRow(row)}
-                >
-                  {row.kind === 'nav' ? (
-                    <row.icon className="size-4 shrink-0 opacity-70" />
-                  ) : (
-                    <PackageIcon className="size-4 shrink-0 opacity-70" />
-                  )}
-                  <span className="truncate">{row.label}</span>
-                  {row.kind === 'package' && <TypeBadge isCask={row.isCask} size="xs" className="ml-auto shrink-0" />}
-                </button>
+              <li
+                key={row.rowKey}
+                id={`command-palette-option-${i}`}
+                role="option"
+                aria-selected={i === activeIndex.value}
+                data-active={i === activeIndex.value}
+                className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm text-left border-l-2 cursor-pointer ${
+                  i === activeIndex.value
+                    ? 'bg-primary/25 border-primary font-medium'
+                    : 'border-transparent hover:bg-base-200/60'
+                }`}
+                onMouseEnter={() => (activeIndex.value = i)}
+                onClick={() => selectRow(row)}
+              >
+                {row.kind === 'nav' ? (
+                  <row.icon className="size-4 shrink-0 opacity-70" />
+                ) : (
+                  <PackageIcon className="size-4 shrink-0 opacity-70" />
+                )}
+                <span className="truncate">{row.label}</span>
+                {row.kind === 'package' && <TypeBadge isCask={row.isCask} size="xs" className="ml-auto shrink-0" />}
               </li>
             ))}
           </ul>
         </div>
-        <form method="dialog" className="modal-backdrop">
-          <button onClick={() => (open.value = false)}>close</button>
-        </form>
+        <DialogBackdrop onClose={() => (open.value = false)} />
       </dialog>
 
       <PackageDetailModal target={detail.value} onClose={() => (detail.value = null)} onChanged={bump} />

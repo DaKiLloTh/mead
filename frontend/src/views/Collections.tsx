@@ -51,6 +51,7 @@ export default function Collections() {
               </div>
               <div className="card-actions mt-2">
                 <button
+                  type="button"
                   className="btn btn-sm btn-primary"
                   disabled={installing.value === c.name}
                   onClick={() => install(c)}

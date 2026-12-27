@@ -45,7 +45,8 @@
     "lastUpdatedMinutesAgo_other": "{{count}}分前",
     "lastUpdatedHoursAgo_other": "{{count}}時間前",
     "lastUpdatedDaysAgo_other": "{{count}}日前",
-    "lastUpdatedUnknown": "不明"
+    "lastUpdatedUnknown": "不明",
+    "dismiss": "閉じる"
   },
   "nav": {
     "brand": "mead",
@@ -159,7 +160,9 @@
     "elevateUninstallBody": "一部のファイルを削除するには管理者の許可が必要です。許可を得て再試行しますか?",
     "elevateBulkUninstallBody": "一部のファイルを削除するには管理者の許可が必要です: {{names}}。許可を得て再試行しますか?",
     "elevateUninstallConfirmLabel": "許可を得て再試行",
-    "pinCaskTooltip": "固定します。自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
+    "pinCaskTooltip": "固定します。自動で更新されるアプリは、Homebrew の外で更新されることがあります。",
+    "selectAllRows": "すべて選択",
+    "selectRow": "{{name}} を選択"
   },
   "search": {
     "title": "検索",
@@ -372,7 +375,7 @@
     "checkingForMas": "<cli>mas</cli> CLIを確認中…",
     "errorTitle": "App Storeを確認できませんでした",
     "installMasTitle": "<cli>mas</cli> CLIをインストール",
-    "installMasDescription": "App Storeとの連携には<link>mas</link>が必要です。mas自体もHomebrewのフォーミュラです。インストールすると、このページにMac App Storeのアプリが表示されます。",
+    "installMasDescription": "App Storeとの連携には<a1>mas</a1>が必要です。mas自体もHomebrewのフォーミュラです。インストールすると、このページにMac App Storeのアプリが表示されます。",
     "installMasButton": "brew install mas",
     "countsSummary": "{{appCount}}個のApp · 古いもの{{outdatedCount}}個",
     "colName": "名前",
@@ -409,7 +412,7 @@
     "tabVulnerabilities": "脆弱性",
     "tabDuplicates": "重複",
     "tabMissingDeps": "不足している依存関係",
-    "vulnsDescription": "インストール済みのフォーミュラを<link>OSV.dev</link>のアドバイザリデータベースと照合します。利用可能な場合はHomebrew標準の\"brew vulns\"コマンドを使用します。ベストエフォートです。Caskは対象外で、スキャン結果に問題がなくても、既知の問題がないことを示すだけで、問題がないことの保証にはなりません。",
+    "vulnsDescription": "インストール済みのフォーミュラを<a1>OSV.dev</a1>のアドバイザリデータベースと照合します。利用可能な場合はHomebrew標準の\"brew vulns\"コマンドを使用します。ベストエフォートです。Caskは対象外で、スキャン結果に問題がなくても、既知の問題がないことを示すだけで、問題がないことの保証にはなりません。",
     "scanFormulae": "インストール済みのフォーミュラをスキャン",
     "scanSummary": "{{count}}個のフォーミュラをスキャンしました。未解決の脆弱性があるもの: {{affectedCount}}個",
     "scanSummaryPatchedSuffix": "、フォーミュラのパッチで解決済み(集計対象外): {{count}}個",
@@ -803,7 +806,8 @@
     "olderConfirmBody": "Homebrew が履歴からこのバージョンを探し、ソースからビルドします。時間がかかることがあります。別のパッケージとしてインストールされ、バグやセキュリティの修正は届きません。",
     "olderConfirmHistory": "探すために、Homebrew はまずフォーミュラの全履歴(約 1 GB)をダウンロードします。終わったら mead が削除します。",
     "olderInstalled": "{{name}} をインストールしました。",
-    "pinCaskNote": "自動で更新されるアプリは、Homebrew の外で更新されることがあります。"
+    "pinCaskNote": "自動で更新されるアプリは、Homebrew の外で更新されることがあります。",
+    "dialogLabel": "パッケージの詳細"
   },
   "jobConsole": {
     "activity": "アクティビティ",
@@ -827,7 +831,9 @@
   "commandPalette": {
     "placeholder": "表示またはインストール済みパッケージへ移動…",
     "loadingPackages": "パッケージを読み込み中…",
-    "noMatches": "一致する項目はありません。"
+    "noMatches": "一致する項目はありません。",
+    "dialogLabel": "コマンドパレット",
+    "resultCount": "結果: {{count}}"
   },
   "menu": {
     "file": "ファイル",

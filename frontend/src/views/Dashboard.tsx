@@ -58,7 +58,7 @@ function Panel({ title, onViewAll, className = '', children }: PanelProps) {
       <div className="flex items-center justify-between gap-2 min-h-6 mb-2">
         <h2 className="font-semibold">{title}</h2>
         {onViewAll && (
-          <button className="btn btn-xs btn-ghost" onClick={onViewAll}>
+          <button type="button" className="btn btn-xs btn-ghost" onClick={onViewAll}>
             {t('dashboard.viewAll')}
           </button>
         )}
@@ -71,6 +71,7 @@ function Panel({ title, onViewAll, className = '', children }: PanelProps) {
 function Stat({ label, value, onClick }: { label: string; value: ComponentChildren; onClick: () => void }) {
   return (
     <button
+      type="button"
       className="rounded-box border border-base-300/60 bg-base-200 p-4 text-left cursor-pointer transition-colors hover:border-primary/60"
       onClick={onClick}
     >
@@ -92,6 +93,7 @@ interface HealthRowProps {
 function HealthRow({ label, value, tone = '', title, onClick }: HealthRowProps) {
   return (
     <button
+      type="button"
       className="w-full flex items-center justify-between gap-3 rounded-field px-2 py-1.5 -mx-2 box-content text-sm text-left cursor-pointer hover:bg-base-300/50"
       title={title}
       onClick={onClick}
@@ -187,7 +189,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
           <ExternalLink className="link inline-flex items-center gap-1 text-sm" href="https://brew.sh">
             brew.sh <ExternalLinkIcon className="size-3" />
           </ExternalLink>
-          <button className="btn btn-sm" onClick={refresh}>
+          <button type="button" className="btn btn-sm" onClick={refresh}>
             <RefreshIcon className="size-4" /> {t('common.tryAgain')}
           </button>
         </div>
@@ -223,6 +225,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             <h1 className="text-2xl font-bold">{headline}</h1>
             {canUpgrade && (
               <button
+                type="button"
                 className="btn btn-primary"
                 disabled={busy.value !== null}
                 onClick={() => run('all', () => api.upgradeAll())}
@@ -284,6 +287,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                   {visible.slice(0, UPDATES_SHOWN).map((p) => (
                     <li key={keyOf(p)} className="flex items-center gap-3 py-2">
                       <button
+                        type="button"
                         className="flex flex-1 items-center gap-3 min-w-0 text-left cursor-pointer"
                         onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                       >
@@ -303,6 +307,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                         <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
                       ) : (
                         <button
+                          type="button"
                           className="btn btn-sm"
                           aria-label={`${t('common.upgrade')} ${p.name}`}
                           disabled={busy.value !== null}
@@ -329,7 +334,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             ) : (
               <div className="flex items-center justify-between gap-3 py-1 text-sm">
                 {t('dashboard.vulnerable')}
-                <button className="btn btn-xs" disabled={scan.busy !== null} onClick={runScan}>
+                <button type="button" className="btn btn-xs" disabled={scan.busy !== null} onClick={runScan}>
                   {scan.busy === 'scan' ? spinner : t('dashboard.scan')}
                 </button>
               </div>
@@ -365,6 +370,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             />
             <div className="mt-auto pt-3">
               <button
+                type="button"
                 className="btn btn-sm btn-block"
                 disabled={busy.value !== null}
                 onClick={() => run('doctor', () => api.doctor())}

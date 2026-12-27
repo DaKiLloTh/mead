@@ -53,7 +53,7 @@ export default function OlderVersionPanel({ name, current }: { name: string; cur
       <div className="font-medium text-xs uppercase text-base-content/50 mb-1">{t('packageDetail.olderTitle')}</div>
       {previous && (
         <div className="mb-2">
-          <button className="btn btn-xs btn-outline" disabled={busy.value} onClick={installPrevious}>
+          <button type="button" className="btn btn-xs btn-outline" disabled={busy.value} onClick={installPrevious}>
             <DownloadIcon className="size-3.5" />
             {t('history.previousButton', { version: previous.from })}
           </button>

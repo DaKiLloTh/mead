@@ -71,6 +71,7 @@ export default function Applications() {
         <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-3">
           {apps.value.map((p) => (
             <button
+              type="button"
               key={p.name}
               className="flex flex-col items-center gap-1.5 rounded-box p-3 border border-transparent hover:bg-base-200 hover:border-base-300 text-center transition-colors"
               onClick={() => (detail.value = { name: p.name, isCask: true })}

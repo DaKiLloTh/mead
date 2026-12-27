@@ -33,6 +33,7 @@ import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
+import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import DoctorWarnings from '../components/DoctorWarnings'
 import ErrorAlert from '../components/ErrorAlert'
@@ -341,473 +342,527 @@ export default function Maintenance() {
       <PageTitle className="mb-1">{t('maintenance.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('maintenance.subtitle')}</p>
 
-      <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'doctor' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'doctor')}
-        >
-          <WrenchIcon className="size-3.5 mr-1" /> {t('maintenance.tabDoctor')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'repair' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'repair')}
-        >
-          <GearIcon className="size-3.5 mr-1" /> {t('maintenance.tabRepair')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'cleanup' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'cleanup')}
-        >
-          <TrashIcon className="size-5 -mx-0.5 mr-0.5" /> {t('maintenance.tabCleanup')}
-        </button>
-        {capabilities.hasAppBundles && (
-          <button
-            role="tab"
-            className={`tab ${tab.value === 'leftovers' ? 'tab-active' : ''}`}
-            onClick={() => (tab.value = 'leftovers')}
-          >
-            <AppWindowIcon className="size-3.5 mr-1" /> {t('maintenance.tabLeftovers')}
-          </button>
-        )}
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'brewfile' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'brewfile')}
-        >
-          <ImportIcon className="size-3.5 mr-1" /> {t('maintenance.tabBrewfile')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'config' ? 'tab-active' : ''}`}
-          onClick={() => {
-            tab.value = 'config'
-            if (config.value === null) void loadConfig()
-          }}
-        >
-          <BeakerIcon className="size-3.5 mr-1" /> {t('maintenance.tabConfig')}
-        </button>
-      </div>
+      <Tabs
+        idBase="maintenance"
+        value={tab.value}
+        onChange={(id) => {
+          tab.value = id
+          if (id === 'config' && config.value === null) void loadConfig()
+        }}
+        items={[
+          {
+            id: 'doctor',
+            label: (
+              <>
+                <WrenchIcon className="size-3.5 mr-1" /> {t('maintenance.tabDoctor')}
+              </>
+            ),
+          },
+          {
+            id: 'repair',
+            label: (
+              <>
+                <GearIcon className="size-3.5 mr-1" /> {t('maintenance.tabRepair')}
+              </>
+            ),
+          },
+          {
+            id: 'cleanup',
+            label: (
+              <>
+                <TrashIcon className="size-5 -mx-0.5 mr-0.5" /> {t('maintenance.tabCleanup')}
+              </>
+            ),
+          },
+          ...(capabilities.hasAppBundles
+            ? [
+                {
+                  id: 'leftovers' as const,
+                  label: (
+                    <>
+                      <AppWindowIcon className="size-3.5 mr-1" /> {t('maintenance.tabLeftovers')}
+                    </>
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: 'brewfile',
+            label: (
+              <>
+                <ImportIcon className="size-3.5 mr-1" /> {t('maintenance.tabBrewfile')}
+              </>
+            ),
+          },
+          {
+            id: 'config',
+            label: (
+              <>
+                <BeakerIcon className="size-3.5 mr-1" /> {t('maintenance.tabConfig')}
+              </>
+            ),
+          },
+        ]}
+        className="tabs tabs-box tabs-sm w-fit mb-4"
+      />
 
-      {tab.value === 'doctor' && (
-        <div className="space-y-3">
-          <p className="text-sm text-base-content/70">{t('maintenance.doctorDescription')}</p>
-          <button className="btn btn-sm btn-primary" disabled={doctorRunning.value} onClick={runDoctor}>
-            {doctorRunning.value ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <WrenchIcon className="size-4" />
-            )}
-            {t('maintenance.runDoctor')}
-          </button>
-          {doctorError.value && (
-            <ErrorAlert title={t('doctor.error')} message={doctorError.value} className="text-sm" />
-          )}
-          {doctorOutput.value && doctorOutput.value.length === 0 && (
-            <div className="alert alert-success alert-soft text-sm">{t('maintenance.doctorAllGood')}</div>
-          )}
-          {doctorOutput.value && doctorOutput.value.length > 0 && (
-            <DoctorWarnings warnings={doctorOutput.value} busy={doctorRunning.value} onFix={(w) => void fixDoctor(w)} />
-          )}
-        </div>
-      )}
-
-      {tab.value === 'repair' && <RepairTab />}
-
-      {tab.value === 'cleanup' && (
-        <div className="space-y-3">
-          {cache.value && (
-            <div className="stats shadow bg-base-200">
-              <div className="stat py-3">
-                <div className="stat-title">{t('maintenance.downloadCache')}</div>
-                <div className="stat-value text-lg">{cache.value.sizeHuman}</div>
-                <div className="stat-desc font-mono truncate max-w-xs">{cache.value.path}</div>
-                <div className="stat-actions">
-                  <button
-                    className="btn btn-xs"
-                    disabled={clearingCache.value || cleanupRunning.value !== null}
-                    onClick={runClearCache}
-                  >
-                    {clearingCache.value ? (
-                      <span className="loading loading-spinner loading-xs" />
-                    ) : (
-                      <TrashIcon className="size-3.5" />
-                    )}
-                    {t('maintenance.clearCacheButton')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-          {cache.value && <p className="text-xs text-base-content/50">{t('maintenance.clearCacheDescription')}</p>}
-
-          <p className="text-sm text-base-content/70">{t('maintenance.cleanupDescription')}</p>
-          <div className="flex gap-2">
-            <button
-              className="btn btn-sm"
-              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
-              onClick={() => runCleanup(true)}
-            >
-              {cleanupRunning.value === 'preview' ? <span className="loading loading-spinner loading-xs" /> : null}
-              {t('maintenance.previewDryRun')}
-            </button>
-            <button
-              className="btn btn-sm btn-error"
-              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
-              onClick={() => runCleanup(false)}
-            >
-              {cleanupRunning.value === 'real' ? (
+      <TabPanel idBase="maintenance" value={tab.value}>
+        {tab.value === 'doctor' && (
+          <div className="space-y-3">
+            <p className="text-sm text-base-content/70">{t('maintenance.doctorDescription')}</p>
+            <button type="button" className="btn btn-sm btn-primary" disabled={doctorRunning.value} onClick={runDoctor}>
+              {doctorRunning.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
-                <TrashIcon className="size-4" />
+                <WrenchIcon className="size-4" />
               )}
-              {t('maintenance.cleanUpNow')}
+              {t('maintenance.runDoctor')}
             </button>
+            {doctorError.value && (
+              <ErrorAlert title={t('doctor.error')} message={doctorError.value} className="text-sm" />
+            )}
+            {doctorOutput.value && doctorOutput.value.length === 0 && (
+              <div role="status" className="alert alert-success alert-soft text-sm">
+                {t('maintenance.doctorAllGood')}
+              </div>
+            )}
+            {doctorOutput.value && doctorOutput.value.length > 0 && (
+              <DoctorWarnings
+                warnings={doctorOutput.value}
+                busy={doctorRunning.value}
+                onFix={(w) => void fixDoctor(w)}
+              />
+            )}
           </div>
+        )}
 
-          <div className="divider my-1" />
+        {tab.value === 'repair' && <RepairTab />}
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-base-content/70">{t('maintenance.largestDescription')}</p>
-              <button className="btn btn-xs" disabled={largestLoading.value} onClick={loadLargest}>
-                {largestLoading.value ? (
+        {tab.value === 'cleanup' && (
+          <div className="space-y-3">
+            {cache.value && (
+              <div className="stats shadow bg-base-200">
+                <div className="stat py-3">
+                  <div className="stat-title">{t('maintenance.downloadCache')}</div>
+                  <div className="stat-value text-lg">{cache.value.sizeHuman}</div>
+                  <div className="stat-desc font-mono truncate max-w-xs">{cache.value.path}</div>
+                  <div className="stat-actions">
+                    <button
+                      type="button"
+                      className="btn btn-xs"
+                      disabled={clearingCache.value || cleanupRunning.value !== null}
+                      onClick={runClearCache}
+                    >
+                      {clearingCache.value ? (
+                        <span className="loading loading-spinner loading-xs" />
+                      ) : (
+                        <TrashIcon className="size-3.5" />
+                      )}
+                      {t('maintenance.clearCacheButton')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {cache.value && <p className="text-xs text-base-content/50">{t('maintenance.clearCacheDescription')}</p>}
+
+            <p className="text-sm text-base-content/70">{t('maintenance.cleanupDescription')}</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
+                onClick={() => runCleanup(true)}
+              >
+                {cleanupRunning.value === 'preview' ? <span className="loading loading-spinner loading-xs" /> : null}
+                {t('maintenance.previewDryRun')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-error"
+                disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
+                onClick={() => runCleanup(false)}
+              >
+                {cleanupRunning.value === 'real' ? (
                   <span className="loading loading-spinner loading-xs" />
                 ) : (
-                  <RefreshIcon className="size-3.5" />
+                  <TrashIcon className="size-4" />
                 )}
-                {t('common.refresh')}
+                {t('maintenance.cleanUpNow')}
               </button>
             </div>
-            {largest.value && largest.value.length > 0 && (
-              <TableShell colgroup={[<col />, <col className="w-24" />, <col className="w-28" />]}>
-                <thead>
-                  <tr>
-                    <th>{t('maintenance.colName')}</th>
-                    <th>{t('maintenance.colType')}</th>
-                    <th className="text-right">{t('maintenance.colSize')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {largest.value.map((p) => (
-                    <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`} className="hover:bg-base-200">
-                      <td className="font-medium truncate">{p.name}</td>
-                      <td>
-                        <TypeBadge isCask={p.isCask} />
-                      </td>
-                      <td className="text-right font-mono text-xs">{p.sizeHuman}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableShell>
-            )}
-            {largest.value && largest.value.length === 0 && (
-              <div className="text-xs text-base-content/50">{t('maintenance.noInstalledPackages')}</div>
-            )}
-          </div>
 
-          <div className="divider my-1" />
+            <div className="divider my-1" />
 
-          <p className="text-sm text-base-content/70">{t('maintenance.autoremoveDescription')}</p>
-          <div className="flex gap-2">
-            <button
-              className="btn btn-sm"
-              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
-              onClick={() => runAutoremove(true)}
-            >
-              {cleanupRunning.value === 'autoremove-preview' ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : null}
-              {t('maintenance.previewOrphans')}
-            </button>
-            <button
-              className="btn btn-sm btn-warning"
-              disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
-              onClick={() => runAutoremove(false)}
-            >
-              {cleanupRunning.value === 'autoremove' ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <TrashIcon className="size-4" />
-              )}
-              {t('maintenance.removeOrphanedDeps')}
-            </button>
-          </div>
-          {orphans.value.length > 0 && (
-            <div className="rounded-box border border-base-300 text-sm">
-              <div className="px-3 py-2 text-base-content/60">{t('maintenance.orphansTitle')}</div>
-              <ul className="max-h-96 overflow-y-auto">
-                {orphans.value.map((name) => (
-                  <li key={name} className="flex items-center gap-2 border-t border-base-300 px-3 py-1.5">
-                    <span className="flex-1 truncate font-medium">{name}</span>
-                    <button
-                      className="btn btn-xs"
-                      disabled={keeping.value !== null || cleanupRunning.value !== null}
-                      aria-label={t('maintenance.keepNamed', { name })}
-                      onClick={() => keepOrphan(name)}
-                    >
-                      {keeping.value === name && <span className="loading loading-spinner loading-xs" />}
-                      {t('maintenance.keep')}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {cleanupOutput.value && orphans.value.length === 0 && (
-            <pre className="mockup-code text-xs overflow-x-auto max-h-96">
-              <code className="whitespace-pre px-4">
-                {cleanupOutput.value.join('\n') || t('maintenance.nothingToCleanUp')}
-              </code>
-            </pre>
-          )}
-        </div>
-      )}
-
-      {tab.value === 'leftovers' && (
-        <div className="space-y-3">
-          <p className="text-sm text-base-content/70">{t('maintenance.leftoversDescription')}</p>
-          <div className="flex items-center gap-2">
-            <button className="btn btn-sm btn-primary" disabled={leftoversLoading.value} onClick={scanLeftovers}>
-              {leftoversLoading.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <AppWindowIcon className="size-4" />
-              )}
-              {t('maintenance.scanLeftovers')}
-            </button>
-            {leftovers.value && leftovers.value.length > 0 && (
-              <button className="btn btn-xs" onClick={toggleAllLeftovers}>
-                {selectedLeftovers.value.size === leftovers.value.length
-                  ? t('maintenance.selectNone')
-                  : t('maintenance.selectAll')}
-              </button>
-            )}
-          </div>
-
-          {leftovers.value && leftovers.value.length === 0 && (
-            <div className="alert alert-success alert-soft text-sm">{t('maintenance.noLeftoversFound')}</div>
-          )}
-
-          {leftovers.value && leftovers.value.length > 0 && (
             <div className="space-y-2">
-              <TableShell
-                colgroup={[<col className="w-8" />, <col />, <col className="w-40" />, <col className="w-24" />]}
-              >
-                <thead>
-                  <tr>
-                    <th />
-                    <th>{t('maintenance.colName')}</th>
-                    <th>{t('maintenance.colLocation')}</th>
-                    <th className="text-right">{t('maintenance.colSize')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {leftovers.value.map((item) => (
-                    <tr key={item.path} className="hover:bg-base-200">
-                      <td>
-                        <input
-                          type="checkbox"
-                          className="checkbox checkbox-sm"
-                          checked={selectedLeftovers.value.has(item.path)}
-                          onChange={() => toggleLeftover(item.path)}
-                        />
-                      </td>
-                      <td className="min-w-0">
-                        <div className="font-medium truncate">{item.name}</div>
-                        <div className="font-mono text-xs text-base-content/50 truncate" title={item.path}>
-                          {item.path}
-                        </div>
-                      </td>
-                      <td>
-                        <span className="badge badge-sm badge-outline">
-                          {t(leftoverKindLabelKeys[item.kind as LeftoverKind] ?? item.kind)}
-                        </span>
-                      </td>
-                      <td className="text-right font-mono text-xs">{item.sizeHuman}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableShell>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-base-content/50">
-                  {selectedLeftovers.value.size > 0
-                    ? t('maintenance.selectedSummary', { count: selectedLeftovers.value.size })
-                    : ''}
-                </span>
-                <button
-                  className="btn btn-sm btn-error"
-                  disabled={selectedLeftovers.value.size === 0 || deletingLeftovers.value}
-                  onClick={deleteSelectedLeftovers}
-                >
-                  {deletingLeftovers.value ? (
+                <p className="text-sm text-base-content/70">{t('maintenance.largestDescription')}</p>
+                <button type="button" className="btn btn-xs" disabled={largestLoading.value} onClick={loadLargest}>
+                  {largestLoading.value ? (
                     <span className="loading loading-spinner loading-xs" />
                   ) : (
-                    <TrashIcon className="size-4" />
+                    <RefreshIcon className="size-3.5" />
                   )}
-                  {t('maintenance.removeSelectedButton', { count: selectedLeftovers.value.size })}
+                  {t('common.refresh')}
                 </button>
               </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab.value === 'brewfile' && (
-        <div className="space-y-4">
-          <KeptBrewfile />
-          <div className="divider my-1" />
-          <div>
-            <p className="text-sm text-base-content/70 mb-2">{t('maintenance.exportDescription')}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 mb-3">
-              {EXPORT_GROUPS.map((g) => (
-                <label key={g.key} className="label cursor-pointer gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-sm"
-                    checked={!exportSkippedSignal.value.includes(g.key)}
-                    disabled={exporting.value}
-                    onChange={(e) => toggleExportGroup(g.key, e.currentTarget.checked)}
-                  />
-                  {t(g.labelKey)}
-                </label>
-              ))}
-            </div>
-            <button
-              className="btn btn-sm btn-primary"
-              disabled={exporting.value || exportSkippedSignal.value.length === EXPORT_GROUPS.length}
-              onClick={doExport}
-            >
-              {exporting.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <DownloadIcon className="size-4" />
+              {largest.value && largest.value.length > 0 && (
+                <TableShell colgroup={[<col />, <col className="w-24" />, <col className="w-28" />]}>
+                  <thead>
+                    <tr>
+                      <th>{t('maintenance.colName')}</th>
+                      <th>{t('maintenance.colType')}</th>
+                      <th className="text-right">{t('maintenance.colSize')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {largest.value.map((p) => (
+                      <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`} className="hover:bg-base-200">
+                        <td className="font-medium truncate">{p.name}</td>
+                        <td>
+                          <TypeBadge isCask={p.isCask} />
+                        </td>
+                        <td className="text-right font-mono text-xs">{p.sizeHuman}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </TableShell>
               )}
-              {t('maintenance.exportButton')}
-            </button>
-            {exportedPath.value && (
-              <p className="text-xs text-success mt-2">{t('maintenance.savedTo', { path: exportedPath.value })}</p>
+              {largest.value && largest.value.length === 0 && (
+                <div className="text-xs text-base-content/50">{t('maintenance.noInstalledPackages')}</div>
+              )}
+            </div>
+
+            <div className="divider my-1" />
+
+            <p className="text-sm text-base-content/70">{t('maintenance.autoremoveDescription')}</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
+                onClick={() => runAutoremove(true)}
+              >
+                {cleanupRunning.value === 'autoremove-preview' ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : null}
+                {t('maintenance.previewOrphans')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-warning"
+                disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
+                onClick={() => runAutoremove(false)}
+              >
+                {cleanupRunning.value === 'autoremove' ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <TrashIcon className="size-4" />
+                )}
+                {t('maintenance.removeOrphanedDeps')}
+              </button>
+            </div>
+            {orphans.value.length > 0 && (
+              <div className="rounded-box border border-base-300 text-sm">
+                <div className="px-3 py-2 text-base-content/60">{t('maintenance.orphansTitle')}</div>
+                <ul className="max-h-96 overflow-y-auto">
+                  {orphans.value.map((name) => (
+                    <li key={name} className="flex items-center gap-2 border-t border-base-300 px-3 py-1.5">
+                      <span className="flex-1 truncate font-medium">{name}</span>
+                      <button
+                        type="button"
+                        className="btn btn-xs"
+                        disabled={keeping.value !== null || cleanupRunning.value !== null}
+                        aria-label={t('maintenance.keepNamed', { name })}
+                        onClick={() => keepOrphan(name)}
+                      >
+                        {keeping.value === name && <span className="loading loading-spinner loading-xs" />}
+                        {t('maintenance.keep')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {cleanupOutput.value && orphans.value.length === 0 && (
+              <pre className="mockup-code text-xs overflow-x-auto max-h-96">
+                <code className="whitespace-pre px-4">
+                  {cleanupOutput.value.join('\n') || t('maintenance.nothingToCleanUp')}
+                </code>
+              </pre>
             )}
           </div>
-          <div className="divider my-1" />
-          <div>
-            <p className="text-sm text-base-content/70 mb-2">{t('maintenance.importDescription')}</p>
-            <label className="label cursor-pointer gap-2 text-sm mb-3 whitespace-normal">
-              <input
-                type="checkbox"
-                className="checkbox checkbox-sm"
-                checked={importUpgrades.value}
-                disabled={importing.value}
-                onChange={(e) => (importUpgrades.value = e.currentTarget.checked)}
-              />
-              {t('maintenance.importUpgrades')}
-            </label>
-            <button className="btn btn-sm flex" disabled={importing.value} onClick={doImport}>
-              {importing.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <ImportIcon className="size-4" />
-              )}
-              {t('maintenance.importButton')}
-            </button>
-          </div>
+        )}
 
-          <div className="divider my-1" />
-
-          <div>
-            <p className="text-sm text-base-content/70 mb-2">{t('maintenance.checkDescription')}</p>
-            <div className="flex items-center gap-2 mb-3">
-              <button className="btn btn-sm" onClick={pickBundlePath}>
-                {bundlePath.value ? t('maintenance.changeBrewfile') : t('maintenance.selectBrewfile')}
+        {tab.value === 'leftovers' && (
+          <div className="space-y-3">
+            <p className="text-sm text-base-content/70">{t('maintenance.leftoversDescription')}</p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={leftoversLoading.value}
+                onClick={scanLeftovers}
+              >
+                {leftoversLoading.value ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <AppWindowIcon className="size-4" />
+                )}
+                {t('maintenance.scanLeftovers')}
               </button>
-              {bundlePath.value && (
-                <span className="font-mono text-xs text-base-content/60 truncate">{bundlePath.value}</span>
+              {leftovers.value && leftovers.value.length > 0 && (
+                <button type="button" className="btn btn-xs" onClick={toggleAllLeftovers}>
+                  {selectedLeftovers.value.size === leftovers.value.length
+                    ? t('maintenance.selectNone')
+                    : t('maintenance.selectAll')}
+                </button>
               )}
             </div>
 
-            {bundlePath.value && (
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  <button className="btn btn-xs" disabled={bundleCheckLoading.value} onClick={doBundleCheck}>
-                    {bundleCheckLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
-                    {t('maintenance.check')}
-                  </button>
-                  <button className="btn btn-xs" disabled={bundleListLoading.value} onClick={doBundleList}>
-                    {bundleListLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
-                    {t('maintenance.listContents')}
-                  </button>
-                  <button className="btn btn-xs" disabled={cleanupPreviewLoading.value} onClick={doCleanupPreview}>
-                    {cleanupPreviewLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
-                    {t('maintenance.previewCleanup')}
+            {leftovers.value && leftovers.value.length === 0 && (
+              <div role="status" className="alert alert-success alert-soft text-sm">
+                {t('maintenance.noLeftoversFound')}
+              </div>
+            )}
+
+            {leftovers.value && leftovers.value.length > 0 && (
+              <div className="space-y-2">
+                <TableShell
+                  colgroup={[<col className="w-8" />, <col />, <col className="w-40" />, <col className="w-24" />]}
+                >
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>{t('maintenance.colName')}</th>
+                      <th>{t('maintenance.colLocation')}</th>
+                      <th className="text-right">{t('maintenance.colSize')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leftovers.value.map((item) => (
+                      <tr key={item.path} className="hover:bg-base-200">
+                        <td>
+                          <input
+                            type="checkbox"
+                            className="checkbox checkbox-sm"
+                            checked={selectedLeftovers.value.has(item.path)}
+                            onChange={() => toggleLeftover(item.path)}
+                          />
+                        </td>
+                        <td className="min-w-0">
+                          <div className="font-medium truncate">{item.name}</div>
+                          <div className="font-mono text-xs text-base-content/50 truncate" title={item.path}>
+                            {item.path}
+                          </div>
+                        </td>
+                        <td>
+                          <span className="badge badge-sm badge-outline">
+                            {t(leftoverKindLabelKeys[item.kind as LeftoverKind] ?? item.kind)}
+                          </span>
+                        </td>
+                        <td className="text-right font-mono text-xs">{item.sizeHuman}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </TableShell>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-base-content/50">
+                    {selectedLeftovers.value.size > 0
+                      ? t('maintenance.selectedSummary', { count: selectedLeftovers.value.size })
+                      : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-error"
+                    disabled={selectedLeftovers.value.size === 0 || deletingLeftovers.value}
+                    onClick={deleteSelectedLeftovers}
+                  >
+                    {deletingLeftovers.value ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <TrashIcon className="size-4" />
+                    )}
+                    {t('maintenance.removeSelectedButton', { count: selectedLeftovers.value.size })}
                   </button>
                 </div>
-
-                {bundleCheckResult.value && (
-                  <div
-                    className={`alert alert-soft text-xs ${bundleCheckResult.value.includes('satisfied') ? 'alert-success' : 'alert-warning'}`}
-                  >
-                    {bundleCheckResult.value.includes('satisfied') && <CheckIcon className="size-4" />}
-                    <span className="whitespace-pre-wrap">{bundleCheckResult.value}</span>
-                  </div>
-                )}
-
-                {bundleListResult.value && (
-                  <pre className="mockup-code text-xs overflow-x-auto max-h-64">
-                    <code className="whitespace-pre px-4">{bundleListResult.value}</code>
-                  </pre>
-                )}
-
-                {cleanupPreview.value && (
-                  <div>
-                    {cleanupPreview.value.length === 0 ? (
-                      <div className="alert alert-success alert-soft text-xs">
-                        {t('maintenance.cleanupNothingToRemove')}
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <div className="text-xs text-base-content/60">{t('maintenance.notInBrewfile')}</div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {cleanupPreview.value.map((item) => (
-                            <span key={`${item.type}:${item.name}`} className="inline-flex items-center gap-1">
-                              <BundleEntryBadge type={item.type as BundleEntryType} size="xs" />
-                              <span className="text-xs font-mono">{item.name}</span>
-                            </span>
-                          ))}
-                        </div>
-                        <button
-                          className="btn btn-xs btn-error"
-                          disabled={cleanupRunningReal.value}
-                          onClick={doCleanupReal}
-                        >
-                          {cleanupRunningReal.value ? (
-                            <span className="loading loading-spinner loading-xs" />
-                          ) : (
-                            <TrashIcon className="size-3.5" />
-                          )}
-                          {t('maintenance.removePackagesButton', { count: cleanupPreview.value.length })}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
 
-      {tab.value === 'config' && (
-        <div className="space-y-3">
-          {configLoading.value && <LoadingRow>{t('common.loading')}</LoadingRow>}
-          {config.value && (
-            <pre className="mockup-code text-xs overflow-x-auto max-h-128">
-              <code className="whitespace-pre px-4">{config.value}</code>
-            </pre>
-          )}
-        </div>
-      )}
+        {tab.value === 'brewfile' && (
+          <div className="space-y-4">
+            <KeptBrewfile />
+            <div className="divider my-1" />
+            <div>
+              <p className="text-sm text-base-content/70 mb-2">{t('maintenance.exportDescription')}</p>
+              <div className="flex flex-wrap gap-x-5 gap-y-2 mb-3">
+                {EXPORT_GROUPS.map((g) => (
+                  <label key={g.key} className="label cursor-pointer gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-sm"
+                      checked={!exportSkippedSignal.value.includes(g.key)}
+                      disabled={exporting.value}
+                      onChange={(e) => toggleExportGroup(g.key, e.currentTarget.checked)}
+                    />
+                    {t(g.labelKey)}
+                  </label>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={exporting.value || exportSkippedSignal.value.length === EXPORT_GROUPS.length}
+                onClick={doExport}
+              >
+                {exporting.value ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <DownloadIcon className="size-4" />
+                )}
+                {t('maintenance.exportButton')}
+              </button>
+              {exportedPath.value && (
+                <p className="text-xs text-success mt-2">{t('maintenance.savedTo', { path: exportedPath.value })}</p>
+              )}
+            </div>
+            <div className="divider my-1" />
+            <div>
+              <p className="text-sm text-base-content/70 mb-2">{t('maintenance.importDescription')}</p>
+              <label className="label cursor-pointer gap-2 text-sm mb-3 whitespace-normal">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-sm"
+                  checked={importUpgrades.value}
+                  disabled={importing.value}
+                  onChange={(e) => (importUpgrades.value = e.currentTarget.checked)}
+                />
+                {t('maintenance.importUpgrades')}
+              </label>
+              <button type="button" className="btn btn-sm flex" disabled={importing.value} onClick={doImport}>
+                {importing.value ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <ImportIcon className="size-4" />
+                )}
+                {t('maintenance.importButton')}
+              </button>
+            </div>
+
+            <div className="divider my-1" />
+
+            <div>
+              <p className="text-sm text-base-content/70 mb-2">{t('maintenance.checkDescription')}</p>
+              <div className="flex items-center gap-2 mb-3">
+                <button type="button" className="btn btn-sm" onClick={pickBundlePath}>
+                  {bundlePath.value ? t('maintenance.changeBrewfile') : t('maintenance.selectBrewfile')}
+                </button>
+                {bundlePath.value && (
+                  <span className="font-mono text-xs text-base-content/60 truncate">{bundlePath.value}</span>
+                )}
+              </div>
+
+              {bundlePath.value && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-xs"
+                      disabled={bundleCheckLoading.value}
+                      onClick={doBundleCheck}
+                    >
+                      {bundleCheckLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
+                      {t('maintenance.check')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-xs"
+                      disabled={bundleListLoading.value}
+                      onClick={doBundleList}
+                    >
+                      {bundleListLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
+                      {t('maintenance.listContents')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-xs"
+                      disabled={cleanupPreviewLoading.value}
+                      onClick={doCleanupPreview}
+                    >
+                      {cleanupPreviewLoading.value && <span className="loading loading-spinner loading-xs" />}{' '}
+                      {t('maintenance.previewCleanup')}
+                    </button>
+                  </div>
+
+                  {bundleCheckResult.value && (
+                    <div
+                      role="status"
+                      className={`alert alert-soft text-xs ${bundleCheckResult.value.includes('satisfied') ? 'alert-success' : 'alert-warning'}`}
+                    >
+                      {bundleCheckResult.value.includes('satisfied') && <CheckIcon className="size-4" />}
+                      <span className="whitespace-pre-wrap">{bundleCheckResult.value}</span>
+                    </div>
+                  )}
+
+                  {bundleListResult.value && (
+                    <pre className="mockup-code text-xs overflow-x-auto max-h-64">
+                      <code className="whitespace-pre px-4">{bundleListResult.value}</code>
+                    </pre>
+                  )}
+
+                  {cleanupPreview.value && (
+                    <div>
+                      {cleanupPreview.value.length === 0 ? (
+                        <div role="status" className="alert alert-success alert-soft text-xs">
+                          {t('maintenance.cleanupNothingToRemove')}
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="text-xs text-base-content/60">{t('maintenance.notInBrewfile')}</div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {cleanupPreview.value.map((item) => (
+                              <span key={`${item.type}:${item.name}`} className="inline-flex items-center gap-1">
+                                <BundleEntryBadge type={item.type as BundleEntryType} size="xs" />
+                                <span className="text-xs font-mono">{item.name}</span>
+                              </span>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-error"
+                            disabled={cleanupRunningReal.value}
+                            onClick={doCleanupReal}
+                          >
+                            {cleanupRunningReal.value ? (
+                              <span className="loading loading-spinner loading-xs" />
+                            ) : (
+                              <TrashIcon className="size-3.5" />
+                            )}
+                            {t('maintenance.removePackagesButton', { count: cleanupPreview.value.length })}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab.value === 'config' && (
+          <div className="space-y-3">
+            {configLoading.value && <LoadingRow>{t('common.loading')}</LoadingRow>}
+            {config.value && (
+              <pre className="mockup-code text-xs overflow-x-auto max-h-128">
+                <code className="whitespace-pre px-4">{config.value}</code>
+              </pre>
+            )}
+          </div>
+        )}
+      </TabPanel>
     </div>
   )
 }

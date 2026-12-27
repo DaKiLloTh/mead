@@ -66,8 +66,8 @@ export const KeyboardSelection: Story = {
   args: { packageCount: packagePool.length },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const input = await canvas.findByRole('textbox')
-    const active = () => canvasElement.querySelector('button[data-active="true"]') as HTMLElement
+    const input = await canvas.findByRole('combobox')
+    const active = () => canvasElement.querySelector('li[data-active="true"]') as HTMLElement
     await expect(active().className).toContain('bg-primary')
     for (let i = 0; i < 12; i++) await userEvent.keyboard('{ArrowDown}')
     input.focus()
@@ -85,9 +85,29 @@ export const KeyboardSelection: Story = {
 export const TrapsFocus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const input = await canvas.findByRole('textbox')
+    const input = await canvas.findByRole('combobox')
     const dialog = canvasElement.querySelector('dialog') as HTMLDialogElement
     await waitFor(() => expect(dialog.matches(':modal')).toBe(true))
     await waitFor(() => expect(document.activeElement).toBe(input))
+  },
+}
+
+/** Combobox and listbox: the input owns the list, and aria-activedescendant follows the arrow keys. */
+export const ComboboxSemantics: Story = {
+  args: { packageCount: packagePool.length },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const input = await canvas.findByRole('combobox')
+    const list = await canvas.findByRole('listbox')
+    await expect(input.getAttribute('aria-controls')).toBe(list.id)
+    await expect(input.getAttribute('aria-expanded')).toBe('true')
+    const options = canvas.getAllByRole('option')
+    await expect(options[0].getAttribute('aria-selected')).toBe('true')
+    await expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id)
+    input.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(input.getAttribute('aria-activedescendant')).toBe(options[1].id))
+    await expect(options[1].getAttribute('aria-selected')).toBe('true')
+    await expect(options[0].getAttribute('aria-selected')).toBe('false')
   },
 }

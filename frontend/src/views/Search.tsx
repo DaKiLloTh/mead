@@ -8,6 +8,7 @@ import SearchResultCard from '../components/SearchResultCard'
 import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
 import { loadTaps, untrustedTaps } from '../context/TapsSignal'
+import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import { Popularity, sortByPopularity } from '../lib/discover'
 
@@ -225,29 +226,17 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
       )}
 
       {results.value && (
-        <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'all' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'all')}
-          >
-            {t('search.tabAll', { count: results.value.length })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'formula' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'formula')}
-          >
-            {t('search.tabFormulae', { count: results.value.filter((r) => !r.isCask).length })}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${filter.value === 'cask' ? 'tab-active' : ''}`}
-            onClick={() => (filter.value = 'cask')}
-          >
-            {t('search.tabCasks', { count: results.value.filter((r) => r.isCask).length })}
-          </button>
-        </div>
+        <Tabs
+          idBase="search"
+          value={filter.value}
+          onChange={(id) => (filter.value = id)}
+          items={[
+            { id: 'all', label: t('search.tabAll', { count: results.value.length }) },
+            { id: 'formula', label: t('search.tabFormulae', { count: results.value.filter((r) => !r.isCask).length }) },
+            { id: 'cask', label: t('search.tabCasks', { count: results.value.filter((r) => r.isCask).length }) },
+          ]}
+          className="tabs tabs-box tabs-sm w-fit mb-4"
+        />
       )}
 
       {!results.value && !loading.value && (
@@ -275,12 +264,16 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         // now (see the effect above), so this keeps that visible instead
         // of letting a stale, possibly-irrelevant list sit there looking
         // current until the new one lands.
-        <div className={`flex flex-col gap-3 transition-opacity ${loading.value ? 'opacity-50' : ''}`}>
+        <TabPanel
+          idBase="search"
+          value={filter.value}
+          className={`flex flex-col gap-3 transition-opacity ${loading.value ? 'opacity-50' : ''}`}
+        >
           {filtered.value.map(card)}
           {filtered.value.length === 0 && !loading.value && (
             <div className="text-base-content/50 text-sm py-8 text-center">{t('search.noResults')}</div>
           )}
-        </div>
+        </TabPanel>
       )}
 
       <PackageDetailModal

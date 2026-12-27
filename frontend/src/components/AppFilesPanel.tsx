@@ -67,11 +67,16 @@ export default function AppFilesPanel({ cask }: { cask: string }) {
       <div className="font-medium text-xs uppercase text-base-content/50">{t('packageDetail.appFilesTitle')}</div>
       <p className="text-xs text-base-content/60">{t('packageDetail.appFilesBody')}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button className="btn btn-xs" disabled={busy.value} onClick={() => void find()}>
+        <button type="button" className="btn btn-xs" disabled={busy.value} onClick={() => void find()}>
           {busy.value && <span className="loading loading-spinner loading-xs" />} {t('packageDetail.appFilesFind')}
         </button>
         {chosen.value.size > 0 && (
-          <button className="btn btn-xs btn-error btn-outline" disabled={busy.value} onClick={() => void trash()}>
+          <button
+            type="button"
+            className="btn btn-xs btn-error btn-outline"
+            disabled={busy.value}
+            onClick={() => void trash()}
+          >
             <TrashIcon className="size-3.5" /> {t('packageDetail.appFilesTrashSize', { size: formatBytes(size) })}
           </button>
         )}

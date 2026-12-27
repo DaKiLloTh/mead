@@ -41,7 +41,7 @@ export default function AssistantActivity() {
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-base-content/50">{t('settings.assistantsActivityHint')}</p>
           {entries.value && entries.value.length > 0 && (
-            <button className="btn btn-xs btn-ghost" onClick={() => void clear()}>
+            <button type="button" className="btn btn-xs btn-ghost" onClick={() => void clear()}>
               {t('settings.assistantsActivityClear')}
             </button>
           )}

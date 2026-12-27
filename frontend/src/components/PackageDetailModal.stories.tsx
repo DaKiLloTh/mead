@@ -82,19 +82,20 @@ function Modal(args: StoryArgs) {
       }),
   })
 
-  if (!open.value) {
-    return (
+  // The opener stays on the page while the details are open, like the rows do.
+  return (
+    <>
       <button className="btn btn-sm" onClick={() => (open.value = true)}>
         Reopen
       </button>
-    )
-  }
-  return (
-    <PackageDetailModal
-      target={{ name: args.name, isCask: args.isCask }}
-      onClose={() => (open.value = false)}
-      onChanged={() => {}}
-    />
+      {open.value && (
+        <PackageDetailModal
+          target={{ name: args.name, isCask: args.isCask }}
+          onClose={() => (open.value = false)}
+          onChanged={() => {}}
+        />
+      )}
+    </>
   )
 }
 
@@ -242,6 +243,59 @@ export const KeyboardFocusAndEscape: Story = {
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
     await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close' })).toBeNull())
     await expect(canvas.getByRole('button', { name: 'Reopen' })).toBeVisible()
+  },
+}
+
+/** The dialog is named after the package, and its click-outside layer is not a keyboard stop. */
+export const DialogIsNamed: Story = {
+  play: async ({ canvas }) => {
+    const dialog = await canvas.findByRole('dialog', { name: 'wget' })
+    await waitFor(() => expect(dialog).toHaveAttribute('open'))
+    const backdrop = dialog.querySelector('.modal-backdrop button')!
+    await expect(backdrop).toHaveAttribute('tabindex', '-1')
+    await expect(backdrop).toHaveAttribute('aria-hidden', 'true')
+  },
+}
+
+/** Closing the details puts focus back on the control that opened them. */
+export const FocusReturnsToOpener: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const first = (await canvas.findByRole('button', { name: 'Close' })).closest('dialog')!
+    await waitFor(() => expect(first).toHaveAttribute('open'))
+    first.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close' })).toBeNull())
+    const reopen = canvas.getByRole('button', { name: 'Reopen' })
+    await userEvent.click(reopen)
+    const again = (await canvas.findByRole('button', { name: 'Close' })).closest('dialog')!
+    await waitFor(() => expect(again).toHaveAttribute('open'))
+    again.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close' })).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(reopen))
+  },
+}
+
+/** The tabs are one tab stop, and the arrow keys move between them and select. */
+export const TabsKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const overview = await canvas.findByRole('tab', { name: 'Overview' })
+    await expect(overview).toHaveAttribute('aria-selected', 'true')
+    await expect(overview).toHaveAttribute('tabindex', '0')
+    overview.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    const deps = canvas.getByRole('tab', { name: 'Dependencies' })
+    await waitFor(() => expect(deps).toHaveAttribute('aria-selected', 'true'))
+    await expect(document.activeElement).toBe(deps)
+    await expect(canvas.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', deps.id)
+    await userEvent.keyboard('{Home}')
+    await waitFor(() => expect(overview).toHaveAttribute('aria-selected', 'true'))
+  },
+}
+
+/** The tag box and note have names of their own, not just placeholders. */
+export const FieldsAreLabelled: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('textbox', { name: 'Add a tag and press Enter' })).toBeInTheDocument()
+    await expect(canvas.getByRole('textbox', { name: 'Note' })).toBeInTheDocument()
   },
 }
 

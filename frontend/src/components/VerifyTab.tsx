@@ -49,12 +49,17 @@ export default function VerifyTab() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-base-content/70">{t('security.verifyDescription')}</p>
-      <button className="btn btn-sm btn-primary" disabled={busy.value} onClick={verify}>
+      <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={verify}>
         {busy.value ? <span className="loading loading-spinner loading-xs" /> : <FingerprintIcon className="size-4" />}
         {t('security.verifyButton')}
       </button>
       {failed.length > 0 && (
-        <button className="btn btn-sm ml-2" disabled={busy.value} onClick={() => reinstall(failed.map((r) => r.name))}>
+        <button
+          type="button"
+          className="btn btn-sm ml-2"
+          disabled={busy.value}
+          onClick={() => reinstall(failed.map((r) => r.name))}
+        >
           {t('security.verifyReinstallAll')}
         </button>
       )}
@@ -68,18 +73,22 @@ export default function VerifyTab() {
           </div>
 
           {unreachable.length > 0 && (
-            <div className="alert alert-warning alert-soft text-sm">
+            <div role="status" className="alert alert-warning alert-soft text-sm">
               {t('security.verifyUnreachable', { names: names(unreachable) })}
             </div>
           )}
 
           {failed.length === 0 && unreachable.length === 0 && verified.length > 0 && (
-            <div className="alert alert-success alert-soft text-sm">{t('security.verifyAllGood')}</div>
+            <div role="status" className="alert alert-success alert-soft text-sm">
+              {t('security.verifyAllGood')}
+            </div>
           )}
 
           {failed.length > 0 && (
             <>
-              <div className="alert alert-error alert-soft text-sm">{t('security.verifyFailedHint')}</div>
+              <div role="alert" className="alert alert-error alert-soft text-sm">
+                {t('security.verifyFailedHint')}
+              </div>
               <div className="overflow-x-auto rounded-box border border-base-300">
                 <table className="table table-sm table-fixed">
                   <colgroup>
@@ -105,7 +114,12 @@ export default function VerifyTab() {
                         </td>
                         <td className="text-xs whitespace-normal">{r.reason}</td>
                         <td>
-                          <button className="btn btn-xs" disabled={busy.value} onClick={() => reinstall([r.name])}>
+                          <button
+                            type="button"
+                            className="btn btn-xs"
+                            disabled={busy.value}
+                            onClick={() => reinstall([r.name])}
+                          >
                             {t('common.reinstall')}
                           </button>
                         </td>

@@ -48,7 +48,8 @@
     "lastUpdatedHoursAgo_other": "{{count}} hours ago",
     "lastUpdatedDaysAgo_one": "{{count}} day ago",
     "lastUpdatedDaysAgo_other": "{{count}} days ago",
-    "lastUpdatedUnknown": "unknown"
+    "lastUpdatedUnknown": "unknown",
+    "dismiss": "Dismiss"
   },
   "nav": {
     "brand": "mead",
@@ -164,7 +165,9 @@
     "elevateUninstallBody": "This needs administrator permission to remove some files. Retry with permission?",
     "elevateBulkUninstallBody": "These need administrator permission to remove some files: {{names}}. Retry them with permission?",
     "elevateUninstallConfirmLabel": "Retry with permission",
-    "pinCaskTooltip": "Pin. Apps that update themselves may still update outside Homebrew."
+    "pinCaskTooltip": "Pin. Apps that update themselves may still update outside Homebrew.",
+    "selectAllRows": "Select all",
+    "selectRow": "Select {{name}}"
   },
   "search": {
     "title": "Search",
@@ -380,7 +383,7 @@
     "checkingForMas": "Checking for the <cli>mas</cli> CLI…",
     "errorTitle": "Couldn't check the App Store",
     "installMasTitle": "Install the <cli>mas</cli> CLI",
-    "installMasDescription": "App Store integration needs <link>mas</link>, which is itself a Homebrew formula. Install it and this page will pick up your Mac App Store apps.",
+    "installMasDescription": "App Store integration needs <a1>mas</a1>, which is itself a Homebrew formula. Install it and this page will pick up your Mac App Store apps.",
     "installMasButton": "brew install mas",
     "countsSummary": "{{appCount}} apps · {{outdatedCount}} outdated",
     "colName": "Name",
@@ -417,7 +420,7 @@
     "tabVulnerabilities": "Vulnerabilities",
     "tabDuplicates": "Duplicates",
     "tabMissingDeps": "Missing deps",
-    "vulnsDescription": "Checks installed formulae against <link>OSV.dev</link>'s advisory database, via Homebrew's own \"brew vulns\" command when it's available. Best-effort: casks aren't covered, and a clean scan doesn't guarantee there's nothing wrong, just nothing known.",
+    "vulnsDescription": "Checks installed formulae against <a1>OSV.dev</a1>'s advisory database, via Homebrew's own \"brew vulns\" command when it's available. Best-effort: casks aren't covered, and a clean scan doesn't guarantee there's nothing wrong, just nothing known.",
     "scanFormulae": "Scan installed formulae",
     "scanSummary": "Scanned {{count}} formulae, {{affectedCount}} with open vulnerabilities",
     "scanSummaryPatchedSuffix": ", {{count}} resolved by formula patches (not counted)",
@@ -817,7 +820,8 @@
     "olderConfirmBody": "Homebrew finds this version in its history and builds it from source, which can take a while. It installs as its own package and won't get bug or security fixes.",
     "olderConfirmHistory": "To find it, Homebrew first downloads its full formula history, about 1 GB. mead removes that again afterwards.",
     "olderInstalled": "Installed {{name}}.",
-    "pinCaskNote": "Apps that update themselves may still update outside Homebrew."
+    "pinCaskNote": "Apps that update themselves may still update outside Homebrew.",
+    "dialogLabel": "Package details"
   },
   "jobConsole": {
     "activity": "Activity",
@@ -842,7 +846,9 @@
   "commandPalette": {
     "placeholder": "Jump to a view or an installed package…",
     "loadingPackages": "Loading packages…",
-    "noMatches": "No matches."
+    "noMatches": "No matches.",
+    "dialogLabel": "Command palette",
+    "resultCount": "Results: {{count}}"
   },
   "menu": {
     "file": "File",

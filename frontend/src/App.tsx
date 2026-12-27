@@ -281,7 +281,7 @@ function AppShell() {
           {!capabilities.hasNativeToolbar && restartBanner}
           <Toolbar titleKey={titleKey} updating={updating} onUpdate={runHeaderUpdate} />
           {capabilities.hasNativeToolbar && restartBanner}
-          <div className="flex-1 min-h-0 overflow-y-auto">
+          <main className="flex-1 min-h-0 overflow-y-auto">
             {view.value === 'dashboard' && (
               <Dashboard
                 onNavigate={changeView}
@@ -305,7 +305,7 @@ function AppShell() {
             {view.value === 'maintenance' && <Maintenance />}
             {view.value === 'history' && <History />}
             {view.value === 'settings' && <Settings />}
-          </div>
+          </main>
         </div>
       </div>
       <JobConsole />
