@@ -187,6 +187,8 @@ export const NarrowBadges: Story = {
     await expect(hold).toBeVisible()
     const cell = fix.closest('td')!.getBoundingClientRect()
     await expect(hold.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
+    await expect(fix.closest('.badge')!.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
+    await expect(hold.closest('.badge')!.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
     const name = canvas.getByTitle('a-package-with-a-very-long-name-that-keeps-going-and-going')
     await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth)
     await expect(name.clientWidth).toBeGreaterThan(100)

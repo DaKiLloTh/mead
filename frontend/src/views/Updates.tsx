@@ -237,18 +237,20 @@ export default function Updates() {
                         </span>
                         {p.securityFix && (
                           <span
-                            className="badge badge-error badge-sm shrink-0 whitespace-nowrap"
+                            className="badge badge-error badge-sm max-w-full"
                             title={t('updates.securityFixTooltip')}
                           >
-                            {t('updates.securityFix')}
+                            <span className="truncate" title={t('updates.securityFix')}>
+                              {t('updates.securityFix')}
+                            </span>
                           </span>
                         )}
                         {p.heldDays > 0 && (
                           <span
-                            className="badge badge-warning badge-sm badge-soft shrink-0 whitespace-nowrap"
+                            className="badge badge-warning badge-sm badge-soft max-w-full"
                             title={t('updates.heldTooltip')}
                           >
-                            {t('updates.heldBadge', { count: p.heldDays })}
+                            <span className="truncate">{t('updates.heldBadge', { count: p.heldDays })}</span>
                           </span>
                         )}
                       </div>
