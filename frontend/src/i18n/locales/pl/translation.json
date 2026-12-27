@@ -397,7 +397,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "Przejmij i uaktualnij",
     "adoptAndDowngradeButton": "Przejmij i cofnij wersję",
-    "appStoreWarning": "Zainstalowana z App Store. Aktualizuje się przez App Store, więc najlepiej zostawić to tak, jak jest."
+    "appStoreWarning": "Zainstalowana z App Store. Aktualizuje się przez App Store, więc najlepiej zostawić to tak, jak jest.",
+    "statFound": "Znalezione aplikacje",
+    "statPossible": "Możliwe dopasowania"
   },
   "appstore": {
     "title": "App Store",
@@ -490,7 +492,14 @@
     "verifyUnreachable": "Nie udało się połączyć z Homebrew, by sprawdzić: {{names}}. Sprawdź połączenie z internetem i spróbuj ponownie.",
     "colProblem": "Problem",
     "verifyOtherTap": "Niepodpisane przez Homebrew, z innych tapów: {{names}}",
-    "verifyUnchecked": "Brak podpisanej kompilacji dla tego Maca, np. zbudowane ze źródeł: {{names}}"
+    "verifyUnchecked": "Brak podpisanej kompilacji dla tego Maca, np. zbudowane ze źródeł: {{names}}",
+    "heroIdleTitle": "Sprawdź, co jest zainstalowane",
+    "heroClearTitle": "Brak znanych luk",
+    "heroOpenTitle": "Znaleziono znane luki",
+    "statChecked": "Sprawdzone",
+    "statAffected": "Dotknięte",
+    "statPatched": "Załatane",
+    "statUnchecked": "Niesprawdzone"
   },
   "maintenance": {
     "title": "Porządki",
@@ -604,7 +613,8 @@
     "brokenNone": "Nic nie jest uszkodzone.",
     "brokenMissing": "Nie znaleziono:",
     "brokenReinstallAll": "Zainstaluj wszystkie ponownie",
-    "brokenError": "Nie udało się wyszukać uszkodzonych pakietów"
+    "brokenError": "Nie udało się wyszukać uszkodzonych pakietów",
+    "doctorIdleTitle": "Sprawdź swoją instalację Homebrew"
   },
   "history": {
     "title": "Historia",
@@ -752,7 +762,11 @@
     "coolOffDays_other": "{{count}} dnia",
     "discoverTitle": "Odkrywaj",
     "discoverDescription": "Odkrywaj i sortowanie wyszukiwania według instalacji pobierają publiczne statystyki instalacji Homebrew z formulae.brew.sh, najwyżej raz dziennie. Nic o Tobie ani Twoich pakietach nie jest wysyłane.",
-    "discoverToggle": "Pobieraj statystyki instalacji dla Odkrywaj"
+    "discoverToggle": "Pobieraj statystyki instalacji dla Odkrywaj",
+    "groupGeneral": "Ogólne",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Prywatność i połączenia",
+    "groupData": "Twoje dane"
   },
   "packageDetail": {
     "closeAriaLabel": "Zamknij",

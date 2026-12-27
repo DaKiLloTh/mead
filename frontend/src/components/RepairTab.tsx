@@ -23,7 +23,7 @@ interface CardProps {
 
 function RepairCard({ title, body, output, children }: CardProps) {
   return (
-    <section className="rounded-box border border-base-300 bg-base-200 p-4 space-y-3">
+    <section className="rounded-box border border-base-300 bg-base-200 shadow-card p-4 space-y-3">
       <div>
         <h2 className="font-semibold">{title}</h2>
         <p className="text-sm text-base-content/70">{body}</p>

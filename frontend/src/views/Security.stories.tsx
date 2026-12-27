@@ -72,3 +72,13 @@ export const Verify: Story = {
     await expect(canvas.getByText('2 of 3 verified')).toBeVisible()
   },
 }
+
+/** Before a scan the guard bee banner offers the scan; after one it names what was found. */
+export const Banner: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByRole('heading', { name: "Check what's installed" })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: /scan/i }))
+    await expect(await canvas.findByRole('heading', { name: 'Known vulnerabilities found' })).toBeVisible()
+    await expect(canvas.getByText('Affected')).toBeVisible()
+  },
+}

@@ -20,6 +20,7 @@ import LoadingRow from '../components/LoadingRow'
 import TouchIdBanner from '../components/TouchIdBanner'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
+import StatusBanner from '../components/StatusBanner'
 
 // How often, and for how long, to check whether the Terminal window finished.
 const TOUCH_ID_POLL_MS = 2000
@@ -173,7 +174,7 @@ export default function AppStore() {
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('appstore.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">
+      <p className="text-(--text-muted) text-sm mb-4">
         <Trans i18nKey="appstore.subtitle" components={{ cli: <span className="font-mono" /> } as any} />
       </p>
 
@@ -186,43 +187,44 @@ export default function AppStore() {
       {!loading && error && <ErrorAlert title={t('appstore.errorTitle')} message={error} onRetry={loadAppStore} />}
 
       {!loading && !error && available === false && (
-        <div className="card card-border card-sm bg-base-200">
-          <div className="card-body">
-            <h2 className="card-title text-base">
-              <StoreIcon className="size-5" />{' '}
+        <StatusBanner
+          tone="idle"
+          pose="smirk"
+          title={
+            <span className="flex items-center gap-2">
+              <StoreIcon className="size-5" />
               <Trans i18nKey="appstore.installMasTitle" components={{ cli: <span className="font-mono" /> } as any} />
-            </h2>
-            <p className="text-sm text-base-content/70">
-              <Trans
-                i18nKey="appstore.installMasDescription"
-                components={
-                  {
-                    a1: (
-                      <ExternalLink className="link" href="https://github.com/mas-cli/mas">
-                        mas
-                      </ExternalLink>
-                    ),
-                  } as any
-                }
-              />
-            </p>
-            <div className="card-actions mt-2">
-              <button
-                type="button"
-                className="btn btn-sm btn-primary"
-                disabled={installingMas.value}
-                onClick={installMas}
-              >
-                {installingMas.value ? (
-                  <span className="loading loading-spinner loading-xs" />
-                ) : (
-                  <DownloadIcon className="size-4" />
-                )}
-                {t('appstore.installMasButton')}
-              </button>
-            </div>
-          </div>
-        </div>
+            </span>
+          }
+          actions={
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={installingMas.value}
+              onClick={installMas}
+            >
+              {installingMas.value ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <DownloadIcon className="size-4" />
+              )}
+              {t('appstore.installMasButton')}
+            </button>
+          }
+        >
+          <Trans
+            i18nKey="appstore.installMasDescription"
+            components={
+              {
+                a1: (
+                  <ExternalLink className="link" href="https://github.com/mas-cli/mas">
+                    mas
+                  </ExternalLink>
+                ),
+              } as any
+            }
+          />
+        </StatusBanner>
       )}
 
       {!loading && !error && available && (
@@ -290,7 +292,7 @@ export default function AppStore() {
               >
                 <tbody>
                   {results.value.map((r) => (
-                    <tr key={r.id} className="hover:bg-base-200">
+                    <tr key={r.id}>
                       <td className="font-medium">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <PackageIcon name={r.name} isCask={false} isMas className="size-5" />
@@ -344,7 +346,7 @@ export default function AppStore() {
             </thead>
             <tbody>
               {apps.map((app) => (
-                <tr key={app.id} className="hover:bg-base-200">
+                <tr key={app.id}>
                   <td className="font-medium">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <PackageIcon name={app.name} isCask={false} isMas className="size-5" />
