@@ -860,7 +860,10 @@
     "checkFailed": "Не удалось проверить обновления"
   },
   "doctor": {
-    "warnings": "Предупреждений Homebrew: {{count}}",
+    "warnings_one": "Homebrew нашёл {{count}} проблему",
+    "warnings_few": "Homebrew нашёл {{count}} проблемы",
+    "warnings_many": "Homebrew нашёл {{count}} проблем",
+    "warnings_other": "Homebrew нашёл {{count}} проблемы",
     "fix": "Исправить",
     "fixConfirmTitle": "Исправить это предупреждение?",
     "fixConfirmLabel": "Исправить",

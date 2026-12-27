@@ -813,7 +813,7 @@
     "checkFailed": "アップデートを確認できませんでした"
   },
   "doctor": {
-    "warnings": "Homebrewの警告が{{count}}件あります",
+    "warnings_other": "Homebrewが{{count}}件の問題を見つけました",
     "fix": "修正",
     "fixConfirmTitle": "この警告を修正しますか?",
     "fixConfirmLabel": "修正",

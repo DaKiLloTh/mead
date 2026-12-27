@@ -828,7 +828,8 @@
     "checkFailed": "Güncellemeler denetlenemedi"
   },
   "doctor": {
-    "warnings": "Homebrew {{count}} uyarı veriyor",
+    "warnings_one": "Homebrew {{count}} sorun buldu",
+    "warnings_other": "Homebrew {{count}} sorun buldu",
     "fix": "Düzelt",
     "fixConfirmTitle": "Bu uyarı düzeltilsin mi?",
     "fixConfirmLabel": "Düzelt",

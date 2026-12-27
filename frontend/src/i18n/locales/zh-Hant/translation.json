@@ -813,7 +813,7 @@
     "checkFailed": "無法檢查更新"
   },
   "doctor": {
-    "warnings": "Homebrew 有 {{count}} 則警告",
+    "warnings_other": "Homebrew 發現了 {{count}} 個問題",
     "fix": "修復",
     "fixConfirmTitle": "修復此警告?",
     "fixConfirmLabel": "修復",

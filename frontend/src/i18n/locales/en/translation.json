@@ -828,7 +828,8 @@
     "checkFailed": "Couldn't check for updates"
   },
   "doctor": {
-    "warnings": "Homebrew has {{count}} warning(s)",
+    "warnings_one": "Homebrew found {{count}} problem",
+    "warnings_other": "Homebrew found {{count}} problems",
     "fix": "Fix",
     "fixConfirmTitle": "Fix this warning?",
     "fixConfirmLabel": "Fix",

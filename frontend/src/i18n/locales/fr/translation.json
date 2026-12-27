@@ -843,7 +843,8 @@
     "checkFailed": "Impossible de rechercher les mises à jour"
   },
   "doctor": {
-    "warnings": "Homebrew signale {{count}} avertissement(s)",
+    "warnings_one": "Homebrew a trouvé {{count}} problème",
+    "warnings_other": "Homebrew a trouvé {{count}} problèmes",
     "fix": "Corriger",
     "fixConfirmTitle": "Corriger cet avertissement ?",
     "fixConfirmLabel": "Corriger",

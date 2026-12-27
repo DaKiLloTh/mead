@@ -39,3 +39,16 @@ describe('DoctorWarnings', () => {
     expect((screen.getByText('doctor.fix') as HTMLButtonElement).disabled).toBe(true)
   })
 })
+
+describe('DoctorWarnings count', () => {
+  it('passes the number of warnings so the heading can pluralise', async () => {
+    const i18n = (await import('i18next')).default
+    const en = (await import('../i18n/locales/en/translation.json')).default
+    const ru = (await import('../i18n/locales/ru/translation.json')).default
+    const fresh = i18n.createInstance()
+    await fresh.init({ lng: 'en', resources: { en: { translation: en }, ru: { translation: ru } } })
+    expect(fresh.t('doctor.warnings', { count: 1 })).toBe('Homebrew found 1 problem')
+    expect(fresh.t('doctor.warnings', { count: 2 })).toBe('Homebrew found 2 problems')
+    expect(fresh.t('doctor.warnings', { count: 5, lng: 'ru' })).toBe('Homebrew нашёл 5 проблем')
+  })
+})

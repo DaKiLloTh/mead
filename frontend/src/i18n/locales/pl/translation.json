@@ -860,7 +860,10 @@
     "checkFailed": "Nie udało się sprawdzić aktualizacji"
   },
   "doctor": {
-    "warnings": "Homebrew zgłasza ostrzeżeń: {{count}}",
+    "warnings_one": "Homebrew znalazł {{count}} problem",
+    "warnings_few": "Homebrew znalazł {{count}} problemy",
+    "warnings_many": "Homebrew znalazł {{count}} problemów",
+    "warnings_other": "Homebrew znalazł {{count}} problemu",
     "fix": "Napraw",
     "fixConfirmTitle": "Naprawić to ostrzeżenie?",
     "fixConfirmLabel": "Napraw",

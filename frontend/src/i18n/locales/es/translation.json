@@ -828,7 +828,8 @@
     "checkFailed": "No se pudieron buscar actualizaciones"
   },
   "doctor": {
-    "warnings": "Homebrew tiene {{count}} aviso(s)",
+    "warnings_one": "Homebrew encontró {{count}} problema",
+    "warnings_other": "Homebrew encontró {{count}} problemas",
     "fix": "Arreglar",
     "fixConfirmTitle": "¿Arreglar este aviso?",
     "fixConfirmLabel": "Arreglar",

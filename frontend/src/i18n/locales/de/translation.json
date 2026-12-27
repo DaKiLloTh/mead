@@ -828,7 +828,8 @@
     "checkFailed": "Suche nach Updates fehlgeschlagen"
   },
   "doctor": {
-    "warnings": "Homebrew hat {{count}} Warnung(en)",
+    "warnings_one": "Homebrew hat {{count}} Problem gefunden",
+    "warnings_other": "Homebrew hat {{count}} Probleme gefunden",
     "fix": "Beheben",
     "fixConfirmTitle": "Diese Warnung beheben?",
     "fixConfirmLabel": "Beheben",
