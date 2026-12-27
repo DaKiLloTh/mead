@@ -71,7 +71,8 @@
       "history": "History",
       "settings": "Settings",
       "discover": "Discover"
-    }
+    },
+    "sidebarLabel": "Main navigation"
   },
   "app": {
     "viewTitles": {
@@ -833,7 +834,10 @@
     "uploading": "Uploading…",
     "inputPlaceholder": "If asked for a password, type it here and press Enter…",
     "notifyDone": "Finished",
-    "notifyFailed": "Failed. Click to see what went wrong."
+    "notifyFailed": "Failed. Click to see what went wrong.",
+    "statusSuccess": "Succeeded",
+    "statusFailed": "Failed",
+    "outputLabel": "Job output"
   },
   "confirmDialog": {
     "cancel": "Cancel",

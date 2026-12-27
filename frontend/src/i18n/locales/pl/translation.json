@@ -77,7 +77,8 @@
       "history": "Historia",
       "settings": "Ustawienia",
       "discover": "Odkrywaj"
-    }
+    },
+    "sidebarLabel": "Nawigacja główna"
   },
   "app": {
     "viewTitles": {
@@ -871,7 +872,10 @@
     "uploading": "Wysyłanie…",
     "inputPlaceholder": "Jeśli pojawi się prośba o hasło, wpisz je tutaj i naciśnij Enter…",
     "notifyDone": "Zakończono",
-    "notifyFailed": "Nie powiodło się. Kliknij, aby zobaczyć, co poszło nie tak."
+    "notifyFailed": "Nie powiodło się. Kliknij, aby zobaczyć, co poszło nie tak.",
+    "statusSuccess": "Zakończono pomyślnie",
+    "statusFailed": "Niepowodzenie",
+    "outputLabel": "Dane wyjściowe zadania"
   },
   "confirmDialog": {
     "cancel": "Anuluj",

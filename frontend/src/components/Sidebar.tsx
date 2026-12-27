@@ -99,7 +99,10 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
   const capabilities = useCapabilities()
   const trafficLights = capabilities.hasFloatingTitleBar && !fullscreenSignal.value
   return (
-    <div className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300/60 flex flex-col">
+    <nav
+      aria-label={t('nav.sidebarLabel')}
+      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300/60 flex flex-col"
+    >
       {/* macOS paints the traffic lights over the page at a fixed spot (see
           main.go's mac.Options), so this row is sized in pixels to line up
           with them at every text size. They're hidden in full screen, and
@@ -109,7 +112,9 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           capabilities.hasFloatingTitleBar ? 'h-[52px]' : 'pt-2 pb-3'
         } ${trafficLights ? 'pl-[90px]' : ''}`}
       >
-        <span className="text-xl">🍺</span>
+        <span className="text-xl" aria-hidden="true">
+          🍺
+        </span>
         <span className="font-wordmark text-xl tracking-tight text-primary">{t('nav.brand')}</span>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">
@@ -156,6 +161,6 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           </button>
         </li>
       </ul>
-    </div>
+    </nav>
   )
 }

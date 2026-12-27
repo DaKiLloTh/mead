@@ -182,3 +182,87 @@ export const ColumnsAndErrors: Story = {
     await expect(canvas.getByRole('button', { name: 'Close' })).toBeVisible()
   },
 }
+
+// Relative luminance contrast of a computed colour pair (opaque colours only).
+function rgb(css: string): [number, number, number] {
+  const c = document.createElement('canvas').getContext('2d')!
+  c.fillStyle = css
+  c.fillRect(0, 0, 1, 1)
+  const d = c.getImageData(0, 0, 1, 1).data
+  return [d[0], d[1], d[2]]
+}
+function ratio(a: string, b: string) {
+  const lum = (v: [number, number, number]) => {
+    const [r, g, bl] = v.map((x) => {
+      const s = x / 255
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [l1, l2] = [lum(rgb(a)), lum(rgb(b))]
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+/** The output is a log, and failure text on the pane reads at 4.5:1 or better. */
+export const FailedOutputIsReadable: Story = {
+  args: { scenario: 'failed' },
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Job output' })
+    const err = canvas.getByText('Error: Permission denied @ unlink_internal')
+    const bg = getComputedStyle(log).backgroundColor
+    await expect(ratio(getComputedStyle(err).color, bg)).toBeGreaterThanOrEqual(4.5)
+    await expect(canvas.getAllByRole('img', { name: 'Failed' }).length).toBeGreaterThan(0)
+  },
+}
+
+/** Each job state has a text label as well as a colour. */
+export const StatusLabels: Story = {
+  args: { scenario: 'mixed' },
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByRole('img', { name: 'Succeeded' })).length).toBeGreaterThan(0)
+    await expect(canvas.getAllByRole('img', { name: 'Failed' }).length).toBeGreaterThan(0)
+    await expect(canvas.getAllByRole('img', { name: 'Running…' }).length).toBeGreaterThan(0)
+  },
+}
+
+/** Collapsed height is rem based, so it follows the text size. */
+export const CollapsedUsesRem: Story = {
+  args: { scenario: 'running', consoleOpen: false },
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>('[style*="height"]')!
+    await expect(root.style.height).toBe('2.5rem')
+  },
+}
+
+/**
+ * The browser API can't emulate prefers-reduced-motion from a story (the real-app Playwright run does that),
+ * so this checks the stylesheet carries the rule that turns transitions off and slows spinners.
+ */
+export const ReducedMotionRule: Story = {
+  args: { scenario: 'running' },
+  play: async () => {
+    const rules: string[] = []
+    const walk = (list: CSSRuleList) => {
+      for (const r of Array.from(list)) {
+        if (r instanceof CSSMediaRule && r.conditionText.includes('prefers-reduced-motion: reduce')) {
+          rules.push(
+            Array.from(r.cssRules)
+              .map((x) => x.cssText)
+              .join('\n')
+          )
+        } else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules)
+      }
+    }
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        walk(sheet.cssRules)
+      } catch {
+        // cross-origin sheet
+      }
+    }
+    const css = rules.join('\n')
+    await expect(css).toContain('transition-duration')
+    await expect(css).toContain('animation-duration')
+    await expect(css).toContain('.loading')
+  },
+}

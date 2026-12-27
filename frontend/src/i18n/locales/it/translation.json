@@ -74,7 +74,8 @@
       "history": "Cronologia",
       "settings": "Impostazioni",
       "discover": "Scopri"
-    }
+    },
+    "sidebarLabel": "Navigazione principale"
   },
   "app": {
     "viewTitles": {
@@ -848,7 +849,10 @@
     "uploading": "Caricamento…",
     "inputPlaceholder": "Se viene chiesta una password, digitala qui e premi Invio…",
     "notifyDone": "Completato",
-    "notifyFailed": "Non riuscito. Fai clic per vedere cosa è andato storto."
+    "notifyFailed": "Non riuscito. Fai clic per vedere cosa è andato storto.",
+    "statusSuccess": "Riuscito",
+    "statusFailed": "Non riuscito",
+    "outputLabel": "Output dell'attività"
   },
   "confirmDialog": {
     "cancel": "Annulla",

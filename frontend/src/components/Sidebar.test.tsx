@@ -19,3 +19,8 @@ it('renders every item as a button, marks the current view and selects on click'
   fireEvent.click(screen.getByRole('button', { name: /nav.items.installed/ }))
   expect(onSelect).toHaveBeenCalledWith('installed')
 })
+
+it('is a labelled navigation landmark', () => {
+  render(<Sidebar view="dashboard" onSelect={vi.fn()} outdatedCount={0} />)
+  expect(screen.getByRole('navigation', { name: 'nav.sidebarLabel' })).toBeTruthy()
+})

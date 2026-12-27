@@ -63,8 +63,8 @@
   --color-neutral: #6b4b1b;
   --color-neutral-content: #f6e7cc;
 
-  --color-info: #847a67;
-  --color-info-content: #241c13;
+  --color-info: #6e654f;
+  --color-info-content: #f7f1e6;
   --color-success: #4e9b6e;
   --color-success-content: #241c13;
   --color-warning: #d4a24c;
@@ -135,6 +135,17 @@
   --text-success: #2f7050;
   --text-error: #a53f2e;
   --text-muted: color-mix(in oklab, var(--color-base-content) 70%, var(--color-base-100));
+  --text-accent: #6b4b1b;
+  --text-info: #6e654f;
+  --field-border: #857a68;
+  --checked-border: #7d5810;
+  /* Job console: a dark terminal surface in both themes. */
+  --console-bg: #1e1913;
+  --console-fg: #f3eada;
+  --console-error: #ff9c88;
+  --console-warning: #f0b84f;
+  --menu-active-bg: var(--color-neutral);
+  --menu-active-fg: var(--color-neutral-content);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -143,6 +154,12 @@
     --text-success: #4e9b6e;
     --text-error: #e8715d;
     --text-muted: color-mix(in oklab, var(--color-base-content) 60%, var(--color-base-100));
+    --text-accent: #d9b27a;
+    --text-info: #afa28a;
+    --field-border: #8a7f6d;
+    --checked-border: #d4a24c;
+    --menu-active-bg: #8a6322;
+    --menu-active-fg: #fff6e0;
   }
 }
 
@@ -153,12 +170,18 @@
 .badge-soft.badge-primary,
 .badge-soft.badge-warning,
 .alert-soft.alert-warning,
-.btn-outline.btn-primary,
-.btn-outline.btn-warning {
+.btn-outline.btn-primary:not(:hover, :active, .btn-active),
+.btn-outline.btn-warning:not(:hover, :active, .btn-active) {
   color: var(--text-primary);
 }
 .link-primary {
   color: var(--text-primary);
+}
+.link-secondary {
+  color: var(--text-secondary);
+}
+.link-success {
+  color: var(--text-success);
 }
 .text-secondary,
 .badge-outline.badge-secondary,
@@ -172,10 +195,26 @@
   color: var(--text-success);
 }
 .text-error,
+.link-error,
 .badge-outline.badge-error,
 .badge-soft.badge-error,
-.alert-soft.alert-error {
+.alert-soft.alert-error,
+.btn-outline.btn-error:not(:hover, :active, .btn-active) {
   color: var(--text-error);
+}
+.text-accent,
+.text-neutral,
+.badge-outline.badge-accent,
+.badge-outline.badge-neutral,
+.badge-soft.badge-accent,
+.badge-soft.badge-neutral {
+  color: var(--text-accent);
+}
+.text-info,
+.badge-outline.badge-info,
+.badge-soft.badge-info,
+.alert-soft.alert-info {
+  color: var(--text-info);
 }
 
 /* daisyUI's own muted text: inactive tabs, sidebar group titles, table headings, form labels. */
@@ -196,6 +235,118 @@
   .text-base-content\/50,
   .text-base-content\/60 {
     color: var(--text-muted);
+  }
+}
+/* Dark mode: /50 measured 4.49:1 on the card surface, so /40 and /50 use the /60 level. */
+@media (prefers-color-scheme: dark) {
+  .text-base-content\/40,
+  .text-base-content\/50 {
+    color: var(--text-muted);
+  }
+}
+
+/* Job console output pane (JobConsole.tsx). Error and warning text needs its own tones on the dark pane. */
+.console-pane {
+  background-color: var(--console-bg);
+  color: var(--console-fg);
+}
+.console-pane .console-error {
+  color: var(--console-error);
+}
+.console-pane .console-warning {
+  color: var(--console-warning);
+}
+
+/*
+ * Form controls (WCAG 1.4.11, 3:1): daisyUI draws borders at 20% of the text
+ * colour, which measures 1.2 to 1.8:1. Checked boxes and toggles keep the
+ * amber fill but get a border that reaches 3:1 against the surface.
+ */
+.input,
+.select,
+.textarea,
+.checkbox,
+.toggle,
+.radio,
+.file-input {
+  border-color: var(--field-border);
+}
+.checkbox:checked,
+.toggle:checked,
+.radio:checked {
+  border-color: var(--checked-border);
+}
+
+/*
+ * Disabled buttons: daisyUI draws the label at about 1.5:1. Keep the muted
+ * look but make the label readable (at least 3:1, usually more).
+ */
+.btn:is(:disabled, [disabled], .btn-disabled, [aria-disabled='true']):not(.btn-ghost, .btn-link) {
+  color: var(--text-muted);
+  background-color: color-mix(in oklab, var(--color-base-content) 8%, var(--color-base-100));
+  border-color: transparent;
+}
+.btn.btn-ghost:is(:disabled, [disabled], .btn-disabled) {
+  color: var(--text-muted);
+}
+
+/* Sidebar and menu active item: lighter fill in dark mode so the item reaches 3:1 against the sidebar. */
+.menu-active:not(.btn) {
+  background-color: var(--menu-active-bg);
+  color: var(--menu-active-fg);
+}
+
+/*
+ * Keyboard focus: one 2px ring for every focusable control. :where keeps
+ * specificity at zero so daisyUI's own rings (btn, tab, input) still win.
+ */
+:where(button, [role='button'], a[href], summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: 2px;
+}
+.menu :is(button, a):focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: -2px;
+}
+
+/*
+ * checkbox-xs is drawn 16px but its box is 24px (WCAG 2.5.8): a transparent
+ * 4px border carries the extra target, and an outline inset by the same
+ * amount draws the visible edge.
+ */
+.checkbox.checkbox-xs,
+.checkbox.checkbox-xs:checked {
+  --size: 1.5rem;
+  border: 4px solid transparent;
+  border-radius: 0.5rem;
+  background-clip: padding-box;
+  padding: 0.125rem;
+  outline: var(--border) solid var(--field-border);
+  outline-offset: -4px;
+}
+.checkbox.checkbox-xs:checked {
+  outline-color: var(--checked-border);
+}
+.checkbox.checkbox-xs:focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: 0;
+}
+
+/* Reduced motion: no sliding, rotating or fading. Spinners keep turning, slowly, so loading still shows. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .loading,
+  .animate-spin {
+    animation-duration: 2.5s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

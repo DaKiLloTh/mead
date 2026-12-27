@@ -96,10 +96,37 @@ keeps the brand tones except error, which is lightened.
 | `--text-success` (green) | `#2F7050` | `#4E9B6E` | 5.26 / 5.91 | 5.49 / 5.06 |
 | `--text-error` (red) | `#A53F2E` | `#E8715D` | 5.58 / 6.27 | 6.12 / 5.64 |
 
+More text-safe tokens (all in `style.css`, ratios on `#F7F1E6` / `#FFFFFF` in light and `#17130F` / `#211B15` in dark):
+
+| Token | Light | Dark | Light ratio | Dark ratio | Used by |
+|---|---|---|---|---|---|
+| `--text-accent` | `#6B4B1B` | `#D9B27A` | 7.06 / 8.0 | 9.33 / 8.60 | `text-accent`, `text-neutral`, outline and soft `badge-accent` / `badge-neutral` (was 2.33 in dark) |
+| `--text-info` | `#6E654F` | `#AFA28A` | 5.14 / 5.77 | 7.35 / 6.78 | `text-info`, outline and soft `badge-info`, soft `alert-info` |
+| `--text-muted` | 70% mix | 60% mix | 5.87 | 6.15 / 5.90 | Muted text, see below |
+| `--field-border` | `#857A68` | `#8A7F6D` | 3.75 / 4.22 | 4.70 / 4.33 | Border of `input`, `select`, `textarea`, `checkbox`, `toggle`, `radio`, `file-input` (was 1.2 to 1.8:1) |
+| `--checked-border` | `#7D5810` | `#D4A24C` | 5.70 / 6.41 | 7.98 / 7.36 | Border of a checked checkbox, toggle or radio (the amber fill alone was 2.06 to 2.31:1) |
+
+The theme `info` colour is `#6E654F` in light with `#F7F1E6` content (5.14:1; the old `#847A67` with dark text was 3.97:1).
+
+`btn-outline` with `btn-primary`, `btn-warning` or `btn-error` uses the text-safe tone for its label at rest. On hover and press daisyUI's own filled style applies.
+
+Job console: the output pane is a dark terminal surface in both themes (`.console-pane`, `--console-bg` `#1E1913`, text `#F3EADA` 14.62:1). Error lines use `--console-error` `#FF9C88` (8.61:1) and the job error message uses `--console-warning` `#F0B84F` (9.70:1). The brown `neutral` fill is for the sidebar active item, not the console. The pane has `role="log"`, and the job list shows a check, an X or a spinner with a text label, never colour alone.
+
+Menu active item: `--menu-active-bg` and `--menu-active-fg`. Light uses `neutral` (`#6B4B1B` with `#F6E7CC`). Dark uses `#8A6322` with `#FFF6E0` (label 5.02:1, 3.23:1 against the sidebar, was 2.2:1).
+
+Disabled buttons keep a quiet look (8% text-colour fill) but the label is the muted text tone: 5.02:1 in light, 5.12:1 in dark (was 1.5 to 1.8:1).
+
 Muted text: in light mode `text-base-content/40`, `/50` and `/60` are drawn
-at the `/70` level (5.87:1 on cream) through `--text-muted`. In dark mode `/50`
-and above already pass (4.5:1 or better), so do not use `/40` there. New code
-should use `/70` for muted text.
+at the `/70` level (5.87:1 on cream) through `--text-muted`. In dark mode
+`/40` and `/50` are drawn at the `/60` level (6.15:1 on `#17130F`, 5.90:1 on
+`#211B15`). Plain `/50` measured 4.49:1 there. New code should use `/70` for
+muted text.
+
+Keyboard focus: every focusable control gets a 2px solid `base-content` outline. A zero specificity rule in `style.css` covers buttons, links, summaries and `tabindex` elements (stat cards, health rows), daisyUI draws its own for `btn`, `tab` and inputs, and sidebar and menu items draw it inside the item (`outline-offset: -2px`).
+
+Motion: under `prefers-reduced-motion: reduce` all transitions and animations are cut to near zero and scroll is not smoothed. Spinners (`.loading`, `.animate-spin`) keep turning at 2.5s a turn so a loading state still shows.
+
+Sizing: use `rem` for heights that hold text (the job console is `17.5rem` open and `2.5rem` collapsed) so they follow the text size setting. `checkbox-xs` stays 16px to the eye and gets a 24px hit area through a transparent pseudo element.
 
 Checkboxes use a 0.25rem radius. daisyUI's `--radius-selector` (0.5rem) would
 turn them into circles.

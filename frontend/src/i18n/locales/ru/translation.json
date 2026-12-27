@@ -77,7 +77,8 @@
       "history": "История",
       "settings": "Настройки",
       "discover": "Популярное"
-    }
+    },
+    "sidebarLabel": "Основная навигация"
   },
   "app": {
     "viewTitles": {
@@ -871,7 +872,10 @@
     "uploading": "Отправка…",
     "inputPlaceholder": "Если запрошен пароль, введите его здесь и нажмите Return…",
     "notifyDone": "Готово",
-    "notifyFailed": "Не удалось. Нажмите, чтобы узнать, что пошло не так."
+    "notifyFailed": "Не удалось. Нажмите, чтобы узнать, что пошло не так.",
+    "statusSuccess": "Выполнено",
+    "statusFailed": "Ошибка",
+    "outputLabel": "Вывод задачи"
   },
   "confirmDialog": {
     "cancel": "Отмена",
