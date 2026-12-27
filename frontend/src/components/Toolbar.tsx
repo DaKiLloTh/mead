@@ -96,7 +96,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
       <span className="min-w-0 truncate text-sm font-medium text-base-content/60">{t(titleKey.value)}</span>
       <div className="ml-auto pl-4 shrink-0 flex items-center gap-4">
         {systemInfo && (
-          <div className="text-xs text-base-content/50 text-right no-drag hidden @lg:block whitespace-nowrap leading-tight">
+          <div className="text-xs text-base-content/50 text-right no-drag hidden @3xl:block whitespace-nowrap leading-tight">
             <div className="font-mono">{systemInfo.brewVersion}</div>
             <div>
               {t('common.lastUpdatedLabel')} {formatHomebrewLastUpdated(t, systemInfo.homebrewLastUpdated)}
@@ -115,7 +115,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           )}
           {t('common.updateHomebrew')}
         </button>
-        <span className="flex items-center gap-1 text-base-content/40">
+        <span className="flex items-center gap-1 text-base-content/60">
           <kbd className="kbd kbd-xs">{primaryShortcutModifierLabel(capabilities)}</kbd>
           <kbd className="kbd kbd-xs">K</kbd>
         </span>
