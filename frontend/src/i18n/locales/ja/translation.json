@@ -123,7 +123,8 @@
     "vulnerable": "脆弱性のあるパッケージ",
     "scan": "スキャン",
     "servicesRunning": "実行中のサービス",
-    "servicesFailed": "エラーのあるサービス"
+    "servicesFailed": "エラーのあるサービス",
+    "review": "確認"
   },
   "installed": {
     "title": "インストール済み",

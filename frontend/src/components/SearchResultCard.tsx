@@ -62,14 +62,14 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
       }
       footerLeft={
         <div className="flex items-center gap-2 flex-wrap">
-          {r.version && <span className="font-mono text-xs text-base-content/60">{r.version}</span>}
+          {r.version && <span className="font-mono text-xs text-(--text-muted)">{r.version}</span>}
           {r.growth > 0 && (
             <span className="badge badge-sm badge-success badge-outline" title={t('discover.growthTooltip')}>
               {t('discover.growth', { percent: r.growth })}
             </span>
           )}
           {r.installs > 0 && (
-            <span className="text-xs text-base-content/60" title={t('discover.installsTooltip')}>
+            <span className="text-xs text-(--text-muted)" title={t('discover.installsTooltip')}>
               {t('discover.installs', { count: formatInstalls(r.installs, i18n.language) })}
             </span>
           )}

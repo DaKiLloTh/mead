@@ -22,6 +22,7 @@ import {
   WrenchIcon,
   XIcon,
 } from '../components/Icons'
+import Bee, { Honeycomb } from '../components/Bee'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import ExternalLink from '../components/ExternalLink'
@@ -55,9 +56,9 @@ interface PanelProps {
 function Panel({ title, onViewAll, className = '', children }: PanelProps) {
   const { t } = useTranslation()
   return (
-    <section className={`rounded-box border border-base-300 bg-base-200 p-4 min-w-0 ${className}`}>
+    <section className={`rounded-box border border-base-300 bg-base-200 shadow-card p-4 min-w-0 ${className}`}>
       <div className="flex items-center justify-between gap-2 min-h-6 mb-2">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold text-base">{title}</h2>
         {onViewAll && (
           <button type="button" className="btn btn-xs btn-ghost" onClick={onViewAll}>
             {t('dashboard.viewAll')}
@@ -73,11 +74,11 @@ function Stat({ label, value, onClick }: { label: string; value: ComponentChildr
   return (
     <button
       type="button"
-      className="rounded-box border border-base-300 bg-base-200 p-4 text-left cursor-pointer transition-colors hover:border-primary/60"
+      className="rounded-box border border-base-300 bg-base-200 shadow-card px-5 py-4 text-left cursor-pointer transition-colors hover:border-primary/60 hover:bg-surface-hi"
       onClick={onClick}
     >
-      <div className="text-2xl font-bold tabular-nums">{value}</div>
-      <div className="text-xs text-base-content/60 mt-1">{label}</div>
+      <div className="text-4xl font-bold tabular-nums tracking-tight leading-none">{value}</div>
+      <div className="text-sm text-(--text-muted) mt-2">{label}</div>
     </button>
   )
 }
@@ -95,12 +96,12 @@ function HealthRow({ label, value, tone = '', title, onClick }: HealthRowProps) 
   return (
     <button
       type="button"
-      className="w-full flex items-center justify-between gap-3 rounded-field px-2 py-1.5 -mx-2 box-content text-sm text-left cursor-pointer hover:bg-base-300/50"
+      className="w-full flex items-center justify-between gap-3 rounded-field px-2 py-1.5 -mx-2 box-content text-sm text-left cursor-pointer hover:bg-surface-hi"
       title={title}
       onClick={onClick}
     >
       {label}
-      <span className={`font-semibold tabular-nums ${value ? tone : 'text-base-content/50'}`}>{value ?? '\u2013'}</span>
+      <span className={`font-semibold tabular-nums ${value ? tone : 'text-(--text-muted)'}`}>{value ?? '\u2013'}</span>
     </button>
   )
 }
@@ -215,6 +216,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
       ? t('updates.checking')
       : t('updates.subtitleError')
   const showUpdates = !outdated.items || visible.length > 0
+  const upToDate = !!outdated.items && visible.length === 0
   const spinner = <span className="loading loading-spinner loading-xs" />
 
   return (
@@ -222,24 +224,38 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
     <div className="@container p-6">
       <PageTitle className="mb-3">{t('dashboard.title')}</PageTitle>
       <div className="space-y-4">
-        <div className="rounded-box border border-primary/25 bg-linear-to-br from-primary/20 via-primary/5 to-transparent p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p role="status" className="text-xl font-bold">
-              {headline}
-            </p>
+        <div className="relative overflow-hidden rounded-box border border-primary/35 bg-linear-to-br from-surface-hi to-base-200 shadow-card p-6">
+          {/* Warm glow and a faint honeycomb in the corner. Nothing is drawn behind the text. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-primary/20 blur-3xl"
+          />
+          <Honeycomb className="absolute top-0 right-0 hidden @2xl:block w-72 h-40" />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              {upToDate && <Bee pose="smug" size={64} className="shrink-0" />}
+              <p role="status" className="text-2xl @2xl:text-3xl font-bold tracking-tight">
+                {headline}
+              </p>
+            </div>
             {canUpgrade && (
-              <button
-                type="button"
-                className="btn btn-sm btn-primary"
-                disabled={busy.value !== null}
-                onClick={() => run('all', () => api.upgradeAll())}
-              >
-                {busy.value === 'all' ? spinner : <ArrowUpCircleIcon className="size-4" />}
-                {t('common.upgradeAll')}
-              </button>
+              <div className="flex items-center gap-2">
+                <button type="button" className="btn btn-sm btn-outline" onClick={() => onNavigate('updates')}>
+                  {t('dashboard.review')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  disabled={busy.value !== null}
+                  onClick={() => run('all', () => api.upgradeAll())}
+                >
+                  {busy.value === 'all' ? spinner : <ArrowUpCircleIcon className="size-4" />}
+                  {t('common.upgradeAll')}
+                </button>
+              </div>
             )}
           </div>
-          <form className="mt-4" role="search" onSubmit={submitSearch}>
+          <form className="relative mt-5" role="search" onSubmit={submitSearch}>
             <label className="input w-full">
               <SearchIcon className="size-4 opacity-50" />
               <input
@@ -299,7 +315,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                         <span className="min-w-0">
                           <span className="block font-medium truncate">{p.name}</span>
                           <span
-                            className="block font-mono text-xs text-base-content/60 truncate"
+                            className="block font-mono text-xs text-(--text-muted) truncate"
                             title={`${p.installedVersions.join(', ')} \u2192 ${p.currentVersion}`}
                           >
                             {p.installedVersions.join(', ')} {'\u2192'}{' '}
@@ -397,7 +413,9 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             className={showUpdates ? '@3xl:col-span-3' : '@3xl:col-span-2 @3xl:order-first'}
           >
             {history.value?.length === 0 ? (
-              <EmptyState icon={ClockIcon}>{t('history.noActivity')}</EmptyState>
+              <EmptyState icon={ClockIcon} pose={false}>
+                {t('history.noActivity')}
+              </EmptyState>
             ) : (
               <ul className="divide-y divide-base-300/60 text-sm">
                 {history.value?.slice(0, showUpdates ? ACTIVITY_SHOWN : ACTIVITY_SHOWN_UP_TO_DATE).map((e) => (
@@ -410,7 +428,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                     <span className="flex-1 truncate" title={e.name}>
                       <span className="capitalize">{e.action}</span> <span className="font-medium">{e.name}</span>
                     </span>
-                    <span className="text-xs text-base-content/50 whitespace-nowrap">
+                    <span className="text-xs text-(--text-muted) whitespace-nowrap">
                       {formatHomebrewLastUpdated(t, e.time)}
                     </span>
                   </li>

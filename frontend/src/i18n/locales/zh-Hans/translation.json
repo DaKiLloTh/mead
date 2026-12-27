@@ -123,7 +123,8 @@
     "vulnerable": "有漏洞的软件包",
     "scan": "扫描",
     "servicesRunning": "正在运行的服务",
-    "servicesFailed": "出错的服务"
+    "servicesFailed": "出错的服务",
+    "review": "查看"
   },
   "installed": {
     "title": "已安装",

@@ -95,7 +95,7 @@ export default function Discover() {
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('discover.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">{t('discover.subtitle')}</p>
+      <p className="text-(--text-muted) text-sm mb-4">{t('discover.subtitle')}</p>
 
       {enabled.value === false ? (
         <EmptyState icon={TrendingIcon}>
@@ -142,7 +142,7 @@ export default function Discover() {
           </div>
 
           <TabPanel idBase="discover" value={tab.value}>
-            <p className="text-xs text-base-content/50 mb-3">
+            <p className="text-xs text-(--text-muted) mb-3">
               {tab.value === 'popular' ? t('discover.popularNote') : t('discover.trendingNote')}
             </p>
 
@@ -177,9 +177,7 @@ export default function Discover() {
                     />
                   )
                 })}
-                {shown.value.length === 0 && (
-                  <div className="text-base-content/50 text-sm py-8 text-center">{t('discover.empty')}</div>
-                )}
+                {shown.value.length === 0 && <EmptyState>{t('discover.empty')}</EmptyState>}
               </div>
             )}
           </TabPanel>

@@ -126,7 +126,8 @@
     "vulnerable": "취약한 패키지",
     "scan": "검사",
     "servicesRunning": "실행 중인 서비스",
-    "servicesFailed": "오류가 있는 서비스"
+    "servicesFailed": "오류가 있는 서비스",
+    "review": "검토"
   },
   "installed": {
     "title": "설치됨",

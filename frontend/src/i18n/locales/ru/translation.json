@@ -132,7 +132,8 @@
     "vulnerable": "Уязвимые пакеты",
     "scan": "Проверить",
     "servicesRunning": "Запущенные службы",
-    "servicesFailed": "Службы с ошибками"
+    "servicesFailed": "Службы с ошибками",
+    "review": "Просмотреть"
   },
   "installed": {
     "title": "Установлено",

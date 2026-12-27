@@ -126,7 +126,8 @@
     "vulnerable": "Paquetes vulnerables",
     "scan": "Analizar",
     "servicesRunning": "Servicios en ejecución",
-    "servicesFailed": "Servicios con errores"
+    "servicesFailed": "Servicios con errores",
+    "review": "Revisar"
   },
   "installed": {
     "title": "Instalados",

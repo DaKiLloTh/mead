@@ -126,7 +126,8 @@
     "vulnerable": "Vulnerable packages",
     "scan": "Scan",
     "servicesRunning": "Services running",
-    "servicesFailed": "Services with errors"
+    "servicesFailed": "Services with errors",
+    "review": "Review"
   },
   "installed": {
     "title": "Installed",

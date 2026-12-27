@@ -126,7 +126,8 @@
     "vulnerable": "Pakete mit Sicherheitslücken",
     "scan": "Scannen",
     "servicesRunning": "Laufende Dienste",
-    "servicesFailed": "Dienste mit Fehlern"
+    "servicesFailed": "Dienste mit Fehlern",
+    "review": "Prüfen"
   },
   "installed": {
     "title": "Installiert",
