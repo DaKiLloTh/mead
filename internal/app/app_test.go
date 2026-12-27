@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"mead/internal/brew"
+	"mead/internal/platform"
 	"mead/internal/store"
 )
 
@@ -240,5 +241,38 @@ func TestRevealServiceFileRefusesBadNames(t *testing.T) {
 	a := &App{ctx: context.Background()}
 	if err := a.RevealServiceFile("--all"); err == nil {
 		t.Error("want an error for a name that isn't a service")
+	}
+}
+
+// The Intel Mac notice shows on Intel only, until it is dismissed, and stays
+// dismissed.
+func TestIntelNotice(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		intel bool
+		want  bool
+	}{
+		{"Intel Mac", true, true},
+		{"Apple Silicon or Rosetta", false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := &App{store: store.NewInMemory(), intelMac: func() bool { return tc.intel }}
+			if got := a.IntelNotice(); got != tc.want {
+				t.Errorf("IntelNotice() = %v, want %v", got, tc.want)
+			}
+			if err := a.DismissIntelNotice(); err != nil {
+				t.Fatal(err)
+			}
+			if a.IntelNotice() {
+				t.Error("still shown after dismissing")
+			}
+		})
+	}
+}
+
+func TestIntelNoticeDefaultsToThePlatform(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	if got, want := a.IntelNotice(), platform.RunningOnIntelMac(); got != want {
+		t.Errorf("IntelNotice() = %v, want %v", got, want)
 	}
 }

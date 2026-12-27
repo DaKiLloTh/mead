@@ -138,3 +138,22 @@ func TestSnoozes(t *testing.T) {
 		t.Error("git is still snoozed")
 	}
 }
+
+func TestIntelNoticeDismissalIsRememberedAndSurvivesClearAll(t *testing.T) {
+	s := NewInMemory()
+	if s.IntelNoticeDismissed() {
+		t.Fatal("dismissed by default")
+	}
+	if err := s.SetIntelNoticeDismissed(true); err != nil {
+		t.Fatal(err)
+	}
+	if !s.IntelNoticeDismissed() {
+		t.Fatal("not remembered")
+	}
+	if err := s.ClearAll(); err != nil {
+		t.Fatal(err)
+	}
+	if !s.IntelNoticeDismissed() {
+		t.Error("clearing mead's data should not bring the notice back")
+	}
+}

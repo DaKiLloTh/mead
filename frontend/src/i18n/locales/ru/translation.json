@@ -98,6 +98,14 @@
     "restartBanner": {
       "message": "mead обновлён до версии {{version}}. Перезапустите приложение, чтобы использовать новую версию.",
       "restartButton": "Перезапустить"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 перевёл Mac с процессорами Intel на уровень Tier 3 и перестанет работать на них после 1 сентября 2027 года.",
+      "learnMore": "Прочитать объявление",
+      "exportButton": "Экспортировать Brewfile",
+      "exporting": "Экспорт…",
+      "dismiss": "Закрыть",
+      "saved": "Brewfile сохранён в {{path}}"
     }
   },
   "dashboard": {

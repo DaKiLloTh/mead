@@ -33,6 +33,9 @@ type Settings struct {
 	// themselves, and ones whose version is :latest.
 	IncludeAutoUpdatingCasks bool `json:"includeAutoUpdatingCasks"`
 	IncludeLatestCasks       bool `json:"includeLatestCasks"`
+	// IntelNoticeDismissed is set once the user closes the notice that
+	// Homebrew is ending support for Intel Macs.
+	IntelNoticeDismissed bool `json:"intelNoticeDismissed"`
 }
 
 // UserData is the small, locally persisted blob of user preferences that
@@ -282,6 +285,21 @@ func (s *Store) IncludeCasks() (autoUpdating, latest bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.IncludeAutoUpdatingCasks, s.data.Settings.IncludeLatestCasks
+}
+
+// SetIntelNoticeDismissed remembers that the user has closed the Intel Mac notice.
+func (s *Store) SetIntelNoticeDismissed(dismissed bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.IntelNoticeDismissed = dismissed
+	return s.saveLocked()
+}
+
+// IntelNoticeDismissed reports whether the user has closed the Intel Mac notice.
+func (s *Store) IntelNoticeDismissed() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.IntelNoticeDismissed
 }
 
 func (s *Store) CaskAppDir() string {

@@ -45,7 +45,7 @@ can clear it.
 ## Requirements
 
 - [Homebrew](https://brew.sh) 7 or newer, already installed
-- macOS on Apple Silicon (arm64) or Intel (x86_64)
+- macOS on Apple Silicon (arm64) or Intel (x86_64). Homebrew 7 moved Intel Macs to Tier 3 and stops running on them after 1 September 2027, so mead tells Intel Mac users once (a notice you can dismiss, with a Brewfile export for your next Mac). A Mac running mead through Rosetta is Apple Silicon and doesn't see it.
 
 ## Install
 

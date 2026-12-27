@@ -98,6 +98,14 @@
     "restartBanner": {
       "message": "mead zaktualizowano do wersji {{version}}. Uruchom go ponownie, aby korzystać z nowej wersji.",
       "restartButton": "Uruchom ponownie"
+    },
+    "intelNotice": {
+      "message": "Homebrew 7 przeniósł Maki z Intelem do Tier 3 i po 1 września 2027 przestanie na nich działać.",
+      "learnMore": "Przeczytaj ogłoszenie",
+      "exportButton": "Eksportuj Brewfile",
+      "exporting": "Eksportowanie…",
+      "dismiss": "Zamknij",
+      "saved": "Brewfile zapisano w {{path}}"
     }
   },
   "dashboard": {

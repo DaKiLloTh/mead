@@ -58,6 +58,9 @@ type App struct {
 	background bool
 	window     windowState
 	preview    onlyLatest // the upgrade preview that's being worked out
+	// intelMac reports whether this is an Intel Mac. Nil means ask the
+	// platform; tests set it to stand in for hardware they aren't running on.
+	intelMac func() bool
 }
 
 // New creates a new App application struct. background starts it with only its
@@ -444,6 +447,22 @@ func upgradeAllTitle(g brew.Greedy) string {
 func (a *App) IncludeCasks() brew.Greedy {
 	autoUpdating, latest := a.store.IncludeCasks()
 	return brew.Greedy{AutoUpdates: autoUpdating, Latest: latest}
+}
+
+// IntelNotice reports whether to tell the user that Homebrew is ending
+// support for Intel Macs: this is an Intel Mac and they haven't closed the
+// notice yet.
+func (a *App) IntelNotice() bool {
+	intel := a.intelMac
+	if intel == nil {
+		intel = platform.RunningOnIntelMac
+	}
+	return intel() && !a.store.IntelNoticeDismissed()
+}
+
+// DismissIntelNotice remembers that the user has closed the Intel Mac notice.
+func (a *App) DismissIntelNotice() error {
+	return a.store.SetIntelNoticeDismissed(true)
 }
 
 // SetIncludeCasks saves the Updates switches.
