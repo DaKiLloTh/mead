@@ -157,6 +157,9 @@
 .btn-outline.btn-warning {
   color: var(--text-primary);
 }
+.link-primary {
+  color: var(--text-primary);
+}
 .text-secondary,
 .badge-outline.badge-secondary,
 .badge-soft.badge-secondary {

@@ -27,6 +27,17 @@ export const Exporting: Story = {
   },
 }
 
+/** The notice can drag the window, but its links and buttons stay clickable. */
+export const DragRegion: Story = {
+  play: async ({ canvas }) => {
+    const region = await canvas.findByRole('region')
+    await expect(region).toHaveClass('drag-region')
+    await expect(canvas.getByRole('button', { name: 'Export Brewfile' })).toHaveClass('no-drag')
+    await expect(canvas.getByRole('button', { name: 'Dismiss' })).toHaveClass('no-drag')
+    await expect(canvas.getByRole('link')).toHaveClass('no-drag')
+  },
+}
+
 /** A narrow window wraps the text and keeps both buttons reachable. */
 export const Narrow: Story = {
   decorators: [

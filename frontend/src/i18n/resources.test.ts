@@ -365,3 +365,13 @@ describe('collection text', () => {
     }
   })
 })
+
+describe('Russian navigation labels', () => {
+  it('gives Discover a name of its own, apart from the Dashboard', () => {
+    const ru = JSON.parse(readFileSync(path.join(path.dirname(enPath), '../ru/translation.json'), 'utf8'))
+    expect(ru.nav.items.discover).not.toBe(ru.nav.items.dashboard)
+    expect(ru.app.viewTitles.discover).not.toBe(ru.app.viewTitles.dashboard)
+    expect(ru.discover.title).not.toBe(ru.dashboard.title)
+    expect(ru.discover.title).toBe(ru.nav.items.discover)
+  })
+})
