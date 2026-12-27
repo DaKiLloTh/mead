@@ -129,7 +129,8 @@
     "vulnerable": "Paquets vulnérables",
     "scan": "Analyser",
     "servicesRunning": "Services en cours",
-    "servicesFailed": "Services en erreur"
+    "servicesFailed": "Services en erreur",
+    "review": "Examiner"
   },
   "installed": {
     "title": "Installés",

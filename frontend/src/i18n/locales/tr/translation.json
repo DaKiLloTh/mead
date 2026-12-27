@@ -126,7 +126,8 @@
     "vulnerable": "Güvenlik açığı olan paketler",
     "scan": "Tara",
     "servicesRunning": "Çalışan servisler",
-    "servicesFailed": "Hatalı servisler"
+    "servicesFailed": "Hatalı servisler",
+    "review": "İncele"
   },
   "installed": {
     "title": "Yüklü",

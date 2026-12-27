@@ -29,22 +29,25 @@ export default function Collections() {
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('collections.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">{t('collections.subtitle')}</p>
+      <p className="text-(--text-muted) text-sm mb-4">{t('collections.subtitle')}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {collections.value.map((c) => (
-          <div key={c.name} className="card card-border card-sm bg-base-200">
+          <div
+            key={c.name}
+            className="card card-border card-sm bg-base-200 shadow-card transition-colors hover:border-primary/60"
+          >
             <div className="card-body">
               <h2 className="card-title text-base">
-                <GridIcon className="size-4" />{' '}
+                <GridIcon className="size-4 text-primary" />{' '}
                 {t(`collections.items.${collectionKey(c.name)}.name`, { defaultValue: c.name })}
               </h2>
-              <p className="text-sm text-base-content/60">
+              <p className="text-sm text-(--text-muted)">
                 {t(`collections.items.${collectionKey(c.name)}.description`, { defaultValue: c.description })}
               </p>
               <div className="flex flex-wrap gap-1 mt-1">
                 {c.packages.map((p) => (
-                  <span key={p.name} className="badge badge-sm badge-ghost">
+                  <span key={p.name} className="badge badge-sm bg-surface-hi border-base-300 font-mono">
                     {p.name}
                   </span>
                 ))}

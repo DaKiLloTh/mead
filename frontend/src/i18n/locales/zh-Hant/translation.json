@@ -123,7 +123,8 @@
     "vulnerable": "有漏洞的套件",
     "scan": "掃描",
     "servicesRunning": "執行中的服務",
-    "servicesFailed": "發生錯誤的服務"
+    "servicesFailed": "發生錯誤的服務",
+    "review": "檢視"
   },
   "installed": {
     "title": "已安裝",

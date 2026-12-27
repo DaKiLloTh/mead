@@ -9,6 +9,7 @@ import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
 import { loadTaps, untrustedTaps } from '../context/TapsSignal'
 import Tabs, { TabPanel } from '../components/Tabs'
+import EmptyState from '../components/EmptyState'
 import PageTitle from '../components/PageTitle'
 import { Popularity, sortByPopularity } from '../lib/discover'
 
@@ -181,7 +182,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('search.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">{t('search.subtitle')}</p>
+      <p className="text-(--text-muted) text-sm mb-4">{t('search.subtitle')}</p>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
         <label className="input w-full max-w-lg">
@@ -239,9 +240,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         />
       )}
 
-      {!results.value && !loading.value && (
-        <div className="text-base-content/50 text-sm py-8 text-center">{t('search.emptyPrompt')}</div>
-      )}
+      {!results.value && !loading.value && <EmptyState>{t('search.emptyPrompt')}</EmptyState>}
 
       {results.value && untrustedTaps.value.length > 0 && (
         <div className="mb-4">
@@ -251,7 +250,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
       {provided.value.length > 0 && (
         <section className="mb-6">
-          <h2 className="text-sm font-medium text-base-content/60 mb-2">
+          <h2 className="text-sm font-medium text-(--text-muted) mb-2">
             {t('search.providesCommand', { command: query.value.trim() })}
           </h2>
           <div className="flex flex-col gap-3">{provided.value.map(card)}</div>
@@ -270,9 +269,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
           className={`flex flex-col gap-3 transition-opacity ${loading.value ? 'opacity-50' : ''}`}
         >
           {filtered.value.map(card)}
-          {filtered.value.length === 0 && !loading.value && (
-            <div className="text-base-content/50 text-sm py-8 text-center">{t('search.noResults')}</div>
-          )}
+          {filtered.value.length === 0 && !loading.value && <EmptyState>{t('search.noResults')}</EmptyState>}
         </TabPanel>
       )}
 

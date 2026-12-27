@@ -258,7 +258,7 @@ export default function Installed({ initialFilter }: Props) {
       <div className="flex items-center justify-between mb-4 gap-4">
         <div>
           <PageTitle>{t('installed.title')}</PageTitle>
-          <p className="text-base-content/60 text-sm">
+          <p className="text-(--text-muted) text-sm">
             {error ? t('installed.subtitleError') : t('installed.subtitleCount', { count: pkgs.length })}
           </p>
         </div>
@@ -293,7 +293,7 @@ export default function Installed({ initialFilter }: Props) {
 
         {selected.value.size > 0 && (
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-base-content/60">{t('installed.selectedCount', { count: selected.value.size })}</span>
+            <span className="text-(--text-muted)">{t('installed.selectedCount', { count: selected.value.size })}</span>
             <button type="button" className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkUpgrade}>
               {t('common.upgrade')}
             </button>
@@ -347,7 +347,7 @@ export default function Installed({ initialFilter }: Props) {
                   const key = rowKey(p)
                   const favorite = userData.isFavorite(p.name, p.isCask)
                   return (
-                    <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
+                    <tr key={key} className="hover:bg-surface-hi" onContextMenu={(e) => openRowMenu(e, p)}>
                       <td>
                         <input
                           type="checkbox"
@@ -375,7 +375,7 @@ export default function Installed({ initialFilter }: Props) {
                             {p.name}
                           </button>
                         </div>
-                        {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
+                        {p.desc && <div className="text-xs text-(--text-muted) truncate">{p.desc}</div>}
                         <div className="@2xl:hidden mt-1">{statusBadges(p)}</div>
                       </td>
                       <td className="hidden @3xl:table-cell">
@@ -449,7 +449,7 @@ export default function Installed({ initialFilter }: Props) {
                 })}
                 {filtered.value.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="text-center text-base-content/50 py-8">
+                    <td colSpan={6} className="text-center text-(--text-muted) py-8">
                       {t('installed.noMatches')}
                     </td>
                   </tr>

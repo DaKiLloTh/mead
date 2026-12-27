@@ -11,6 +11,14 @@ export default meta
 
 type Story = StoryObj<typeof Search>
 
+/** Before anything is typed there is a prompt and exactly one decorative bee. */
+export const EmptyPrompt: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('Start typing to search Homebrew.')).toBeVisible()
+    await expect(canvasElement.querySelectorAll('svg.bee')).toHaveLength(1)
+  },
+}
+
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole('textbox'), 'ripgrep')
