@@ -30,7 +30,7 @@ export const HomebrewServerWarning: Story = {
       'app.App.AssistantSetup': () => ({
         path: '/Applications/mead.app/Contents/MacOS/mead',
         command: '/Applications/mead.app/Contents/MacOS/mead --mcp',
-        permissions: { enabled: true, tools: {}, shareNotes: true, otherTaps: false },
+        permissions: { enabled: true, tools: { search: true, job_log: false }, shareNotes: true, otherTaps: false },
         readTools: ['search', 'job_log'],
         changeTools: ['install'],
         homebrewServer: ['Claude Desktop', 'Cursor'],
@@ -43,7 +43,10 @@ export const HomebrewServerWarning: Story = {
     await expect(alert).not.toBeNull()
     await expect(alert).toHaveTextContent('Claude Desktop, Cursor')
     await expect(alert).toHaveTextContent('brew mcp-server')
-    await expect(await canvas.findByText('Job output (to explain failures)')).toBeVisible()
+    const jobLog = await canvas.findByText('Job output (private: off until you turn it on)')
+    await expect(jobLog).toBeVisible()
+    // Job output is private, so it starts off.
+    await expect(jobLog.closest('label')!.querySelector('input')).not.toBeChecked()
   },
 }
 

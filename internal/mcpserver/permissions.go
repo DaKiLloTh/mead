@@ -20,7 +20,10 @@ var ReadTools = []string{
 
 // PrivateTools only look, but say more about the user than about Homebrew,
 // such as which apps they've had. They're off unless the user turns them on.
-var PrivateTools = []string{"list_leftovers"}
+//
+// job_log is here because job output is program text that can include paths,
+// tap names and text written by a package's author.
+var PrivateTools = []string{"list_leftovers", JobLog}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, InstallVersion, SetNote, SetTags, Snooze, Unsnooze}
@@ -62,7 +65,14 @@ type Permissions struct {
 	// someone/tools/thing. Homebrew adds a tap it doesn't have yet, so this
 	// is off by default.
 	OtherTaps bool `json:"otherTaps"`
+	// Version is the permissions layout the file was saved with. Version 2
+	// made job_log opt-in, so a switch saved before then (which Settings
+	// wrote for every tool whether or not the user touched it) is dropped.
+	Version int `json:"version,omitempty"`
 }
+
+// permissionsVersion is the current layout.
+const permissionsVersion = 2
 
 // DefaultPermissions is what a new install allows: looking, not changing.
 func DefaultPermissions() Permissions {
@@ -123,6 +133,10 @@ func LoadPermissions(path string) Permissions {
 	if p.Tools == nil {
 		p.Tools = map[string]bool{}
 	}
+	if p.Version < 2 {
+		delete(p.Tools, JobLog)
+	}
+	p.Version = permissionsVersion
 	// 2.7.0 had one switch for all the changes there were then. It doesn't
 	// allow any added since.
 	if legacy.AllowChanges != nil {
@@ -140,6 +154,7 @@ func SavePermissions(path string, p Permissions) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
+	p.Version = permissionsVersion
 	raw, err := json.MarshalIndent(p, "", "  ")
 	if err != nil {
 		return err

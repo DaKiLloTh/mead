@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -33,15 +34,36 @@ func HomebrewServerAssistants(home string) []string {
 	out := []string{}
 	for _, c := range assistantConfigs {
 		path := filepath.Join(home, c.Path)
-		if info, err := os.Stat(path); err != nil || info.Size() > maxConfigSize {
-			continue
-		}
-		raw, err := os.ReadFile(path)
-		if err == nil && configHasHomebrewServer(c.Path, raw) && !slices.Contains(out, c.Name) {
+		raw, ok := readConfig(path)
+		if ok && configHasHomebrewServer(c.Path, raw) && !slices.Contains(out, c.Name) {
 			out = append(out, c.Name)
 		}
 	}
 	return out
+}
+
+// readConfig reads a config file if it's a regular file (or a link to one),
+// and no more than maxConfigSize of it. A FIFO or a device such as /dev/zero
+// would block or never end, so they're skipped without being opened.
+func readConfig(path string) ([]byte, bool) {
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxConfigSize {
+		return nil, false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	defer f.Close()
+	// The file could have been swapped since the check.
+	if info, err := f.Stat(); err != nil || !info.Mode().IsRegular() {
+		return nil, false
+	}
+	raw, err := io.ReadAll(io.LimitReader(f, maxConfigSize+1))
+	if err != nil || len(raw) > maxConfigSize {
+		return nil, false
+	}
+	return raw, true
 }
 
 var (

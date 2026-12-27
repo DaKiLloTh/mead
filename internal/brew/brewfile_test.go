@@ -235,3 +235,59 @@ func TestAddTapGoesFirst(t *testing.T) {
 		t.Errorf("got %q", out)
 	}
 }
+
+func TestAddToBrewfileRefusesRubyAndBadNames(t *testing.T) {
+	for _, tc := range []struct{ kind, name string }{
+		{"brew", "x#{`touch /tmp/pwned`}"},
+		{"brew", "x#{1}"},
+		{"cask", "a\\b"},
+		{"brew", "a$b"},
+		{"brew", "a$(id)"},
+		{"brew", "a\x00b"},
+		{"brew", "a b"},
+		{"brew", "../x"},
+		{"brew", "-x"},
+		{"tap", "nouser"},
+		{"tap", "a/b/c"},
+		{"tap", "../b"},
+		{"tap", "a/b#{1}"},
+		{"tap", "a/b c"},
+		{"mas", "x#{1}"},
+		{"vscode", "a$b"},
+	} {
+		if out, changed, err := AddToBrewfile("", tc.kind, tc.name); err == nil || changed || out != "" {
+			t.Errorf("%s %q was accepted: %q, %v, %v", tc.kind, tc.name, out, changed, err)
+		}
+	}
+	for _, tc := range []struct{ kind, name string }{
+		{"brew", "wget"}, {"brew", "python@3.12"}, {"brew", "hashicorp/tap/terraform"}, {"cask", "visual-studio-code"}, {"tap", "hashicorp/tap"}, {"tap", "user/homebrew-x"},
+	} {
+		if _, _, err := AddToBrewfile("", tc.kind, tc.name); err != nil {
+			t.Errorf("%s %q refused: %v", tc.kind, tc.name, err)
+		}
+	}
+}
+
+// A link that points nowhere is refused: writing would replace the link or
+// create a file the user never chose.
+func TestWriteBrewfileAtomicRefusesADanglingLink(t *testing.T) {
+	dir := t.TempDir()
+	link := filepath.Join(dir, "Brewfile")
+	target := filepath.Join(dir, "gone", "Brewfile")
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteBrewfileAtomic(link, "brew \"x\"\n"); err == nil {
+		t.Fatal("wrote through a dangling link")
+	}
+	if st, err := os.Lstat(link); err != nil || st.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("the link was replaced: %v", err)
+	}
+	if _, err := os.Stat(target); err == nil {
+		t.Error("the target was created")
+	}
+	entries, _ := os.ReadDir(dir)
+	if len(entries) != 1 {
+		t.Errorf("temp files left: %v", entries)
+	}
+}

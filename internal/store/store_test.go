@@ -1,6 +1,8 @@
 package store
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -256,5 +258,42 @@ func TestFirstSeenSurvivesClearAndImport(t *testing.T) {
 	}
 	if got := s.Snapshot().FirstSeen; len(got) != 1 {
 		t.Errorf("snapshot = %+v", got)
+	}
+}
+
+func TestStoreWritesAtomicallyAndPrivately(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "store.json")
+	// An older store.json was world-readable.
+	if err := os.WriteFile(path, []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := &Store{path: path, data: newUserData()}
+	if err := s.SetNote("formula:foo", "private"); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o600 {
+		t.Errorf("mode = %v, %v", info.Mode().Perm(), err)
+	}
+	entries, _ := os.ReadDir(dir)
+	if len(entries) != 1 {
+		t.Errorf("temp files left behind: %v", entries)
+	}
+	raw, _ := os.ReadFile(path)
+	if len(raw) == 0 || raw[0] != '{' {
+		t.Errorf("content = %q", raw)
+	}
+	// A folder that can't be written to is an error, and the old file stays.
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chmod(dir, 0o700)
+	if os.Getuid() != 0 {
+		if err := s.SetNote("formula:bar", "x"); err == nil {
+			t.Error("a failed write returned no error")
+		}
+		if after, _ := os.ReadFile(path); string(after) != string(raw) {
+			t.Error("the old file changed")
+		}
 	}
 }

@@ -105,6 +105,16 @@ func (a *App) AddToBrewfile(name, tap string, isCask bool) error {
 }
 
 func addToBrewfileAt(path, name, tap string, isCask bool) error {
+	// The Brewfile is Ruby, so a name from a caller is checked here, not
+	// trusted because the interface only sends real packages.
+	if err := brew.ValidName(name); err != nil || strings.Contains(name, "/") {
+		return fmt.Errorf("%q isn't a package name", name)
+	}
+	if tap != "" {
+		if err := brew.ValidTap(tap); err != nil {
+			return err
+		}
+	}
 	text, err := readBrewfile(path)
 	if err != nil {
 		return err

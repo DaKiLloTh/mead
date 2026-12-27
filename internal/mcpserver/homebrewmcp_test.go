@@ -4,7 +4,9 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"syscall"
 	"testing"
+	"time"
 )
 
 func TestConfigHasHomebrewServer(t *testing.T) {
@@ -48,5 +50,58 @@ func TestHomebrewServerAssistants(t *testing.T) {
 	write(".claude.json", `{"mcpServers":{"mead":{"command":"mead","args":["--mcp"]}}}`)
 	if got := HomebrewServerAssistants(home); !slices.Equal(got, []string{"Cursor", "Codex"}) {
 		t.Errorf("got %v", got)
+	}
+}
+
+func TestHomebrewServerScanSkipsSpecialFiles(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// A FIFO would block a read forever, so it must never be opened.
+	if err := syscall.Mkfifo(filepath.Join(home, ".cursor", "mcp.json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// A link to a device is not a regular file either.
+	if err := os.MkdirAll(filepath.Join(home, ".codex"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/dev/zero", filepath.Join(home, ".codex", "config.toml")); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan []string, 1)
+	go func() { done <- HomebrewServerAssistants(home) }()
+	select {
+	case got := <-done:
+		if len(got) != 0 {
+			t.Errorf("got %v", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the scan hung on a special file")
+	}
+}
+
+func TestReadConfigLimits(t *testing.T) {
+	dir := t.TempDir()
+	small := filepath.Join(dir, "a.json")
+	_ = os.WriteFile(small, []byte(`{"a":1}`), 0o600)
+	if raw, ok := readConfig(small); !ok || string(raw) != `{"a":1}` {
+		t.Errorf("small file: %q, %v", raw, ok)
+	}
+	big := filepath.Join(dir, "big.json")
+	_ = os.WriteFile(big, make([]byte, maxConfigSize+1), 0o600)
+	if _, ok := readConfig(big); ok {
+		t.Error("an oversized file was read")
+	}
+	if _, ok := readConfig(dir); ok {
+		t.Error("a directory was read")
+	}
+	if _, ok := readConfig(filepath.Join(dir, "missing")); ok {
+		t.Error("a missing file was read")
+	}
+	link := filepath.Join(dir, "link.json")
+	_ = os.Symlink(small, link)
+	if _, ok := readConfig(link); !ok {
+		t.Error("a link to a regular file should still be read")
 	}
 }

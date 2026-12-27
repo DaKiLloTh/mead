@@ -130,3 +130,27 @@ func TestBrewfileVulnsArgs(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// The Brewfile is Ruby, so the name and tap are checked before anything is written.
+func TestAddToBrewfileRefusesBadNamesThroughApp(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "Brewfile")
+	a := &App{store: store.NewInMemory()}
+	_ = a.SetBrewfilePath(file)
+	for _, tc := range []struct{ name, tap string }{
+		{"x#{`touch /tmp/pwned`}", ""},
+		{"wget", "a/b#{1}"},
+		{"wget", "../x"},
+		{"a/b", ""},
+		{"wget", "justone"},
+		{"", ""},
+		{"a$b", ""},
+		{"a\\b", ""},
+	} {
+		if err := a.AddToBrewfile(tc.name, tc.tap, false); err == nil {
+			t.Errorf("accepted name %q tap %q", tc.name, tc.tap)
+		}
+	}
+	if _, err := os.Stat(file); err == nil {
+		t.Error("a Brewfile was written")
+	}
+}

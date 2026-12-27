@@ -51,6 +51,17 @@ it('shows how to add mead to Claude Code and to other apps', async () => {
   expect(view.container.querySelectorAll('pre')[1].textContent).toBe(assistantConfig(path))
 })
 
+it('shows private tools off until they are turned on', async () => {
+  m.api.assistantSetup.mockResolvedValue({
+    ...setupWith({ ...defaults, tools: { search: true, job_log: false } }),
+    readTools: ['search', 'job_log'],
+  })
+  const view = render(<AssistantsSetting />)
+  await view.findByText('settings.assistantsTool.job_log')
+  expect(box(view, 'settings.assistantsTool.search').checked).toBe(true)
+  expect(box(view, 'settings.assistantsTool.job_log').checked).toBe(false)
+})
+
 it('starts with looking on and changing off', async () => {
   const view = render(<AssistantsSetting />)
   await view.findByText('settings.assistantsTool.search')

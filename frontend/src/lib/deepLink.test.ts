@@ -5,6 +5,9 @@ it('reads what Go sends', () => {
   expect(parseLinkCommand('link:updates')).toEqual({ kind: 'updates' })
   expect(parseLinkCommand('link:search:')).toEqual({ kind: 'search', query: '' })
   expect(parseLinkCommand('link:search:a:b c')).toEqual({ kind: 'search', query: 'a:b c' })
+  expect(parseLinkCommand('link:search:--repology')).toBeNull()
+  expect(parseLinkCommand('link:search: -h')).toBeNull()
+  expect(parseLinkCommand('link:search:a-b')).toEqual({ kind: 'search', query: 'a-b' })
   expect(parseLinkCommand('link:package::wget')).toEqual({ kind: 'package', name: 'wget', type: '' })
   expect(parseLinkCommand('link:install:cask:firefox')).toEqual({ kind: 'install', name: 'firefox', type: 'cask' })
   expect(parseLinkCommand('link:package:formula:node@22')).toEqual({

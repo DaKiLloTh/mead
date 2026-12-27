@@ -679,7 +679,7 @@
       "list_collections": "Koleksiyonlar",
       "make_brewfile": "Brewfile oluştur",
       "check_brewfile": "Brewfile denetle",
-      "job_log": "İş çıktısı (hataları açıklamak için)",
+      "job_log": "İş çıktısı (özel: siz açana kadar kapalı)",
       "release_notes": "Sürüm notları"
     },
     "assistantsApproveHint": "Her değişiklik seni bekler: mead onu Touch ID ya da parolanla onaylamanı ister ve hangi asistanın istediğini söyler.",

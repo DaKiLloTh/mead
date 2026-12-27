@@ -87,7 +87,7 @@ func (f *fake) WhyInstalled(_ context.Context, name string, cask bool) (*WhyInst
 func (f *fake) DiskUsage(context.Context) (*DiskUsage, error) {
 	return &DiskUsage{DownloadCache: "1.2GB"}, f.err
 }
-func (f *fake) JobLog(_ context.Context, count int) (*JobLogAnswer, error) {
+func (f *fake) JobLog(_ context.Context, count int, _ bool) (*JobLogAnswer, error) {
 	f.last = ChangeRequest{Count: count}
 	return &JobLogAnswer{Jobs: []JobRecord{
 		{Title: "Upgrade wget", Status: "failed", ExitCode: 1, Output: []string{"Error: /Users/dan/x failed"}},

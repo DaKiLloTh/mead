@@ -693,7 +693,7 @@
       "list_collections": "Coleções",
       "make_brewfile": "Criar um Brewfile",
       "check_brewfile": "Verificar um Brewfile",
-      "job_log": "Saída das tarefas (para explicar falhas)",
+      "job_log": "Saída das tarefas (privado: desativado até você ativar)",
       "release_notes": "Notas da versão"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",

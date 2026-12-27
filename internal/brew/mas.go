@@ -113,7 +113,7 @@ func MasSearch(ctx context.Context, term string) ([]MasSearchResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, err := system.RunCmd(ctx, masPath, "search", "--price", term)
+	out, err := system.RunCmd(ctx, masPath, "search", "--price", "--", term)
 	if err != nil {
 		if strings.Contains(out, "No apps found") {
 			return []MasSearchResult{}, nil

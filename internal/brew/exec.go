@@ -49,6 +49,17 @@ func ValidName(name string) error {
 	return nil
 }
 
+var tapPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$`)
+
+// ValidTap checks a tap name, user/repo. It's the name without the
+// "homebrew-" prefix, as Homebrew lists it.
+func ValidTap(tap string) error {
+	if !tapPattern.MatchString(tap) || strings.Contains(tap, "..") {
+		return fmt.Errorf("invalid tap name: %q", tap)
+	}
+	return nil
+}
+
 var (
 	brewPathOnce sync.Once
 	brewPath     string

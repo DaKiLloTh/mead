@@ -679,7 +679,7 @@
       "list_collections": "Sammlungen",
       "make_brewfile": "Brewfile erstellen",
       "check_brewfile": "Brewfile prüfen",
-      "job_log": "Ausgabe von Aufgaben (um Fehler zu erklären)",
+      "job_log": "Ausgabe von Aufgaben (privat: aus, bis du es einschaltest)",
       "release_notes": "Versionshinweise"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
