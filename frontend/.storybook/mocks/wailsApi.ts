@@ -259,6 +259,9 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.ServiceStop': jobId,
   'app.App.ServiceKill': jobId,
   'app.App.RevealServiceFile': () => undefined,
+  'app.App.ServiceRestart': jobId,
+  'app.App.ServiceEnv': () => ({ path: '~/.homebrew/services/redis.env', text: '', exists: false }),
+  'app.App.SetServiceEnv': () => undefined,
   'app.App.ServiceLog': () => ({
     text: 'LOG:  starting PostgreSQL 17.6\nFATAL:  lock file "postmaster.pid" already exists\n',
     truncated: true,

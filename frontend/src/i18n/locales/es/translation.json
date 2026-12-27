@@ -323,7 +323,17 @@
     "killConfirmBody": "Esto termina el proceso de inmediato sin dejar que se cierre correctamente y puede perder datos sin guardar. El servicio sigue configurado para iniciarse al iniciar sesión. Úsalo cuando Detener no funcione.",
     "killConfirmLabel": "Forzar detención",
     "serviceFile": "Archivo del servicio",
-    "revealServiceFile": "Mostrar archivo del servicio"
+    "revealServiceFile": "Mostrar archivo del servicio",
+    "environment": "Entorno",
+    "envDescription": "Variables de entorno adicionales para este servicio, una por línea con el formato CLAVE=valor. Las líneas que empiezan por # se ignoran. Se guardan en <path>{{path}}</path>, que Homebrew lee al reiniciar el servicio.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "No se pudo guardar el entorno",
+    "envSaved": "Guardado. Se aplica la próxima vez que se inicie el servicio.",
+    "envSavedRunning": "Guardado. Reinicia el servicio para que se aplique.",
+    "envRoot": "Homebrew ignora los archivos de entorno de los servicios que se ejecutan como root.",
+    "envRestartTitle": "¿Reiniciar {{name}}?",
+    "envRestartBody": "El nuevo entorno solo se aplica tras un reinicio. El servicio dejará de estar disponible unos instantes.",
+    "envRestartConfirm": "Reiniciar ahora"
   },
   "adopt": {
     "title": "Adoptar apps existentes",

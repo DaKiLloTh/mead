@@ -304,6 +304,12 @@ func splitLines(content string) []string {
 // can't leave half of one. A symlink, common for dotfiles, keeps pointing at
 // the same file.
 func replaceFile(path, content string) error {
+	return replaceFileMode(path, content, 0o600, true)
+}
+
+// replaceFileMode is replaceFile for a file that always gets mode, or, with
+// keepMode, keeps the mode of the file it replaces.
+func replaceFileMode(path, content string, mode fs.FileMode, keepMode bool) error {
 	if target, err := filepath.EvalSymlinks(path); err == nil {
 		path = target
 	}
@@ -317,8 +323,7 @@ func replaceFile(path, content string) error {
 	}
 	defer os.Remove(tmp.Name())
 	// brew.env can hold tokens, so a new one stays private to the user.
-	mode := fs.FileMode(0o600)
-	if info, err := os.Stat(path); err == nil {
+	if info, err := os.Stat(path); err == nil && keepMode {
 		mode = info.Mode().Perm()
 	}
 	_, err = tmp.WriteString(content)

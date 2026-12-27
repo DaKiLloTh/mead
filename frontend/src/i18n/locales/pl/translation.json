@@ -339,7 +339,17 @@
     "killConfirmBody": "Proces zostanie natychmiast zabity bez czystego zamknięcia, co może spowodować utratę niezapisanych danych. Usługa nadal uruchamia się przy logowaniu. Użyj tego, gdy Zatrzymaj nie działa.",
     "killConfirmLabel": "Wymuś zatrzymanie",
     "serviceFile": "Plik usługi",
-    "revealServiceFile": "Pokaż plik usługi"
+    "revealServiceFile": "Pokaż plik usługi",
+    "environment": "Środowisko",
+    "envDescription": "Dodatkowe zmienne środowiskowe dla tej usługi, po jednej w wierszu w postaci KLUCZ=wartość. Wiersze zaczynające się od # są pomijane. Zapisane w <path>{{path}}</path>, który Homebrew odczytuje przy ponownym uruchomieniu usługi.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Nie udało się zapisać środowiska",
+    "envSaved": "Zapisano. Zacznie obowiązywać przy następnym uruchomieniu usługi.",
+    "envSavedRunning": "Zapisano. Uruchom usługę ponownie, aby zaczęło obowiązywać.",
+    "envRoot": "Homebrew ignoruje pliki środowiska dla usług działających jako root.",
+    "envRestartTitle": "Uruchomić ponownie {{name}}?",
+    "envRestartBody": "Nowe środowisko zacznie obowiązywać dopiero po ponownym uruchomieniu. Usługa będzie na chwilę niedostępna.",
+    "envRestartConfirm": "Uruchom ponownie teraz"
   },
   "adopt": {
     "title": "Przejmij istniejące aplikacje",

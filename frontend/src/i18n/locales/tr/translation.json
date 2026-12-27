@@ -323,7 +323,17 @@
     "killConfirmBody": "İşlem temiz bir kapanış yapmadan hemen sonlandırılır ve kaydedilmemiş veriler kaybolabilir. Hizmet oturum açılışında başlayacak şekilde ayarlı kalır. Durdur işe yaramadığında kullanın.",
     "killConfirmLabel": "Zorla durdur",
     "serviceFile": "Hizmet dosyası",
-    "revealServiceFile": "Hizmet dosyasını göster"
+    "revealServiceFile": "Hizmet dosyasını göster",
+    "environment": "Ortam",
+    "envDescription": "Bu hizmet için ek ortam değişkenleri, her satırda bir ANAHTAR=değer. # ile başlayan satırlar yok sayılır. Homebrew'un hizmeti yeniden başlatırken okuduğu <path>{{path}}</path> dosyasına kaydedilir.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Ortam kaydedilemedi",
+    "envSaved": "Kaydedildi. Hizmet bir sonraki başlayışında geçerli olur.",
+    "envSavedRunning": "Kaydedildi. Geçerli olması için hizmeti yeniden başlatın.",
+    "envRoot": "Homebrew, root olarak çalışan hizmetlerin ortam dosyalarını yok sayar.",
+    "envRestartTitle": "{{name}} yeniden başlatılsın mı?",
+    "envRestartBody": "Yeni ortam yalnızca yeniden başlatmadan sonra geçerli olur. Hizmet kısa süre kullanılamaz.",
+    "envRestartConfirm": "Şimdi yeniden başlat"
   },
   "adopt": {
     "title": "Mevcut uygulamaları devral",
