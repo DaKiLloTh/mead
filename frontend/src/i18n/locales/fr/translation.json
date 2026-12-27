@@ -88,7 +88,7 @@
       "applications": "Applications",
       "taps": "Taps",
       "services": "Services",
-      "adopt": "Adopter des apps existantes",
+      "adopt": "Adopter des apps",
       "appstore": "App Store",
       "security": "Sécurité",
       "maintenance": "Maintenance",
@@ -361,7 +361,7 @@
     "envRestartConfirm": "Redémarrer maintenant"
   },
   "adopt": {
-    "title": "Adopter des apps existantes",
+    "title": "Adopter des apps",
     "subtitle": "Apps déjà présentes dans <path>/Applications</path> qui correspondent à un cask installable, afin que Homebrew puisse gérer leurs futures mises à jour.",
     "scanButton": "Analyser /Applications",
     "rescanButton": "Réanalyser /Applications",
@@ -489,7 +489,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "Config",
     "doctorDescription": "Recherche sur votre système d’éventuels problèmes susceptibles de gêner Homebrew.",
-    "runDoctor": "Lancer brew doctor",
     "doctorAllGood": "Votre système est prêt pour brew.",
     "repairBusy": "Une autre tâche est en cours. Les réparations seront possibles ensuite.",
     "repairTapsTitle": "Réparer les taps",

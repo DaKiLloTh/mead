@@ -87,7 +87,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
       )}
       {service.running && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-xs btn-error btn-outline" disabled={busy} onClick={onKill}>
+          <button type="button" className="btn btn-xs btn-error" disabled={busy} onClick={onKill}>
             {t('services.kill')}
           </button>
         </div>

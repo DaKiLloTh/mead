@@ -101,7 +101,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
   return (
     <nav
       aria-label={t('nav.sidebarLabel')}
-      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300/60 flex flex-col"
+      className="w-56 shrink-0 bg-base-200/70 backdrop-blur-xl border-r border-base-300 flex flex-col"
     >
       {/* macOS paints the traffic lights over the page at a fixed spot (see
           main.go's mac.Options), so this row is sized in pixels to line up
@@ -130,6 +130,11 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
                   <li key={item.key}>
                     <button
                       type="button"
+                      // The list scrolls when the window is short or the text is big, so an
+                      // active item that is out of view (opened from the palette) is brought in.
+                      ref={(el) => {
+                        if (view === item.key) el?.scrollIntoView?.({ block: 'nearest' })
+                      }}
                       className={view === item.key ? 'menu-active' : ''}
                       aria-current={view === item.key ? 'page' : undefined}
                       onMouseEnter={() => onHover?.(item.key)}

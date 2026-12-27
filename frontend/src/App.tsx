@@ -282,29 +282,31 @@ function AppShell() {
           <Toolbar titleKey={titleKey} updating={updating} onUpdate={runHeaderUpdate} />
           {capabilities.hasNativeToolbar && restartBanner}
           <main className="flex-1 min-h-0 overflow-y-auto">
-            {view.value === 'dashboard' && (
-              <Dashboard
-                onNavigate={changeView}
-                onNavigateInstalled={navigateToInstalled}
-                onSearch={navigateToSearch}
-              />
-            )}
-            {view.value === 'installed' && (
-              <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
-            )}
-            {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
-            {view.value === 'discover' && <Discover />}
-            {view.value === 'collections' && <Collections />}
-            {view.value === 'updates' && <Updates />}
-            {view.value === 'applications' && <Applications />}
-            {view.value === 'taps' && <Taps />}
-            {view.value === 'services' && <Services />}
-            {view.value === 'adopt' && <Adopt />}
-            {view.value === 'appstore' && <AppStore />}
-            {view.value === 'security' && <Security />}
-            {view.value === 'maintenance' && <Maintenance />}
-            {view.value === 'history' && <History />}
-            {view.value === 'settings' && <Settings />}
+            <div className="mx-auto max-w-7xl">
+              {view.value === 'dashboard' && (
+                <Dashboard
+                  onNavigate={changeView}
+                  onNavigateInstalled={navigateToInstalled}
+                  onSearch={navigateToSearch}
+                />
+              )}
+              {view.value === 'installed' && (
+                <Installed key={installedInitialFilter.value ?? 'all'} initialFilter={installedInitialFilter.value} />
+              )}
+              {view.value === 'search' && <Search initialQuery={searchInitialQuery.value} />}
+              {view.value === 'discover' && <Discover />}
+              {view.value === 'collections' && <Collections />}
+              {view.value === 'updates' && <Updates />}
+              {view.value === 'applications' && <Applications />}
+              {view.value === 'taps' && <Taps />}
+              {view.value === 'services' && <Services />}
+              {view.value === 'adopt' && <Adopt />}
+              {view.value === 'appstore' && <AppStore />}
+              {view.value === 'security' && <Security />}
+              {view.value === 'maintenance' && <Maintenance />}
+              {view.value === 'history' && <History />}
+              {view.value === 'settings' && <Settings />}
+            </div>
           </main>
         </div>
       </div>

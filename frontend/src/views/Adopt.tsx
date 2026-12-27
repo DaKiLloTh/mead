@@ -5,7 +5,7 @@ import { useJobs } from '../context/JobsContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { bump } from '../context/RefreshSignal'
 import { adoptSignal, markAdopted, scanAdoptable } from '../context/AdoptSignal'
-import { DownloadIcon, ImportIcon, AlertIcon, CheckIcon } from '../components/Icons'
+import { DownloadIcon, SearchIcon, AlertIcon, CheckIcon } from '../components/Icons'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import ErrorAlert from '../components/ErrorAlert'
 import ResultCard from '../components/ResultCard'
@@ -75,7 +75,7 @@ export default function Adopt() {
       </p>
 
       <button type="button" className="btn btn-sm btn-primary mb-4" disabled={scanning} onClick={scanAdoptable}>
-        {scanning ? <span className="loading loading-spinner loading-xs" /> : <ImportIcon className="size-4" />}
+        {scanning ? <span className="loading loading-spinner loading-xs" /> : <SearchIcon className="size-4" />}
         {candidates ? t('adopt.rescanButton') : t('adopt.scanButton')}
       </button>
 
@@ -151,7 +151,7 @@ export default function Adopt() {
                       <span className="text-base-content/50">{t('adopt.caskLabel')} </span>
                       <button
                         type="button"
-                        className="font-mono link link-hover text-primary"
+                        className="font-mono link"
                         onClick={() => (detail.value = { name: c.caskToken, isCask: true })}
                       >
                         {c.caskToken}

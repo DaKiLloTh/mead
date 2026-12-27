@@ -85,7 +85,7 @@
       "applications": "Uygulamalar",
       "taps": "Tap'ler",
       "services": "Servisler",
-      "adopt": "Mevcut uygulamaları devral",
+      "adopt": "Uygulamaları devral",
       "appstore": "App Store",
       "security": "Güvenlik",
       "maintenance": "Bakım",
@@ -353,7 +353,7 @@
     "envRestartConfirm": "Şimdi yeniden başlat"
   },
   "adopt": {
-    "title": "Mevcut uygulamaları devral",
+    "title": "Uygulamaları devral",
     "subtitle": "<path>/Applications</path> içinde olup yüklenebilir bir cask ile eşleşen uygulamalar. Böylece Homebrew bunların gelecekteki güncellemelerini yönetebilir.",
     "scanButton": "/Applications'ı tara",
     "rescanButton": "/Applications'ı yeniden tara",
@@ -481,7 +481,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "Yapılandırma",
     "doctorDescription": "Sisteminizi, Homebrew'u engelleyebilecek olası sorunlara karşı denetler.",
-    "runDoctor": "brew doctor'ı çalıştır",
     "doctorAllGood": "Sisteminiz brew için hazır.",
     "repairBusy": "Başka bir işlem sürüyor. Bitince onarım yapabilirsiniz.",
     "repairTapsTitle": "Tap’leri onar",

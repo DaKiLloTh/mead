@@ -232,6 +232,27 @@ export default function Installed({ initialFilter }: Props) {
   const disabledCount = pkgs.filter((p) => p.disabled).length
   const pinnedCount = pkgs.filter((p) => p.pinned).length
 
+  const statusBadges = (p: BrewPackage) => (
+    <div className="flex gap-1 flex-wrap">
+      {p.outdated && (
+        <span className="badge badge-sm badge-warning gap-1">
+          <BadgeOutdatedIcon className="size-3" />
+          {t('common.badgeOutdated')}
+        </span>
+      )}
+      {p.pinned && <span className="badge badge-sm badge-ghost">{t('common.badgePinned')}</span>}
+      {!p.isCask && leaves.value.has(p.name) && (
+        <span className="badge badge-sm badge-ghost">{t('installed.badgeLeaf')}</span>
+      )}
+      {!p.isCask && !p.linked && (
+        <span className="badge badge-sm badge-warning badge-outline">{t('common.badgeUnlinked')}</span>
+      )}
+      {p.isCask && p.autoUpdates && (
+        <span className="badge badge-sm badge-ghost whitespace-nowrap">{t('common.badgeAutoUpdates')}</span>
+      )}
+    </div>
+  )
+
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-4 gap-4">
@@ -292,167 +313,150 @@ export default function Installed({ initialFilter }: Props) {
         ) : loading && pkgs.length === 0 ? (
           <LoadingRow>{t('common.loading')}</LoadingRow>
         ) : (
-          <TableShell
-            colgroup={[
-              <col className="w-8" />,
-              <col />,
-              <col className="hidden lg:table-column w-24" />,
-              <col className="w-28 lg:w-40 xl:w-52" />,
-              <col className="w-32 lg:w-40 xl:w-56" />,
-              <col className="w-28" />,
-            ]}
-          >
-            <thead>
-              <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-xs"
-                    aria-label={t('installed.selectAllRows')}
-                    checked={filtered.value.length > 0 && selected.value.size === filtered.value.length}
-                    onChange={toggleSelectAll}
-                  />
-                </th>
-                <th>{t('installed.colName')}</th>
-                <th className="hidden lg:table-cell">{t('installed.colType')}</th>
-                <th>{t('installed.colVersion')}</th>
-                <th>{t('installed.colStatus')}</th>
-                <th className="text-right">{t('installed.colActions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.value.map((p) => {
-                const key = rowKey(p)
-                const favorite = userData.isFavorite(p.name, p.isCask)
-                return (
-                  <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        className="checkbox checkbox-xs"
-                        aria-label={t('installed.selectRow', { name: p.name })}
-                        checked={selected.value.has(key)}
-                        onChange={() => toggleSelected(p)}
-                      />
-                    </td>
-                    <td className="cursor-pointer" onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}>
-                      <div className="font-medium flex items-center gap-1.5 min-w-0">
-                        <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
-                        {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
-                        <button
-                          type="button"
-                          className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            detail.value = { name: p.name, isCask: p.isCask }
-                          }}
-                        >
-                          {p.name}
-                        </button>
-                      </div>
-                      {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
-                    </td>
-                    <td className="hidden lg:table-cell">
-                      <TypeBadge isCask={p.isCask} />
-                    </td>
-                    <td className="font-mono text-xs truncate" title={p.installedVersion || p.version}>
-                      {p.installedVersion || p.version}
-                    </td>
-                    <td>
-                      <div className="flex gap-1 flex-wrap">
-                        {p.outdated && (
-                          <span className="badge badge-sm badge-warning gap-1">
-                            <BadgeOutdatedIcon className="size-3" />
-                            {t('common.badgeOutdated')}
-                          </span>
-                        )}
-                        {p.pinned && <span className="badge badge-sm badge-ghost">{t('common.badgePinned')}</span>}
-                        {!p.isCask && leaves.value.has(p.name) && (
-                          <span className="badge badge-sm badge-ghost">{t('installed.badgeLeaf')}</span>
-                        )}
-                        {!p.isCask && !p.linked && (
-                          <span className="badge badge-sm badge-warning badge-outline">
-                            {t('common.badgeUnlinked')}
-                          </span>
-                        )}
-                        {p.isCask && p.autoUpdates && (
-                          <span className="badge badge-sm badge-ghost whitespace-nowrap">
-                            {t('common.badgeAutoUpdates')}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <div className="flex justify-end gap-1">
-                        {p.outdated && (
+          <div className="@container">
+            <TableShell
+              colgroup={[
+                <col className="w-8" />,
+                <col />,
+                <col className="hidden @3xl:table-column w-24" />,
+                <col className="w-28 @3xl:w-40 @5xl:w-52" />,
+                <col className="hidden @2xl:table-column w-32 @3xl:w-40 @5xl:w-56" />,
+                <col className="w-28" />,
+              ]}
+            >
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-xs"
+                      aria-label={t('installed.selectAllRows')}
+                      checked={filtered.value.length > 0 && selected.value.size === filtered.value.length}
+                      onChange={toggleSelectAll}
+                    />
+                  </th>
+                  <th>{t('installed.colName')}</th>
+                  <th className="hidden @3xl:table-cell">{t('installed.colType')}</th>
+                  <th>{t('installed.colVersion')}</th>
+                  <th className="hidden @2xl:table-cell">{t('installed.colStatus')}</th>
+                  <th className="text-right">{t('installed.colActions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.value.map((p) => {
+                  const key = rowKey(p)
+                  const favorite = userData.isFavorite(p.name, p.isCask)
+                  return (
+                    <tr key={key} className="hover:bg-base-200" onContextMenu={(e) => openRowMenu(e, p)}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          className="checkbox checkbox-xs"
+                          aria-label={t('installed.selectRow', { name: p.name })}
+                          checked={selected.value.has(key)}
+                          onChange={() => toggleSelected(p)}
+                        />
+                      </td>
+                      <td
+                        className="cursor-pointer"
+                        onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
+                      >
+                        <div className="font-medium flex items-center gap-1.5 min-w-0">
+                          <PackageIcon name={p.name} isCask={p.isCask} className="size-5" />
+                          {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
                           <button
                             type="button"
-                            className="btn btn-xs btn-ghost text-warning"
-                            disabled={rowBusy.value === p.name}
-                            onClick={() => quickUpgrade(p)}
-                            title={t('installed.upgradeTooltip')}
+                            className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              detail.value = { name: p.name, isCask: p.isCask }
+                            }}
                           >
-                            <ArrowUpCircleIcon className="size-4" />
+                            {p.name}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn btn-xs btn-ghost"
-                          onClick={() => void toggleBrewfile(p)}
-                          title={
-                            isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
-                              ? t('keptBrewfile.removeFromBrewfile')
-                              : t('keptBrewfile.addToBrewfile')
-                          }
-                          aria-label={
-                            isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
-                              ? t('keptBrewfile.removeFromBrewfile')
-                              : t('keptBrewfile.addToBrewfile')
-                          }
-                        >
-                          <BrewfileIcon
-                            filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)}
-                            className="size-4"
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-xs btn-ghost"
-                          disabled={rowBusy.value === p.name}
-                          onClick={() => togglePin(p)}
-                          title={
-                            p.pinned
-                              ? t('installed.unpinTooltip')
-                              : p.isCask && p.autoUpdates
-                                ? t('installed.pinCaskTooltip')
-                                : t('installed.pinTooltip')
-                          }
-                        >
-                          <PinIcon className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-xs btn-ghost text-error"
-                          disabled={rowBusy.value === p.name}
-                          onClick={() => quickUninstall(p)}
-                          title={t('installed.uninstallTooltip')}
-                        >
-                          <TrashIcon className="size-4" />
-                        </button>
-                      </div>
+                        </div>
+                        {p.desc && <div className="text-xs text-base-content/50 truncate">{p.desc}</div>}
+                        <div className="@2xl:hidden mt-1">{statusBadges(p)}</div>
+                      </td>
+                      <td className="hidden @3xl:table-cell">
+                        <TypeBadge isCask={p.isCask} />
+                      </td>
+                      <td className="font-mono text-xs truncate" title={p.installedVersion || p.version}>
+                        {p.installedVersion || p.version}
+                      </td>
+                      <td className="hidden @2xl:table-cell">{statusBadges(p)}</td>
+                      <td>
+                        <div className="flex justify-end gap-1">
+                          {p.outdated && (
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-ghost text-warning"
+                              disabled={rowBusy.value === p.name}
+                              onClick={() => quickUpgrade(p)}
+                              title={t('installed.upgradeTooltip')}
+                            >
+                              <ArrowUpCircleIcon className="size-4" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost"
+                            onClick={() => void toggleBrewfile(p)}
+                            title={
+                              isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
+                                ? t('keptBrewfile.removeFromBrewfile')
+                                : t('keptBrewfile.addToBrewfile')
+                            }
+                            aria-label={
+                              isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)
+                                ? t('keptBrewfile.removeFromBrewfile')
+                                : t('keptBrewfile.addToBrewfile')
+                            }
+                          >
+                            <BrewfileIcon
+                              filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask, p.tap)}
+                              className="size-4"
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost"
+                            disabled={rowBusy.value === p.name}
+                            onClick={() => togglePin(p)}
+                            title={
+                              p.pinned
+                                ? t('installed.unpinTooltip')
+                                : p.isCask && p.autoUpdates
+                                  ? t('installed.pinCaskTooltip')
+                                  : t('installed.pinTooltip')
+                            }
+                          >
+                            <PinIcon className="size-4" />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost text-error"
+                            disabled={rowBusy.value === p.name}
+                            onClick={() => quickUninstall(p)}
+                            title={t('installed.uninstallTooltip')}
+                          >
+                            <TrashIcon className="size-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+                {filtered.value.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="text-center text-base-content/50 py-8">
+                      {t('installed.noMatches')}
                     </td>
                   </tr>
-                )
-              })}
-              {filtered.value.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center text-base-content/50 py-8">
-                    {t('installed.noMatches')}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </TableShell>
+                )}
+              </tbody>
+            </TableShell>
+          </div>
         )}
       </TabPanel>
 

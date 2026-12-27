@@ -287,6 +287,22 @@ When adding a new UI element in this identity:
   clears WCAG AA (4.5:1 for normal text, 3:1 for large text/UI
   components) rather than defaulting to white.
 
+## Layout and component patterns
+
+One rule for each of these, so a view does not pick its own.
+
+- **Content width**: `App.tsx` wraps every view in `mx-auto max-w-7xl` (80rem, so it grows with the text size). A view does not set its own `max-w-*` on its page. Narrower blocks inside a page (a form field, a search box) may.
+- **Page heading**: `PageTitle` is the page's `h1`, named after the nav item and the toolbar title (Adopt apps, not Adopt Existing Apps). The Dashboard follows it too: `h1` "Dashboard", then the status headline ("2 packages can be upgraded") in the hero as a `<p role="status">`, so it stays visible and is announced when it changes.
+- **Cards**: one surface family, 1px `base-300` border, `bg-base-200`, `rounded-box`, 1rem padding. Use `card card-border card-sm bg-base-200` with `card-body` (Settings, Collections, App Store), or `rounded-box border border-base-300 bg-base-200 p-4` where the card holds its own layout (Dashboard panels, Maintenance cards, `ResultCard`). Never `border-base-300/60`. A card's title is an `h2` with `font-semibold` at the body size (`card-title text-base`).
+- **Dialog headings**: `h3 font-bold text-lg`, named by `aria-labelledby`. The package detail dialog uses the same size as the confirm dialog.
+- **Buttons, size**: three levels. Dialog footers use the default size (`btn`). Page-level buttons use `btn-sm`. Dense places (table rows, panels, toolbars, inline actions) use `btn-xs`. The same action has the same size and weight in every view: Scan, Run doctor and Upgrade all are `btn btn-sm btn-primary`. One `btn-primary` per region.
+- **Buttons, destructive**: a labelled button that removes or erases things is solid `btn-error` (Uninstall, Clear all local data, Reset, Force stop, Move to trash, Clear history, Remove unused dependencies). An icon-only row action is `btn-ghost text-error` with a tooltip and an `aria-label`. The final button of a confirm dialog is `btn-error` when the action is `danger`. Do not use `btn-outline btn-error` or `btn-warning` for removal. `btn-warning` is for Upgrade.
+- **Scan icons**: Security's vulnerability scan is the shield, duplicates is the copy icon, and scanning `/Applications` for Adopt is the magnifier. Download is only for install.
+- **Links**: `link` (always underlined, inherits the text colour). No `link-hover` or `link-primary`. `link-error` only for a failure label such as a service exit code. An action that looks like a link is a `<button class="link">`.
+- **Sentence case**: labels, tabs and headings use sentence case ("Dependency graph", "Adopt apps"). Proper nouns (Homebrew, App Store, Brewfile) and macOS names (Application Support, Move to Trash, the native menus) keep theirs. Check all 13 locales when a label changes.
+- **Sidebar height**: the nav list scrolls (`min-h-0 overflow-y-auto`) with Settings pinned below it, and the active item is scrolled into view. At 820x520 with Extra Large text the list is 407px tall of 829px, so it scrolls; keyboard focus scrolls items in.
+- **Narrow tables**: a table that can outgrow its window sits in an `@container`, and its secondary columns use container breakpoints (`@2xl:`, `@3xl:`), which are in rem and so follow the text size. Name keeps the remaining width, Type goes first, then Status (its badges move under the name). Installed keeps Name at 238px or more at 900px wide with Extra Large text.
+
 ## Accessibility patterns
 
 Shared pieces that carry the semantics, so a new view gets them by using them:

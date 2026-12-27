@@ -39,7 +39,7 @@ export default function RenamedPackages() {
   if (renamed.value.length === 0) return null
   return (
     <section
-      className="rounded-box border border-base-300/60 bg-base-200 p-4 min-w-0"
+      className="rounded-box border border-base-300 bg-base-200 p-4 min-w-0"
       aria-labelledby="renamed-packages-title"
     >
       <h2 id="renamed-packages-title" className="font-semibold">

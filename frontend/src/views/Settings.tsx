@@ -102,7 +102,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-6 max-w-2xl space-y-6">
+    <div className="p-6 space-y-6">
       <div>
         <PageTitle className="mb-1">{t('settings.title')}</PageTitle>
         <p className="text-base-content/60 text-sm">{t('settings.subtitle')}</p>
@@ -111,7 +111,7 @@ export default function Settings() {
       <AnalyticsSetting />
 
       {capabilities.hasAppBundles && (
-        <div className="card bg-base-200">
+        <div className="card card-border card-sm bg-base-200">
           <div className="card-body">
             <h2 className="card-title text-base">{t('settings.casksTitle')}</h2>
             <p className="text-sm text-base-content/70">
@@ -145,7 +145,7 @@ export default function Settings() {
 
       <AssistantsSetting />
 
-      <div className="card bg-base-200">
+      <div className="card card-border card-sm bg-base-200">
         <div className="card-body">
           <h2 className="card-title text-base">{t('settings.languageTitle')}</h2>
           <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
@@ -168,7 +168,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="card bg-base-200">
+      <div className="card card-border card-sm bg-base-200">
         <div className="card-body">
           <h2 className="card-title text-base">{t('settings.appearanceTitle')}</h2>
           <p className="text-sm text-base-content/70">{t('settings.appearanceDescription')}</p>
@@ -187,7 +187,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="card bg-base-200">
+      <div className="card card-border card-sm bg-base-200">
         <div className="card-body">
           <h2 className="card-title text-base">{t('settings.dataTitle')}</h2>
           <p className="text-sm text-base-content/70">
@@ -217,7 +217,7 @@ export default function Settings() {
               )}
               {t('settings.importData')}
             </button>
-            <button type="button" className="btn btn-sm btn-error btn-outline" onClick={clearAllData}>
+            <button type="button" className="btn btn-sm btn-error" onClick={clearAllData}>
               {t('settings.clearAllData')}
             </button>
           </div>

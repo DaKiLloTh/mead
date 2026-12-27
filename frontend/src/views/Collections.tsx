@@ -33,7 +33,7 @@ export default function Collections() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {collections.value.map((c) => (
-          <div key={c.name} className="card bg-base-200">
+          <div key={c.name} className="card card-border card-sm bg-base-200">
             <div className="card-body">
               <h2 className="card-title text-base">
                 <GridIcon className="size-4" />{' '}

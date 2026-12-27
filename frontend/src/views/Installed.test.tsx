@@ -240,16 +240,16 @@ describe('Installed list', () => {
     expect(names()).toEqual(['rar', 'unrar'])
   })
 
-  it('shows status badges and marks favourites', () => {
+  it('shows status badges (in the Status column and, when that is hidden, under the name) and marks favourites', () => {
     sample()
     m.favorites = new Set(['wget'])
     m.api.leaves.mockResolvedValue(['wget'])
     renderInstalled()
-    expect(within(row('llvm')).getByText('common.badgeOutdated')).toBeTruthy()
-    expect(within(row('jq')).getByText('common.badgePinned')).toBeTruthy()
-    expect(within(row('ffmpeg')).getByText('common.badgeUnlinked')).toBeTruthy()
-    expect(within(row('flash')).getByText('common.badgeAutoUpdates')).toBeTruthy()
-    return waitFor(() => expect(within(row('wget')).getByText('installed.badgeLeaf')).toBeTruthy())
+    expect(within(row('llvm')).getAllByText('common.badgeOutdated')[0]).toBeTruthy()
+    expect(within(row('jq')).getAllByText('common.badgePinned')[0]).toBeTruthy()
+    expect(within(row('ffmpeg')).getAllByText('common.badgeUnlinked')[0]).toBeTruthy()
+    expect(within(row('flash')).getAllByText('common.badgeAutoUpdates')[0]).toBeTruthy()
+    return waitFor(() => expect(within(row('wget')).getAllByText('installed.badgeLeaf')[0]).toBeTruthy())
   })
 
   it('shows the installed version, falling back to the current one', () => {

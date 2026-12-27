@@ -18,6 +18,7 @@ import {
   ExternalLinkIcon,
   RefreshIcon,
   SearchIcon,
+  ShieldIcon,
   WrenchIcon,
   XIcon,
 } from '../components/Icons'
@@ -54,7 +55,7 @@ interface PanelProps {
 function Panel({ title, onViewAll, className = '', children }: PanelProps) {
   const { t } = useTranslation()
   return (
-    <section className={`rounded-box border border-base-300/60 bg-base-200 p-4 min-w-0 ${className}`}>
+    <section className={`rounded-box border border-base-300 bg-base-200 p-4 min-w-0 ${className}`}>
       <div className="flex items-center justify-between gap-2 min-h-6 mb-2">
         <h2 className="font-semibold">{title}</h2>
         {onViewAll && (
@@ -72,7 +73,7 @@ function Stat({ label, value, onClick }: { label: string; value: ComponentChildr
   return (
     <button
       type="button"
-      className="rounded-box border border-base-300/60 bg-base-200 p-4 text-left cursor-pointer transition-colors hover:border-primary/60"
+      className="rounded-box border border-base-300 bg-base-200 p-4 text-left cursor-pointer transition-colors hover:border-primary/60"
       onClick={onClick}
     >
       <div className="text-2xl font-bold tabular-nums">{value}</div>
@@ -176,7 +177,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
 
   if (!loading && error) {
     return (
-      <div className="p-6 max-w-2xl">
+      <div className="p-6">
         <PageTitle className="mb-1">{t('dashboard.title')}</PageTitle>
         <ErrorAlert title={t('dashboard.errorTitle')} message={error} className="mt-4" />
         <p className="text-sm text-base-content/70 mt-4">{t('dashboard.installHint')}</p>
@@ -219,14 +220,17 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
   return (
     // Sized by its own width, which the sidebar and text size both change.
     <div className="@container p-6">
-      <div className="max-w-screen-2xl mx-auto space-y-4">
+      <PageTitle className="mb-3">{t('dashboard.title')}</PageTitle>
+      <div className="space-y-4">
         <div className="rounded-box border border-primary/25 bg-linear-to-br from-primary/20 via-primary/5 to-transparent p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h1 className="text-2xl font-bold">{headline}</h1>
+            <p role="status" className="text-xl font-bold">
+              {headline}
+            </p>
             {canUpgrade && (
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-sm btn-primary"
                 disabled={busy.value !== null}
                 onClick={() => run('all', () => api.upgradeAll())}
               >
@@ -334,8 +338,14 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             ) : (
               <div className="flex items-center justify-between gap-3 py-1 text-sm">
                 {t('dashboard.vulnerable')}
-                <button type="button" className="btn btn-xs" disabled={scan.busy !== null} onClick={runScan}>
-                  {scan.busy === 'scan' ? spinner : t('dashboard.scan')}
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  disabled={scan.busy !== null}
+                  onClick={runScan}
+                >
+                  {scan.busy === 'scan' ? spinner : <ShieldIcon className="size-4" />}
+                  {t('dashboard.scan')}
                 </button>
               </div>
             )}
@@ -371,7 +381,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             <div className="mt-auto pt-3">
               <button
                 type="button"
-                className="btn btn-sm btn-block"
+                className="btn btn-sm btn-primary"
                 disabled={busy.value !== null}
                 onClick={() => run('doctor', () => api.doctor())}
               >

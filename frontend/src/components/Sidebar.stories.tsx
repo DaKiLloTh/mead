@@ -112,6 +112,40 @@ export const FullScreen: Story = {
   },
 }
 
+/** Extra Large text in a short window: the list scrolls, and Settings stays pinned below it. */
+export const XLShortWindow: Story = {
+  args: { view: 'history' },
+  decorators: [
+    (Story) => (
+      <div style={{ height: '420px', display: 'flex' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  beforeEach: () => {
+    const root = document.documentElement
+    const before = root.style.fontSize
+    root.style.fontSize = '20px'
+    return () => {
+      root.style.fontSize = before
+    }
+  },
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation')
+    const settings = within(nav).getByRole('button', { name: 'Settings' })
+    const history = within(nav).getByRole('button', { name: 'History' })
+    const list = history.closest('div.overflow-y-auto')!
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight)
+    // The active item (History) is scrolled into view, clear of the pinned Settings item.
+    await expect(history.getBoundingClientRect().bottom).toBeLessThanOrEqual(settings.getBoundingClientRect().top + 1)
+    // Focusing the first item brings it back, and the last stays reachable by focus.
+    within(nav).getByRole('button', { name: 'Dashboard' }).focus()
+    history.focus()
+    await expect(history.getBoundingClientRect().bottom).toBeLessThanOrEqual(settings.getBoundingClientRect().top + 1)
+    await expect(history.getBoundingClientRect().top).toBeGreaterThanOrEqual(nav.getBoundingClientRect().top)
+  },
+}
+
 export const NothingOutdated: Story = {
   args: { outdatedCount: 0 },
 }

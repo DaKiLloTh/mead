@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, waitFor, within } from 'storybook/test'
 import Installed from './Installed'
 import { fails, fakePackage } from '../../.storybook/mocks/wailsApi'
 
@@ -94,6 +94,43 @@ export const NarrowWindow: Story = {
     await expect(window.innerWidth).toBe(820)
     await expect(cell.getBoundingClientRect().width).toBeGreaterThan(150)
     await expect(canvas.getByText('Type')).not.toBeVisible()
+  },
+}
+
+// The same window at Extra Large text (20px root), where the sidebar and every rem
+// column take more room. The Name column keeps a readable width, the Type and Status
+// columns give way, and the status badges move under the name.
+export const NarrowXL: Story = {
+  parameters: {
+    backend: {
+      'app.App.ListInstalled': () => [
+        fakePackage('git', false, { outdated: true, pinned: true }),
+        fakePackage('slack', true, { autoUpdates: true }),
+      ],
+    },
+  },
+  beforeEach: () => {
+    const root = document.documentElement
+    const before = root.style.fontSize
+    root.style.fontSize = '20px'
+    return () => {
+      root.style.fontSize = before
+    }
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 620 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const cell = (await canvas.findByText('git')).closest('td')!
+    await expect(cell.getBoundingClientRect().width).toBeGreaterThan(200)
+    await expect(canvas.getByText('Type')).not.toBeVisible()
+    await expect(canvas.getByText('Status')).not.toBeVisible()
+    await expect(within(cell).getByText('outdated')).toBeVisible()
+    await expect(within(cell).getByText('pinned')).toBeVisible()
   },
 }
 

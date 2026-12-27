@@ -71,12 +71,7 @@ export default function AppFilesPanel({ cask }: { cask: string }) {
           {busy.value && <span className="loading loading-spinner loading-xs" />} {t('packageDetail.appFilesFind')}
         </button>
         {chosen.value.size > 0 && (
-          <button
-            type="button"
-            className="btn btn-xs btn-error btn-outline"
-            disabled={busy.value}
-            onClick={() => void trash()}
-          >
+          <button type="button" className="btn btn-xs btn-error" disabled={busy.value} onClick={() => void trash()}>
             <TrashIcon className="size-3.5" /> {t('packageDetail.appFilesTrashSize', { size: formatBytes(size) })}
           </button>
         )}

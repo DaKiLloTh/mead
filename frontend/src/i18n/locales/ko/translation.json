@@ -85,7 +85,7 @@
       "applications": "응용 프로그램",
       "taps": "탭",
       "services": "서비스",
-      "adopt": "기존 앱 가져오기",
+      "adopt": "앱 가져오기",
       "appstore": "App Store",
       "security": "보안",
       "maintenance": "유지 관리",
@@ -353,7 +353,7 @@
     "envRestartConfirm": "지금 다시 시작"
   },
   "adopt": {
-    "title": "기존 앱 가져오기",
+    "title": "앱 가져오기",
     "subtitle": "<path>/Applications</path>에 있는 앱 중 설치 가능한 캐스크와 일치하는 앱입니다. 가져오면 Homebrew가 이후 업데이트를 관리할 수 있습니다.",
     "scanButton": "/Applications 검사",
     "rescanButton": "/Applications 다시 검사",
@@ -481,7 +481,6 @@
     "tabBrewfile": "Brewfile",
     "tabConfig": "구성",
     "doctorDescription": "Homebrew에 영향을 줄 수 있는 잠재적인 문제가 있는지 시스템을 검사합니다.",
-    "runDoctor": "brew doctor 실행",
     "doctorAllGood": "시스템이 brew를 사용할 준비가 되었습니다.",
     "repairBusy": "다른 작업이 실행 중입니다. 끝나면 복구할 수 있습니다.",
     "repairTapsTitle": "tap 복구",

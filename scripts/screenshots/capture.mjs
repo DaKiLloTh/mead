@@ -30,8 +30,8 @@ const EXTRA_VIEWS = [
   { label: 'Discover', heading: 'Discover', file: 'discover' },
   { label: 'Collections', heading: 'Collections', file: 'collections' },
   {
-    label: 'Adopt Apps',
-    heading: 'Adopt Existing Apps',
+    label: 'Adopt apps',
+    heading: 'Adopt apps',
     file: 'adopt',
     prepare: async (page) => {
       await page.getByRole('button', { name: /Scan/ }).click()

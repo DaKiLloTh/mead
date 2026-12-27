@@ -93,7 +93,8 @@ afterEach(cleanup)
 
 it('upgrades one package, then refreshes', async () => {
   const view = show([pkg('node'), pkg('firefox', { isCask: true })])
-  expect(view.getByRole('heading', { level: 1 }).textContent).toBe('updates.subtitleCanUpgrade:2')
+  expect(view.getByRole('status').textContent).toBe('updates.subtitleCanUpgrade:2')
+  expect(view.getByRole('heading', { level: 1 }).textContent).toBe('dashboard.title')
   fireEvent.click(view.getByRole('button', { name: 'common.upgrade firefox' }))
   expect(api.upgrade).toHaveBeenCalledWith('firefox', true)
   expect((view.getByText('common.upgradeAll') as HTMLButtonElement).disabled).toBe(true)
@@ -122,7 +123,7 @@ it("doesn't offer to upgrade snoozed or pinned packages", () => {
 })
 
 it('only says everything is up to date once it has checked', () => {
-  const heading = (view: ReturnType<typeof show>) => view.getByRole('heading', { level: 1 }).textContent
+  const heading = (view: ReturnType<typeof show>) => view.getByRole('status').textContent
   expect(heading(show(null))).toBe('updates.checking')
   cleanup()
   expect(heading(show(null, 'offline'))).toBe('updates.subtitleError')
