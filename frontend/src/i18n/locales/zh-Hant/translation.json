@@ -315,7 +315,17 @@
     "killConfirmBody": "這會立即終止程序,不會正常關閉,未儲存的資料可能遺失。該服務仍會在登入時啟動。當「停止」無效時使用。",
     "killConfirmLabel": "強制停止",
     "serviceFile": "服務檔案",
-    "revealServiceFile": "顯示服務檔案"
+    "revealServiceFile": "顯示服務檔案",
+    "environment": "環境變數",
+    "envDescription": "此服務的額外環境變數，每行一個 KEY=value。以 # 開頭的行會被忽略。儲存在 <path>{{path}}</path>，Homebrew 重新啟動服務時會讀取。",
+    "envPlaceholder": "PORT=6380",
+    "envError": "無法儲存環境變數",
+    "envSaved": "已儲存。下次啟動服務時生效。",
+    "envSavedRunning": "已儲存。重新啟動服務後生效。",
+    "envRoot": "以 root 執行的服務，Homebrew 會忽略其環境變數檔案。",
+    "envRestartTitle": "重新啟動 {{name}}？",
+    "envRestartBody": "新的環境變數重新啟動後才會生效，服務會短暫無法使用。",
+    "envRestartConfirm": "立即重新啟動"
   },
   "adopt": {
     "title": "接管現有 App",

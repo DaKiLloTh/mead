@@ -192,6 +192,7 @@ export default function Services() {
                         onRun={() => act(s.name, () => api.serviceRun(s.name))}
                         onStart={() => act(s.name, () => api.serviceStart(s.name))}
                         onKill={() => kill(s.name)}
+                        onRestart={() => act(s.name, () => api.serviceRestart(s.name))}
                       />
                     </td>
                   </tr>

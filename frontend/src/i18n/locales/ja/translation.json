@@ -315,7 +315,17 @@
     "killConfirmBody": "プロセスを正常終了させずにすぐに終了します。未保存のデータが失われることがあります。サービスはログイン時に起動する設定のままです。「停止」が効かないときに使ってください。",
     "killConfirmLabel": "強制停止",
     "serviceFile": "サービスファイル",
-    "revealServiceFile": "サービスファイルを表示"
+    "revealServiceFile": "サービスファイルを表示",
+    "environment": "環境変数",
+    "envDescription": "このサービス用の追加の環境変数です。1行に1つ、KEY=value の形式で書きます。#で始まる行は無視されます。保存先は <path>{{path}}</path> で、Homebrewがサービスを再起動するときに読み込みます。",
+    "envPlaceholder": "PORT=6380",
+    "envError": "環境変数を保存できませんでした",
+    "envSaved": "保存しました。次にサービスが起動するときに反映されます。",
+    "envSavedRunning": "保存しました。反映するにはサービスを再起動してください。",
+    "envRoot": "rootで動くサービスでは、Homebrewは環境ファイルを無視します。",
+    "envRestartTitle": "{{name}} を再起動しますか？",
+    "envRestartBody": "新しい環境変数は再起動後に反映されます。サービスは一時的に利用できなくなります。",
+    "envRestartConfirm": "今すぐ再起動"
   },
   "adopt": {
     "title": "既存のアプリを取り込む",

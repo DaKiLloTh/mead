@@ -331,7 +331,17 @@
     "killConfirmBody": "Le processus est tué immédiatement, sans arrêt propre, et des données non enregistrées peuvent être perdues. Le service reste configuré pour démarrer à l'ouverture de session. À utiliser quand Arrêter ne fonctionne pas.",
     "killConfirmLabel": "Forcer l'arrêt",
     "serviceFile": "Fichier du service",
-    "revealServiceFile": "Afficher le fichier du service"
+    "revealServiceFile": "Afficher le fichier du service",
+    "environment": "Environnement",
+    "envDescription": "Variables d'environnement supplémentaires pour ce service, une par ligne au format CLÉ=valeur. Les lignes commençant par # sont ignorées. Enregistré dans <path>{{path}}</path>, que Homebrew lit au redémarrage du service.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Impossible d'enregistrer l'environnement",
+    "envSaved": "Enregistré. S'applique au prochain démarrage du service.",
+    "envSavedRunning": "Enregistré. Redémarrez le service pour l'appliquer.",
+    "envRoot": "Homebrew ignore les fichiers d'environnement des services exécutés en root.",
+    "envRestartTitle": "Redémarrer {{name}} ?",
+    "envRestartBody": "Le nouvel environnement ne s'applique qu'après un redémarrage. Le service sera brièvement indisponible.",
+    "envRestartConfirm": "Redémarrer maintenant"
   },
   "adopt": {
     "title": "Adopter des apps existantes",

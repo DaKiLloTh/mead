@@ -331,7 +331,17 @@
     "killConfirmBody": "Il processo viene terminato subito, senza uno spegnimento pulito, e i dati non salvati possono andare persi. Il servizio resta impostato per avviarsi al login. Usalo quando Arresta non funziona.",
     "killConfirmLabel": "Forza arresto",
     "serviceFile": "File del servizio",
-    "revealServiceFile": "Mostra file del servizio"
+    "revealServiceFile": "Mostra file del servizio",
+    "environment": "Ambiente",
+    "envDescription": "Variabili d'ambiente aggiuntive per questo servizio, una per riga nel formato CHIAVE=valore. Le righe che iniziano con # vengono ignorate. Salvate in <path>{{path}}</path>, che Homebrew legge quando riavvia il servizio.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Impossibile salvare l'ambiente",
+    "envSaved": "Salvato. Si applica al prossimo avvio del servizio.",
+    "envSavedRunning": "Salvato. Riavvia il servizio per applicarlo.",
+    "envRoot": "Homebrew ignora i file di ambiente per i servizi eseguiti come root.",
+    "envRestartTitle": "Riavviare {{name}}?",
+    "envRestartBody": "Il nuovo ambiente si applica solo dopo un riavvio. Il servizio sarà brevemente non disponibile.",
+    "envRestartConfirm": "Riavvia ora"
   },
   "adopt": {
     "title": "Adotta app esistenti",

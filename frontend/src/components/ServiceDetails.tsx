@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type Service, type ServiceLog } from '../lib/api'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import ErrorAlert from './ErrorAlert'
+import ServiceEnvEditor from './ServiceEnvEditor'
 import { RefreshIcon } from './Icons'
 import LoadingRow from './LoadingRow'
 
@@ -16,6 +17,7 @@ interface Props {
   onRun: () => void
   onStart: () => void
   onKill: () => void
+  onRestart: () => void
 }
 
 function Detail({ label, children }: { label: string; children: ComponentChildren }) {
@@ -31,7 +33,7 @@ function Detail({ label, children }: { label: string; children: ComponentChildre
  * A service's details and the end of its log. Key it on the service's name
  * and PID, so that the log is read again after a start or stop.
  */
-export default function ServiceDetails({ service, showErrors, busy, onRun, onStart, onKill }: Props) {
+export default function ServiceDetails({ service, showErrors, busy, onRun, onStart, onKill, onRestart }: Props) {
   const { t } = useTranslation()
   const capabilities = useCapabilities()
   const hasFile = !!(service.logPath || service.errorLogPath)
@@ -111,6 +113,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
         {service.logPath && <Detail label={t('services.log')}>{service.logPath}</Detail>}
         {service.errorLogPath && <Detail label={t('services.errorLog')}>{service.errorLogPath}</Detail>}
       </dl>
+      <ServiceEnvEditor name={service.name} running={service.running} user={service.user} onRestart={onRestart} />
       {!hasLog ? (
         <p className="text-base-content/60">{t('services.noLog')}</p>
       ) : (

@@ -315,7 +315,17 @@
     "killConfirmBody": "这会立即终止进程,不会正常关闭,未保存的数据可能丢失。该服务仍会在登录时启动。当“停止”不起作用时使用。",
     "killConfirmLabel": "强制停止",
     "serviceFile": "服务文件",
-    "revealServiceFile": "显示服务文件"
+    "revealServiceFile": "显示服务文件",
+    "environment": "环境变量",
+    "envDescription": "此服务的额外环境变量，每行一个 KEY=value。以 # 开头的行会被忽略。保存在 <path>{{path}}</path>，Homebrew 重启服务时会读取。",
+    "envPlaceholder": "PORT=6380",
+    "envError": "无法保存环境变量",
+    "envSaved": "已保存。下次启动服务时生效。",
+    "envSavedRunning": "已保存。重启服务后生效。",
+    "envRoot": "以 root 运行的服务，Homebrew 会忽略其环境变量文件。",
+    "envRestartTitle": "重启 {{name}}？",
+    "envRestartBody": "新的环境变量重启后才会生效，服务会短暂不可用。",
+    "envRestartConfirm": "立即重启"
   },
   "adopt": {
     "title": "接管现有应用",

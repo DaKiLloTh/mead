@@ -323,7 +323,17 @@
     "killConfirmBody": "Der Prozess wird sofort beendet, ohne sauber herunterzufahren, wobei nicht gespeicherte Daten verloren gehen können. Der Dienst startet weiterhin bei der Anmeldung. Verwende dies, wenn Stoppen nicht funktioniert.",
     "killConfirmLabel": "Beenden erzwingen",
     "serviceFile": "Dienstdatei",
-    "revealServiceFile": "Dienstdatei anzeigen"
+    "revealServiceFile": "Dienstdatei anzeigen",
+    "environment": "Umgebung",
+    "envDescription": "Zusätzliche Umgebungsvariablen für diesen Dienst, eine Zeile pro SCHLÜSSEL=Wert. Zeilen mit # werden ignoriert. Gespeichert in <path>{{path}}</path>, das Homebrew beim Neustart des Dienstes liest.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Umgebung konnte nicht gespeichert werden",
+    "envSaved": "Gespeichert. Gilt beim nächsten Start des Dienstes.",
+    "envSavedRunning": "Gespeichert. Starte den Dienst neu, damit es gilt.",
+    "envRoot": "Homebrew ignoriert Umgebungsdateien für Dienste, die als root laufen.",
+    "envRestartTitle": "{{name}} neu starten?",
+    "envRestartBody": "Die neue Umgebung gilt erst nach einem Neustart. Der Dienst ist kurz nicht erreichbar.",
+    "envRestartConfirm": "Jetzt neu starten"
   },
   "adopt": {
     "title": "Vorhandene Apps übernehmen",

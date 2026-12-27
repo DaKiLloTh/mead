@@ -323,7 +323,17 @@
     "killConfirmBody": "This kills the process straight away without letting it shut down cleanly, and can lose unsaved work. The service stays set to start at login. Use it when Stop doesn't work.",
     "killConfirmLabel": "Force stop",
     "serviceFile": "Service file",
-    "revealServiceFile": "Show service file"
+    "revealServiceFile": "Show service file",
+    "environment": "Environment",
+    "envDescription": "Extra environment variables for this service, one KEY=value per line. Lines starting with # are ignored. Saved in <path>{{path}}</path>, which Homebrew reads when it restarts the service.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Couldn't save the environment",
+    "envSaved": "Saved. It applies the next time the service starts.",
+    "envSavedRunning": "Saved. Restart the service for it to apply.",
+    "envRoot": "Homebrew ignores environment files for services that run as root.",
+    "envRestartTitle": "Restart {{name}}?",
+    "envRestartBody": "The new environment only applies after a restart. The service will be briefly unavailable.",
+    "envRestartConfirm": "Restart now"
   },
   "adopt": {
     "title": "Adopt Existing Apps",

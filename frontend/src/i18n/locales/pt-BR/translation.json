@@ -331,7 +331,17 @@
     "killConfirmBody": "Isso encerra o processo imediatamente, sem um desligamento limpo, e dados não salvos podem ser perdidos. O serviço continua configurado para iniciar no login. Use quando Parar não funcionar.",
     "killConfirmLabel": "Forçar parada",
     "serviceFile": "Arquivo do serviço",
-    "revealServiceFile": "Mostrar arquivo do serviço"
+    "revealServiceFile": "Mostrar arquivo do serviço",
+    "environment": "Ambiente",
+    "envDescription": "Variáveis de ambiente extras para este serviço, uma por linha no formato CHAVE=valor. Linhas que começam com # são ignoradas. Salvas em <path>{{path}}</path>, que o Homebrew lê ao reiniciar o serviço.",
+    "envPlaceholder": "PORT=6380",
+    "envError": "Não foi possível salvar o ambiente",
+    "envSaved": "Salvo. Vale na próxima vez que o serviço iniciar.",
+    "envSavedRunning": "Salvo. Reinicie o serviço para que valha.",
+    "envRoot": "O Homebrew ignora arquivos de ambiente de serviços executados como root.",
+    "envRestartTitle": "Reiniciar {{name}}?",
+    "envRestartBody": "O novo ambiente só vale após um reinício. O serviço ficará indisponível por um instante.",
+    "envRestartConfirm": "Reiniciar agora"
   },
   "adopt": {
     "title": "Adotar apps existentes",

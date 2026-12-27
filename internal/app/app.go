@@ -846,6 +846,21 @@ func (a *App) ServiceLog(name string, errorLog bool) (brew.ServiceLog, error) {
 	return brew.ReadServiceLog(a.ctx, name, errorLog)
 }
 
+// ServiceEnv reads the extra environment variables the user gave a service.
+// They apply the next time the service is restarted.
+func (a *App) ServiceEnv(name string) (brew.ServiceEnv, error) {
+	env, err := brew.ReadServiceEnv(name)
+	home, _ := os.UserHomeDir()
+	env.Path = abbreviateHome(env.Path, home)
+	return env, err
+}
+
+// SetServiceEnv saves a service's extra environment variables. Empty text
+// removes the file. It doesn't restart the service.
+func (a *App) SetServiceEnv(name, text string) error {
+	return brew.WriteServiceEnv(name, text)
+}
+
 // RevealServiceLog shows a service's log file in the file manager, or its
 // folder when nothing has been logged yet.
 func (a *App) RevealServiceLog(name string, errorLog bool) error {
