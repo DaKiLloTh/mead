@@ -86,3 +86,30 @@ export const BrewfileButtons: Story = {
     await expect(other.querySelector('button[title="Add to Brewfile"]')).toBeTruthy()
   },
 }
+
+/** A Brewfile entry for a tap's package does not count for a core package with the same name, and the other way round. */
+export const BrewfileTapNames: Story = {
+  parameters: {
+    backend: {
+      'app.App.ListInstalled': () => [
+        { ...fakePackage('terraform', false), tap: 'hashicorp/tap' },
+        { ...fakePackage('node', false), tap: 'homebrew/core' },
+        { ...fakePackage('wget', false), tap: 'homebrew/core' },
+      ],
+      'app.App.BrewfileEntries': () => [
+        { kind: 'brew', name: 'hashicorp/tap/terraform' },
+        { kind: 'brew', name: 'other/tap/node' },
+        { kind: 'brew', name: 'homebrew/core/wget' },
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const row = async (name: string) => (await canvas.findByText(name)).closest('tr')!
+    const tf = await row('terraform')
+    await waitFor(() => expect(tf.querySelector('button[title="Remove from Brewfile"]')).toBeTruthy())
+    const wget = await row('wget')
+    await waitFor(() => expect(wget.querySelector('button[title="Remove from Brewfile"]')).toBeTruthy())
+    const node = await row('node')
+    await expect(node.querySelector('button[title="Add to Brewfile"]')).toBeTruthy()
+  },
+}

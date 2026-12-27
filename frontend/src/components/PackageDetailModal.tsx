@@ -375,7 +375,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
 
   const tags = userData.tagsFor(viewTarget.value.name, viewTarget.value.isCask)
   const favorite = userData.isFavorite(viewTarget.value.name, viewTarget.value.isCask)
-  const inBrewfile = isInBrewfile(brewfileEntries.value, viewTarget.value.name, viewTarget.value.isCask)
+  const inBrewfile = isInBrewfile(brewfileEntries.value, viewTarget.value.name, viewTarget.value.isCask, pkg?.tap ?? '')
   const brewfileLabel = inBrewfile ? t('keptBrewfile.removeFromBrewfile') : t('keptBrewfile.addToBrewfile')
 
   async function toggleBrewfile() {

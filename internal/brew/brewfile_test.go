@@ -110,31 +110,31 @@ func TestAddToBrewfileAlreadyThereOrBad(t *testing.T) {
 }
 
 func TestRemoveFromBrewfile(t *testing.T) {
-	out, ok := RemoveFromBrewfile(brewfileFixture, "brew", "terraform")
+	out, ok, _ := RemoveFromBrewfile(brewfileFixture, "brew", "hashicorp/tap/terraform")
 	if !ok || strings.Contains(out, "terraform") || strings.Contains(out, "restart_service") {
 		t.Fatalf("multi-line entry not removed:\n%s", out)
 	}
 	if !strings.Contains(out, "# editors") || !strings.Contains(out, `brew "wget"`) {
 		t.Errorf("neighbours lost:\n%s", out)
 	}
-	out, ok = RemoveFromBrewfile(brewfileFixture, "cask", "firefox")
+	out, ok, _ = RemoveFromBrewfile(brewfileFixture, "cask", "firefox")
 	if !ok || strings.Contains(out, "firefox") {
 		t.Errorf("cask not removed:\n%s", out)
 	}
-	if _, ok := RemoveFromBrewfile(brewfileFixture, "cask", "wget"); ok {
+	if _, ok, _ := RemoveFromBrewfile(brewfileFixture, "cask", "wget"); ok {
 		t.Error("a formula must not match a cask removal")
 	}
-	if out, ok := RemoveFromBrewfile("brew \"wget\"\n", "brew", "wget"); !ok || out != "" {
+	if out, ok, _ := RemoveFromBrewfile("brew \"wget\"\n", "brew", "wget"); !ok || out != "" {
 		t.Errorf("last entry: %q %v", out, ok)
 	}
-	if out, ok := RemoveFromBrewfile(brewfileFixture, "brew", "nothere"); ok || out != brewfileFixture {
+	if out, ok, _ := RemoveFromBrewfile(brewfileFixture, "brew", "nothere"); ok || out != brewfileFixture {
 		t.Error("missing entry should change nothing")
 	}
 }
 
 func TestBrewfileHas(t *testing.T) {
 	e := ParseBrewfile(brewfileFixture)
-	if !BrewfileHas(e, "terraform", false) || !BrewfileHas(e, "firefox", true) {
+	if !BrewfileHas(e, "hashicorp/tap/terraform", false) || !BrewfileHas(e, "firefox", true) {
 		t.Error("should find terraform and firefox")
 	}
 	if BrewfileHas(e, "firefox", false) || BrewfileHas(e, "nothere", false) {
@@ -145,7 +145,7 @@ func TestBrewfileHas(t *testing.T) {
 func TestDiffBrewfile(t *testing.T) {
 	pkgs := []BrewPackage{
 		{Name: "wget", FullName: "wget", InstalledOnRequest: true},
-		{Name: "terraform", FullName: "hashicorp/tap/terraform", InstalledOnRequest: true},
+		{Name: "terraform", FullName: "hashicorp/tap/terraform", Tap: "hashicorp/tap", InstalledOnRequest: true},
 		{Name: "openssl@3", InstalledAsDependency: true},
 		{Name: "ripgrep", Tap: "homebrew/core", InstalledOnRequest: true},
 		{Name: "firefox", IsCask: true},
@@ -179,7 +179,10 @@ func TestDefaultBrewfilePath(t *testing.T) {
 		want   string
 	}{
 		{"plain default", nil, none, "/h/.Brewfile"},
-		{"HOMEBREW_BUNDLE_FILE wins", map[string]string{"HOMEBREW_BUNDLE_FILE": "~/x/Brewfile", "HOMEBREW_BUNDLE_FILE_GLOBAL": "/g"}, none, "/h/x/Brewfile"},
+		{"HOMEBREW_BUNDLE_FILE is ignored", map[string]string{"HOMEBREW_BUNDLE_FILE": "./Brewfile"}, none, "/h/.Brewfile"},
+		{"global var beats the other", map[string]string{"HOMEBREW_BUNDLE_FILE": "x", "HOMEBREW_BUNDLE_FILE_GLOBAL": "~/x/Brewfile"}, none, "/h/x/Brewfile"},
+		{"user config home", map[string]string{"HOMEBREW_USER_CONFIG_HOME": "/u"}, none, "/u/Brewfile"},
+		{"existing ~/.Brewfile beats user config home default", map[string]string{"HOMEBREW_USER_CONFIG_HOME": "/u"}, func(p string) bool { return p == "/h/.Brewfile" }, "/h/.Brewfile"},
 		{"global var", map[string]string{"HOMEBREW_BUNDLE_FILE_GLOBAL": "/g/Brewfile"}, none, "/g/Brewfile"},
 		{"xdg when none exist", map[string]string{"XDG_CONFIG_HOME": "/c"}, none, "/c/homebrew/Brewfile"},
 		{"existing ~/.homebrew", nil, func(p string) bool { return p == "/h/.homebrew/Brewfile" }, "/h/.homebrew/Brewfile"},
@@ -289,5 +292,102 @@ func TestWriteBrewfileAtomicRefusesADanglingLink(t *testing.T) {
 	entries, _ := os.ReadDir(dir)
 	if len(entries) != 1 {
 		t.Errorf("temp files left: %v", entries)
+	}
+}
+
+func TestParseBrewfileMultiLineForms(t *testing.T) {
+	text := "brew \"foo\", args: {\n  HEAD: true,\n  note: \"a } b\" # }\n}\nbrew \"bar\"\n" +
+		"cask \"x\", args: [\n  \"one\",\n  \"two\"\n]\n" +
+		"brew \"blk\" do |f|\n  puts f\nend\n" +
+		"brew \"last\"\n"
+	e := ParseBrewfile(text)
+	want := []struct {
+		name       string
+		start, end int
+	}{{"foo", 0, 3}, {"bar", 4, 4}, {"x", 5, 8}, {"blk", 9, 11}, {"last", 12, 12}}
+	if len(e) != len(want) {
+		t.Fatalf("entries %+v", e)
+	}
+	for i, w := range want {
+		if e[i].Name != w.name || e[i].Start != w.start || e[i].End != w.end || e[i].Unclear {
+			t.Errorf("entry %d = %+v, want %+v", i, e[i], w)
+		}
+	}
+}
+
+func TestRemoveFromBrewfileMultiLine(t *testing.T) {
+	text := "tap \"a/b\"\nbrew \"foo\", args: {\n  HEAD: true\n}\nbrew \"bar\"\ncask \"x\", args: [\n  \"one\"\n]\ncask \"y\"\n"
+	out, ok, err := RemoveFromBrewfile(text, "brew", "foo")
+	if err != nil || !ok || out != "tap \"a/b\"\nbrew \"bar\"\ncask \"x\", args: [\n  \"one\"\n]\ncask \"y\"\n" {
+		t.Errorf("hash entry: %q %v %v", out, ok, err)
+	}
+	out, ok, err = RemoveFromBrewfile(text, "cask", "x")
+	if err != nil || !ok || out != "tap \"a/b\"\nbrew \"foo\", args: {\n  HEAD: true\n}\nbrew \"bar\"\ncask \"y\"\n" {
+		t.Errorf("array entry: %q %v %v", out, ok, err)
+	}
+	out, ok, err = RemoveFromBrewfile("brew \"d\" do\n  x\nend\nbrew \"e\"\n", "brew", "d")
+	if err != nil || !ok || out != "brew \"e\"\n" {
+		t.Errorf("do block: %q %v %v", out, ok, err)
+	}
+}
+
+func TestBrewfileEditRefusesWhatItCannotRead(t *testing.T) {
+	for _, text := range []string{
+		"brew \"foo\", args: {\n  HEAD: true\nbrew \"bar\"\n", // never closes
+		"brew \"foo\", note: \"open\n  brew \"bar\"\n",        // string never closes
+		"brew \"foo\", args: }\n",                             // closes more than it opened
+	} {
+		if out, ok, err := RemoveFromBrewfile(text, "brew", "foo"); err == nil || ok || out != text {
+			t.Errorf("remove should refuse %q: %q %v %v", text, out, ok, err)
+		}
+		if out, ok, err := AddToBrewfile(text, "brew", "new"); err == nil || ok || out != text {
+			t.Errorf("add should refuse %q: %q %v %v", text, out, ok, err)
+		}
+	}
+}
+
+func TestBrewfileNamesMatchInFull(t *testing.T) {
+	text := "brew \"a/b/node\"\nbrew \"node\"\nbrew \"homebrew/core/wget\"\n"
+	out, ok, _ := RemoveFromBrewfile(text, "brew", "node")
+	if !ok || out != "brew \"a/b/node\"\nbrew \"homebrew/core/wget\"\n" {
+		t.Errorf("removing node touched the tap's node: %q", out)
+	}
+	out, ok, _ = RemoveFromBrewfile(text, "brew", "a/b/node")
+	if !ok || out != "brew \"node\"\nbrew \"homebrew/core/wget\"\n" {
+		t.Errorf("removing a/b/node: %q", out)
+	}
+	if out, ok, _ := RemoveFromBrewfile(text, "brew", "wget"); !ok || strings.Contains(out, "wget") {
+		t.Errorf("wget should match homebrew/core/wget: %q", out)
+	}
+	if _, added, _ := AddToBrewfile(text, "brew", "wget"); added {
+		t.Error("wget is already listed as homebrew/core/wget")
+	}
+	e := ParseBrewfile("brew \"hashicorp/tap/terraform\"\n")
+	if BrewfileHas(e, "terraform", false) {
+		t.Error("a core terraform is not the tap's")
+	}
+	d := DiffBrewfile(e, []BrewPackage{{Name: "terraform", InstalledOnRequest: true, Tap: "homebrew/core"}}, nil)
+	if d.InSync != 0 || len(d.NotInstalled) != 1 || len(d.NotInFile) != 1 {
+		t.Errorf("core terraform must not satisfy the tap entry: %+v", d)
+	}
+}
+
+func TestBrewfileEditKeepsCRLF(t *testing.T) {
+	text := "brew \"a\"\r\nbrew \"b\"\r\n"
+	out, _, _ := AddToBrewfile(text, "brew", "c")
+	if out != "brew \"a\"\r\nbrew \"b\"\r\nbrew \"c\"\r\n" {
+		t.Errorf("add: %q", out)
+	}
+	out, _, _ = RemoveFromBrewfile(text, "brew", "a")
+	if out != "brew \"b\"\r\n" {
+		t.Errorf("remove: %q", out)
+	}
+}
+
+func TestQualifiedName(t *testing.T) {
+	for _, c := range [][3]string{{"wget", "", "wget"}, {"wget", "homebrew/core", "wget"}, {"f", "homebrew/cask", "f"}, {"terraform", "hashicorp/tap", "hashicorp/tap/terraform"}, {"hashicorp/tap/terraform", "hashicorp/tap", "hashicorp/tap/terraform"}} {
+		if got := QualifiedName(c[0], c[1]); got != c[2] {
+			t.Errorf("QualifiedName(%q,%q) = %q", c[0], c[1], got)
+		}
 	}
 }

@@ -533,11 +533,23 @@ func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, 
 	done := make(chan bool, 1)
 	verb := changeVerb(req.Action)
 	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(verb[:1])+verb[1:], pkg.Name, req.Client)
+	// An upgraded formula notes its versions, so History can offer to undo it.
+	upgrade := req.Action == "upgrade" && !pkg.Cask
+	var before string
+	if upgrade {
+		before = a.versionBefore(pkg.Name)
+	}
 	startAssistantJob(a, title, func(success bool) {
-		a.store.AppendHistory(store.HistoryEntry{
+		entry := store.HistoryEntry{
 			Time: time.Now().Format(time.RFC3339), Action: verb, Name: pkg.Name,
 			IsCask: pkg.Cask, Success: success, Via: req.Client,
-		})
+		}
+		if upgrade {
+			after, _ := installedVersions(a.ctx, []string{pkg.Name})
+			v := upgradeEntry(pkg.Name, success, before, after[pkg.Name])
+			entry.From, entry.To = v.From, v.To
+		}
+		a.store.AppendHistory(entry)
 		done <- success
 	}, args...)
 	select {

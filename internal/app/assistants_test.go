@@ -713,3 +713,34 @@ func TestAssistantSetupWarnsAboutHomebrewServer(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// An assistant's upgrade of a formula notes its versions, so History can undo it.
+func TestAssistantUpgradeRecordsVersions(t *testing.T) {
+	perms := allowInstall()
+	perms.Tools["upgrade"] = true
+	e := newAssistantEnv(t, perms)
+	m := map[string]string{"jq": "1.7"}
+	real := installedVersions
+	installedVersions = func(_ context.Context, names []string) (map[string]string, error) {
+		out := map[string]string{}
+		for _, n := range names {
+			if v, ok := m[n]; ok {
+				out[n] = v
+			}
+		}
+		return out, nil
+	}
+	t.Cleanup(func() { installedVersions = real })
+	startAssistantJob = func(_ *App, _ string, onDone func(bool), _ ...string) {
+		m["jq"] = "1.8"
+		onDone(true)
+	}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "upgrade", Name: "jq", Client: "Claude"})
+	if !res.Done {
+		t.Fatalf("res = %+v", res)
+	}
+	h := e.app.store.Snapshot().History
+	if len(h) != 1 || h[0].From != "1.7" || h[0].To != "1.8" || h[0].Via != "Claude" || h[0].Action != "upgrade" {
+		t.Errorf("history = %+v", h)
+	}
+}

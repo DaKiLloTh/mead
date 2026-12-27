@@ -11,6 +11,9 @@ import (
 	"mead/internal/store"
 )
 
+// outdatedList is brew's outdated list. A variable so tests can fake Homebrew.
+var outdatedList = brew.Outdated
+
 func (a *App) coolOff() *cooloff.Holder {
 	a.holdOnce.Do(func() {
 		a.holder = &cooloff.Holder{
@@ -27,7 +30,7 @@ func (a *App) coolOff() *cooloff.Holder {
 // applied. It also notes any versions mead hasn't seen yet, which starts their
 // wait.
 func (a *App) outdatedHeld(ctx context.Context, greedy brew.Greedy) ([]brew.OutdatedPackage, error) {
-	pkgs, err := brew.Outdated(ctx, greedy)
+	pkgs, err := outdatedList(ctx, greedy)
 	if err != nil {
 		return nil, err
 	}
