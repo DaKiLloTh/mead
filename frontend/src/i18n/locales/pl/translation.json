@@ -457,7 +457,7 @@
     "noVulnerabilities": "Nie znaleziono znanych luk.",
     "colPackage": "Pakiet",
     "colVersion": "Wersja",
-    "colAdvisories": "Luki",
+    "colAdvisories": "Zalecenia",
     "moreAdvisories": "+{{count}} więcej",
     "colUpdate": "Aktualizacja",
     "noUpdateYet": "Brak aktualizacji",

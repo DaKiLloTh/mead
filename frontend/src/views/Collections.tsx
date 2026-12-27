@@ -37,7 +37,7 @@ export default function Collections() {
 
   return (
     <div className="p-6">
-      <PageTitle className="mb-1">{t('collections.title')}</PageTitle>
+      <PageTitle>{t('collections.title')}</PageTitle>
       <p className="text-(--text-muted) text-sm mb-4">{t('collections.subtitle')}</p>
 
       {error.value ? (

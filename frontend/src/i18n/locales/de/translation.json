@@ -586,7 +586,7 @@
     "brokenMissing": "Nicht gefunden:",
     "brokenReinstallAll": "Alle neu installieren",
     "brokenError": "Defekte Pakete konnten nicht gesucht werden",
-    "doctorIdleTitle": "Prüfen Sie Ihre Homebrew-Installation"
+    "doctorIdleTitle": "Prüfe deine Homebrew-Installation"
   },
   "history": {
     "title": "Verlauf",
@@ -600,7 +600,7 @@
     "previousButton": "Vorherige Version installieren ({{version}})",
     "previousHint": "Von {{from}} auf {{to}} aktualisiert. Installiert {{from}} neben der aktuellen Version.",
     "previousConfirmTitle": "{{name}} {{version}} installieren?",
-    "previousConfirmBody": "Das installiert {{name}}@{{version}} neben der aktuellen Version. Es wird aus dem Quellcode gebaut und erhält keine Updates. Der Befehl {{name}} startet weiterhin die aktuelle Version. Die alte starten Sie über ihren eigenen Ordner, etwa $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
+    "previousConfirmBody": "Das installiert {{name}}@{{version}} neben der aktuellen Version. Es wird aus dem Quellcode gebaut und erhält keine Updates. Der Befehl {{name}} startet weiterhin die aktuelle Version. Die alte startest du über ihren eigenen Ordner, etwa $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "{{name}} auch anheften, damit es nicht weiter aktualisiert wird",
     "previousCaskNote": "Homebrew kann ein Cask nicht zurücksetzen, daher gibt es für hier aktualisierte Apps keine vorherige Version zum Installieren.",
     "errorTitle": "Verlauf konnte nicht geladen werden"
@@ -737,7 +737,7 @@
     "groupGeneral": "Allgemein",
     "groupHomebrew": "Homebrew",
     "groupPrivacy": "Datenschutz und Verbindungen",
-    "groupData": "Ihre Daten"
+    "groupData": "Deine Daten"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
@@ -824,7 +824,7 @@
     "appFilesBody": "Einstellungen, Caches und Supportdateien, die diese App außerhalb ihres eigenen Ordners ablegt. Es gibt sie erst, wenn die App einmal geöffnet wurde.",
     "appFilesFind": "Suchen",
     "appFilesNone": "Nichts gefunden.",
-    "appFilesError": "Ihre Dateien konnten nicht gesucht werden",
+    "appFilesError": "Deine Dateien konnten nicht gesucht werden",
     "appFilesTrashSize": "In den Papierkorb ({{size}})",
     "appFilesTrash": "In den Papierkorb",
     "appFilesConfirmTitle_one": "{{count}} Objekt in den Papierkorb legen?",

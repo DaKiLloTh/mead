@@ -421,14 +421,14 @@
     "clearResults": "Effacer",
     "searchNoResults": "Aucune app trouvée.",
     "priceFree": "Gratuit",
-    "signInHint": "Pour installer, il faut être connecté à l'App Store. macOS peut demander ton mot de passe ou Touch ID.",
+    "signInHint": "Pour installer, il faut être connecté à l'App Store. macOS peut demander votre mot de passe ou Touch ID.",
     "installConfirmTitle": "Installer {{name}} ?",
-    "installConfirmBodyFree": "Cette action récupère l'app gratuite depuis l'App Store et l'installe. macOS peut demander ton mot de passe administrateur ou Touch ID.",
-    "installConfirmBodyPaid": "Cette app coûte {{price}}. mas ne peut l'installer que si tu l'as déjà achetée, et il n'achète pas d'apps. macOS peut demander ton mot de passe administrateur ou Touch ID.",
+    "installConfirmBodyFree": "Cette action récupère l'app gratuite depuis l'App Store et l'installe. macOS peut demander votre mot de passe administrateur ou Touch ID.",
+    "installConfirmBodyPaid": "Cette app coûte {{price}}. mas ne peut l'installer que si vous l'avez déjà achetée, et il n'achète pas d'apps. macOS peut demander votre mot de passe administrateur ou Touch ID.",
     "uninstallTooltip": "Supprimer de ce Mac",
     "uninstallAria": "Supprimer {{name}}",
     "uninstallConfirmTitle": "Supprimer {{name}} ?",
-    "uninstallConfirmBody": "L'app est supprimée de ton dossier Applications. Il faut un accès administrateur. Ton achat reste sur ton compte Apple, tu pourras la réinstaller plus tard."
+    "uninstallConfirmBody": "L'app est supprimée de votre dossier Applications. Il faut un accès administrateur. Votre achat reste sur votre compte Apple, vous pourrez la réinstaller plus tard."
   },
   "security": {
     "title": "Sécurité",
