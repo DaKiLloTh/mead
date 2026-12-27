@@ -147,7 +147,7 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
         <ul
           ref={menu}
           role="menu"
-          className="menu menu-sm bg-base-100 rounded-box z-50 w-32 p-1 shadow border border-base-300 fixed"
+          className="menu menu-sm bg-surface-hi rounded-box z-50 w-32 p-1 shadow-card border border-base-300 fixed"
           onKeyDown={onMenuKey}
           style={{ top: at.value?.top ?? 0, left: at.value?.left ?? 0, visibility: at.value ? 'visible' : 'hidden' }}
         >

@@ -201,3 +201,16 @@ export const LandmarkAndFocusRing: Story = {
     await expect(parseFloat(cs.outlineWidth)).toBe(2)
   },
 }
+
+/** Current item: tinted, with the gold marker on the sidebar edge. The Updates count is a honey pill. */
+export const ActiveItemAndCount: Story = {
+  args: { view: 'updates', outdatedCount: 12 },
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation')
+    const current = within(nav).getByRole('button', { name: /Updates/ })
+    await expect(current).toHaveAttribute('aria-current', 'page')
+    await expect(current.className).toContain('menu-active')
+    await expect(current.querySelector('.badge')?.textContent).toBe('12')
+    await expect(within(nav).getByRole('button', { name: 'Installed' })).not.toHaveAttribute('aria-current')
+  },
+}

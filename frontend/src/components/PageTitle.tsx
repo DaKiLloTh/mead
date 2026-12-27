@@ -7,10 +7,16 @@ interface Props {
 }
 
 /**
- * A page's heading. The window's toolbar already shows it on macOS, so there
+ * A page's heading (30/33 bold, tight tracking). The window's toolbar already shows it on macOS, so there
  * it's kept for screen readers only.
  */
 export default function PageTitle({ children, className = '' }: Props) {
   const { hasNativeToolbar } = useCapabilities()
-  return <h1 className={hasNativeToolbar ? 'sr-only' : `text-2xl font-bold ${className}`}>{children}</h1>
+  return (
+    <h1
+      className={hasNativeToolbar ? 'sr-only' : `text-[30px] leading-[33px] font-bold tracking-[-0.025em] ${className}`}
+    >
+      {children}
+    </h1>
+  )
 }

@@ -15,8 +15,13 @@ interface Props {
  */
 export default function TableShell({ colgroup, children }: Props) {
   return (
-    <div className="overflow-x-auto rounded-box border border-base-300">
-      <table className="table table-sm table-fixed">
+    <div className="overflow-x-auto rounded-box border border-base-300 bg-base-200 shadow-card">
+      <table
+        className={
+          'table table-sm table-fixed [&_thead]:bg-floor [&_thead_th]:text-[11px] [&_thead_th]:uppercase ' +
+          '[&_thead_th]:tracking-[0.09em] [&_thead_th]:font-semibold [&_tbody_tr:hover]:bg-surface-hi'
+        }
+      >
         {colgroup && <colgroup>{colgroup}</colgroup>}
         {children}
       </table>
