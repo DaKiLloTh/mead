@@ -161,6 +161,7 @@ describe('en translation resource file', () => {
       'commandPalette',
       'doctor',
       'renamed',
+      'keptBrewfile',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

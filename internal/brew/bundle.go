@@ -33,3 +33,9 @@ func BundleInstallArgs(path string, upgrade bool) []string {
 	}
 	return args
 }
+
+// BrewfileVulnsArgs checks the formulae a Brewfile lists for known
+// vulnerabilities. Casks aren't covered.
+func BrewfileVulnsArgs(path string) []string {
+	return []string{"vulns", "--brewfile=" + path}
+}

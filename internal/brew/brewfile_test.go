@@ -1,0 +1,237 @@
+package brew
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const brewfileFixture = `# my tools
+tap "homebrew/bundle"
+tap "hashicorp/tap", "https://example.com/tap.git" # custom remote
+
+brew "wget"
+brew 'jq', args: ["HEAD"], link: false
+brew "hashicorp/tap/terraform",
+  restart_service: :changed
+# editors
+cask "visual-studio-code"
+cask "firefox", greedy: true
+mas "Xcode", id: 497799835
+vscode "ms-python.python"
+`
+
+func TestParseBrewfile(t *testing.T) {
+	got := ParseBrewfile(brewfileFixture)
+	want := []struct{ kind, name string }{
+		{"tap", "homebrew/bundle"}, {"tap", "hashicorp/tap"}, {"brew", "wget"}, {"brew", "jq"},
+		{"brew", "hashicorp/tap/terraform"}, {"cask", "visual-studio-code"}, {"cask", "firefox"},
+		{"mas", "Xcode"}, {"vscode", "ms-python.python"},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d entries, want %d: %+v", len(got), len(want), got)
+	}
+	for i, w := range want {
+		if got[i].Kind != w.kind || got[i].Name != w.name {
+			t.Errorf("entry %d = %s %q, want %s %q", i, got[i].Kind, got[i].Name, w.kind, w.name)
+		}
+	}
+	if tf := got[4]; tf.End != tf.Start+1 {
+		t.Errorf("terraform spans %d..%d, want two lines", tf.Start, tf.End)
+	}
+}
+
+func TestParseBrewfileIgnoresCommentsAndJunk(t *testing.T) {
+	if got := ParseBrewfile("# brew \"nope\"\n\nputs 'hi'\n"); len(got) != 0 {
+		t.Errorf("got %+v", got)
+	}
+	if got := ParseBrewfile("brew(\"wget\")\r\ncask \"x\"\r\n"); len(got) != 2 {
+		t.Errorf("parens and CRLF: got %+v", got)
+	}
+	if got := ParseBrewfile(""); len(got) != 0 {
+		t.Errorf("empty: got %+v", got)
+	}
+}
+
+func TestAddToBrewfile(t *testing.T) {
+	out, changed, err := AddToBrewfile(brewfileFixture, "brew", "ripgrep")
+	if err != nil || !changed {
+		t.Fatalf("err=%v changed=%v", err, changed)
+	}
+	lines := strings.Split(out, "\n")
+	idx := -1
+	for i, l := range lines {
+		if l == `brew "ripgrep"` {
+			idx = i
+		}
+	}
+	// It goes after the last brew entry, which is the two-line terraform one.
+	if idx < 0 || lines[idx-1] != "  restart_service: :changed" {
+		t.Fatalf("ripgrep not placed after last brew:\n%s", out)
+	}
+	if !strings.Contains(out, "# my tools") || !strings.Contains(out, "# editors") || !strings.Contains(out, "# custom remote") {
+		t.Errorf("comments lost:\n%s", out)
+	}
+	if strings.Replace(out, "brew \"ripgrep\"\n", "", 1) != brewfileFixture {
+		t.Errorf("something besides the new line changed:\n%s", out)
+	}
+}
+
+func TestAddToBrewfileNewKindAndEmpty(t *testing.T) {
+	out, changed, err := AddToBrewfile("brew \"wget\"\n", "cask", "firefox")
+	if err != nil || !changed || out != "brew \"wget\"\n\ncask \"firefox\"\n" {
+		t.Errorf("got %q %v %v", out, changed, err)
+	}
+	out, _, _ = AddToBrewfile("", "brew", "wget")
+	if out != "brew \"wget\"\n" {
+		t.Errorf("empty file: %q", out)
+	}
+	out, _, _ = AddToBrewfile("brew \"wget\"", "brew", "jq")
+	if out != "brew \"wget\"\nbrew \"jq\"\n" {
+		t.Errorf("no trailing newline: %q", out)
+	}
+}
+
+func TestAddToBrewfileAlreadyThereOrBad(t *testing.T) {
+	out, changed, err := AddToBrewfile(brewfileFixture, "brew", "WGET")
+	if err != nil || changed || out != brewfileFixture {
+		t.Errorf("duplicate: changed=%v err=%v", changed, err)
+	}
+	if _, _, err := AddToBrewfile(brewfileFixture, "brew", `a"b`); err == nil {
+		t.Error("quote in name should fail")
+	}
+	if _, _, err := AddToBrewfile(brewfileFixture, "brew", " "); err == nil {
+		t.Error("blank name should fail")
+	}
+	if _, _, err := AddToBrewfile(brewfileFixture, "bogus", "x"); err == nil {
+		t.Error("unknown kind should fail")
+	}
+}
+
+func TestRemoveFromBrewfile(t *testing.T) {
+	out, ok := RemoveFromBrewfile(brewfileFixture, "brew", "terraform")
+	if !ok || strings.Contains(out, "terraform") || strings.Contains(out, "restart_service") {
+		t.Fatalf("multi-line entry not removed:\n%s", out)
+	}
+	if !strings.Contains(out, "# editors") || !strings.Contains(out, `brew "wget"`) {
+		t.Errorf("neighbours lost:\n%s", out)
+	}
+	out, ok = RemoveFromBrewfile(brewfileFixture, "cask", "firefox")
+	if !ok || strings.Contains(out, "firefox") {
+		t.Errorf("cask not removed:\n%s", out)
+	}
+	if _, ok := RemoveFromBrewfile(brewfileFixture, "cask", "wget"); ok {
+		t.Error("a formula must not match a cask removal")
+	}
+	if out, ok := RemoveFromBrewfile("brew \"wget\"\n", "brew", "wget"); !ok || out != "" {
+		t.Errorf("last entry: %q %v", out, ok)
+	}
+	if out, ok := RemoveFromBrewfile(brewfileFixture, "brew", "nothere"); ok || out != brewfileFixture {
+		t.Error("missing entry should change nothing")
+	}
+}
+
+func TestBrewfileHas(t *testing.T) {
+	e := ParseBrewfile(brewfileFixture)
+	if !BrewfileHas(e, "terraform", false) || !BrewfileHas(e, "firefox", true) {
+		t.Error("should find terraform and firefox")
+	}
+	if BrewfileHas(e, "firefox", false) || BrewfileHas(e, "nothere", false) {
+		t.Error("should not find those")
+	}
+}
+
+func TestDiffBrewfile(t *testing.T) {
+	pkgs := []BrewPackage{
+		{Name: "wget", FullName: "wget", InstalledOnRequest: true},
+		{Name: "terraform", FullName: "hashicorp/tap/terraform", InstalledOnRequest: true},
+		{Name: "openssl@3", InstalledAsDependency: true},
+		{Name: "ripgrep", Tap: "homebrew/core", InstalledOnRequest: true},
+		{Name: "firefox", IsCask: true},
+		{Name: "iterm2", IsCask: true},
+	}
+	d := DiffBrewfile(ParseBrewfile(brewfileFixture), pkgs, []string{"Homebrew/bundle"})
+	names := func() (a []string) {
+		for _, e := range d.NotInstalled {
+			a = append(a, e.Kind+":"+e.Name)
+		}
+		return
+	}()
+	if strings.Join(names, ",") != "tap:hashicorp/tap,brew:jq,cask:visual-studio-code" {
+		t.Errorf("notInstalled = %v", names)
+	}
+	if len(d.NotInFile) != 2 || d.NotInFile[0].Name != "iterm2" || !d.NotInFile[0].IsCask || d.NotInFile[1].Name != "ripgrep" || d.NotInFile[1].Tap != "homebrew/core" {
+		t.Errorf("notInFile = %+v", d.NotInFile)
+	}
+	if d.InSync != 4 || d.Other != 2 {
+		t.Errorf("inSync=%d other=%d", d.InSync, d.Other)
+	}
+}
+
+func TestDefaultBrewfilePath(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	none := func(string) bool { return false }
+	cases := []struct {
+		name   string
+		env    map[string]string
+		exists func(string) bool
+		want   string
+	}{
+		{"plain default", nil, none, "/h/.Brewfile"},
+		{"HOMEBREW_BUNDLE_FILE wins", map[string]string{"HOMEBREW_BUNDLE_FILE": "~/x/Brewfile", "HOMEBREW_BUNDLE_FILE_GLOBAL": "/g"}, none, "/h/x/Brewfile"},
+		{"global var", map[string]string{"HOMEBREW_BUNDLE_FILE_GLOBAL": "/g/Brewfile"}, none, "/g/Brewfile"},
+		{"xdg when none exist", map[string]string{"XDG_CONFIG_HOME": "/c"}, none, "/c/homebrew/Brewfile"},
+		{"existing ~/.homebrew", nil, func(p string) bool { return p == "/h/.homebrew/Brewfile" }, "/h/.homebrew/Brewfile"},
+		{"existing ~/.Brewfile beats xdg default", map[string]string{"XDG_CONFIG_HOME": "/c"}, func(p string) bool { return p == "/h/.Brewfile" }, "/h/.Brewfile"},
+	}
+	for _, c := range cases {
+		if got := DefaultBrewfilePath(env(c.env), "/h", c.exists); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.name, got, c.want)
+		}
+	}
+}
+
+func TestWriteBrewfileAtomic(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "Brewfile")
+	if err := os.WriteFile(file, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteBrewfileAtomic(file, "new\n"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(file); string(b) != "new\n" {
+		t.Errorf("content %q", b)
+	}
+	if st, _ := os.Stat(file); st.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v", st.Mode())
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(file, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteBrewfileAtomic(link, "via link\n"); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := os.Lstat(link); st.Mode()&os.ModeSymlink == 0 {
+		t.Error("symlink was replaced")
+	}
+	if b, _ := os.ReadFile(file); string(b) != "via link\n" {
+		t.Errorf("target content %q", b)
+	}
+	if err := WriteBrewfileAtomic(filepath.Join(dir, "new", "Brewfile"), "x"); err == nil {
+		t.Error("missing folder should fail")
+	}
+	entries, _ := os.ReadDir(dir)
+	if len(entries) != 2 {
+		t.Errorf("temp files left: %v", entries)
+	}
+}
+
+func TestAddTapGoesFirst(t *testing.T) {
+	out, _, _ := AddToBrewfile("# mine\nbrew \"wget\"\n", "tap", "a/b")
+	if out != "# mine\ntap \"a/b\"\n\nbrew \"wget\"\n" {
+		t.Errorf("got %q", out)
+	}
+}

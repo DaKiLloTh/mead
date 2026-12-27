@@ -28,6 +28,7 @@ import {
   WrenchIcon,
 } from '../components/Icons'
 import RepairTab from '../components/RepairTab'
+import KeptBrewfile from '../components/KeptBrewfile'
 import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
@@ -656,6 +657,8 @@ export default function Maintenance() {
 
       {tab.value === 'brewfile' && (
         <div className="space-y-4">
+          <KeptBrewfile />
+          <div className="divider my-1" />
           <div>
             <p className="text-sm text-base-content/70 mb-2">{t('maintenance.exportDescription')}</p>
             <div className="flex flex-wrap gap-x-5 gap-y-2 mb-3">

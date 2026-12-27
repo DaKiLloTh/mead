@@ -287,6 +287,16 @@ export function ImportIcon(p: IconProps) {
   )
 }
 
+/** A page with lines: a Brewfile. Filled in when the package is listed in it. */
+export function BrewfileIcon({ filled, ...p }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" fill={filled ? 'currentColor' : 'none'} />
+      <path d="M9 12h6M9 16h6" stroke={filled ? 'var(--color-base-100, white)' : 'currentColor'} />
+    </svg>
+  )
+}
+
 export function StoreIcon(p: IconProps) {
   return (
     <svg {...base} {...p}>

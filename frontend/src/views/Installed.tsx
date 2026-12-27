@@ -6,12 +6,21 @@ import { useConfirm } from '../context/ConfirmContext'
 import { useUserData } from '../context/UserDataContext'
 import { installedPackagesSignal, useInstalledPackages } from '../context/InstalledPackagesSignal'
 import { bump, useRefreshEffect } from '../context/RefreshSignal'
+import { brewfileEntries, isInBrewfile, loadBrewfileEntries, toggleInBrewfile } from '../context/BrewfileSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import PackageIcon from '../components/PackageIcon'
 import TypeBadge from '../components/TypeBadge'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
-import { ArrowUpCircleIcon, BadgeOutdatedIcon, PinIcon, SearchIcon, StarIcon, TrashIcon } from '../components/Icons'
+import {
+  ArrowUpCircleIcon,
+  BadgeOutdatedIcon,
+  BrewfileIcon,
+  PinIcon,
+  SearchIcon,
+  StarIcon,
+  TrashIcon,
+} from '../components/Icons'
 import ErrorAlert from '../components/ErrorAlert'
 import { useUninstall, useUninstallMany } from '../lib/useUninstall'
 import { rankBySearch } from '../lib/searchRelevance'
@@ -30,7 +39,7 @@ function rowKey(p: BrewPackage) {
 
 export default function Installed({ initialFilter }: Props) {
   const { t } = useTranslation()
-  const { runAction } = useJobs()
+  const { runAction, notify } = useJobs()
   const confirm = useConfirm()
   const uninstallWithElevation = useUninstall()
   const uninstallMany = useUninstallMany()
@@ -54,6 +63,17 @@ export default function Installed({ initialFilter }: Props) {
   }
 
   useRefreshEffect(loadLeaves)
+  useRefreshEffect(() => void loadBrewfileEntries())
+
+  async function toggleBrewfile(p: BrewPackage) {
+    const listed = isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+    try {
+      await toggleInBrewfile(p.name, p.tap, p.isCask)
+      notify('success', t(listed ? 'keptBrewfile.removedToast' : 'keptBrewfile.addedToast', { name: p.name }))
+    } catch (e) {
+      notify('error', String(e))
+    }
+  }
 
   // Full reload of both the shared package cache and this view's own leaves
   // lookup — used by the error-retry button and by actions (pin/unpin) that
@@ -146,6 +166,12 @@ export default function Installed({ initialFilter }: Props) {
       { label: t('menu.openInNewWindow'), run: () => void api.openPackageWindow(p.name, p.isCask) },
       ...(p.outdated ? [{ label: t('common.upgrade'), disabled, run: () => void quickUpgrade(p) }] : []),
       { label: p.pinned ? t('common.unpin') : t('common.pin'), disabled, run: () => void togglePin(p) },
+      {
+        label: isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+          ? t('keptBrewfile.removeFromBrewfile')
+          : t('keptBrewfile.addToBrewfile'),
+        run: () => void toggleBrewfile(p),
+      },
       { label: t('common.uninstall'), disabled, run: () => void quickUninstall(p) },
     ])
   }
@@ -404,6 +430,25 @@ export default function Installed({ initialFilter }: Props) {
                           <ArrowUpCircleIcon className="size-4" />
                         </button>
                       )}
+                      <button
+                        className="btn btn-xs btn-ghost"
+                        onClick={() => void toggleBrewfile(p)}
+                        title={
+                          isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+                            ? t('keptBrewfile.removeFromBrewfile')
+                            : t('keptBrewfile.addToBrewfile')
+                        }
+                        aria-label={
+                          isInBrewfile(brewfileEntries.value, p.name, p.isCask)
+                            ? t('keptBrewfile.removeFromBrewfile')
+                            : t('keptBrewfile.addToBrewfile')
+                        }
+                      >
+                        <BrewfileIcon
+                          filled={isInBrewfile(brewfileEntries.value, p.name, p.isCask)}
+                          className="size-4"
+                        />
+                      </button>
                       <button
                         className="btn btn-xs btn-ghost"
                         disabled={rowBusy.value === p.name}

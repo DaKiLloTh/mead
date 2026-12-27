@@ -36,6 +36,9 @@ type Settings struct {
 	// IntelNoticeDismissed is set once the user closes the notice that
 	// Homebrew is ending support for Intel Macs.
 	IntelNoticeDismissed bool `json:"intelNoticeDismissed"`
+	// BrewfilePath is the Brewfile mead keeps up to date. Blank means brew's
+	// default one.
+	BrewfilePath string `json:"brewfilePath,omitempty"`
 }
 
 // UserData is the small, locally persisted blob of user preferences that
@@ -300,6 +303,21 @@ func (s *Store) IntelNoticeDismissed() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.IntelNoticeDismissed
+}
+
+// SetBrewfilePath saves the Brewfile mead keeps up to date.
+func (s *Store) SetBrewfilePath(path string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.BrewfilePath = path
+	return s.saveLocked()
+}
+
+// BrewfilePath is the saved Brewfile, or blank.
+func (s *Store) BrewfilePath() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.BrewfilePath
 }
 
 func (s *Store) CaskAppDir() string {

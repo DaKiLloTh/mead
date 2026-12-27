@@ -892,5 +892,32 @@
     "confirmTitle": "{{old}}, {{name}} adına taşınsın mı?",
     "confirmBody": "brew migrate çalıştırılır. Kurulu sürüm ve ayarlar olduğu gibi kalır.",
     "confirmLabel": "Taşı"
+  },
+  "keptBrewfile": {
+    "title": "Brewfile'ınız",
+    "intro": "Güvendiğiniz her şeyi listeleyen tek bir Brewfile tutun. mead ona paket ekler, çıkarır ve bu Mac'ten nasıl farklı olduğunu gösterir. Önce sormadan hiçbir şey kurulmaz veya kaldırılmaz.",
+    "file": "Dosya",
+    "change": "Başka dosya seç",
+    "useDefault": "Varsayılanı kullan",
+    "missingNote": "Bu dosya henüz yok. Paket eklemek onu oluşturur.",
+    "compare": "Karşılaştır",
+    "matches": "Bu Mac, Brewfile'ınızla eşleşiyor.",
+    "inSync": "{{count}} öğe bu Mac ile eşleşiyor.",
+    "otherEntries": "Karşılaştırılmadı: {{count}} (App Store uygulamaları, düzenleyici eklentileri ve benzerleri).",
+    "notInstalledTitle": "Dosyada var, kurulu değil",
+    "notInFileTitle": "Kurulu, dosyada yok",
+    "installMissing": "Bunları kur",
+    "addToFile": "Dosyaya ekle",
+    "addAll": "Hepsini ekle",
+    "removeFromFile": "Dosyadan çıkar",
+    "confirmInstallTitle": "Brewfile'ınızdan {{count}} öğe kurulsun mu?",
+    "confirmInstallBody": "mead, {{file}} için brew bundle install çalıştıracak. Kurulacaklar: {{names}}",
+    "confirmInstallLabel": "Kur",
+    "checkVulns": "Güvenlik açıklarını denetle",
+    "vulnsNote": "Dosyadaki formülleri denetler. Cask'ler kapsanmaz.",
+    "addToBrewfile": "Brewfile'a ekle",
+    "removeFromBrewfile": "Brewfile'dan çıkar",
+    "addedToast": "{{name}} Brewfile'ınıza eklendi",
+    "removedToast": "{{name}} Brewfile'ınızdan çıkarıldı"
   }
 }

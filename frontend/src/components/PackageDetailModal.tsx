@@ -13,6 +13,7 @@ import {
   BadgeBrokenIcon,
   BadgeInstalledIcon,
   BadgeOutdatedIcon,
+  BrewfileIcon,
   CheckIcon,
   DownloadIcon,
   ExternalLinkIcon,
@@ -33,6 +34,7 @@ import { deriveChangelogUrl } from '../lib/changelog'
 import { useUninstall } from '../lib/useUninstall'
 import { untrustedTapIn } from '../lib/tapTrust'
 import { refreshSignal } from '../context/RefreshSignal'
+import { brewfileEntries, isInBrewfile, loadBrewfileEntries, toggleInBrewfile } from '../context/BrewfileSignal'
 import { HoldToolbar } from '../context/ToolbarSignal'
 import { useModalDialog } from '../lib/useModalDialog'
 
@@ -119,6 +121,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
       preInstallSecurity.value = null
       preInstallError.value = null
       noteDraft.value = null
+      void loadBrewfileEntries()
       api
         .getInfo(target.name, target.isCask)
         .then((p) => (loaded.value = { key, pkg: p }))
@@ -372,6 +375,18 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
 
   const tags = userData.tagsFor(viewTarget.value.name, viewTarget.value.isCask)
   const favorite = userData.isFavorite(viewTarget.value.name, viewTarget.value.isCask)
+  const inBrewfile = isInBrewfile(brewfileEntries.value, viewTarget.value.name, viewTarget.value.isCask)
+  const brewfileLabel = inBrewfile ? t('keptBrewfile.removeFromBrewfile') : t('keptBrewfile.addToBrewfile')
+
+  async function toggleBrewfile() {
+    const target = viewTarget.value
+    try {
+      await toggleInBrewfile(target.name, pkg?.tap ?? '', target.isCask)
+      notify('success', t(inBrewfile ? 'keptBrewfile.removedToast' : 'keptBrewfile.addedToast', { name: target.name }))
+    } catch (e) {
+      notify('error', String(e))
+    }
+  }
 
   function addTag() {
     const t = tagInput.value.trim()
@@ -451,6 +466,16 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             >
               <StarIcon filled={favorite} className={`size-4 ${favorite ? 'text-warning' : ''}`} />
             </button>
+            {pkg.installed && (
+              <button
+                className="btn btn-sm btn-circle btn-ghost mt-0.5"
+                onClick={() => void toggleBrewfile()}
+                title={brewfileLabel}
+                aria-label={brewfileLabel}
+              >
+                <BrewfileIcon filled={inBrewfile} className={`size-4 ${inBrewfile ? 'text-primary' : ''}`} />
+              </button>
+            )}
             <div className="min-w-0">
               <h3 className="font-bold text-xl break-words [overflow-wrap:anywhere]">{pkg.fullName || pkg.name}</h3>
               <div className="flex flex-wrap gap-1.5 mt-1.5">

@@ -9,7 +9,10 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
 
-const { notify, linkPreview, link, setKeep } = vi.hoisted(() => ({
+const { notify, linkPreview, link, setKeep, brewfileEntries, addToBrewfile, removeFromBrewfile } = vi.hoisted(() => ({
+  brewfileEntries: vi.fn(),
+  addToBrewfile: vi.fn(),
+  removeFromBrewfile: vi.fn(),
   notify: vi.fn(),
   linkPreview: vi.fn(),
   link: vi.fn(),
@@ -74,6 +77,9 @@ vi.mock('../lib/api', () => ({
     link,
     unlink: vi.fn(async () => 'job-1'),
     createSnapshot: vi.fn(async () => {}),
+    brewfileEntries,
+    addToBrewfile,
+    removeFromBrewfile,
   },
 }))
 
@@ -107,6 +113,13 @@ beforeEach(() => {
   inspectCaskBeforeInstall.mockReset()
   removeQuarantine.mockReset()
   confirmMock.mockReset()
+  notify.mockReset()
+  brewfileEntries.mockReset()
+  brewfileEntries.mockResolvedValue([])
+  addToBrewfile.mockReset()
+  addToBrewfile.mockResolvedValue(undefined)
+  removeFromBrewfile.mockReset()
+  removeFromBrewfile.mockResolvedValue(undefined)
   confirmMock.mockResolvedValue({ ok: true, checked: [] })
 })
 afterEach(cleanup)
@@ -405,5 +418,41 @@ describe('pinning a cask', () => {
     expect(screen.getByText('common.unpin').closest('button')?.getAttribute('title')).toBe('packageDetail.pinCaskNote')
     fireEvent.click(screen.getByText('common.unpin'))
     await waitFor(() => expect(unpin).toHaveBeenCalledWith('slack', true))
+  })
+})
+
+describe('PackageDetailModal Brewfile button', () => {
+  it('adds an installed package to the Brewfile', async () => {
+    getInfo.mockResolvedValue(fakePackage('wget', false, { installed: true, tap: 'homebrew/core' }))
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByLabelText('keptBrewfile.addToBrewfile'))
+    await waitFor(() => expect(addToBrewfile).toHaveBeenCalledWith('wget', 'homebrew/core', false))
+    expect(notify).toHaveBeenCalledWith('success', 'keptBrewfile.addedToast')
+  })
+
+  it('removes it when it is already listed', async () => {
+    brewfileEntries.mockResolvedValue([{ kind: 'cask', name: 'thing' }])
+    getInfo.mockResolvedValue(fakePackage('thing', true, { installed: true }))
+    render(<PackageDetailModal target={{ name: 'thing', isCask: true }} onClose={vi.fn()} />)
+    const button = await screen.findByLabelText('keptBrewfile.removeFromBrewfile')
+    brewfileEntries.mockResolvedValue([])
+    fireEvent.click(button)
+    await waitFor(() => expect(removeFromBrewfile).toHaveBeenCalledWith('thing', true))
+    expect(notify).toHaveBeenCalledWith('success', 'keptBrewfile.removedToast')
+  })
+
+  it('is not offered for a package that is not installed', async () => {
+    getInfo.mockResolvedValue(fakePackage('wget', false, { installed: false }))
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={vi.fn()} />)
+    await screen.findByText('packageDetail.tabOverview')
+    expect(screen.queryByLabelText('keptBrewfile.addToBrewfile')).toBeNull()
+  })
+
+  it('reports a write that fails', async () => {
+    addToBrewfile.mockRejectedValue('read-only')
+    getInfo.mockResolvedValue(fakePackage('wget', false, { installed: true }))
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByLabelText('keptBrewfile.addToBrewfile'))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('error', 'read-only'))
   })
 })

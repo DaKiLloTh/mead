@@ -44,6 +44,9 @@ export type Tap = Plain<brew.Tap>
 export type BundleCleanupItem = Plain<brew.BundleCleanupItem>
 export type BundleEntryType =
   'formula' | 'cask' | 'tap' | 'mas' | 'vscode' | 'go' | 'cargo' | 'uv' | 'flatpak' | 'winget' | 'krew' | 'npm'
+export type BrewfileEntry = Plain<brew.BrewfileEntry>
+export type BrewfileDiff = Plain<brew.BrewfileDiff>
+export type BrewfileInfo = Plain<app.BrewfileInfo>
 export type PackageSize = Plain<brew.PackageSize>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
@@ -212,6 +215,15 @@ export const api = {
   bundleList: (path: string) => App.BundleList(path),
   bundleCleanupPreview: (path: string) => App.BundleCleanupPreview(path),
   bundleCleanup: (path: string) => App.BundleCleanup(path),
+  brewfileInfo: () => App.BrewfileInfo(),
+  setBrewfilePath: (path: string) => App.SetBrewfilePath(path),
+  brewfileEntries: () => App.BrewfileEntries(),
+  brewfileDiff: () => App.BrewfileDiff(),
+  addToBrewfile: (name: string, tap: string, isCask: boolean) => App.AddToBrewfile(name, tap, isCask),
+  removeFromBrewfile: (name: string, isCask: boolean) => App.RemoveFromBrewfile(name, isCask),
+  removeEntryFromBrewfile: (kind: string, name: string) => App.RemoveEntryFromBrewfile(kind, name),
+  bundleInstall: (upgrade: boolean) => App.BundleInstall(upgrade),
+  brewfileVulns: () => App.BrewfileVulns(),
 
   gistLogs: (name: string) => App.GistLogs(name),
 

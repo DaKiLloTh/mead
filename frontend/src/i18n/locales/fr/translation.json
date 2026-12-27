@@ -907,5 +907,32 @@
     "confirmTitle": "Passer {{old}} à {{name}} ?",
     "confirmBody": "Cela exécute brew migrate. La version installée et les réglages sont conservés.",
     "confirmLabel": "Passer"
+  },
+  "keptBrewfile": {
+    "title": "Votre Brewfile",
+    "intro": "Gardez un Brewfile qui liste ce dont vous dépendez. mead y ajoute des paquets, les retire et montre en quoi il diffère de ce Mac. Rien n'est installé ni supprimé sans votre accord.",
+    "file": "Fichier",
+    "change": "Choisir un autre fichier",
+    "useDefault": "Utiliser celui par défaut",
+    "missingNote": "Ce fichier n'existe pas encore. Ajouter un paquet le crée.",
+    "compare": "Comparer",
+    "matches": "Ce Mac correspond à votre Brewfile.",
+    "inSync": "{{count}} correspondent à ce Mac.",
+    "otherEntries": "Non comparés : {{count}} (apps de l'App Store, extensions d'éditeur et similaires).",
+    "notInstalledTitle": "Dans le fichier, non installés",
+    "notInFileTitle": "Installés, absents du fichier",
+    "installMissing": "Installer ceux-ci",
+    "addToFile": "Ajouter au fichier",
+    "addAll": "Tout ajouter",
+    "removeFromFile": "Retirer du fichier",
+    "confirmInstallTitle": "Installer {{count}} depuis votre Brewfile ?",
+    "confirmInstallBody": "mead va lancer brew bundle install sur {{file}}. Il installe : {{names}}",
+    "confirmInstallLabel": "Installer",
+    "checkVulns": "Rechercher des vulnérabilités",
+    "vulnsNote": "Vérifie les formules du fichier. Les casks ne sont pas couverts.",
+    "addToBrewfile": "Ajouter au Brewfile",
+    "removeFromBrewfile": "Retirer du Brewfile",
+    "addedToast": "{{name}} ajouté à votre Brewfile",
+    "removedToast": "{{name}} retiré de votre Brewfile"
   }
 }

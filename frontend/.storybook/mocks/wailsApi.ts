@@ -86,6 +86,28 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     }
   },
   'app.App.ListInstalled': () => installed,
+  'app.App.BrewfileInfo': () => ({ path: '/Users/me/.Brewfile', custom: false, exists: true, vulnsSupported: true }),
+  'app.App.SetBrewfilePath': () => null,
+  'app.App.BrewfileEntries': () => [
+    { kind: 'brew', name: 'node' },
+    { kind: 'cask', name: 'firefox' },
+  ],
+  'app.App.BrewfileDiff': () => ({
+    path: '/Users/me/.Brewfile',
+    exists: true,
+    notInstalled: [
+      { kind: 'brew', name: 'jq' },
+      { kind: 'cask', name: 'visual-studio-code' },
+    ],
+    notInFile: [{ name: 'node', isCask: false }],
+    inSync: 1,
+    other: 0,
+  }),
+  'app.App.AddToBrewfile': () => null,
+  'app.App.RemoveFromBrewfile': () => null,
+  'app.App.RemoveEntryFromBrewfile': () => null,
+  'app.App.BundleInstall': () => 'job-1',
+  'app.App.BrewfileVulns': () => 'job-2',
   'app.App.IncludeCasks': () => ({ autoUpdates: false, latest: false }),
   'app.App.SetIncludeCasks': () => null,
   'app.App.Outdated': () => [

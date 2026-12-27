@@ -232,3 +232,20 @@ export const VeryLongName: Story = {
     await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(close.getBoundingClientRect().left)
   },
 }
+
+/** An installed package can be added to the Brewfile mead keeps. */
+export const NotInBrewfile: Story = {
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: 'Add to Brewfile' })
+    await waitFor(() => expect(button).toBeVisible())
+  },
+}
+
+/** One the Brewfile already lists offers to take it out. */
+export const InBrewfile: Story = {
+  args: { name: 'node' },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: 'Remove from Brewfile' })
+    await waitFor(() => expect(button).toBeVisible())
+  },
+}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 import Installed from './Installed'
 import { fails, fakePackage } from '../../.storybook/mocks/wailsApi'
 
@@ -68,5 +68,21 @@ export const NarrowWindow: Story = {
     await expect(window.innerWidth).toBe(820)
     await expect(cell.getBoundingClientRect().width).toBeGreaterThan(150)
     await expect(canvas.getByText('Type')).not.toBeVisible()
+  },
+}
+
+/** Each row can add its package to the Brewfile mead keeps, or take it out. */
+export const BrewfileButtons: Story = {
+  parameters: {
+    backend: {
+      'app.App.ListInstalled': () => [fakePackage('node', false), fakePackage('wget', false)],
+      'app.App.BrewfileEntries': () => [{ kind: 'brew', name: 'node' }],
+    },
+  },
+  play: async ({ canvas }) => {
+    const listed = (await canvas.findByText('node')).closest('tr')!
+    await waitFor(() => expect(listed.querySelector('button[title="Remove from Brewfile"]')).toBeTruthy())
+    const other = (await canvas.findByText('wget')).closest('tr')!
+    await expect(other.querySelector('button[title="Add to Brewfile"]')).toBeTruthy()
   },
 }

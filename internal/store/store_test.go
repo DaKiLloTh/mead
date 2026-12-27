@@ -157,3 +157,16 @@ func TestIntelNoticeDismissalIsRememberedAndSurvivesClearAll(t *testing.T) {
 		t.Error("clearing mead's data should not bring the notice back")
 	}
 }
+
+func TestBrewfilePathSetting(t *testing.T) {
+	s := &Store{data: newUserData()}
+	if s.BrewfilePath() != "" {
+		t.Fatal("default should be blank")
+	}
+	if err := s.SetBrewfilePath("/x/Brewfile"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.BrewfilePath(); got != "/x/Brewfile" {
+		t.Errorf("got %q", got)
+	}
+}

@@ -892,5 +892,32 @@
     "confirmTitle": "{{old}} auf {{name}} umstellen?",
     "confirmBody": "Dazu wird brew migrate ausgeführt. Installierte Version und Einstellungen bleiben erhalten.",
     "confirmLabel": "Umstellen"
+  },
+  "keptBrewfile": {
+    "title": "Dein Brewfile",
+    "intro": "Führe ein Brewfile mit allem, worauf du dich verlässt. mead fügt Pakete hinzu, entfernt sie und zeigt, wie es sich von diesem Mac unterscheidet. Nichts wird ohne Rückfrage installiert oder entfernt.",
+    "file": "Datei",
+    "change": "Andere Datei wählen",
+    "useDefault": "Standard verwenden",
+    "missingNote": "Diese Datei gibt es noch nicht. Beim Hinzufügen eines Pakets wird sie angelegt.",
+    "compare": "Vergleichen",
+    "matches": "Dieser Mac entspricht deinem Brewfile.",
+    "inSync": "{{count}} stimmen mit diesem Mac überein.",
+    "otherEntries": "Nicht verglichen: {{count}} (App-Store-Apps, Editor-Erweiterungen und Ähnliches).",
+    "notInstalledTitle": "In der Datei, nicht installiert",
+    "notInFileTitle": "Installiert, nicht in der Datei",
+    "installMissing": "Diese installieren",
+    "addToFile": "Zur Datei hinzufügen",
+    "addAll": "Alle hinzufügen",
+    "removeFromFile": "Aus der Datei entfernen",
+    "confirmInstallTitle": "{{count}} aus deinem Brewfile installieren?",
+    "confirmInstallBody": "mead führt brew bundle install für {{file}} aus. Es installiert: {{names}}",
+    "confirmInstallLabel": "Installieren",
+    "checkVulns": "Auf Schwachstellen prüfen",
+    "vulnsNote": "Prüft die Formeln in der Datei. Casks werden nicht geprüft.",
+    "addToBrewfile": "Zum Brewfile hinzufügen",
+    "removeFromBrewfile": "Aus dem Brewfile entfernen",
+    "addedToast": "{{name}} zum Brewfile hinzugefügt",
+    "removedToast": "{{name}} aus dem Brewfile entfernt"
   }
 }
