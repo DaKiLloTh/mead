@@ -15,7 +15,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Updates**: per-item or bulk upgrade, a preview of everything Upgrade all would change, snooze updates for a day/week/month (Upgrade all skips them), see what's new in each update (the release notes from the package's GitHub releases, with a link out when there are none), optionally hold each new version back for 1 to 14 days before it counts as ready (Settings, off by default; updates that fix a known vulnerability don't wait, and held updates stay listed with the days left and can still be upgraded by hand), and two saved switches to include apps that update themselves (`--greedy-auto-updates`) and apps whose version is `latest` (`--greedy-latest`)
 - **Taps** / **Services**: add (from GitHub or any git address), remove and trust taps, start (at login, or only for now), stop, restart and force stop (kill, after a confirm) `brew services`, with their exit codes, logs and the service file, and edit a service's environment variables (saved where Homebrew reads them, with a restart offered)
 - **Adopt Existing Apps**: scans `/Applications` for apps that match a cask and adopts them via `brew install --cask --adopt`
-- **App Store**: Mac App Store apps via the `mas` CLI, with a one-click `brew install mas` when it's missing. Search the App Store, install free apps (or apps you've bought before) and remove installed ones, each behind a confirm. Installing needs you to be signed in to the App Store app, and install and remove ask for administrator access (Touch ID or password)
+- **App Store**: Mac App Store apps via the `mas` CLI, with a one-click `brew install mas` when it's missing. Search the App Store, install free apps (or apps you've bought before), update installed ones (one or all) and remove them, each behind a confirm. Installing needs you to be signed in to the App Store app, and install and remove ask for administrator access (Touch ID or password)
 - **Security**: CVE scanning for installed formulae via Homebrew's `brew vulns` (OSV.dev data, with severity and patch-aware results), upgrading the vulnerable ones from the results, verifying that formulae were really built by Homebrew (`brew verify`, using its signed build attestations), duplicate-install detection, and per-cask Gatekeeper/code-signing inspection with quarantine-flag removal
 - **Maintenance**: find packages broken by a missing library (`brew linkage`) and reinstall them, `brew doctor` with each warning explained in plain words (in every language mead speaks) and a Fix button, behind a confirm, where the fix is one safe command (linking an unlinked package, cleaning up broken links), repairs for a broken Homebrew (it checks for your own changes before a reset), cleanup (with dry-run + cache size), orphaned-dependency removal (`brew autoremove`) with a Keep button for the ones you want, Brewfile export (choose what goes in) and import (with or without upgrading), a Brewfile you keep up to date (`~/.Brewfile` or the one brew's `--global` picks, or any file you choose: see how it differs from this Mac, add or remove packages from Installed and package details with comments and order kept, install what's missing after you confirm, and check it with `brew vulns --brewfile`), raw `brew config`
 - **History**: a local activity log of everything mead has done. For a formula mead upgraded, History and the package details offer to install the version it came from, as its own package (`jq@1.7`) next to the current one, after a confirm that says the `jq` command still runs the current version and how to run the old one (`$(brew --prefix jq@1.7)/bin/jq`). You can pin the current version in the same confirm. Homebrew can't relink an older copy it still keeps (`brew link` always picks the newest), and can't roll back a cask at all, so casks have no previous version to install
@@ -35,7 +35,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 
 Favorites, tags, notes, snoozes, history, and when mead first saw each pending update (for the wait) are stored locally in
 `~/Library/Application Support/mead/store.json`. mead has no analytics or
-telemetry of its own. The one request mead makes itself is for Discover (and
+telemetry of its own. mead makes two kinds of request itself. The first is for Discover (and
 sorting Search by most installed): a plain GET of up to four public files from
 `https://formulae.brew.sh/api/analytics/` (`install-on-request/30d.json`,
 `install-on-request/90d.json`, `cask-install/30d.json` and
@@ -45,9 +45,9 @@ installed, and at most once a day because they're cached under
 and Settings has a switch to turn it off. The rest of the network traffic
 comes from the tools it runs for you:
 `brew` (Homebrew, GitHub and the host of any tap you add from another git
-address, with Homebrew's analytics turned off for mead's commands), `brew vulns` (OSV.dev), `mas` (the App Store), and
-`brew gist-logs` when you choose to share logs from a failed install.
-mead itself makes one kind of request: when you open the release notes of an update (or an assistant asks for them), it asks `api.github.com` for the releases of that one GitHub repository, with no token and no cookies, and remembers the answer for an hour. It sends the repository's owner and name and, as any request does, your IP address, and only for packages whose homepage or source is on github.com.
+address, with Homebrew's analytics turned off for mead's commands), `brew vulns` (OSV.dev), `brew verify` (it fetches Homebrew's build attestations from GitHub), `mas` (the App Store), and
+`brew gist-logs` when you choose to share logs from a failed install. While mead is open it runs `brew update` every 30 minutes to refresh Homebrew's package index, and mead's other commands don't update Homebrew on their own. That only refreshes the index and never upgrades anything. Installing an older version of a formula fetches Homebrew's formula history from GitHub (about 1 GB) and removes it again afterwards.
+The second is the release notes: when you open the release notes of an update (or an assistant asks for them), it asks `api.github.com` for the releases of that one GitHub repository, with no token and no cookies, and remembers the answer for an hour. It sends the repository's owner and name and, as any request does, your IP address, and only for packages whose homepage or source is on github.com.
 `mead --mcp` only talks to the assistant that started it, over standard input
 and output on your Mac. What it answers goes to that assistant, and on to
 whoever runs its AI model. Paths in your home folder are sent as `~`, so your
@@ -58,7 +58,7 @@ can clear it.
 ## Requirements
 
 - [Homebrew](https://brew.sh) 7 or newer, already installed
-- macOS on Apple Silicon (arm64) or Intel (x86_64). Homebrew 7 moved Intel Macs to Tier 3 and stops running on them after 1 September 2027, so mead tells Intel Mac users once (a notice you can dismiss, with a Brewfile export for your next Mac). A Mac running mead through Rosetta is Apple Silicon and doesn't see it.
+- macOS 13 (Ventura) or newer, on Apple Silicon (arm64) or Intel (x86_64). Homebrew 7 moved Intel Macs to Tier 3 and stops running on them after 1 September 2027, so mead tells Intel Mac users once (a notice you can dismiss, with a Brewfile export for your next Mac). A Mac running mead through Rosetta is Apple Silicon and doesn't see it.
 
 ## Install
 
@@ -69,10 +69,29 @@ brew tap DaKiLloTh/mead
 brew install --cask mead
 ```
 
-This handles the unsigned-build/quarantine situation automatically. If you'd
-rather install manually, grab the DMG or zip from the
-[latest release](../../releases/latest) and see its notes for the one-line
-Gatekeeper fix.
+mead's builds are ad-hoc signed and not notarized with an Apple Developer ID.
+The tap's cask handles that automatically. If you'd rather install manually,
+grab the DMG or zip from the [latest release](../../releases/latest). macOS
+blocks the first open of a download. Either right-click `mead.app` and choose
+Open, or open System Settings > Privacy & Security, scroll down and click
+Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/mead.app`.
+
+### Update
+
+mead tells you when a newer version exists but never replaces itself. Update it
+with `brew upgrade --cask mead`.
+
+### Uninstall
+
+Quit mead, including its menu bar item (Quit mead in its menu), then run
+`brew uninstall --cask mead`. Add `--zap` to also remove
+`~/Library/Application Support/mead` (your favorites, tags, notes and history)
+and mead's saved window state. mead's cache in `~/Library/Caches/mead` and its
+login item (`~/Library/LaunchAgents/app.mead.login.plist`, written when the menu
+bar item is on) are not removed by the cask, so turn the menu bar item off in
+Settings first and delete the cache folder if you want it gone. Settings you
+changed in mead (keep versions, mirrors, proxy) stay in Homebrew's `brew.env`
+because Homebrew and the terminal use them too.
 
 ## Development
 
@@ -156,9 +175,9 @@ and there's nothing to release.
   that's safe. A re-run builds the tag, so a code fix has to go out as the
   next release instead.
 
-Release builds are unsigned (no Apple Developer ID in this project), so
-Gatekeeper will block a plain double-click. See the release notes on each
-[release](../../releases) for the one-line fix.
+Release builds are ad-hoc signed but not notarized (no Apple Developer ID in
+this project), so Gatekeeper will block a plain double-click. See the release
+notes on each [release](../../releases) for the fix.
 
 ## Contributing
 
