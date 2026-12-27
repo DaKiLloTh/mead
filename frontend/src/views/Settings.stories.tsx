@@ -17,6 +17,12 @@ export const Default: Story = {
   },
 }
 
+export const LanguageSelectIsNamed: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('combobox', { name: 'Language' })).toBeVisible()
+  },
+}
+
 export const AnalyticsOn: Story = {
   play: async ({ canvas }) => {
     const toggle = await canvas.findByLabelText('Send anonymous analytics to Homebrew')

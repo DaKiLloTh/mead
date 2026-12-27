@@ -77,17 +77,17 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
     <div className="space-y-3 py-2 text-xs whitespace-normal">
       {!service.running && (
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-xs btn-primary" disabled={busy} onClick={onStart}>
+          <button type="button" className="btn btn-xs btn-primary" disabled={busy} onClick={onStart}>
             {t('services.startAtLogin')}
           </button>
-          <button className="btn btn-xs" disabled={busy} onClick={onRun}>
+          <button type="button" className="btn btn-xs" disabled={busy} onClick={onRun}>
             {t('services.runOnce')}
           </button>
         </div>
       )}
       {service.running && (
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-xs btn-error btn-outline" disabled={busy} onClick={onKill}>
+          <button type="button" className="btn btn-xs btn-error btn-outline" disabled={busy} onClick={onKill}>
             {t('services.kill')}
           </button>
         </div>
@@ -103,6 +103,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
           <Detail label={t('services.serviceFile')}>
             <span>{service.file}</span>{' '}
             <button
+              type="button"
               className="btn btn-xs btn-ghost font-sans"
               onClick={() => api.revealServiceFile(service.name).catch((e) => (error.value = String(e)))}
             >
@@ -122,6 +123,7 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
             {twoLogs ? (
               [false, true].map((errorLog) => (
                 <button
+                  type="button"
                   key={String(errorLog)}
                   className={`btn btn-xs ${errors.value === errorLog ? 'btn-active' : 'btn-ghost'}`}
                   aria-pressed={errors.value === errorLog}
@@ -134,11 +136,12 @@ export default function ServiceDetails({ service, showErrors, busy, onRun, onSta
               <span className="font-semibold">{t('services.log')}</span>
             )}
             <span className="flex-1" />
-            <button className="btn btn-xs btn-ghost" onClick={() => reads.value++}>
+            <button type="button" className="btn btn-xs btn-ghost" onClick={() => reads.value++}>
               <RefreshIcon className="size-3.5" /> {t('common.refresh')}
             </button>
             {hasFile && (
               <button
+                type="button"
                 className="btn btn-xs btn-ghost"
                 onClick={() =>
                   api.revealServiceLog(service.name, errors.peek()).catch((e) => (error.value = String(e)))

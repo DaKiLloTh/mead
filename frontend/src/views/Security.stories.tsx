@@ -37,6 +37,32 @@ export const UpgradeVulnerable: Story = {
   },
 }
 
+/** One tab stop, arrow keys and Home/End move and select, and the panel follows. */
+export const TabsKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole('tab', { name: /vulnerabilities/i })
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+    await expect(canvas.getAllByRole('tab').filter((t) => t.tabIndex === 0)).toHaveLength(1)
+    first.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    const verify = canvas.getByRole('tab', { name: /verify/i })
+    await expect(verify).toHaveAttribute('aria-selected', 'true')
+    await expect(document.activeElement).toBe(verify)
+    await expect(canvas.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', verify.id)
+    await userEvent.keyboard('{End}')
+    await expect(canvas.getByRole('tab', { name: /missing/i })).toHaveAttribute('aria-selected', 'true')
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+  },
+}
+
+/** The OSV.dev link in the description has its text inside the anchor. */
+export const VulnerabilityLinkHasText: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('link', { name: 'OSV.dev' })).toHaveAttribute('href', 'https://osv.dev')
+  },
+}
+
 /** Checking packages against Homebrew's signed build records. */
 export const Verify: Story = {
   play: async ({ canvas, userEvent }) => {

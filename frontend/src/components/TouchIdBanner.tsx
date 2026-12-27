@@ -27,7 +27,7 @@ export default function TouchIdBanner({ waiting, onEnable }: Props) {
             {waiting ? t('appstore.touchIdWaiting') : t('appstore.touchIdBody')}
           </p>
         </div>
-        <button className="btn btn-sm btn-primary shrink-0" disabled={waiting} onClick={onEnable}>
+        <button type="button" className="btn btn-sm btn-primary shrink-0" disabled={waiting} onClick={onEnable}>
           {waiting && <span className="loading loading-spinner loading-xs" />}
           {t('appstore.touchIdEnable')}
         </button>

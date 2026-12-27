@@ -17,13 +17,13 @@ interface Props {
 export default function ErrorAlert({ title, message, onRetry, className = '' }: Props) {
   const { t } = useTranslation()
   return (
-    <div className={`alert alert-error alert-soft ${className}`.trim()}>
+    <div role="alert" className={`alert alert-error alert-soft ${className}`.trim()}>
       <div>
         <div className="font-medium">{title}</div>
         <p className="text-sm mt-1">{message}</p>
       </div>
       {onRetry && (
-        <button className="btn btn-sm" onClick={onRetry}>
+        <button type="button" className="btn btn-sm" onClick={onRetry}>
           <RefreshIcon className="size-4" /> {t('common.tryAgain')}
         </button>
       )}

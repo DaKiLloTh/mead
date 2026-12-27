@@ -21,14 +21,36 @@ export const toastsSignal = signal<Toast[]>([])
 export const consoleOpenSignal = signal(false)
 export const selectedJobIdSignal = signal<string | null>(null)
 
+const TOAST_MS = 5000
+const toastTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
 function dismissToast(id: string) {
+  clearTimeout(toastTimers.get(id))
+  toastTimers.delete(id)
   toastsSignal.value = toastsSignal.value.filter((x) => x.id !== id)
+}
+
+/** Success and info toasts go after a few seconds. Errors stay until dismissed. */
+function startToastTimer(id: string) {
+  clearTimeout(toastTimers.get(id))
+  const toast = toastsSignal.peek().find((x) => x.id === id)
+  if (!toast || toast.type === 'error') return
+  toastTimers.set(
+    id,
+    setTimeout(() => dismissToast(id), TOAST_MS)
+  )
+}
+
+/** Hovering or focusing a toast holds it on screen (WCAG 2.2.1). */
+function pauseToast(id: string) {
+  clearTimeout(toastTimers.get(id))
+  toastTimers.delete(id)
 }
 
 function pushToast(type: Toast['type'], message: string) {
   const id = Math.random().toString(36).slice(2)
   toastsSignal.value = [...toastsSignal.value, { id, type, message }]
-  setTimeout(() => dismissToast(id), 5000)
+  startToastTimer(id)
 }
 
 function showJob(id: string) {
@@ -92,6 +114,8 @@ export function useJobs() {
     activeCount: jobs.filter((j) => j.status === 'running').length,
     toasts: toastsSignal.value,
     dismissToast,
+    pauseToast,
+    resumeToast: startToastTimer,
     runAction,
     notify: pushToast,
     consoleOpen: consoleOpenSignal.value,

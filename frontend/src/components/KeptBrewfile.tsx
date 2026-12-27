@@ -114,19 +114,20 @@ export default function KeptBrewfile() {
             <span className="font-mono text-xs break-all">{info.value.path}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-xs" onClick={() => void change()}>
+            <button type="button" className="btn btn-xs" onClick={() => void change()}>
               {t('keptBrewfile.change')}
             </button>
             {info.value.custom && (
-              <button className="btn btn-xs btn-ghost" onClick={() => void resetToDefault()}>
+              <button type="button" className="btn btn-xs btn-ghost" onClick={() => void resetToDefault()}>
                 {t('keptBrewfile.useDefault')}
               </button>
             )}
-            <button className="btn btn-xs" disabled={loading.value} onClick={() => void load()}>
+            <button type="button" className="btn btn-xs" disabled={loading.value} onClick={() => void load()}>
               {loading.value && <span className="loading loading-spinner loading-xs" />} {t('keptBrewfile.compare')}
             </button>
             {info.value.vulnsSupported && info.value.exists && (
               <button
+                type="button"
                 className="btn btn-xs"
                 disabled={busy.value}
                 title={t('keptBrewfile.vulnsNote')}
@@ -141,7 +142,7 @@ export default function KeptBrewfile() {
       )}
 
       {synced && (
-        <div className="alert alert-success alert-soft text-xs">
+        <div role="status" className="alert alert-success alert-soft text-xs">
           <CheckIcon className="size-4" /> {t('keptBrewfile.matches')}
         </div>
       )}
@@ -155,6 +156,7 @@ export default function KeptBrewfile() {
                 <span className="badge badge-sm badge-ghost">{e.kind}</span>
                 <span className="font-mono text-xs flex-1 break-all">{e.name}</span>
                 <button
+                  type="button"
                   className="btn btn-xs btn-ghost"
                   disabled={busy.value}
                   onClick={() =>
@@ -169,7 +171,12 @@ export default function KeptBrewfile() {
               </li>
             ))}
           </ul>
-          <button className="btn btn-xs btn-primary" disabled={busy.value} onClick={() => void installMissing()}>
+          <button
+            type="button"
+            className="btn btn-xs btn-primary"
+            disabled={busy.value}
+            onClick={() => void installMissing()}
+          >
             <DownloadIcon className="size-3.5" /> {t('keptBrewfile.installMissing')}
           </button>
         </div>
@@ -184,6 +191,7 @@ export default function KeptBrewfile() {
                 <span className="badge badge-sm badge-ghost">{r.isCask ? 'cask' : 'brew'}</span>
                 <span className="font-mono text-xs flex-1 break-all">{r.name}</span>
                 <button
+                  type="button"
                   className="btn btn-xs btn-ghost"
                   disabled={busy.value}
                   onClick={() =>
@@ -198,7 +206,7 @@ export default function KeptBrewfile() {
               </li>
             ))}
           </ul>
-          <button className="btn btn-xs" disabled={busy.value} onClick={() => void addAll()}>
+          <button type="button" className="btn btn-xs" disabled={busy.value} onClick={() => void addAll()}>
             {t('keptBrewfile.addAll')}
           </button>
         </div>

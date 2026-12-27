@@ -28,7 +28,7 @@ export default function DoctorWarnings({
                 </pre>
               </details>
               {w.fix && (
-                <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => onFix(w)}>
+                <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => onFix(w)}>
                   {t('doctor.fix')}
                 </button>
               )}

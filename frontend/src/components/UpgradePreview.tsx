@@ -1,4 +1,5 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
+import DialogBackdrop from './DialogBackdrop'
 import { useTranslation } from 'react-i18next'
 import { api, type Greedy, type PlannedUpgrade, type UpgradePlan } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
@@ -101,17 +102,15 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
               {t('updates.previewDownload', { size: p.download })}
             </span>
           )}
-          <button className="btn" onClick={onClose}>
+          <button type="button" className="btn" onClick={onClose}>
             {t('common.cancel')}
           </button>
-          <button className="btn btn-primary" disabled={!p} onClick={onUpgrade}>
+          <button type="button" className="btn btn-primary" disabled={!p} onClick={onUpgrade}>
             {t('common.upgrade')}
           </button>
         </div>
       </div>
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={onClose}>{t('common.close')}</button>
-      </form>
+      <DialogBackdrop onClose={onClose} />
     </dialog>
   )
 }

@@ -125,7 +125,7 @@ export default function Settings() {
                 value={appDir.value}
                 onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
               />
-              <button className="btn btn-sm btn-primary" onClick={saveAppDir}>
+              <button type="button" className="btn btn-sm btn-primary" onClick={saveAppDir}>
                 {appDirSaved.value ? t('common.saved') : t('common.save')}
               </button>
             </div>
@@ -150,6 +150,7 @@ export default function Settings() {
           <h2 className="card-title text-base">{t('settings.languageTitle')}</h2>
           <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
           <select
+            aria-label={t('settings.languageTitle')}
             className="select select-sm w-fit"
             value={i18n.resolvedLanguage ?? i18n.language}
             disabled={supportedLngs.length <= 1}
@@ -174,6 +175,7 @@ export default function Settings() {
           <div className="join w-fit">
             {SIZES.map((s) => (
               <button
+                type="button"
                 key={s.key}
                 className={`btn btn-sm join-item ${textSizeSignal.value === s.key ? 'btn-primary' : ''}`}
                 onClick={() => (textSizeSignal.value = s.key)}
@@ -196,10 +198,10 @@ export default function Settings() {
             />
           </p>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
+            <button type="button" className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
               {capabilities.hasFinder ? t('settings.revealInFinder') : t('common.openFolder')}
             </button>
-            <button className="btn btn-sm" disabled={exportingData.value} onClick={exportData}>
+            <button type="button" className="btn btn-sm" disabled={exportingData.value} onClick={exportData}>
               {exportingData.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -207,7 +209,7 @@ export default function Settings() {
               )}
               {t('settings.exportData')}
             </button>
-            <button className="btn btn-sm" disabled={importingData.value} onClick={importData}>
+            <button type="button" className="btn btn-sm" disabled={importingData.value} onClick={importData}>
               {importingData.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -215,7 +217,7 @@ export default function Settings() {
               )}
               {t('settings.importData')}
             </button>
-            <button className="btn btn-sm btn-error btn-outline" onClick={clearAllData}>
+            <button type="button" className="btn btn-sm btn-error btn-outline" onClick={clearAllData}>
               {t('settings.clearAllData')}
             </button>
           </div>

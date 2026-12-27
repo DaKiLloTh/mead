@@ -216,12 +216,14 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="join">
           <button
+            type="button"
             className={`btn btn-xs join-item ${layoutMode.value === 'hierarchical' ? 'btn-primary' : ''}`}
             onClick={() => (layoutMode.value = 'hierarchical')}
           >
             {t('packageDetail.depGraphLayoutHierarchical')}
           </button>
           <button
+            type="button"
             className={`btn btn-xs join-item ${layoutMode.value === 'force' ? 'btn-primary' : ''}`}
             onClick={() => (layoutMode.value = 'force')}
           >
@@ -230,6 +232,7 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
         </div>
         <div className="flex items-center gap-1">
           <button
+            type="button"
             className="btn btn-xs btn-square"
             onClick={() => zoomBy(0.8)}
             aria-label={t('packageDetail.depGraphZoomOut')}
@@ -237,6 +240,7 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
             −
           </button>
           <button
+            type="button"
             className="btn btn-xs btn-square"
             onClick={() => zoomBy(1.25)}
             aria-label={t('packageDetail.depGraphZoomIn')}
@@ -244,6 +248,7 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
             +
           </button>
           <button
+            type="button"
             className="btn btn-xs"
             onClick={fitToView}
             aria-label={t('packageDetail.depGraphFitToViewAriaLabel')}
@@ -251,7 +256,12 @@ export default function DependencyGraph({ target, onSelectPackage }: Props) {
           >
             <MaximizeIcon className="size-3.5" />
           </button>
-          <button className="btn btn-xs" disabled={exporting.value || !cy.value} onClick={() => void exportPng()}>
+          <button
+            type="button"
+            className="btn btn-xs"
+            disabled={exporting.value || !cy.value}
+            onClick={() => void exportPng()}
+          >
             {exporting.value ? (
               <span className="loading loading-spinner loading-xs" />
             ) : (

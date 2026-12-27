@@ -22,6 +22,7 @@ import LoadingRow from '../components/LoadingRow'
 import ExternalLink from '../components/ExternalLink'
 import SeverityBadge from '../components/SeverityBadge'
 import PatchedBadge from '../components/PatchedBadge'
+import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 
 type Tab = 'vulns' | 'verify' | 'duplicates' | 'missing'
@@ -48,7 +49,7 @@ function Advisories({ open }: { open: Vulnerability[] }) {
         </ExternalLink>
       ))}
       {shown.length < open.length && (
-        <button className="btn btn-xs btn-ghost" onClick={() => (showAll.value = true)}>
+        <button type="button" className="btn btn-xs btn-ghost" onClick={() => (showAll.value = true)}>
           {t('security.moreAdvisories', { count: open.length - shown.length })}
         </button>
       )}
@@ -76,7 +77,12 @@ function UpgradeCell({
       {upgrade.state === 'pinned' ? (
         <span className="badge badge-sm badge-outline">{t('common.badgePinned')}</span>
       ) : (
-        <button className="btn btn-xs btn-primary" disabled={disabled} onClick={() => onUpgrade(upgrade.name)}>
+        <button
+          type="button"
+          className="btn btn-xs btn-primary"
+          disabled={disabled}
+          onClick={() => onUpgrade(upgrade.name)}
+        >
           {t('common.upgrade')}
         </button>
       )}
@@ -159,262 +165,295 @@ export default function Security() {
       <PageTitle className="mb-1">{t('security.title')}</PageTitle>
       <p className="text-base-content/60 text-sm mb-4">{t('security.subtitle')}</p>
 
-      <div role="tablist" className="tabs tabs-box tabs-sm w-fit mb-4">
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'vulns' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'vulns')}
-        >
-          <ShieldIcon className="size-3.5 mr-1" /> {t('security.tabVulnerabilities')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'verify' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'verify')}
-        >
-          <FingerprintIcon className="size-3.5 mr-1" /> {t('security.tabVerify')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'duplicates' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'duplicates')}
-        >
-          <CopyIcon className="size-3.5 mr-1" /> {t('security.tabDuplicates')}
-        </button>
-        <button
-          role="tab"
-          className={`tab ${tab.value === 'missing' ? 'tab-active' : ''}`}
-          onClick={() => (tab.value = 'missing')}
-        >
-          <WrenchIcon className="size-3.5 mr-1" /> {t('security.tabMissingDeps')}
-        </button>
-      </div>
+      <Tabs
+        idBase="security"
+        value={tab.value}
+        onChange={(id) => (tab.value = id)}
+        items={[
+          {
+            id: 'vulns',
+            label: (
+              <>
+                <ShieldIcon className="size-3.5 mr-1" aria-hidden /> {t('security.tabVulnerabilities')}
+              </>
+            ),
+          },
+          {
+            id: 'verify',
+            label: (
+              <>
+                <FingerprintIcon className="size-3.5 mr-1" /> {t('security.tabVerify')}
+              </>
+            ),
+          },
+          {
+            id: 'duplicates',
+            label: (
+              <>
+                <CopyIcon className="size-3.5 mr-1" /> {t('security.tabDuplicates')}
+              </>
+            ),
+          },
+          {
+            id: 'missing',
+            label: (
+              <>
+                <WrenchIcon className="size-3.5 mr-1" /> {t('security.tabMissingDeps')}
+              </>
+            ),
+          },
+        ]}
+        className="tabs tabs-box tabs-sm w-fit mb-4"
+      />
 
-      {tab.value === 'vulns' && (
-        <div className="space-y-3">
-          <p className="text-sm text-base-content/70">
-            <Trans
-              i18nKey="security.vulnsDescription"
-              components={
-                {
-                  link: (
-                    <ExternalLink className="link" href="https://osv.dev">
-                      OSV.dev
-                    </ExternalLink>
-                  ),
-                } as any
-              }
-            />
-          </p>
-          <button className="btn btn-sm btn-primary" disabled={busy !== null} onClick={scanVulnerabilities}>
-            {busy === 'scan' ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <ShieldIcon className="size-4" />
-            )}
-            {t('security.scanFormulae')}
-          </button>
-          {affected.some((v) => v.upgrade.state === 'available' || v.upgrade.state === 'snoozed') && (
-            <button className="btn btn-sm ml-2" disabled={busy !== null} onClick={upgradeAllVulnerable}>
-              <ArrowUpCircleIcon className="size-4" /> {t('security.upgradeVulnerable')}
+      <TabPanel idBase="security" value={tab.value}>
+        {tab.value === 'vulns' && (
+          <div className="space-y-3">
+            <p className="text-sm text-base-content/70">
+              <Trans
+                i18nKey="security.vulnsDescription"
+                components={
+                  {
+                    a1: (
+                      <ExternalLink className="link" href="https://osv.dev">
+                        OSV.dev
+                      </ExternalLink>
+                    ),
+                  } as any
+                }
+              />
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={busy !== null}
+              onClick={scanVulnerabilities}
+            >
+              {busy === 'scan' ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <ShieldIcon className="size-4" />
+              )}
+              {t('security.scanFormulae')}
             </button>
-          )}
+            {affected.some((v) => v.upgrade.state === 'available' || v.upgrade.state === 'snoozed') && (
+              <button type="button" className="btn btn-sm ml-2" disabled={busy !== null} onClick={upgradeAllVulnerable}>
+                <ArrowUpCircleIcon className="size-4" /> {t('security.upgradeVulnerable')}
+              </button>
+            )}
 
-          {busy === 'rescan' && <LoadingRow>{t('security.checkingAgain')}</LoadingRow>}
-          {cleared.length > 0 && (
-            <div className="alert alert-success alert-soft text-sm">
-              {t('security.cleared', { names: cleared.join(', ') })}
-            </div>
-          )}
-          {rescanError && (
-            <ErrorAlert title={t('security.rescanErrorTitle')} message={rescanError} className="text-sm" />
-          )}
-
-          {vulns && (
-            <div className="mt-2 space-y-3">
-              <div className="text-sm text-base-content/60">
-                {t('security.scanSummary', { count: vulns.length, affectedCount: affected.length })}
-                {patchedOnly.length > 0 && t('security.scanSummaryPatchedSuffix', { count: patchedOnly.length })}
-                {errored.length > 0 && t('security.scanSummaryErroredSuffix', { count: errored.length })}.
+            {busy === 'rescan' && <LoadingRow>{t('security.checkingAgain')}</LoadingRow>}
+            {cleared.length > 0 && (
+              <div role="status" className="alert alert-success alert-soft text-sm">
+                {t('security.cleared', { names: cleared.join(', ') })}
               </div>
-
-              {scanErrors.length > 0 && (
-                <ErrorAlert title={t('security.scanErrorTitle')} message={scanErrors.join('\n')} className="text-sm" />
-              )}
-
-              {affected.length === 0 && patchedOnly.length === 0 ? (
-                // Packages that couldn't be checked might be vulnerable, so
-                // this only shows when every one of them was.
-                errored.length === 0 && (
-                  <div className="alert alert-success alert-soft text-sm">{t('security.noVulnerabilities')}</div>
-                )
-              ) : (
-                <>
-                  {affected.length > 0 && (
-                    <div className="overflow-x-auto rounded-box border border-base-300">
-                      <table className="table table-sm table-fixed">
-                        <colgroup>
-                          <col />
-                          <col className="w-28" />
-                          <col className="w-80" />
-                          <col className="w-32" />
-                        </colgroup>
-                        <thead>
-                          <tr>
-                            <th>{t('security.colPackage')}</th>
-                            <th>{t('security.colVersion')}</th>
-                            <th>{t('security.colAdvisories')}</th>
-                            <th>{t('security.colUpdate')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {affected.map((v) => (
-                            <tr key={v.name} className="hover:bg-base-200">
-                              <td className="font-medium truncate">{v.name}</td>
-                              <td className="font-mono text-xs truncate" title={v.version}>
-                                {v.version}
-                              </td>
-                              <td>
-                                <Advisories open={v.open} />
-                                {v.patched.length > 0 && (
-                                  <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60">
-                                    <PatchedBadge size="xs" /> {t('security.patchedCount', { count: v.patched.length })}
-                                  </div>
-                                )}
-                              </td>
-                              <td>
-                                <UpgradeCell
-                                  upgrade={v.upgrade}
-                                  disabled={busy !== null}
-                                  onUpgrade={(name) => upgradeVulnerable([name], runAction)}
-                                />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
-                  {patchedOnly.length > 0 && (
-                    <div className="rounded-box border border-base-300 p-3 space-y-2">
-                      <div className="text-xs text-base-content/60 flex items-center gap-1.5">
-                        <PatchedBadge size="xs" />
-                        {t('security.patchedOnlyHeading', { count: patchedOnly.length })}
-                      </div>
-                      <div className="space-y-1.5">
-                        {patchedOnly.map((v) => (
-                          <div key={v.name} className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-medium">{v.name}</span>
-                            <span className="font-mono text-base-content/50" title={v.version}>
-                              {v.version}
-                            </span>
-                            <div className="flex flex-wrap gap-1">
-                              {v.patched.map((vuln) => (
-                                <ExternalLink
-                                  key={vuln.id}
-                                  className="badge badge-xs badge-outline gap-1"
-                                  href={`https://osv.dev/vulnerability/${vuln.id}`}
-                                  title={vuln.summary || vuln.id}
-                                >
-                                  {vuln.id} <ExternalLinkIcon className="size-3" />
-                                </ExternalLink>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab.value === 'verify' && <VerifyTab />}
-
-      {tab.value === 'duplicates' && (
-        <div className="space-y-3">
-          <p className="text-sm text-base-content/70">{t('security.duplicatesDescription')}</p>
-          <button className="btn btn-sm btn-primary" disabled={dupesLoading.value} onClick={scanDupes}>
-            {dupesLoading.value ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <CopyIcon className="size-4" />
             )}
-            {t('security.scanDuplicates')}
-          </button>
+            {rescanError && (
+              <ErrorAlert title={t('security.rescanErrorTitle')} message={rescanError} className="text-sm" />
+            )}
 
-          {dupes.value && (
-            <div className="mt-2">
-              {dupes.value.length === 0 ? (
-                <div className="alert alert-success alert-soft text-sm">{t('security.noDuplicates')}</div>
-              ) : (
-                <div className="overflow-x-auto rounded-box border border-base-300">
-                  <table className="table table-sm table-fixed">
-                    <colgroup>
-                      <col />
-                      <col className="w-36" />
-                      <col className="w-36" />
-                    </colgroup>
-                    <thead>
-                      <tr>
-                        <th>{t('security.colName')}</th>
-                        <th>{t('security.colFormulaVersion')}</th>
-                        <th>{t('security.colCaskVersion')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dupes.value.map((d) => (
-                        <tr key={d.name} className="hover:bg-base-200">
-                          <td className="font-medium flex items-center gap-1.5 min-w-0">
-                            <AlertIcon className="size-4 text-warning shrink-0" />{' '}
-                            <span className="truncate">{d.name}</span>
-                          </td>
-                          <td className="font-mono text-xs truncate" title={d.formulaVersion}>
-                            {d.formulaVersion}
-                          </td>
-                          <td className="font-mono text-xs truncate" title={d.caskVersion}>
-                            {d.caskVersion}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+            {vulns && (
+              <div className="mt-2 space-y-3">
+                <div className="text-sm text-base-content/60">
+                  {t('security.scanSummary', { count: vulns.length, affectedCount: affected.length })}
+                  {patchedOnly.length > 0 && t('security.scanSummaryPatchedSuffix', { count: patchedOnly.length })}
+                  {errored.length > 0 && t('security.scanSummaryErroredSuffix', { count: errored.length })}.
                 </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
 
-      {tab.value === 'missing' && (
-        <div className="space-y-3">
-          <p className="text-sm text-base-content/70">{t('security.missingDescription')}</p>
-          <button className="btn btn-sm btn-primary" disabled={missingLoading.value} onClick={scanMissing}>
-            {missingLoading.value ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <WrenchIcon className="size-4" />
+                {scanErrors.length > 0 && (
+                  <ErrorAlert
+                    title={t('security.scanErrorTitle')}
+                    message={scanErrors.join('\n')}
+                    className="text-sm"
+                  />
+                )}
+
+                {affected.length === 0 && patchedOnly.length === 0 ? (
+                  // Packages that couldn't be checked might be vulnerable, so
+                  // this only shows when every one of them was.
+                  errored.length === 0 && (
+                    <div role="status" className="alert alert-success alert-soft text-sm">
+                      {t('security.noVulnerabilities')}
+                    </div>
+                  )
+                ) : (
+                  <>
+                    {affected.length > 0 && (
+                      <div className="overflow-x-auto rounded-box border border-base-300">
+                        <table className="table table-sm table-fixed">
+                          <colgroup>
+                            <col />
+                            <col className="w-28" />
+                            <col className="w-80" />
+                            <col className="w-32" />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th>{t('security.colPackage')}</th>
+                              <th>{t('security.colVersion')}</th>
+                              <th>{t('security.colAdvisories')}</th>
+                              <th>{t('security.colUpdate')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {affected.map((v) => (
+                              <tr key={v.name} className="hover:bg-base-200">
+                                <td className="font-medium truncate">{v.name}</td>
+                                <td className="font-mono text-xs truncate" title={v.version}>
+                                  {v.version}
+                                </td>
+                                <td>
+                                  <Advisories open={v.open} />
+                                  {v.patched.length > 0 && (
+                                    <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60">
+                                      <PatchedBadge size="xs" />{' '}
+                                      {t('security.patchedCount', { count: v.patched.length })}
+                                    </div>
+                                  )}
+                                </td>
+                                <td>
+                                  <UpgradeCell
+                                    upgrade={v.upgrade}
+                                    disabled={busy !== null}
+                                    onUpgrade={(name) => upgradeVulnerable([name], runAction)}
+                                  />
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {patchedOnly.length > 0 && (
+                      <div className="rounded-box border border-base-300 p-3 space-y-2">
+                        <div className="text-xs text-base-content/60 flex items-center gap-1.5">
+                          <PatchedBadge size="xs" />
+                          {t('security.patchedOnlyHeading', { count: patchedOnly.length })}
+                        </div>
+                        <div className="space-y-1.5">
+                          {patchedOnly.map((v) => (
+                            <div key={v.name} className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="font-medium">{v.name}</span>
+                              <span className="font-mono text-base-content/50" title={v.version}>
+                                {v.version}
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {v.patched.map((vuln) => (
+                                  <ExternalLink
+                                    key={vuln.id}
+                                    className="badge badge-xs badge-outline gap-1"
+                                    href={`https://osv.dev/vulnerability/${vuln.id}`}
+                                    title={vuln.summary || vuln.id}
+                                  >
+                                    {vuln.id} <ExternalLinkIcon className="size-3" />
+                                  </ExternalLink>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             )}
-            {t('security.checkMissing')}
-          </button>
+          </div>
+        )}
 
-          {missing.value && (
-            <div className="mt-2">
-              {missing.value.length === 0 ? (
-                <div className="alert alert-success alert-soft text-sm">{t('security.nothingMissing')}</div>
+        {tab.value === 'verify' && <VerifyTab />}
+
+        {tab.value === 'duplicates' && (
+          <div className="space-y-3">
+            <p className="text-sm text-base-content/70">{t('security.duplicatesDescription')}</p>
+            <button type="button" className="btn btn-sm btn-primary" disabled={dupesLoading.value} onClick={scanDupes}>
+              {dupesLoading.value ? (
+                <span className="loading loading-spinner loading-xs" />
               ) : (
-                <pre className="mockup-code text-xs overflow-x-auto max-h-96">
-                  <code className="whitespace-pre px-4">{missing.value.join('\n')}</code>
-                </pre>
+                <CopyIcon className="size-4" />
               )}
-            </div>
-          )}
-        </div>
-      )}
+              {t('security.scanDuplicates')}
+            </button>
+
+            {dupes.value && (
+              <div className="mt-2">
+                {dupes.value.length === 0 ? (
+                  <div role="status" className="alert alert-success alert-soft text-sm">
+                    {t('security.noDuplicates')}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-box border border-base-300">
+                    <table className="table table-sm table-fixed">
+                      <colgroup>
+                        <col />
+                        <col className="w-36" />
+                        <col className="w-36" />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th>{t('security.colName')}</th>
+                          <th>{t('security.colFormulaVersion')}</th>
+                          <th>{t('security.colCaskVersion')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dupes.value.map((d) => (
+                          <tr key={d.name} className="hover:bg-base-200">
+                            <td className="font-medium flex items-center gap-1.5 min-w-0">
+                              <AlertIcon className="size-4 text-warning shrink-0" />{' '}
+                              <span className="truncate">{d.name}</span>
+                            </td>
+                            <td className="font-mono text-xs truncate" title={d.formulaVersion}>
+                              {d.formulaVersion}
+                            </td>
+                            <td className="font-mono text-xs truncate" title={d.caskVersion}>
+                              {d.caskVersion}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab.value === 'missing' && (
+          <div className="space-y-3">
+            <p className="text-sm text-base-content/70">{t('security.missingDescription')}</p>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={missingLoading.value}
+              onClick={scanMissing}
+            >
+              {missingLoading.value ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <WrenchIcon className="size-4" />
+              )}
+              {t('security.checkMissing')}
+            </button>
+
+            {missing.value && (
+              <div className="mt-2">
+                {missing.value.length === 0 ? (
+                  <div role="status" className="alert alert-success alert-soft text-sm">
+                    {t('security.nothingMissing')}
+                  </div>
+                ) : (
+                  <pre className="mockup-code text-xs overflow-x-auto max-h-96">
+                    <code className="whitespace-pre px-4">{missing.value.join('\n')}</code>
+                  </pre>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </TabPanel>
     </div>
   )
 }

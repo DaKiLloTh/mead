@@ -92,7 +92,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
   const capabilities = useCapabilities()
   const systemInfo = systemInfoSignal.value.info
   return (
-    <div className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
+    <header className="@container drag-region h-14 shrink-0 flex items-center px-6 border-b border-base-300">
       <span className="min-w-0 truncate text-sm font-medium text-base-content/60">{t(titleKey.value)}</span>
       <div className="ml-auto pl-4 shrink-0 flex items-center gap-4">
         {systemInfo && (
@@ -104,6 +104,7 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           </div>
         )}
         <button
+          type="button"
           className="btn btn-sm btn-outline no-drag whitespace-nowrap"
           disabled={updating.value}
           onClick={onUpdate}
@@ -120,6 +121,6 @@ function PageToolbar({ titleKey, updating, onUpdate }: Props) {
           <kbd className="kbd kbd-xs">K</kbd>
         </span>
       </div>
-    </div>
+    </header>
   )
 }

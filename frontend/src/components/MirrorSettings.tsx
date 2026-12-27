@@ -170,6 +170,7 @@ export default function MirrorSettings() {
         )}
         <div className="flex gap-2">
           <button
+            type="button"
             className="btn btn-sm btn-primary"
             disabled={busy.value || dirty.length === 0 || anyInvalid}
             onClick={() => void save()}
@@ -177,7 +178,12 @@ export default function MirrorSettings() {
             {t('common.save')}
           </button>
           {dirty.length > 0 && (
-            <button className="btn btn-sm btn-ghost" disabled={busy.value} onClick={() => (drafts.value = {})}>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              disabled={busy.value}
+              onClick={() => (drafts.value = {})}
+            >
               {t('common.cancel')}
             </button>
           )}

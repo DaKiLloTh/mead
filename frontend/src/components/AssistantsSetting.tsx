@@ -105,7 +105,7 @@ export default function AssistantsSetting() {
           <div key={s.id}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-xs font-medium text-base-content/60">{s.label}</span>
-              <button className="btn btn-xs btn-ghost" onClick={() => copy(s.id, s.text)}>
+              <button type="button" className="btn btn-xs btn-ghost" onClick={() => copy(s.id, s.text)}>
                 {copied.value === s.id ? t('settings.assistantsCopied') : t('settings.assistantsCopy')}
               </button>
             </div>

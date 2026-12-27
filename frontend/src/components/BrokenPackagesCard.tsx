@@ -47,11 +47,12 @@ export default function BrokenPackagesCard({ disabled }: { disabled: boolean }) 
         <p className="text-sm text-base-content/70">{t('maintenance.brokenBody')}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button className="btn btn-sm" disabled={disabled || busy.value} onClick={() => void check()}>
+        <button type="button" className="btn btn-sm" disabled={disabled || busy.value} onClick={() => void check()}>
           {busy.value && <span className="loading loading-spinner loading-xs" />} {t('maintenance.brokenCheck')}
         </button>
         {list.length > 1 && (
           <button
+            type="button"
             className="btn btn-sm btn-primary"
             disabled={disabled || busy.value}
             onClick={() => void reinstall(list.map((b) => b.name))}
@@ -62,7 +63,9 @@ export default function BrokenPackagesCard({ disabled }: { disabled: boolean }) 
       </div>
       {error.value && <ErrorAlert title={t('maintenance.brokenError')} message={error.value} className="text-sm" />}
       {broken.value && list.length === 0 && (
-        <div className="alert alert-success alert-soft text-sm">{t('maintenance.brokenNone')}</div>
+        <div role="status" className="alert alert-success alert-soft text-sm">
+          {t('maintenance.brokenNone')}
+        </div>
       )}
       {list.length > 0 && (
         <ul className="divide-y divide-base-300 rounded-box border border-base-300">
@@ -77,7 +80,12 @@ export default function BrokenPackagesCard({ disabled }: { disabled: boolean }) 
                   </div>
                 ))}
               </div>
-              <button className="btn btn-xs" disabled={disabled || busy.value} onClick={() => void reinstall([b.name])}>
+              <button
+                type="button"
+                className="btn btn-xs"
+                disabled={disabled || busy.value}
+                onClick={() => void reinstall([b.name])}
+              >
                 {t('common.reinstall')}
               </button>
             </li>

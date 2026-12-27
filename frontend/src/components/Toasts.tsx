@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useJobs } from '../context/JobsContext'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
+import { XIcon } from './Icons'
 
 export default function Toasts() {
-  const { toasts, dismissToast } = useJobs()
+  const { t } = useTranslation()
+  const { toasts, dismissToast, pauseToast, resumeToast } = useJobs()
 
   // The measured height of the job console (see JobConsole), so a toast sits
   // above it instead of covering its close button.
@@ -10,14 +13,25 @@ export default function Toasts() {
 
   return (
     <div className="toast toast-end toast-bottom z-50" style={{ bottom: `${lift}px` }} role="status" aria-live="polite">
-      {toasts.map((t) => (
+      {toasts.map((toast) => (
         <div
-          key={t.id}
-          role={t.type === 'error' ? 'alert' : undefined}
-          className={`alert ${t.type === 'success' ? 'alert-success' : t.type === 'error' ? 'alert-error' : 'alert-info'} shadow-lg cursor-pointer`}
-          onClick={() => dismissToast(t.id)}
+          key={toast.id}
+          role={toast.type === 'error' ? 'alert' : undefined}
+          className={`alert ${toast.type === 'success' ? 'alert-success' : toast.type === 'error' ? 'alert-error' : 'alert-info'} shadow-lg`}
+          onMouseEnter={() => pauseToast(toast.id)}
+          onMouseLeave={() => resumeToast(toast.id)}
+          onFocusIn={() => pauseToast(toast.id)}
+          onFocusOut={() => resumeToast(toast.id)}
         >
-          <span>{t.message}</span>
+          <span>{toast.message}</span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs btn-circle"
+            aria-label={t('common.dismiss')}
+            onClick={() => dismissToast(toast.id)}
+          >
+            <XIcon className="size-4" />
+          </button>
         </div>
       ))}
     </div>

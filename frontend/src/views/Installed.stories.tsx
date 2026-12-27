@@ -18,6 +18,32 @@ export const Default: Story = {
   },
 }
 
+/** Every row checkbox is named after its package, and the header one selects all. */
+export const CheckboxesAreNamed: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText('git')).toBeVisible()
+    const row = canvas.getByRole('checkbox', { name: 'Select git' })
+    await userEvent.click(row)
+    await expect(row).toBeChecked()
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all' }))
+    await expect(canvas.getAllByRole('checkbox').every((c) => (c as HTMLInputElement).checked)).toBe(true)
+  },
+}
+
+/** The filter tabs are one tab stop; arrows move and select. */
+export const FilterTabsKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText('git')).toBeVisible()
+    const all = canvas.getByRole('tab', { name: /^All/ })
+    all.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    const formulae = canvas.getByRole('tab', { name: /^Formulae/ })
+    await expect(formulae).toHaveAttribute('aria-selected', 'true')
+    await expect(document.activeElement).toBe(formulae)
+    await expect(canvas.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', formulae.id)
+  },
+}
+
 export const Empty: Story = {
   parameters: { backend: { 'app.App.ListInstalled': () => [] } },
   play: async ({ canvas }) => {

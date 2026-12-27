@@ -63,4 +63,33 @@ describe('confirm', () => {
     await expect(result).resolves.toEqual({ ok: false, checked: [] })
     await vi.waitFor(() => expect(dialog.open).toBe(false))
   })
+
+  it('names the dialog after its title and keeps the backdrop out of the tab order', async () => {
+    const { container } = render(<ConfirmDialog />)
+    await act(async () => {
+      void confirm({ title: 'Sure?' })
+    })
+    const dialog = container.querySelector('dialog')!
+    const title = container.querySelector('#' + dialog.getAttribute('aria-labelledby'))
+    expect(title?.textContent).toBe('Sure?')
+    const backdrop = dialog.querySelector('.modal-backdrop button')!
+    expect(backdrop.getAttribute('tabindex')).toBe('-1')
+    expect(backdrop.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('puts focus back on the control that was focused when it opened', async () => {
+    const { container } = render(
+      <>
+        <button id="opener">go</button>
+        <ConfirmDialog />
+      </>
+    )
+    const opener = container.querySelector('#opener') as HTMLElement
+    opener.focus()
+    await act(async () => {
+      void confirm({ title: 'Sure?' })
+    })
+    fireEvent.click(screen.getByText('confirmDialog.cancel'))
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener))
+  })
 })

@@ -116,7 +116,7 @@ export default function RepairTab() {
         body={t('maintenance.repairTapsBody')}
         output={outputOf('taps')}
       >
-        <button className="btn btn-sm" disabled={busy} onClick={() => void run('taps', api.repairTaps)}>
+        <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void run('taps', api.repairTaps)}>
           {spinner('taps')} {t('maintenance.repairTapsTitle')}
         </button>
       </RepairCard>
@@ -140,6 +140,7 @@ export default function RepairTab() {
           ))}
         </select>
         <button
+          type="button"
           className="btn btn-sm"
           disabled={busy || !formula.value}
           onClick={() => void run('setup', () => api.runSetup(formula.value))}
@@ -166,7 +167,7 @@ export default function RepairTab() {
             </option>
           ))}
         </select>
-        <button className="btn btn-sm btn-error btn-outline" disabled={busy} onClick={() => void reset()}>
+        <button type="button" className="btn btn-sm btn-error btn-outline" disabled={busy} onClick={() => void reset()}>
           {spinner('reset')} {t('maintenance.confirmResetLabel')}
         </button>
       </RepairCard>

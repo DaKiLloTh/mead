@@ -54,7 +54,8 @@
     "lastUpdatedDaysAgo_few": "{{count}} дня назад",
     "lastUpdatedDaysAgo_many": "{{count}} дней назад",
     "lastUpdatedDaysAgo_other": "{{count}} дня назад",
-    "lastUpdatedUnknown": "неизвестно"
+    "lastUpdatedUnknown": "неизвестно",
+    "dismiss": "Закрыть"
   },
   "nav": {
     "brand": "mead",
@@ -174,7 +175,9 @@
     "elevateUninstallBody": "Для удаления некоторых файлов нужно разрешение администратора. Повторить с разрешением?",
     "elevateBulkUninstallBody": "Для удаления некоторых файлов этих пакетов нужно разрешение администратора: {{names}}. Повторить с разрешением?",
     "elevateUninstallConfirmLabel": "Повторить с разрешением",
-    "pinCaskTooltip": "Закрепить. Приложения, которые обновляются сами, могут по-прежнему обновляться вне Homebrew."
+    "pinCaskTooltip": "Закрепить. Приложения, которые обновляются сами, могут по-прежнему обновляться вне Homebrew.",
+    "selectAllRows": "Выбрать все",
+    "selectRow": "Выбрать {{name}}"
   },
   "search": {
     "title": "Поиск",
@@ -400,7 +403,7 @@
     "checkingForMas": "Поиск CLI <cli>mas</cli>…",
     "errorTitle": "Не удалось проверить App Store",
     "installMasTitle": "Установите CLI <cli>mas</cli>",
-    "installMasDescription": "Для интеграции с App Store нужен <link>mas</link>, который сам является формулой Homebrew. Установите его, и на этой странице появятся ваши приложения из Mac App Store.",
+    "installMasDescription": "Для интеграции с App Store нужен <a1>mas</a1>, который сам является формулой Homebrew. Установите его, и на этой странице появятся ваши приложения из Mac App Store.",
     "installMasButton": "brew install mas",
     "countsSummary": "Приложений: {{appCount}} · устарело: {{outdatedCount}}",
     "colName": "Имя",
@@ -437,7 +440,7 @@
     "tabVulnerabilities": "Уязвимости",
     "tabDuplicates": "Дубликаты",
     "tabMissingDeps": "Нет зависимостей",
-    "vulnsDescription": "Проверяет установленные формулы по базе уязвимостей <link>OSV.dev</link> с помощью команды Homebrew «brew vulns», если она доступна. Результат приблизительный: cask не проверяются, а чистый результат не гарантирует отсутствия проблем, а лишь отсутствие известных.",
+    "vulnsDescription": "Проверяет установленные формулы по базе уязвимостей <a1>OSV.dev</a1> с помощью команды Homebrew «brew vulns», если она доступна. Результат приблизительный: cask не проверяются, а чистый результат не гарантирует отсутствия проблем, а лишь отсутствие известных.",
     "scanFormulae": "Проверить установленные формулы",
     "scanSummary": "Проверено формул: {{count}}, с открытыми уязвимостями: {{affectedCount}}",
     "scanSummaryPatchedSuffix": ", исправлено патчами формул: {{count}} (не учтены)",
@@ -853,7 +856,8 @@
     "olderConfirmBody": "Homebrew найдёт эту версию в своей истории и соберёт её из исходников, это может занять время. Она установится как отдельный пакет и не будет получать исправления ошибок и уязвимостей.",
     "olderConfirmHistory": "Чтобы найти её, Homebrew сначала скачает всю историю формул, около 1 ГБ. Потом mead её удалит.",
     "olderInstalled": "{{name}} установлен.",
-    "pinCaskNote": "Приложения, которые обновляются сами, могут по-прежнему обновляться вне Homebrew."
+    "pinCaskNote": "Приложения, которые обновляются сами, могут по-прежнему обновляться вне Homebrew.",
+    "dialogLabel": "Сведения о пакете"
   },
   "jobConsole": {
     "activity": "Активность",
@@ -880,7 +884,9 @@
   "commandPalette": {
     "placeholder": "Перейти к разделу или установленному пакету…",
     "loadingPackages": "Загрузка пакетов…",
-    "noMatches": "Совпадений нет."
+    "noMatches": "Совпадений нет.",
+    "dialogLabel": "Палитра команд",
+    "resultCount": "Результатов: {{count}}"
   },
   "menu": {
     "file": "Файл",

@@ -64,6 +64,27 @@ export const Multiple: Story = {
   ],
 }
 
+/** Each toast has a dismiss button a keyboard can reach. */
+export const DismissWithKeyboard: Story = {
+  decorators: [
+    (Story) => {
+      mockToastsSignal.value = [
+        { id: '1', type: 'error', message: 'Failed to uninstall: permission denied' },
+        { id: '2', type: 'success', message: 'wget installed successfully' },
+      ]
+      return <Story />
+    },
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const buttons = await canvas.findAllByRole('button', { name: 'Dismiss' })
+    await expect(buttons).toHaveLength(2)
+    buttons[0].focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(canvas.queryByText('Failed to uninstall: permission denied')).toBeNull())
+    await expect(canvas.getByText('wget installed successfully')).toBeInTheDocument()
+  },
+}
+
 /** Issue #389: toasts sit on the measured top edge of the console, collapsed or open, at any text size. */
 function ToastsWithConsole() {
   return (
