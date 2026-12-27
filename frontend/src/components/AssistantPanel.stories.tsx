@@ -298,3 +298,64 @@ export const RendersNoHtml: Story = {
     await expect(within(canvasElement).queryByRole('link')).toBeNull()
   },
 }
+
+const RICH = `## Updates
+
+Three **need attention** (a **bold with * star** too).
+
+| Package | Installed | Latest |
+|:--|--:|--:|
+| wget | 1.21 | 1.24 |
+| node | 20.1 | 22.0 |
+
+1. Back up first
+   - run \`brew bundle dump\`
+   - keep the file
+2. Upgrade with [the guide](https://docs.brew.sh/Manpage#upgrade-options-formulacask-) or http://example.com/x.
+
+Some text between.
+
+3. Then check again.
+
+1999. was a good year. [bad](javascript:alert(1))`
+
+export const RichMarkdown: Story = {
+  beforeEach: () => chat([user(1, 'what is outdated'), reply(2, RICH)], 'ready'),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('heading', { name: 'Updates' })).toBeVisible()
+    await expect(canvas.getByRole('table')).toBeVisible()
+    await expect(canvas.getAllByRole('columnheader')).toHaveLength(3)
+    await expect(canvas.getByRole('link', { name: 'the guide' })).toHaveAttribute(
+      'href',
+      'https://docs.brew.sh/Manpage#upgrade-options-formulacask-'
+    )
+    await expect(canvas.getByText('bold with * star').tagName).toBe('STRONG')
+    // The list that a paragraph interrupted carries on at 3, and a year is not a list.
+    const lists = canvasElement.querySelectorAll('ol')
+    await expect(lists).toHaveLength(2)
+    await expect(lists[1].getAttribute('start')).toBe('3')
+    await expect(canvas.getByText(/1999\. was a good year/)).toBeVisible()
+    // A javascript: address stays text.
+    await expect(canvas.queryByRole('link', { name: 'bad' })).toBeNull()
+    await expect(canvasElement.querySelectorAll('a')).toHaveLength(2)
+    const panel = canvasElement.querySelector('aside')!
+    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const RichMarkdownDark: Story = {
+  beforeEach: () => chat([user(1, 'what is outdated'), reply(2, RICH)], 'ready'),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('table')).toBeVisible()
+    const panel = canvasElement.querySelector('aside')!
+    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
+  },
+  decorators: [
+    (Story) => (
+      <div data-theme="dark" className="h-[640px] w-[24rem] flex bg-base-100">
+        <Story />
+      </div>
+    ),
+  ],
+}

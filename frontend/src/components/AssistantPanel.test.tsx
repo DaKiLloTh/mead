@@ -154,11 +154,18 @@ it('draws the conversation: user, reply, thought, tools, plan and notices', () =
   expect(v.getByText('assistant.end.cancelled|Meadow')).toBeTruthy()
 })
 
-it('never turns reply text into HTML', () => {
-  show([ev(1, { type: 'message', text: '<img src=x onerror=alert(1)> [link](https://example.com)' })])
+it('never turns reply text into HTML, and links only http and https addresses', () => {
+  show([
+    ev(1, {
+      type: 'message',
+      text: '<img src=x onerror=alert(1)> [link](https://example.com) [bad](javascript:alert(1))',
+    }),
+  ])
   const v = render(<AssistantPanel />)
   expect(v.container.querySelector('img')).toBeNull()
-  expect(v.container.querySelector('.select-text a')).toBeNull()
+  const links = v.container.querySelectorAll('.select-text a')
+  expect(links).toHaveLength(1)
+  expect(links[0].getAttribute('href')).toBe('https://example.com')
   expect(v.container.textContent).toContain('<img src=x onerror=alert(1)>')
 })
 

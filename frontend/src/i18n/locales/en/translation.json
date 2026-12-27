@@ -104,7 +104,8 @@
       "exporting": "Exporting…",
       "dismiss": "Dismiss",
       "saved": "Brewfile saved to {{path}}"
-    }
+    },
+    "storeDamaged": "mead couldn't read its saved settings (favorites, notes, tags and history), so it started with empty ones. The old file was kept at {{path}}."
   },
   "dashboard": {
     "title": "Dashboard",

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"maps"
 	"os"
 	"path/filepath"
@@ -114,6 +115,9 @@ type Store struct {
 	mu   sync.Mutex
 	path string
 	data *UserData
+	// damaged is where a store.json that couldn't be read was moved to, until
+	// the user has been told (TakeDamaged).
+	damaged string
 }
 
 // PkgKey builds the stable string key used to address a package's
@@ -151,6 +155,34 @@ func NewInMemory() *Store {
 	return &Store{data: newUserData()}
 }
 
+// setAside moves a store.json that can't be read out of the way, so starting
+// empty doesn't overwrite what the user could still recover by hand.
+func (s *Store) setAside() {
+	to := fmt.Sprintf("%s.broken-%s", s.path, time.Now().Format("20060102-150405"))
+	for i := 2; ; i++ {
+		if _, err := os.Stat(to); err != nil {
+			break
+		}
+		to = fmt.Sprintf("%s.broken-%s-%d", s.path, time.Now().Format("20060102-150405"), i)
+	}
+	if err := os.Rename(s.path, to); err != nil {
+		log.Printf("store: %s can't be read and couldn't be moved aside: %v", s.path, err)
+		return
+	}
+	log.Printf("store: %s can't be read, moved to %s", s.path, to)
+	s.damaged = to
+}
+
+// TakeDamaged is where the unreadable store.json was moved to when mead
+// started, or blank. It says so once: asking again returns blank.
+func (s *Store) TakeDamaged() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	d := s.damaged
+	s.damaged = ""
+	return d
+}
+
 func (s *Store) load() {
 	raw, err := os.ReadFile(s.path)
 	if err != nil {
@@ -158,6 +190,7 @@ func (s *Store) load() {
 	}
 	var d UserData
 	if err := json.Unmarshal(raw, &d); err != nil {
+		s.setAside()
 		return
 	}
 	if d.Favorites == nil {

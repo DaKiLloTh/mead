@@ -42,8 +42,16 @@ type Options struct {
 	Version string
 }
 
-// maxEvents is how much of the conversation is kept for a panel opened later.
-const maxEvents = 500
+// How much of the conversation is kept for a panel opened later. Replies come
+// in many small chunks, so consecutive chunks are joined (up to maxEventText),
+// and the conversation is capped by size as well as by count. When it is over,
+// the oldest events go first, but the user's own messages stay as long as
+// anything else can go.
+const (
+	maxEvents    = 500
+	maxEventText = 16 << 10
+	maxChatBytes = 256 << 10
+)
 
 // Timeouts, variables for tests.
 var (
@@ -63,14 +71,25 @@ const preamble = "You are the assistant inside mead, a Mac app for Homebrew. " +
 type Manager struct {
 	opts Options
 
+	// lc is held while an agent starts or stops, so only one does at a time.
+	lc sync.Mutex
+
 	mu     sync.Mutex
 	state  string
 	agent  string
 	name   string
 	events []Event
-	seq    int
-	proc   *proc
-	turn   int
+	// bytes is the text held in events.
+	bytes int
+	seq   int
+	proc  *proc
+	turn  int
+	// gen counts Starts and Stops. A Start that finds it changed has been
+	// replaced or stopped, and gives up. starts counts the Starts alone.
+	gen    int
+	starts int
+	// cancelLaunch ends the handshake of the agent being started.
+	cancelLaunch context.CancelFunc
 }
 
 // NewManager makes a Manager with no agent running.
@@ -142,15 +161,41 @@ func (m *Manager) Snapshot() Chat {
 	return Chat{State: m.state, Agent: m.agent, AgentName: m.name, Events: append([]Event{}, m.events...)}
 }
 
-// add records an event and sends it. The caller holds mu.
+// add records an event and sends it. The caller holds mu. A chunk of a reply
+// or of reasoning is joined to the one before it in what is kept (the UI still
+// gets each chunk), numbered with the newest chunk's number.
 func (m *Manager) add(e Event) {
 	m.seq++
 	e.Seq = m.seq
-	m.events = append(m.events, e)
-	if len(m.events) > maxEvents {
-		m.events = m.events[len(m.events)-maxEvents:]
+	m.bytes += len(e.Text)
+	if n := len(m.events); n > 0 && (e.Type == EventMessage || e.Type == EventThought) {
+		if last := &m.events[n-1]; last.Type == e.Type && len(last.Text) < maxEventText {
+			last.Text += e.Text
+			last.Seq = e.Seq
+			m.trim()
+			m.opts.Emit(e)
+			return
+		}
 	}
+	m.events = append(m.events, e)
+	m.trim()
 	m.opts.Emit(e)
+}
+
+// trim drops the oldest events while there are too many or too much text. The
+// newest event stays, and so do the user's messages while anything else is left.
+func (m *Manager) trim() {
+	for (len(m.events) > maxEvents || m.bytes > maxChatBytes) && len(m.events) > 1 {
+		drop := 0
+		for drop < len(m.events)-1 && m.events[drop].Type == EventUser {
+			drop++
+		}
+		if drop >= len(m.events)-1 {
+			drop = 0
+		}
+		m.bytes -= len(m.events[drop].Text)
+		m.events = append(m.events[:drop], m.events[drop+1:]...)
+	}
 }
 
 func (m *Manager) emit(e Event) {
@@ -169,7 +214,9 @@ func (m *Manager) setState(s string) {
 }
 
 // Start starts the agent with this ID and opens a session with it. It replaces
-// any agent already running, and clears the conversation.
+// any agent already running, and clears the conversation. Starts and Stops
+// take turns: a Start that is replaced or stopped while it is starting stops
+// its agent and returns nil.
 func (m *Manager) Start(ctx context.Context, id string) error {
 	var agent *Agent
 	for _, a := range m.Agents() {
@@ -181,22 +228,55 @@ func (m *Manager) Start(ctx context.Context, id string) error {
 	if agent == nil {
 		return fmt.Errorf("mead can't find an assistant called %q on this Mac", id)
 	}
-	m.Stop()
 	m.mu.Lock()
-	m.events, m.agent, m.name = nil, id, ""
+	m.gen++
+	m.starts++
+	gen := m.gen
+	if m.cancelLaunch != nil {
+		m.cancelLaunch()
+	}
+	m.mu.Unlock()
+
+	m.lc.Lock()
+	defer m.lc.Unlock()
+	lctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	m.mu.Lock()
+	if m.gen != gen {
+		m.mu.Unlock()
+		return nil
+	}
+	m.cancelLaunch = cancel
+	m.mu.Unlock()
+	m.stopProc()
+
+	m.mu.Lock()
+	if m.gen != gen {
+		m.mu.Unlock()
+		return nil
+	}
+	m.events, m.bytes, m.agent, m.name = nil, 0, id, ""
 	m.setState(StateStarting)
 	m.mu.Unlock()
 
-	p, err := m.launch(ctx, *agent)
+	p, err := m.launch(lctx, *agent)
+	m.mu.Lock()
+	m.cancelLaunch = nil
+	if m.gen != gen {
+		// Replaced or stopped while starting: whoever did that sets the state.
+		m.mu.Unlock()
+		if p != nil {
+			m.kill(p)
+		}
+		return nil
+	}
 	if err != nil {
-		m.mu.Lock()
 		m.agent = ""
 		m.add(Event{Type: EventError, Text: err.Error()})
 		m.setState(StateOff)
 		m.mu.Unlock()
 		return err
 	}
-	m.mu.Lock()
 	m.proc = p
 	m.setState(StateReady)
 	m.mu.Unlock()
@@ -382,27 +462,70 @@ func killProc(p *proc) {
 	signalGroup(p.cmd, true)
 }
 
-// Stop ends the agent, if one is running, and everything it started.
+// Stop ends the agent, if one is running or starting, and everything it
+// started. A Start in progress is cancelled.
 func (m *Manager) Stop() {
+	m.mu.Lock()
+	m.gen++
+	starts := m.starts
+	if m.cancelLaunch != nil {
+		m.cancelLaunch()
+	}
+	m.mu.Unlock()
+
+	m.lc.Lock()
+	defer m.lc.Unlock()
+	m.mu.Lock()
+	newer := m.starts != starts
+	m.mu.Unlock()
+	if newer {
+		return // a Start that came after this Stop owns the agent now
+	}
+	m.stopProc()
+	m.mu.Lock()
+	if m.proc == nil && m.state != StateOff {
+		m.agent = ""
+		m.setState(StateOff)
+	}
+	m.mu.Unlock()
+}
+
+// Reset stops the agent and forgets the conversation, so the next time the
+// chat is turned on it starts clean.
+func (m *Manager) Reset() {
+	m.Stop()
+	m.lc.Lock()
+	defer m.lc.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.proc == nil {
+		m.events, m.bytes, m.name = nil, 0, ""
+	}
+}
+
+// stopProc kills the running agent, if any, and waits until it is gone. The
+// caller holds lc.
+func (m *Manager) stopProc() {
 	m.mu.Lock()
 	p := m.proc
 	if p != nil {
 		p.stopping = true
 	}
 	m.mu.Unlock()
-	if p != nil {
-		killProc(p)
-		<-p.exited
-		// The watcher clears the state; wait for it so Stop is complete.
-		for i := 0; i < 200; i++ {
-			m.mu.Lock()
-			gone := m.proc != p
-			m.mu.Unlock()
-			if gone {
-				break
-			}
-			time.Sleep(5 * time.Millisecond)
+	if p == nil {
+		return
+	}
+	killProc(p)
+	<-p.exited
+	// The watcher clears the state; wait for it so Stop is complete.
+	for i := 0; i < 200; i++ {
+		m.mu.Lock()
+		gone := m.proc != p
+		m.mu.Unlock()
+		if gone {
+			break
 		}
+		time.Sleep(5 * time.Millisecond)
 	}
 }
 

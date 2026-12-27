@@ -185,3 +185,21 @@ func TestDryRunLeavesTheLoginItemAlone(t *testing.T) {
 		t.Errorf("launchctl calls = %v", *calls)
 	}
 }
+
+// A dry run changes nothing on disk: no first-run marker, and the old helper's
+// LaunchAgent stays.
+func TestDryRunStartWritesAndRemovesNothing(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "1")
+	a, calls := newTestAgent(t)
+	write(t, a.plistPath(oldLabel), "old helper")
+	start(t, a)
+	if exists(a.defaultMarker) {
+		t.Error("the first-run marker was written in a dry run")
+	}
+	if !exists(a.plistPath(oldLabel)) {
+		t.Error("the old helper's plist was removed in a dry run")
+	}
+	if a.Status().Enabled || len(*calls) != 0 {
+		t.Errorf("enabled=%v calls=%v", a.Status().Enabled, *calls)
+	}
+}

@@ -104,7 +104,8 @@
       "exporting": "내보내는 중…",
       "dismiss": "닫기",
       "saved": "Brewfile을 {{path}}에 저장했습니다"
-    }
+    },
+    "storeDamaged": "mead가 저장된 설정(즐겨찾기, 메모, 태그, 기록)을 읽지 못해 빈 상태로 시작했습니다. 이전 파일은 {{path}}에 보관되어 있습니다."
   },
   "dashboard": {
     "title": "대시보드",

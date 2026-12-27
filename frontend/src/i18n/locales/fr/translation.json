@@ -107,7 +107,8 @@
       "exporting": "Exportation…",
       "dismiss": "Fermer",
       "saved": "Brewfile enregistré dans {{path}}"
-    }
+    },
+    "storeDamaged": "mead n'a pas pu lire ses réglages enregistrés (favoris, notes, étiquettes et historique) et a redémarré avec des réglages vides. L'ancien fichier est conservé dans {{path}}."
   },
   "dashboard": {
     "title": "Tableau de bord",

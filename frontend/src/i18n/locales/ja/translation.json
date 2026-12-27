@@ -101,7 +101,8 @@
       "exporting": "書き出し中…",
       "dismiss": "閉じる",
       "saved": "Brewfile を {{path}} に保存しました"
-    }
+    },
+    "storeDamaged": "mead は保存された設定（お気に入り、メモ、タグ、履歴）を読み込めなかったため、空の状態で起動しました。元のファイルは {{path}} に残してあります。"
   },
   "dashboard": {
     "title": "ダッシュボード",

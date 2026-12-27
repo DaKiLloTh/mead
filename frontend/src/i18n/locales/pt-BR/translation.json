@@ -107,7 +107,8 @@
       "exporting": "Exportando…",
       "dismiss": "Dispensar",
       "saved": "Brewfile salvo em {{path}}"
-    }
+    },
+    "storeDamaged": "O mead não conseguiu ler as configurações salvas (favoritos, notas, tags e histórico) e começou com elas vazias. O arquivo antigo foi mantido em {{path}}."
   },
   "dashboard": {
     "title": "Painel",

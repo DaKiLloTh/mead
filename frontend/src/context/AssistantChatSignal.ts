@@ -78,6 +78,14 @@ export async function saveChatSettings(enabled: boolean, agent: string) {
       panelOpenSignal.value = false
       chatSignal.value = emptyChat
       chatErrorSignal.value = null
+      agentNameSignal.value = ''
+    } else if (before.enabled && agent && agent !== before.agent) {
+      // The Go side stopped the old assistant. An open panel starts the one chosen now; a closed one does
+      // that when it is opened.
+      chatErrorSignal.value = null
+      agentNameSignal.value = ''
+      if (panelOpenSignal.peek()) void startChat()
+      else void loadChat()
     }
   } catch (e) {
     chatEnabledSignal.value = before.enabled
@@ -140,17 +148,26 @@ export function startAssistantEvents() {
   })
 }
 
-/** Starts the agent when the chat is on but not running. */
-export async function startChat() {
-  chatErrorSignal.value = null
-  try {
-    if (chatAgentsSignal.peek() === null) await loadAgents()
-    // Settings may have no agent saved yet: the first one found is the default.
-    await api.assistantStart(chatAgentSignal.peek() || chatAgentsSignal.peek()?.[0]?.id || '')
-  } catch (e) {
-    chatErrorSignal.value = String(e)
-  }
-  await loadChat()
+let starting: Promise<void> | null = null
+
+/**
+ * Starts the agent when the chat is on but not running. A start already under way is joined, not repeated:
+ * a second start would replace the first one.
+ */
+export function startChat(): Promise<void> {
+  if (starting) return starting
+  starting = (async () => {
+    chatErrorSignal.value = null
+    try {
+      if (chatAgentsSignal.peek() === null) await loadAgents()
+      // Settings may have no agent saved yet: the first one found is the default.
+      await api.assistantStart(chatAgentSignal.peek() || chatAgentsSignal.peek()?.[0]?.id || '')
+    } catch (e) {
+      chatErrorSignal.value = String(e)
+    }
+    await loadChat()
+  })().finally(() => (starting = null))
+  return starting
 }
 
 export function openPanel() {
@@ -161,8 +178,10 @@ export function openPanel() {
   })
 }
 
+/** Hides the panel. An answer still being written is stopped, so nothing goes on asking for approval unseen. */
 export function closePanel() {
   panelOpenSignal.value = false
+  if (chatSignal.peek().state === 'busy') cancelTurn()
 }
 
 export function togglePanel() {
