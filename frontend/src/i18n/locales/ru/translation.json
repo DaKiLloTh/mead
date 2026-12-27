@@ -397,7 +397,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "Подключить и обновить",
     "adoptAndDowngradeButton": "Подключить и откатить версию",
-    "appStoreWarning": "Установлено из App Store. Обновляется через App Store, так что, вероятно, лучше поддерживать актуальную версию именно там."
+    "appStoreWarning": "Установлено из App Store. Обновляется через App Store, так что, вероятно, лучше поддерживать актуальную версию именно там.",
+    "statFound": "Найдено приложений",
+    "statPossible": "Возможные совпадения"
   },
   "appstore": {
     "title": "App Store",
@@ -490,7 +492,14 @@
     "verifyUnreachable": "Не удалось связаться с Homebrew для проверки: {{names}}. Проверьте подключение к интернету и попробуйте снова.",
     "colProblem": "Проблема",
     "verifyOtherTap": "Не подписаны Homebrew, из других тапов: {{names}}",
-    "verifyUnchecked": "Нет подписанной сборки для этого Mac, например собраны из исходников: {{names}}"
+    "verifyUnchecked": "Нет подписанной сборки для этого Mac, например собраны из исходников: {{names}}",
+    "heroIdleTitle": "Проверьте установленное",
+    "heroClearTitle": "Известных уязвимостей нет",
+    "heroOpenTitle": "Найдены известные уязвимости",
+    "statChecked": "Проверено",
+    "statAffected": "Затронуто",
+    "statPatched": "Исправлено",
+    "statUnchecked": "Не проверено"
   },
   "maintenance": {
     "title": "Обслуживание",
@@ -604,7 +613,8 @@
     "brokenNone": "Ничего не сломано.",
     "brokenMissing": "Не найдено:",
     "brokenReinstallAll": "Переустановить все",
-    "brokenError": "Не удалось проверить пакеты"
+    "brokenError": "Не удалось проверить пакеты",
+    "doctorIdleTitle": "Проверьте свою установку Homebrew"
   },
   "history": {
     "title": "История",
@@ -752,7 +762,11 @@
     "coolOffDays_other": "{{count}} дня",
     "discoverTitle": "Популярное",
     "discoverDescription": "Раздел «Популярное» и сортировка поиска по числу установок загружают публичную статистику установок Homebrew с formulae.brew.sh не чаще раза в день. Данные о вас и ваших пакетах не отправляются.",
-    "discoverToggle": "Загружать статистику установок для раздела «Популярное»"
+    "discoverToggle": "Загружать статистику установок для раздела «Популярное»",
+    "groupGeneral": "Основные",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Конфиденциальность и подключения",
+    "groupData": "Ваши данные"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",

@@ -35,6 +35,7 @@ import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
 import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
+import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
 import ErrorAlert from '../components/ErrorAlert'
 
@@ -340,7 +341,7 @@ export default function Maintenance() {
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('maintenance.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">{t('maintenance.subtitle')}</p>
+      <p className="text-(--text-muted) text-sm mb-4">{t('maintenance.subtitle')}</p>
 
       <Tabs
         idBase="maintenance"
@@ -408,29 +409,43 @@ export default function Maintenance() {
 
       <TabPanel idBase="maintenance" value={tab.value}>
         {tab.value === 'doctor' && (
-          <div className="space-y-3">
-            <p className="text-sm text-base-content/70">{t('maintenance.doctorDescription')}</p>
-            <button type="button" className="btn btn-sm btn-primary" disabled={doctorRunning.value} onClick={runDoctor}>
-              {doctorRunning.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <WrenchIcon className="size-4" />
-              )}
-              {t('dashboard.runDoctor')}
-            </button>
+          <div className="space-y-4">
+            <StatusBanner
+              tone={doctorOutput.value === null ? 'idle' : doctorOutput.value.length === 0 ? 'ok' : 'warn'}
+              title={
+                doctorOutput.value === null
+                  ? t('maintenance.doctorIdleTitle')
+                  : doctorOutput.value.length === 0
+                    ? t('maintenance.doctorAllGood')
+                    : t('doctor.warnings', { count: doctorOutput.value.length })
+              }
+              actions={
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  disabled={doctorRunning.value}
+                  onClick={runDoctor}
+                >
+                  {doctorRunning.value ? (
+                    <span className="loading loading-spinner loading-xs" />
+                  ) : (
+                    <WrenchIcon className="size-4" />
+                  )}
+                  {t('dashboard.runDoctor')}
+                </button>
+              }
+            >
+              {t('maintenance.doctorDescription')}
+            </StatusBanner>
             {doctorError.value && (
               <ErrorAlert title={t('doctor.error')} message={doctorError.value} className="text-sm" />
-            )}
-            {doctorOutput.value && doctorOutput.value.length === 0 && (
-              <div role="status" className="alert alert-success alert-soft text-sm">
-                {t('maintenance.doctorAllGood')}
-              </div>
             )}
             {doctorOutput.value && doctorOutput.value.length > 0 && (
               <DoctorWarnings
                 warnings={doctorOutput.value}
                 busy={doctorRunning.value}
                 onFix={(w) => void fixDoctor(w)}
+                showCount={false}
               />
             )}
           </div>
@@ -441,11 +456,15 @@ export default function Maintenance() {
         {tab.value === 'cleanup' && (
           <div className="space-y-3">
             {cache.value && (
-              <div className="stats shadow bg-base-200">
+              <div className="stats border border-base-300 bg-base-200 shadow-card">
                 <div className="stat py-3">
-                  <div className="stat-title">{t('maintenance.downloadCache')}</div>
-                  <div className="stat-value text-lg">{cache.value.sizeHuman}</div>
-                  <div className="stat-desc font-mono truncate max-w-xs">{cache.value.path}</div>
+                  <div className="stat-title text-(--text-muted) opacity-100 text-[11px] font-semibold uppercase tracking-[0.09em]">
+                    {t('maintenance.downloadCache')}
+                  </div>
+                  <div className="stat-value text-3xl">{cache.value.sizeHuman}</div>
+                  <div className="stat-desc text-(--text-muted) opacity-100 font-mono truncate max-w-xs">
+                    {cache.value.path}
+                  </div>
                   <div className="stat-actions">
                     <button
                       type="button"
@@ -517,7 +536,7 @@ export default function Maintenance() {
                   </thead>
                   <tbody>
                     {largest.value.map((p) => (
-                      <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`} className="hover:bg-base-200">
+                      <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`}>
                         <td className="font-medium truncate">{p.name}</td>
                         <td>
                           <TypeBadge isCask={p.isCask} />
@@ -563,7 +582,7 @@ export default function Maintenance() {
               </button>
             </div>
             {orphans.value.length > 0 && (
-              <div className="rounded-box border border-base-300 text-sm">
+              <div className="rounded-box border border-base-300 bg-base-200 shadow-card text-sm">
                 <div className="px-3 py-2 text-base-content/60">{t('maintenance.orphansTitle')}</div>
                 <ul className="max-h-96 overflow-y-auto">
                   {orphans.value.map((name) => (
@@ -641,7 +660,7 @@ export default function Maintenance() {
                   </thead>
                   <tbody>
                     {leftovers.value.map((item) => (
-                      <tr key={item.path} className="hover:bg-base-200">
+                      <tr key={item.path}>
                         <td>
                           <input
                             type="checkbox"

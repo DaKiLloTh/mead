@@ -377,7 +377,9 @@
     "caskLabel": "캐스크:",
     "adoptAndUpdateButton": "가져오기 및 업데이트",
     "adoptAndDowngradeButton": "가져오기 및 다운그레이드",
-    "appStoreWarning": "App Store에서 설치되었습니다. App Store를 통해 업데이트되므로, 최신 상태로 유지하려면 App Store를 사용하는 것이 더 좋을 수 있습니다."
+    "appStoreWarning": "App Store에서 설치되었습니다. App Store를 통해 업데이트되므로, 최신 상태로 유지하려면 App Store를 사용하는 것이 더 좋을 수 있습니다.",
+    "statFound": "찾은 앱",
+    "statPossible": "가능한 일치"
   },
   "appstore": {
     "title": "App Store",
@@ -470,7 +472,14 @@
     "verifyUnreachable": "Homebrew에 연결하지 못해 확인하지 못했습니다: {{names}}. 인터넷 연결을 확인하고 다시 시도하세요.",
     "colProblem": "문제",
     "verifyOtherTap": "Homebrew 서명 없음, 다른 탭: {{names}}",
-    "verifyUnchecked": "이 Mac용 서명된 빌드 없음, 예를 들어 소스에서 빌드: {{names}}"
+    "verifyUnchecked": "이 Mac용 서명된 빌드 없음, 예를 들어 소스에서 빌드: {{names}}",
+    "heroIdleTitle": "설치된 항목 확인",
+    "heroClearTitle": "알려진 취약점 없음",
+    "heroOpenTitle": "알려진 취약점 발견",
+    "statChecked": "검사함",
+    "statAffected": "영향받음",
+    "statPatched": "패치됨",
+    "statUnchecked": "검사 안 됨"
   },
   "maintenance": {
     "title": "유지 관리",
@@ -572,7 +581,8 @@
     "brokenNone": "망가진 것이 없습니다.",
     "brokenMissing": "찾을 수 없음:",
     "brokenReinstallAll": "모두 다시 설치",
-    "brokenError": "망가진 패키지를 확인하지 못했습니다"
+    "brokenError": "망가진 패키지를 확인하지 못했습니다",
+    "doctorIdleTitle": "Homebrew 환경 점검"
   },
   "history": {
     "title": "기록",
@@ -718,7 +728,11 @@
     "coolOffDays_one": "{{count}}일",
     "discoverTitle": "둘러보기",
     "discoverDescription": "둘러보기와 설치 많은 순 검색 정렬은 formulae.brew.sh에서 Homebrew의 공개 설치 통계를 하루에 최대 한 번 내려받습니다. 사용자나 패키지에 대한 정보는 전송되지 않습니다.",
-    "discoverToggle": "둘러보기용 설치 통계 내려받기"
+    "discoverToggle": "둘러보기용 설치 통계 내려받기",
+    "groupGeneral": "일반",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "개인정보 및 연결",
+    "groupData": "내 데이터"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",

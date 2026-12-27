@@ -41,7 +41,7 @@ export default function BrokenPackagesCard({ disabled }: { disabled: boolean }) 
 
   const list = broken.value ?? []
   return (
-    <section className="rounded-box border border-base-300 bg-base-200 p-4 space-y-3">
+    <section className="rounded-box border border-base-300 bg-base-200 shadow-card p-4 space-y-3">
       <div>
         <h2 className="font-semibold">{t('maintenance.brokenTitle')}</h2>
         <p className="text-sm text-base-content/70">{t('maintenance.brokenBody')}</p>

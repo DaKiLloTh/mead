@@ -32,7 +32,7 @@ export default function ResultCard({
 }: Props) {
   return (
     <div
-      className={`rounded-box border border-base-300 bg-base-200 p-4 flex flex-col gap-2${onClick ? ' hover:border-primary/60 transition-colors cursor-pointer' : ''}`}
+      className={`rounded-box border border-base-300 bg-base-200 shadow-card p-4 flex flex-col gap-2${onClick ? ' hover:bg-surface-hi hover:border-(--text-primary) transition-colors cursor-pointer' : ''}`}
       onClick={onClick}
     >
       <div className="flex items-start justify-between gap-2">

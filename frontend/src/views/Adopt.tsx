@@ -10,6 +10,8 @@ import PackageDetailModal, { DetailTarget } from '../components/PackageDetailMod
 import ErrorAlert from '../components/ErrorAlert'
 import ResultCard from '../components/ResultCard'
 import PageTitle from '../components/PageTitle'
+import EmptyState from '../components/EmptyState'
+import SummaryStat from '../components/SummaryStat'
 
 // Whether the installed app's version differs from the cask's, meaning
 // brew's --adopt (which only succeeds for an identical on-disk version)
@@ -70,7 +72,7 @@ export default function Adopt() {
   return (
     <div className="p-6">
       <PageTitle className="mb-1">{t('adopt.title')}</PageTitle>
-      <p className="text-base-content/60 text-sm mb-4">
+      <p className="text-(--text-muted) text-sm mb-4">
         <Trans i18nKey="adopt.subtitle" components={{ path: <span className="font-mono" /> } as any} />
       </p>
 
@@ -79,18 +81,26 @@ export default function Adopt() {
         {candidates ? t('adopt.rescanButton') : t('adopt.scanButton')}
       </button>
 
-      {scanning && <p className="text-sm text-base-content/50">{t('adopt.scanningHint')}</p>}
+      {scanning && <p className="text-sm text-(--text-muted)">{t('adopt.scanningHint')}</p>}
 
       {error && !scanning && <ErrorAlert title={t('adopt.scanFailedTitle')} message={error} className="text-sm mb-4" />}
 
       {candidates && !scanning && (
         <>
           {candidates.length === 0 ? (
-            <div role="status" className="alert alert-success alert-soft text-sm">
-              {t('adopt.nothingToAdopt')}
+            <div role="status">
+              <EmptyState pose="smug">{t('adopt.nothingToAdopt')}</EmptyState>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3 max-w-md">
+                <SummaryStat label={t('adopt.statFound')} value={candidates.length} />
+                <SummaryStat
+                  label={t('adopt.statPossible')}
+                  value={candidates.filter((c) => c.matchConfidence === 'possible').length}
+                  tone={candidates.some((c) => c.matchConfidence === 'possible') ? 'warn' : 'default'}
+                />
+              </div>
               {candidates.map((c) => {
                 const versionsDiffer = needsForceAdopt(c)
                 const adoptLabel = c.possibleDowngrade

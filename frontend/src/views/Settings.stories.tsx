@@ -80,3 +80,12 @@ export const DiscoverDownloadsOff: Story = {
     await expect(toggle).not.toBeChecked()
   },
 }
+
+/** Four titled groups, each a region named by its heading. */
+export const Groups: Story = {
+  play: async ({ canvas }) => {
+    for (const name of ['General', 'Homebrew', 'Privacy and connections', 'Your data']) {
+      await expect(await canvas.findByRole('region', { name })).toBeVisible()
+    }
+  },
+}

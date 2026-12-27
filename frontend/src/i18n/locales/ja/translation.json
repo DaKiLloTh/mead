@@ -369,7 +369,9 @@
     "caskLabel": "Cask:",
     "adoptAndUpdateButton": "取り込んでアップデート",
     "adoptAndDowngradeButton": "取り込んでダウングレード",
-    "appStoreWarning": "App Storeからインストールされています。App Storeでアップデートされるため、そちらで最新に保つほうがおそらく適切です。"
+    "appStoreWarning": "App Storeからインストールされています。App Storeでアップデートされるため、そちらで最新に保つほうがおそらく適切です。",
+    "statFound": "見つかったアプリ",
+    "statPossible": "一致の可能性"
   },
   "appstore": {
     "title": "App Store",
@@ -462,7 +464,14 @@
     "verifyUnreachable": "Homebrew に接続できず確認できませんでした: {{names}}。インターネット接続を確認して、もう一度お試しください。",
     "colProblem": "問題",
     "verifyOtherTap": "Homebrew の署名なし(ほかの Tap): {{names}}",
-    "verifyUnchecked": "この Mac 用の署名付きビルドなし(ソースからビルドしたものなど): {{names}}"
+    "verifyUnchecked": "この Mac 用の署名付きビルドなし(ソースからビルドしたものなど): {{names}}",
+    "heroIdleTitle": "インストール済みを確認",
+    "heroClearTitle": "既知の脆弱性はありません",
+    "heroOpenTitle": "既知の脆弱性が見つかりました",
+    "statChecked": "確認済み",
+    "statAffected": "影響あり",
+    "statPatched": "パッチ適用済み",
+    "statUnchecked": "未確認"
   },
   "maintenance": {
     "title": "メンテナンス",
@@ -558,7 +567,8 @@
     "brokenNone": "壊れているものはありません。",
     "brokenMissing": "見つからないもの:",
     "brokenReinstallAll": "すべて再インストール",
-    "brokenError": "壊れたパッケージを確認できませんでした"
+    "brokenError": "壊れたパッケージを確認できませんでした",
+    "doctorIdleTitle": "Homebrew の環境を確認"
   },
   "history": {
     "title": "履歴",
@@ -704,7 +714,11 @@
     "coolOffDays_one": "{{count}}日",
     "discoverTitle": "見つける",
     "discoverDescription": "「見つける」と検索のインストール数順の並べ替えは、Homebrew の公開インストール統計を formulae.brew.sh から最大で1日1回ダウンロードします。あなたやパッケージに関する情報は送信されません。",
-    "discoverToggle": "「見つける」用のインストール統計をダウンロードする"
+    "discoverToggle": "「見つける」用のインストール統計をダウンロードする",
+    "groupGeneral": "一般",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "プライバシーと接続",
+    "groupData": "データ"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",

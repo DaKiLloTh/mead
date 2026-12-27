@@ -36,9 +36,9 @@ export default function MenuBarSetting() {
   if (!status.value?.available) return null
 
   return (
-    <div className="card card-border card-sm bg-base-200">
+    <div className="card card-border bg-base-200 shadow-card">
       <div className="card-body">
-        <h2 className="card-title text-base">{t('settings.menuBarTitle')}</h2>
+        <h3 className="card-title text-[15px] font-semibold">{t('settings.menuBarTitle')}</h3>
         <p className="text-sm text-base-content/70">{t('settings.menuBarDescription')}</p>
         <label className="label cursor-pointer w-fit gap-3">
           <input

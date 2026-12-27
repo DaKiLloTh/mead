@@ -385,7 +385,9 @@
     "caskLabel": "Cask :",
     "adoptAndUpdateButton": "Adopter et mettre à jour",
     "adoptAndDowngradeButton": "Adopter et revenir en arrière",
-    "appStoreWarning": "Installée depuis l’App Store. Elle se met à jour via l’App Store, qui est donc probablement le meilleur moyen de la garder à jour."
+    "appStoreWarning": "Installée depuis l’App Store. Elle se met à jour via l’App Store, qui est donc probablement le meilleur moyen de la garder à jour.",
+    "statFound": "Apps trouvées",
+    "statPossible": "Correspondances possibles"
   },
   "appstore": {
     "title": "App Store",
@@ -478,7 +480,14 @@
     "verifyUnreachable": "Impossible de joindre Homebrew pour vérifier : {{names}}. Vérifiez votre connexion internet et réessayez.",
     "colProblem": "Problème",
     "verifyOtherTap": "Non signés par Homebrew, venant d'autres taps : {{names}}",
-    "verifyUnchecked": "Pas de compilation signée pour ce Mac, par exemple compilés depuis les sources : {{names}}"
+    "verifyUnchecked": "Pas de compilation signée pour ce Mac, par exemple compilés depuis les sources : {{names}}",
+    "heroIdleTitle": "Vérifiez ce qui est installé",
+    "heroClearTitle": "Aucune vulnérabilité connue",
+    "heroOpenTitle": "Vulnérabilités connues détectées",
+    "statChecked": "Vérifiés",
+    "statAffected": "Concernés",
+    "statPatched": "Corrigés",
+    "statUnchecked": "Non vérifiés"
   },
   "maintenance": {
     "title": "Maintenance",
@@ -586,7 +595,8 @@
     "brokenNone": "Rien n'est cassé.",
     "brokenMissing": "Introuvable :",
     "brokenReinstallAll": "Tout réinstaller",
-    "brokenError": "Impossible de chercher les paquets cassés"
+    "brokenError": "Impossible de chercher les paquets cassés",
+    "doctorIdleTitle": "Vérifiez votre installation Homebrew"
   },
   "history": {
     "title": "Historique",
@@ -732,7 +742,11 @@
     "coolOffDays_other": "{{count}} jours",
     "discoverTitle": "Découvrir",
     "discoverDescription": "Découvrir et le tri de la recherche par popularité téléchargent les statistiques d'installation publiques de Homebrew depuis formulae.brew.sh, au plus une fois par jour. Rien sur vous ni vos paquets n'est envoyé.",
-    "discoverToggle": "Télécharger les statistiques d'installation pour Découvrir"
+    "discoverToggle": "Télécharger les statistiques d'installation pour Découvrir",
+    "groupGeneral": "Général",
+    "groupHomebrew": "Homebrew",
+    "groupPrivacy": "Confidentialité et connexions",
+    "groupData": "Vos données"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
