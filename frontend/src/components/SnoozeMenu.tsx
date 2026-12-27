@@ -42,23 +42,28 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
     if (refocus) button.peek()?.focus()
   }
 
-  // Once the menu has rendered, measure it, place it and focus the first option.
+  // Measure the menu and put it by the button. Shown straight away, because a
+  // hidden element can't take focus and the re-render comes later.
+  function place(el: HTMLElement) {
+    const btn = button.peek()
+    if (!btn) return
+    const pos = menuPosition(
+      btn.getBoundingClientRect(),
+      { width: window.innerWidth, height: window.innerHeight },
+      { width: el.offsetWidth, height: el.offsetHeight }
+    )
+    at.value = pos
+    el.style.top = `${pos.top}px`
+    el.style.left = `${pos.left}px`
+    el.style.visibility = 'visible'
+  }
+
+  // Once the menu has rendered, place it and focus the first option.
   useSignalEffect(() => {
     const el = menu.value
     if (!el) return
     untracked(() => {
-      const btn = button.peek()
-      if (!btn) return
-      const pos = menuPosition(
-        btn.getBoundingClientRect(),
-        { width: window.innerWidth, height: window.innerHeight },
-        { width: el.offsetWidth, height: el.offsetHeight }
-      )
-      at.value = pos
-      // Show it now: a hidden element can't take focus, and the re-render comes later.
-      el.style.top = `${pos.top}px`
-      el.style.left = `${pos.left}px`
-      el.style.visibility = 'visible'
+      place(el)
       el.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
     })
   })
@@ -103,15 +108,20 @@ export default function SnoozeMenu({ onSnooze }: { onSnooze: (days: number) => v
       const onScroll = () => {
         if (button.peek()?.getBoundingClientRect().top !== startTop) closeIt()
       }
+      // A resize moves the menu with its button instead of closing it.
+      const onResize = () => {
+        const el = menu.peek()
+        if (el) place(el)
+      }
       document.addEventListener('pointerdown', onPointer)
       document.addEventListener('keydown', onKey)
       window.addEventListener('scroll', onScroll, true)
-      window.addEventListener('resize', closeIt)
+      window.addEventListener('resize', onResize)
       return () => {
         document.removeEventListener('pointerdown', onPointer)
         document.removeEventListener('keydown', onKey)
         window.removeEventListener('scroll', onScroll, true)
-        window.removeEventListener('resize', closeIt)
+        window.removeEventListener('resize', onResize)
       }
     })
   })

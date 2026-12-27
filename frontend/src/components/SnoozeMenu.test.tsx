@@ -83,3 +83,13 @@ it('closes on a second click, a click outside, Escape and a scroll that moves th
   expect(view.queryByRole('menu')).toBeNull()
   moved.mockRestore()
 })
+
+it('stays open on resize and moves with its button', () => {
+  const view = render(<SnoozeMenu onSnooze={vi.fn()} />)
+  const button = view.getByRole('button')
+  fireEvent.click(button)
+  vi.spyOn(button, 'getBoundingClientRect').mockReturnValue({ top: 300, bottom: 324, right: 400 } as DOMRect)
+  fireEvent(window, new Event('resize'))
+  const menu = view.getByRole('menu')
+  expect(menu.style.top).toBe('328px')
+})
