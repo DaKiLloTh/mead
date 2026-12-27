@@ -87,6 +87,7 @@ func TestExplainTools(t *testing.T) {
 		"why_installed":       {map[string]any{"name": "libpng"}, "ffmpeg"},
 		"disk_usage":          {nil, "1.2GB"},
 		"list_leftovers":      {nil, "OldApp"},
+		"cleanup_suggestions": {nil, "oldtool"},
 	} {
 		if got, isErr := call(t, c, tool, tc.args); isErr || !strings.Contains(got, tc.want) {
 			t.Errorf("%s = %s, %v", tool, got, isErr)

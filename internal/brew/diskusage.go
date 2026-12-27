@@ -102,3 +102,6 @@ func topNBySize(sizes []PackageSize, n int) []PackageSize {
 	}
 	return sorted
 }
+
+// HumanBytes formats a size the way the rest of mead shows one, such as 1.2 GiB.
+func HumanBytes(b int64) string { return humanBytes(b) }

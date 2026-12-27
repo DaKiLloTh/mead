@@ -39,6 +39,9 @@ func TestPrivateToolsStartOff(t *testing.T) {
 	if p.Allows("list_leftovers") || !p.Allows("disk_usage") || p.Allows("install") {
 		t.Error("wrong defaults")
 	}
+	if p.Allows("cleanup_suggestions") {
+		t.Error("what the user has used is private, so it starts off")
+	}
 	p.Tools["list_leftovers"] = true
 	if !p.Allows("list_leftovers") {
 		t.Error("couldn't turn it on")

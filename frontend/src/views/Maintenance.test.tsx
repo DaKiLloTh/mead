@@ -47,6 +47,7 @@ vi.mock('../lib/api', () => ({ api: m.api }))
 
 vi.mock('../components/RepairTab', () => ({ default: () => <div>repairs</div> }))
 vi.mock('../components/MoveToNewMac', () => ({ default: () => <div>move to a new mac</div> }))
+vi.mock('../components/CleanupSuggestions', () => ({ default: () => <div>cleanup suggestions</div> }))
 vi.mock('../components/KeptBrewfile', () => ({ default: () => <div>kept brewfile</div> }))
 
 import Maintenance from './Maintenance'
@@ -93,6 +94,12 @@ it('has a Repair tab', async () => {
   render(<Maintenance />)
   openTab('Repair')
   expect(await screen.findByText('repairs')).toBeTruthy()
+})
+
+it('shows the cleanup suggestions at the top of the Cleanup tab', async () => {
+  render(<Maintenance />)
+  openTab('Cleanup')
+  expect(await screen.findByText('cleanup suggestions')).toBeTruthy()
 })
 
 describe('Maintenance loading state', () => {

@@ -70,6 +70,9 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if l, err := r.Leftovers(ctx); err != nil || l == nil {
 		t.Errorf("Leftovers = %v, %v", l, err)
 	}
+	if c, err := r.CleanupSuggestions(ctx); err != nil || c.Checked == 0 || c.Suggestions == nil {
+		t.Errorf("CleanupSuggestions = %+v, %v", c, err)
+	}
 	// What's installed varies, so check that a Brewfile of this Mac reads
 	// back as installed.
 	bf, err := r.Brewfile(ctx, "")

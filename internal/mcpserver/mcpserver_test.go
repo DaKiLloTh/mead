@@ -5,6 +5,7 @@ import (
 	"errors"
 	"mead/internal/brew"
 	"mead/internal/move"
+	"mead/internal/cleanup"
 	"mead/internal/releasenotes"
 	"os"
 	"path/filepath"
@@ -101,6 +102,9 @@ func (f *fake) JobLog(_ context.Context, count int, _ bool) (*JobLogAnswer, erro
 func (f *fake) Leftovers(context.Context) ([]Leftover, error) {
 	return []Leftover{{Name: "OldApp", Kind: "caches"}}, f.err
 }
+func (f *fake) CleanupSuggestions(context.Context) (*cleanup.Report, error) {
+	return &cleanup.Report{Suggestions: []cleanup.Suggestion{{Name: "oldtool", Reason: cleanup.ReasonUnused, SizeHuman: "1.5 KiB"}}, TotalHuman: "1.5 KiB"}, f.err
+}
 func (f *fake) Tools(_ context.Context, commands []string) ([]Tool, error) {
 	out := []Tool{}
 	for _, c := range commands {
@@ -174,7 +178,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

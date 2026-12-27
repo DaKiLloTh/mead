@@ -2,6 +2,7 @@ import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
 import type * as assistant from '../../bindings/mead/internal/assistant/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
+import type * as cleanup from '../../bindings/mead/internal/cleanup/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as move from '../../bindings/mead/internal/move/models'
@@ -67,6 +68,9 @@ export type MoveExportSummary = Plain<app.MoveExportSummary>
 export type MovePlan = Plain<move.Plan>
 export type MoveSummary = Plain<move.Summary>
 export type PackageSize = Plain<brew.PackageSize>
+export type CleanupReport = Plain<cleanup.Report>
+export type CleanupSuggestion = Plain<cleanup.Suggestion>
+export type CleanupExclusion = Plain<cleanup.Exclusion>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
 export type AssistantSetup = Plain<app.AssistantSetup>
@@ -111,6 +115,7 @@ export const api = {
   exportDependencyGraphPNG: (name: string, pngDataURL: string) => App.ExportDependencyGraphPNG(name, pngDataURL),
   cacheInfo: () => App.GetCacheInfo(),
   largestInstalledPackages: () => App.LargestInstalledPackages(),
+  cleanupSuggestions: () => App.CleanupSuggestions(),
   config: () => App.Config(),
 
   install: (name: string, isCask: boolean) => App.Install(name, isCask),

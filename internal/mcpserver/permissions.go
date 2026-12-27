@@ -14,7 +14,7 @@ var ReadTools = []string{
 	"list_installed", "list_updates", "search", "package_info", "check_tools",
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "check_mac_outlook", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
-	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers",
+	"plan_upgrade", "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions",
 	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog, DescribeMoveBundle,
 }
 
@@ -25,7 +25,7 @@ var ReadTools = []string{
 // tap names and text written by a package's author.
 //
 // describe_move_bundle is here because it reads a file the assistant names.
-var PrivateTools = []string{"list_leftovers", JobLog, DescribeMoveBundle}
+var PrivateTools = []string{"list_leftovers", "cleanup_suggestions", JobLog, DescribeMoveBundle}
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, InstallVersion, SetNote, SetTags, Snooze, Unsnooze}
