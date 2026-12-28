@@ -13,6 +13,7 @@ import (
 
 	"mead/internal/brew"
 	"mead/internal/platform"
+	"mead/internal/procgroup"
 )
 
 // shellTimeout is how long to wait for a login shell to say its PATH.
@@ -22,6 +23,7 @@ const shellTimeout = 4 * time.Second
 var runCommand = func(ctx context.Context, env []string, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Env = env
+	procgroup.Bound(cmd, time.Second)
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	if err := cmd.Run(); err != nil {

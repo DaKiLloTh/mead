@@ -1591,5 +1591,14 @@
     "toolsLabel": "Tools this project needs",
     "wants": "Wants {{version}}",
     "wantsAny": "Any version"
+  },
+  "codeBox": {
+    "dependencyTree": "Dependency tree",
+    "assessment": "Gatekeeper assessment",
+    "missing": "Missing dependencies",
+    "cleanupOutput": "Cleanup output",
+    "bundleList": "Brewfile contents",
+    "config": "Homebrew configuration",
+    "installCommand": "Homebrew install command"
   }
 }

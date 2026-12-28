@@ -1591,5 +1591,14 @@
     "toolsLabel": "Herramientas que necesita este proyecto",
     "wants": "Pide {{version}}",
     "wantsAny": "Cualquier versión"
+  },
+  "codeBox": {
+    "dependencyTree": "Árbol de dependencias",
+    "assessment": "Evaluación de Gatekeeper",
+    "missing": "Dependencias que faltan",
+    "cleanupOutput": "Resultado de la limpieza",
+    "bundleList": "Contenido del Brewfile",
+    "config": "Configuración de Homebrew",
+    "installCommand": "Comando de instalación de Homebrew"
   }
 }

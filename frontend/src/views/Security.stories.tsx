@@ -4,6 +4,7 @@ import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { vulnScanSignal, initialVulnScanState } from '../context/VulnScanSignal'
 import Security from './Security'
 import { expectTablesReadable } from '../test/tableWidth'
+import { expectNoA11yViolations } from '../test/axe'
 
 const meta: Meta<typeof Security> = {
   title: 'Views/Security',
@@ -56,6 +57,19 @@ export const TabsKeyboard: Story = {
     await expect(canvas.getByRole('tab', { name: /missing/i })).toHaveAttribute('aria-selected', 'true')
     await userEvent.keyboard('{ArrowRight}')
     await expect(first).toHaveAttribute('aria-selected', 'true')
+  },
+}
+
+/** A list of missing dependencies is a focusable, named region. */
+export const MissingListIsAFocusableRegion: Story = {
+  parameters: { backend: { 'app.App.Missing': () => ['lib-a', 'lib-b', 'lib-c'] } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: /missing/i }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Check for missing dependencies' }))
+    const box = await canvas.findByRole('region', { name: 'Missing dependencies' })
+    await expect(box).toHaveAttribute('tabindex', '0')
+    await expect(box).toHaveTextContent('lib-b')
+    await expectNoA11yViolations(canvasElement)
   },
 }
 

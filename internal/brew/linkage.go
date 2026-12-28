@@ -5,6 +5,9 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"time"
+
+	"mead/internal/procgroup"
 )
 
 // BrokenPackage is an installed formula that can't find a library it was
@@ -24,6 +27,7 @@ var runLinkage = func(ctx context.Context, names []string) (string, error) {
 	}
 	cmd := exec.CommandContext(ctx, path, append([]string{"linkage", "--test"}, names...)...)
 	cmd.Env = Env()
+	procgroup.Bound(cmd, time.Second)
 	out, err := cmd.CombinedOutput()
 	if ctx.Err() != nil {
 		return "", ctx.Err()

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import DialogBackdrop from './DialogBackdrop'
+import CodeBox from './CodeBox'
 import { screenPackageSignal } from '../context/ScreenContextSignal'
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
@@ -770,9 +771,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                     <span className="loading loading-spinner loading-xs" /> {t('packageDetail.loadingDepTree')}
                   </div>
                 ) : (
-                  <pre className="mockup-code text-xs overflow-x-auto max-h-72">
-                    <code className="whitespace-pre px-4">{tree.value || t('packageDetail.noDependencies')}</code>
-                  </pre>
+                  <CodeBox label={t('codeBox.dependencyTree')} className="max-h-72">
+                    {tree.value || t('packageDetail.noDependencies')}
+                  </CodeBox>
                 )}
               </div>
             )}
@@ -836,9 +837,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                         {t('packageDetail.removeQuarantine')}
                       </button>
                     )}
-                    <pre className="mockup-code text-xs overflow-x-auto max-h-40 mt-2">
-                      <code className="whitespace-pre px-4">{security.value.assessment}</code>
-                    </pre>
+                    <CodeBox label={t('codeBox.assessment')} className="max-h-40 mt-2">
+                      {security.value.assessment}
+                    </CodeBox>
                   </div>
                 )}
               </div>
@@ -918,9 +919,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                       </div>
                     )}
                     {preInstallSecurity.value.assessment && (
-                      <pre className="mockup-code text-xs overflow-x-auto max-h-40 mt-2">
-                        <code className="whitespace-pre px-4">{preInstallSecurity.value.assessment}</code>
-                      </pre>
+                      <CodeBox label={t('codeBox.assessment')} className="max-h-40 mt-2">
+                        {preInstallSecurity.value.assessment}
+                      </CodeBox>
                     )}
                     <button type="button" className="btn btn-xs" onClick={verifyBeforeInstall}>
                       {t('packageDetail.verifyBeforeInstallAgain')}

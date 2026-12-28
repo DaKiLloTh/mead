@@ -1591,5 +1591,14 @@
     "toolsLabel": "Bu projenin ihtiyaç duyduğu araçlar",
     "wants": "{{version}} istiyor",
     "wantsAny": "Herhangi bir sürüm"
+  },
+  "codeBox": {
+    "dependencyTree": "Bağımlılık ağacı",
+    "assessment": "Gatekeeper değerlendirmesi",
+    "missing": "Eksik bağımlılıklar",
+    "cleanupOutput": "Temizlik çıktısı",
+    "bundleList": "Brewfile içeriği",
+    "config": "Homebrew yapılandırması",
+    "installCommand": "Homebrew kurulum komutu"
   }
 }

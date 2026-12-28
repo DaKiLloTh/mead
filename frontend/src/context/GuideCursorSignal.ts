@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
 import { api } from '../lib/api'
-import { findGuideElement, guideEntry, guideName } from '../lib/guide'
+import { findGuideElement, guideEntry, guideName, ringTarget } from '../lib/guide'
 import { holdTime } from '../lib/guidePlace'
 import { openPanel } from './AssistantChatSignal'
 import { requestView } from './NavigationSignal'
@@ -49,6 +49,50 @@ async function waitForElement(id: string): Promise<HTMLElement | null> {
   return null
 }
 
+/** The open modal dialog that holds the page behind it inert, if there is one. */
+function openModal(): HTMLDialogElement | null {
+  const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')]
+  const modal = open.filter((d) => {
+    try {
+      return d.matches(':modal')
+    } catch {
+      return true // no :modal support: any open dialog counts
+    }
+  })
+  return modal[modal.length - 1] ?? null
+}
+
+function dialogName(d: HTMLDialogElement): string {
+  const ids = d.getAttribute('aria-labelledby')
+  const text = ids
+    ? ids
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+        .join(' ')
+        .trim()
+    : (d.getAttribute('aria-label') ?? '')
+  return text
+}
+
+/** Why the user cannot reach an element that is on screen, or '' when they can. */
+function unreachable(el: HTMLElement, label: string): string {
+  const modal = openModal()
+  if (modal && !modal.contains(el)) {
+    const name = dialogName(modal)
+    return `"${label}" is behind an open dialog${name ? ` ("${name}")` : ''}, which the user cannot click past. Ask the user to close the dialog first.`
+  }
+  // At narrow widths the chat panel slides over the page. Look at what is on top at the control's centre.
+  const panel = document.getElementById('assistant-panel')
+  if (panel && !panel.contains(el)) {
+    const r = ringTarget(el).getBoundingClientRect()
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    if (top && panel.contains(top)) {
+      return `"${label}" is covered by the chat panel at this window width. Ask the user to close the panel or make the window wider.`
+    }
+  }
+  return ''
+}
+
 const isView = (view: string) => !view.includes(':') && view !== 'shell'
 
 /**
@@ -69,6 +113,8 @@ export async function pointAt(id: string, tip = '', holdMs?: number): Promise<Po
     const needs = entry.needs ? ` It is only there with: ${entry.needs}.` : ''
     return { ok: false, message: `"${entry.label}" ${where} isn't on screen right now.${needs}` }
   }
+  const blocked = unreachable(el, entry.label)
+  if (blocked) return { ok: false, message: blocked }
   const shown = tip || entry.label
   pointingSignal.value = { id, tip: shown, n: ++counter, holdMs: holdMs ?? holdTime(shown) }
   pointerAnnouncementSignal.value = shown

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"mead/internal/brew"
 )
@@ -653,6 +654,30 @@ func TestLoginPath(t *testing.T) {
 		if got := LoginPath(ctx, shell, "/fallback"); got != "/fallback" {
 			t.Errorf("%s: LoginPath = %q", name, got)
 		}
+	}
+}
+
+// A profile that starts a background process which keeps stdout open must not
+// hold LoginPath past its timeout (issue 481).
+func TestLoginPathGivesUpOnTime(t *testing.T) {
+	shell := writeShell(t, `(sleep 8 >/dev/null 2>&1 &); sleep 8`)
+	start := time.Now()
+	got := LoginPath(context.Background(), shell, "/fallback")
+	if got != "/fallback" {
+		t.Errorf("LoginPath = %q", got)
+	}
+	if took := time.Since(start); took > shellTimeout+2*time.Second {
+		t.Errorf("LoginPath took %v, want about %v", took, shellTimeout)
+	}
+	// With the PATH printed first, the answer still comes back on time.
+	shell = writeShell(t, `printf '/a:/b'; sleep 8 </dev/null &
+sleep 8`)
+	start = time.Now()
+	if got := LoginPath(context.Background(), shell, "/fallback"); got != "/fallback" && got != "/a:/b" {
+		t.Errorf("LoginPath = %q", got)
+	}
+	if took := time.Since(start); took > shellTimeout+2*time.Second {
+		t.Errorf("second LoginPath took %v", took)
 	}
 }
 

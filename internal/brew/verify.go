@@ -6,6 +6,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
+
+	"mead/internal/procgroup"
 )
 
 // VerifyStatus is what `brew verify` found for one formula.
@@ -47,6 +50,7 @@ var runVerify = func(ctx context.Context, names []string) (string, error) {
 	}
 	cmd := exec.CommandContext(ctx, path, append([]string{"verify"}, names...)...)
 	cmd.Env = Env()
+	procgroup.Bound(cmd, time.Second)
 	out, err := cmd.CombinedOutput()
 	if ctx.Err() != nil {
 		return "", ctx.Err()

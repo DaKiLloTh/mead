@@ -357,6 +357,7 @@ One rule for each of these, so a view does not pick its own.
 
 Shared pieces that carry the semantics, so a new view gets them by using them:
 
+- **Code and output boxes**: always `components/CodeBox.tsx`, never a bare `<pre class="mockup-code">`. The box scrolls, so it is `tabindex="0"` and a `role="region"` with an `aria-label` that says what the text is (axe `scrollable-region-focusable`). The label is a `codeBox.*` string.
 - **Tabs**: always `components/Tabs.tsx` (`Tabs` plus `TabPanel`). It renders
   `role="tablist"`/`tab`/`tabpanel` with `aria-selected`, `aria-controls`, a roving
   tabindex (one tab stop) and ArrowLeft/ArrowRight/Home/End, and every tab is a

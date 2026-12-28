@@ -11,8 +11,10 @@ import (
 	"fmt"
 	"log"
 	"os/exec"
+	"time"
 
 	"mead/internal/dryrun"
+	"mead/internal/procgroup"
 )
 
 // RunCmd executes an arbitrary local binary (not brew) and returns its
@@ -29,6 +31,7 @@ func RunCmd(ctx context.Context, name string, args ...string) (string, error) {
 		return line + "\n", nil
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
+	procgroup.Bound(cmd, time.Second)
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &out

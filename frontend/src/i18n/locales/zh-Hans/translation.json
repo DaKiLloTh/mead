@@ -1575,5 +1575,14 @@
     "toolsLabel": "此项目需要的工具",
     "wants": "要求 {{version}}",
     "wantsAny": "任意版本"
+  },
+  "codeBox": {
+    "dependencyTree": "依赖树",
+    "assessment": "Gatekeeper 评估",
+    "missing": "缺少的依赖",
+    "cleanupOutput": "清理输出",
+    "bundleList": "Brewfile 内容",
+    "config": "Homebrew 配置",
+    "installCommand": "Homebrew 安装命令"
   }
 }

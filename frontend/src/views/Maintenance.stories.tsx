@@ -4,6 +4,7 @@ import Maintenance from './Maintenance'
 import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
 import { setupTroubled } from '../test/setupFixtures'
 import { expectTablesReadable } from '../test/tableWidth'
+import { expectNoA11yViolations } from '../test/axe'
 
 const meta: Meta<typeof Maintenance> = {
   title: 'Views/Maintenance',
@@ -107,6 +108,20 @@ export const Brewfile: Story = {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Brewfile' }))
     await expect(await canvas.findByText('/Users/me/.Brewfile')).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Compare' })).toBeVisible()
+  },
+}
+
+/** The Config output scrolls, so the keyboard can reach it and a screen reader hears what it is. */
+export const ConfigBoxIsAFocusableRegion: Story = {
+  parameters: { backend: { 'app.App.Config': () => `HOMEBREW_PREFIX: /opt/homebrew\n${'x'.repeat(400)}` } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Config' }))
+    const box = await canvas.findByRole('region', { name: 'Homebrew configuration' })
+    await expect(box).toHaveAttribute('tabindex', '0')
+    await expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
+    box.focus()
+    await expect(box).toHaveFocus()
+    await expectNoA11yViolations(canvasElement)
   },
 }
 

@@ -1591,5 +1591,14 @@
     "toolsLabel": "Werkzeuge, die dieses Projekt braucht",
     "wants": "Verlangt {{version}}",
     "wantsAny": "Beliebige Version"
+  },
+  "codeBox": {
+    "dependencyTree": "Abhängigkeitsbaum",
+    "assessment": "Gatekeeper-Bewertung",
+    "missing": "Fehlende Abhängigkeiten",
+    "cleanupOutput": "Ausgabe der Bereinigung",
+    "bundleList": "Inhalt der Brewfile",
+    "config": "Homebrew-Konfiguration",
+    "installCommand": "Homebrew-Installationsbefehl"
   }
 }

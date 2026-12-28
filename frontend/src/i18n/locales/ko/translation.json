@@ -1590,5 +1590,14 @@
     "toolsLabel": "이 프로젝트에 필요한 도구",
     "wants": "{{version}} 요구",
     "wantsAny": "아무 버전"
+  },
+  "codeBox": {
+    "dependencyTree": "종속성 트리",
+    "assessment": "Gatekeeper 평가",
+    "missing": "누락된 종속성",
+    "cleanupOutput": "정리 출력",
+    "bundleList": "Brewfile 내용",
+    "config": "Homebrew 설정",
+    "installCommand": "Homebrew 설치 명령"
   }
 }

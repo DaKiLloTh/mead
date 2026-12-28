@@ -1575,5 +1575,14 @@
     "toolsLabel": "此專案需要的工具",
     "wants": "要求 {{version}}",
     "wantsAny": "任意版本"
+  },
+  "codeBox": {
+    "dependencyTree": "相依性樹狀圖",
+    "assessment": "Gatekeeper 評估",
+    "missing": "缺少的相依項目",
+    "cleanupOutput": "清理輸出",
+    "bundleList": "Brewfile 內容",
+    "config": "Homebrew 設定",
+    "installCommand": "Homebrew 安裝指令"
   }
 }
