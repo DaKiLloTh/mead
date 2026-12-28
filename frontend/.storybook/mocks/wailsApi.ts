@@ -228,6 +228,25 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       { ...base, ...flags, name: `${query}-app`, isCask: true, tap: 'someone/tap' },
     ]
   },
+  'app.App.TryPlan': (...args: unknown[]) => {
+    const [name, command, argLine, allowNetwork] = args as [string, string, string, boolean]
+    if (command.includes('/'))
+      throw new Error(`"${command}" isn't a command name. Give a name such as rg, without a path`)
+    const words = ['brew', 'exec', `--formulae=${name}`, "'--sandbox=<temporary folder>'"]
+    if (!allowNetwork) words.push('--deny-network')
+    words.push('--', command || name, ...(argLine.trim() ? [argLine.trim()] : []))
+    return {
+      formula: name,
+      command: command || name,
+      args: [],
+      argv: [],
+      display: words.join(' '),
+      sandboxed: true,
+      denyNetwork: !allowNetwork,
+    }
+  },
+  'app.App.TryRun': () => undefined,
+  'app.App.TryCancel': () => true,
   'app.App.PreviewInstall': () => fakeInstallPreview(),
   'app.App.PreviewInstallVulns': (names: unknown) =>
     Object.fromEntries((names as string[]).map((n) => [n, { state: 'checked', open: 0, patched: 0 }])),
@@ -333,6 +352,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'run_doctor',
       'plan_upgrade',
       'plan_install',
+      'propose_try',
       'check_app_signature',
       'why_installed',
       'disk_usage',

@@ -115,9 +115,9 @@
     "statCasksInstalled": "Casks installed",
     "runDoctor": "Run doctor",
     "healthTitle": "Health",
-    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream",
+    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream. Open the list to see why and what replaces each.",
     "deprecated": "Deprecated",
-    "disabledTooltip": "Formulae/casks disabled upstream",
+    "disabledTooltip": "Formulae/casks disabled upstream. Open the list to see why and what replaces each.",
     "disabled": "Disabled",
     "pinnedTooltip": "Pinned formulae",
     "pinned": "Pinned",
@@ -709,7 +709,8 @@
       "plan_install": "Install plan",
       "ui_map": "Where things are in mead",
       "ui_open_view": "Open a view in mead",
-      "ui_point": "Point at a control in mead"
+      "ui_point": "Point at a control in mead",
+      "propose_try": "Suggest trying a tool"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
@@ -1385,5 +1386,37 @@
     "sizeLine": "Download {{download}} · On disk {{disk}}",
     "sizeLineDependencies": "Includes dependencies: {{count}}",
     "sizeLineLoading": "Looking up sizes"
+  },
+  "tryTool": {
+    "title": "Try {{name}}",
+    "intro": "Run one command from {{name}} and see what it prints.",
+    "noteInstalled": "{{name}} is already installed, so nothing is downloaded.",
+    "noteNotInstalled": "{{name}} isn't installed. Run uses brew exec, which installs it first, along with the dependencies it's missing, and leaves them installed. You can remove it afterwards.",
+    "noteSandbox": "The command runs in Homebrew's sandbox. It can write only to a temporary folder that is deleted afterwards. It stops after 60 seconds, after 256 KB of output, or when you close this window.",
+    "command": "Command",
+    "commandHint": "The program inside the formula. It can have another name than the formula, such as rg for ripgrep. Leave it empty to use the formula's name.",
+    "args": "Arguments",
+    "argsHint": "Separated by spaces. Quotes keep words together. Nothing else is interpreted: no variables, pipes or wildcards.",
+    "allowNetwork": "Allow the command to use the network",
+    "willRun": "This will run",
+    "output": "Output",
+    "run": "Run",
+    "stop": "Stop",
+    "keptNote": "{{name}} was installed to run this, and it's still installed. The dependencies it needed stay too, until Autoremove in Maintenance removes them.",
+    "remove": "Uninstall {{name}}",
+    "removeConfirmBody": "This removes {{name}} again. Its dependencies stay until you run Autoremove in Maintenance.",
+    "removed": "{{name}} was uninstalled.",
+    "notFoundHint": "The formula may call its program something else. Change the command, such as rg for ripgrep.",
+    "tryIt": "Try it",
+    "tryItTitle": "Run one command from {{name}} once, with brew exec",
+    "outcome": {
+      "ok": "Finished.",
+      "failed": "The command failed with exit code {{code}}.",
+      "notFound": "{{command}} wasn't found in the formula.",
+      "timedOut": "Stopped because it took too long.",
+      "tooMuch": "Stopped because it printed too much.",
+      "stopped": "Stopped.",
+      "dryRun": "Dry run: nothing was run."
+    }
   }
 }

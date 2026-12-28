@@ -121,9 +121,9 @@
     "statCasksInstalled": "Zainstalowane caski",
     "runDoctor": "Uruchom doctor",
     "healthTitle": "Kondycja",
-    "deprecatedTooltip": "Formuły i caski oznaczone przez autorów jako przestarzałe",
+    "deprecatedTooltip": "Formuły i caski oznaczone przez autorów jako przestarzałe. Otwórz listę, aby zobaczyć powód i zamiennik każdego z nich.",
     "deprecated": "Przestarzałe",
-    "disabledTooltip": "Formuły i caski wyłączone przez Homebrew",
+    "disabledTooltip": "Formuły i caski wyłączone przez Homebrew. Otwórz listę, aby zobaczyć powód i zamiennik każdego z nich.",
     "disabled": "Wyłączone",
     "pinnedTooltip": "Przypięte formuły",
     "pinned": "Przypięte",
@@ -741,7 +741,8 @@
       "plan_install": "Plan instalacji",
       "ui_map": "Gdzie co jest w mead",
       "ui_open_view": "Otwórz widok w mead",
-      "ui_point": "Wskaż element w mead"
+      "ui_point": "Wskaż element w mead",
+      "propose_try": "Zaproponuj wypróbowanie narzędzia"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",
@@ -1425,5 +1426,37 @@
     "sizeLine": "Pobieranie {{download}} · Na dysku {{disk}}",
     "sizeLineDependencies": "Zawiera zależności: {{count}}",
     "sizeLineLoading": "Sprawdzanie rozmiarów"
+  },
+  "tryTool": {
+    "title": "Wypróbuj {{name}}",
+    "intro": "Uruchom jedno polecenie z {{name}} i zobacz, co wypisze.",
+    "noteInstalled": "{{name}} jest już zainstalowany, więc nic nie jest pobierane.",
+    "noteNotInstalled": "{{name}} nie jest zainstalowany. Uruchom używa brew exec, które najpierw instaluje go razem z brakującymi zależnościami i zostawia je zainstalowane. Później możesz go usunąć.",
+    "noteSandbox": "Polecenie działa w piaskownicy Homebrew. Może zapisywać tylko w folderze tymczasowym, który potem jest usuwany. Zatrzyma się po 60 sekundach, po 256 KB danych lub po zamknięciu tego okna.",
+    "command": "Polecenie",
+    "commandHint": "Program wewnątrz formuły. Może nazywać się inaczej niż formuła, np. rg dla ripgrep. Zostaw puste, by użyć nazwy formuły.",
+    "args": "Argumenty",
+    "argsHint": "Oddzielone spacjami. Cudzysłowy łączą słowa. Nic więcej nie jest interpretowane: ani zmienne, ani potoki, ani znaki wieloznaczne.",
+    "allowNetwork": "Pozwól poleceniu używać sieci",
+    "willRun": "To zostanie uruchomione",
+    "output": "Dane wyjściowe",
+    "run": "Uruchom",
+    "stop": "Zatrzymaj",
+    "keptNote": "{{name}} został w tym celu zainstalowany i nadal jest zainstalowany. Potrzebne zależności też zostają, dopóki Autoremove w Konserwacji ich nie usunie.",
+    "remove": "Odinstaluj {{name}}",
+    "removeConfirmBody": "To ponownie usuwa {{name}}. Jego zależności zostają, dopóki nie uruchomisz Autoremove w Konserwacji.",
+    "removed": "{{name}} został odinstalowany.",
+    "notFoundHint": "Formuła może nazywać swój program inaczej. Zmień polecenie, np. rg dla ripgrep.",
+    "tryIt": "Wypróbuj",
+    "tryItTitle": "Uruchom raz polecenie z {{name}} przez brew exec",
+    "outcome": {
+      "ok": "Gotowe.",
+      "failed": "Polecenie nie powiodło się, kod wyjścia {{code}}.",
+      "notFound": "Nie znaleziono {{command}} w formule.",
+      "timedOut": "Zatrzymano, bo trwało zbyt długo.",
+      "tooMuch": "Zatrzymano, bo wypisało zbyt wiele.",
+      "stopped": "Zatrzymano.",
+      "dryRun": "Próba: nic nie zostało uruchomione."
+    }
   }
 }

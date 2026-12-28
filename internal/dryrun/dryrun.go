@@ -74,6 +74,8 @@ var brewChanging = map[string]bool{
 	"cleanup": true, "autoremove": true, "postinstall": true, "trust": true,
 	"untrust": true, "analytics": true, "tap-new": true, "create": true,
 	"developer": true, "vendor-install": true, "setup": true,
+	// exec installs the formula first when it isn't installed.
+	"exec": true, "x": true,
 }
 
 // BrewChanges reports whether a brew command line would change anything.

@@ -68,6 +68,16 @@ vi.mock('../context/UserDataContext', () => ({
 // Both pull in heavy machinery (cytoscape, backend icon extraction) that's
 // tangential to what's under test here -- stubbed out the same way
 // AppStore.test.tsx stubs PackageIcon.
+vi.mock('./TryToolDialog', () => ({
+  default: (p: { name: string; installed: boolean; onClose: () => void }) => (
+    <div data-testid="try-dialog" data-installed={String(p.installed)}>
+      {p.name}
+      <button type="button" onClick={p.onClose}>
+        close-try
+      </button>
+    </div>
+  ),
+}))
 vi.mock('./DependencyGraph', () => ({ default: () => null }))
 vi.mock('./PackageIcon', () => ({ default: () => null }))
 
@@ -600,5 +610,38 @@ describe('installing from the details', () => {
     await waitFor(() => expect(confirmInstallMock).toHaveBeenCalled())
     expect(api.install).not.toHaveBeenCalled()
     expect((screen.getByText('common.install') as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('Try it', () => {
+  const open = async (name: string, isCask: boolean, over = {}) => {
+    getInfo.mockResolvedValue(fakePackage(name, isCask, over))
+    render(<PackageDetailModal target={{ name, isCask }} onClose={vi.fn()} />)
+    await screen.findByText('common.install', {}, { timeout: 2000 }).catch(() => screen.findByText('common.uninstall'))
+  }
+
+  it('opens the panel for a formula, with whether it is installed', async () => {
+    await open('jq', false, { installed: false })
+    expect(screen.queryByTestId('try-dialog')).toBeNull()
+    fireEvent.click(screen.getByText('tryTool.tryIt'))
+    const dialog = await screen.findByTestId('try-dialog')
+    expect(dialog.textContent).toContain('jq')
+    expect(dialog.getAttribute('data-installed')).toBe('false')
+  })
+
+  it('says the formula is installed when it is, and goes away on close', async () => {
+    await open('jq', false, { installed: true })
+    fireEvent.click(screen.getByText('tryTool.tryIt'))
+    expect((await screen.findByTestId('try-dialog')).getAttribute('data-installed')).toBe('true')
+    fireEvent.click(screen.getByText('close-try'))
+    await waitFor(() => expect(screen.queryByTestId('try-dialog')).toBeNull())
+  })
+
+  it('is not offered for a cask, or a disabled formula that is not installed', async () => {
+    await open('firefox', true)
+    expect(screen.queryByText('tryTool.tryIt')).toBeNull()
+    cleanup()
+    await open('gone', false, { installed: false, disabled: true })
+    expect(screen.queryByText('tryTool.tryIt')).toBeNull()
   })
 })

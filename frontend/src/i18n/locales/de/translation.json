@@ -115,9 +115,9 @@
     "statCasksInstalled": "Installierte Casks",
     "runDoctor": "Doctor ausführen",
     "healthTitle": "Zustand",
-    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind",
+    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
     "deprecated": "Veraltet",
-    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind",
+    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
     "disabled": "Deaktiviert",
     "pinnedTooltip": "Angeheftete Formeln",
     "pinned": "Angeheftet",
@@ -709,7 +709,8 @@
       "plan_install": "Installationsplan",
       "ui_map": "Wo etwas in mead ist",
       "ui_open_view": "Eine Ansicht in mead öffnen",
-      "ui_point": "Auf ein Bedienelement in mead zeigen"
+      "ui_point": "Auf ein Bedienelement in mead zeigen",
+      "propose_try": "Ausprobieren vorschlagen"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",
@@ -1385,5 +1386,37 @@
     "sizeLine": "Download {{download}} · Auf der Festplatte {{disk}}",
     "sizeLineDependencies": "Enthält Abhängigkeiten: {{count}}",
     "sizeLineLoading": "Ermittle Größen"
+  },
+  "tryTool": {
+    "title": "{{name}} ausprobieren",
+    "intro": "Einen Befehl aus {{name}} ausführen und die Ausgabe ansehen.",
+    "noteInstalled": "{{name}} ist bereits installiert, es wird nichts heruntergeladen.",
+    "noteNotInstalled": "{{name}} ist nicht installiert. Ausführen nutzt brew exec: Das installiert es zuerst, samt der fehlenden Abhängigkeiten, und lässt sie installiert. Du kannst es danach wieder entfernen.",
+    "noteSandbox": "Der Befehl läuft in der Sandbox von Homebrew. Er kann nur in einen temporären Ordner schreiben, der danach gelöscht wird. Er endet nach 60 Sekunden, nach 256 KB Ausgabe oder wenn du dieses Fenster schließt.",
+    "command": "Befehl",
+    "commandHint": "Das Programm in der Formel. Es kann anders heißen als die Formel, etwa rg für ripgrep. Leer lassen, um den Namen der Formel zu verwenden.",
+    "args": "Argumente",
+    "argsHint": "Durch Leerzeichen getrennt. Anführungszeichen halten Wörter zusammen. Sonst wird nichts interpretiert: keine Variablen, Pipes oder Platzhalter.",
+    "allowNetwork": "Dem Befehl Netzwerkzugriff erlauben",
+    "willRun": "Das wird ausgeführt",
+    "output": "Ausgabe",
+    "run": "Ausführen",
+    "stop": "Stopp",
+    "keptNote": "{{name}} wurde dafür installiert und ist weiterhin installiert. Die nötigen Abhängigkeiten bleiben ebenfalls, bis Autoremove in der Wartung sie entfernt.",
+    "remove": "{{name}} deinstallieren",
+    "removeConfirmBody": "Das entfernt {{name}} wieder. Die Abhängigkeiten bleiben, bis du Autoremove in der Wartung ausführst.",
+    "removed": "{{name}} wurde deinstalliert.",
+    "notFoundHint": "Die Formel nennt ihr Programm vielleicht anders. Ändere den Befehl, etwa rg für ripgrep.",
+    "tryIt": "Ausprobieren",
+    "tryItTitle": "Einmal einen Befehl aus {{name}} mit brew exec ausführen",
+    "outcome": {
+      "ok": "Fertig.",
+      "failed": "Der Befehl ist mit Exit-Code {{code}} fehlgeschlagen.",
+      "notFound": "{{command}} wurde in der Formel nicht gefunden.",
+      "timedOut": "Gestoppt, weil es zu lange dauerte.",
+      "tooMuch": "Gestoppt, weil zu viel ausgegeben wurde.",
+      "stopped": "Gestoppt.",
+      "dryRun": "Testlauf: Es wurde nichts ausgeführt."
+    }
   }
 }

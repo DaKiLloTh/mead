@@ -115,9 +115,9 @@
     "statCasksInstalled": "Yüklü cask",
     "runDoctor": "Doctor'ı çalıştır",
     "healthTitle": "Durum",
-    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler",
+    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
     "deprecated": "Kullanımdan kaldırıldı",
-    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler",
+    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
     "disabled": "Devre dışı",
     "pinnedTooltip": "Sabitlenen formula'lar",
     "pinned": "Sabitlendi",
@@ -709,7 +709,8 @@
       "plan_install": "Kurulum planı",
       "ui_map": "mead’de neyin nerede olduğu",
       "ui_open_view": "mead’de bir görünümü aç",
-      "ui_point": "mead’de bir denetimi göster"
+      "ui_point": "mead’de bir denetimi göster",
+      "propose_try": "Bir aracı denemeyi öner"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -1385,5 +1386,37 @@
     "sizeLine": "İndirme {{download}} · Diskte {{disk}}",
     "sizeLineDependencies": "Bağımlılıkları içerir: {{count}}",
     "sizeLineLoading": "Boyutlar araştırılıyor"
+  },
+  "tryTool": {
+    "title": "{{name}} dene",
+    "intro": "{{name}} içinden bir komut çalıştırın ve ne yazdırdığını görün.",
+    "noteInstalled": "{{name}} zaten kurulu, bu yüzden hiçbir şey indirilmez.",
+    "noteNotInstalled": "{{name}} kurulu değil. Çalıştır, brew exec kullanır: önce onu, eksik bağımlılıklarıyla birlikte kurar ve kurulu bırakır. Sonra kaldırabilirsiniz.",
+    "noteSandbox": "Komut Homebrew'un korumalı alanında çalışır. Yalnızca sonradan silinen geçici bir klasöre yazabilir. 60 saniye sonra, 256 KB çıktıdan sonra veya bu pencereyi kapattığınızda durur.",
+    "command": "Komut",
+    "commandHint": "Formülün içindeki program. Formülden farklı adlı olabilir, örneğin ripgrep için rg. Formülün adını kullanmak için boş bırakın.",
+    "args": "Argümanlar",
+    "argsHint": "Boşlukla ayrılır. Tırnaklar sözcükleri bir arada tutar. Başka hiçbir şey yorumlanmaz: değişken, boru veya joker karakter yok.",
+    "allowNetwork": "Komutun ağı kullanmasına izin ver",
+    "willRun": "Şu çalışacak",
+    "output": "Çıktı",
+    "run": "Çalıştır",
+    "stop": "Durdur",
+    "keptNote": "{{name}} bunun için kuruldu ve hâlâ kurulu. İhtiyaç duyduğu bağımlılıklar da Bakım'daki Autoremove onları kaldırana kadar kalır.",
+    "remove": "{{name}} kaldır",
+    "removeConfirmBody": "Bu, {{name}} paketini yeniden kaldırır. Bağımlılıkları, Bakım'da Autoremove çalıştırana kadar kalır.",
+    "removed": "{{name}} kaldırıldı.",
+    "notFoundHint": "Formül programına başka bir ad vermiş olabilir. Komutu değiştirin, örneğin ripgrep için rg.",
+    "tryIt": "Dene",
+    "tryItTitle": "{{name}} içinden bir komutu brew exec ile bir kez çalıştır",
+    "outcome": {
+      "ok": "Bitti.",
+      "failed": "Komut {{code}} çıkış koduyla başarısız oldu.",
+      "notFound": "{{command}} formülde bulunamadı.",
+      "timedOut": "Çok uzun sürdüğü için durduruldu.",
+      "tooMuch": "Çok fazla çıktı verdiği için durduruldu.",
+      "stopped": "Durduruldu.",
+      "dryRun": "Deneme çalıştırması: hiçbir şey çalıştırılmadı."
+    }
   }
 }

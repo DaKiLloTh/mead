@@ -11,7 +11,7 @@
 // results on screen.
 
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/preact'
+import { render, screen, fireEvent, act, cleanup, waitFor } from '@testing-library/preact'
 import type { SearchResult } from '../lib/api'
 
 vi.mock('react-i18next', () => ({
@@ -22,6 +22,17 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('../context/JobsContext', () => ({
   useJobs: () => ({ runAction: vi.fn(), notify: vi.fn() }),
+}))
+
+vi.mock('../components/TryToolDialog', () => ({
+  default: (p: { name: string; installed: boolean; onClose: () => void }) => (
+    <div data-testid="try-dialog" data-installed={String(p.installed)}>
+      {p.name}
+      <button type="button" onClick={p.onClose}>
+        close-try
+      </button>
+    </div>
+  ),
 }))
 
 vi.mock('../context/ConfirmContext', () => ({
@@ -315,5 +326,33 @@ describe('Search: sort by most installed', () => {
     expect(order()).toEqual(['alpha', 'beta', 'gamma'])
     expect(screen.getByText(/search.sortPopularityFailed/)).toBeTruthy()
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('relevance')
+  })
+})
+
+describe('Search: Try it', () => {
+  beforeEach(() => {
+    searchMock.mockReset()
+    listInstalledMock.mockReset()
+    listInstalledMock.mockResolvedValue([{ name: 'jq', isCask: false }])
+  })
+  afterEach(cleanup)
+
+  it('opens the panel for a formula with whether it is installed, and not for a cask', async () => {
+    const Search = (await import('./Search')).default
+    searchMock.mockResolvedValue([result('jq'), result('rg'), { ...result('app'), isCask: true }])
+    render(<Search initialQuery="x" />)
+    const buttons = await screen.findAllByText('tryTool.tryIt')
+    // The cask has no Try it.
+    expect(buttons).toHaveLength(2)
+    fireEvent.click(buttons[0])
+    let dialog = await screen.findByTestId('try-dialog')
+    expect(dialog.textContent).toContain('jq')
+    expect(dialog.getAttribute('data-installed')).toBe('true')
+    fireEvent.click(screen.getByText('close-try'))
+    await waitFor(() => expect(screen.queryByTestId('try-dialog')).toBeNull())
+    fireEvent.click((await screen.findAllByText('tryTool.tryIt'))[1])
+    dialog = await screen.findByTestId('try-dialog')
+    expect(dialog.textContent).toContain('rg')
+    expect(dialog.getAttribute('data-installed')).toBe('false')
   })
 })

@@ -442,6 +442,12 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.PlanInstall(ctx, list))
 		})
+	addTool(g, readOnly(ProposeTry, "Suggest trying a command-line tool from a Homebrew formula before installing it, without running it: it checks the formula and the command, and returns the exact brew exec command. "+
+		"You can't run it, and nothing is downloaded by this call. The person runs it in mead (Search or the package's details, then Try it, then Run), where mead shows the same command, runs it in Homebrew's sandbox, with no network unless they allow it, for at most a minute, and shows the output. "+
+		"Be honest that brew exec installs a formula that isn't installed, and its missing dependencies, and leaves them installed: it isn't a temporary install. Formulae only, not casks. Some commands have a different name than the formula (ripgrep provides rg). Use plan_install first to say what it would download."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a proposeTryArgs) (*mcp.CallToolResult, any, error) {
+			return answer(proposeTry(ctx, b, p, a))
+		})
 	addTool(g, &mcp.Tool{Name: "check_app_signature", Description: "Who signed a cask's app, whether Apple notarized it, and whether macOS would open it. Use it before installing an app, or when macOS says an app is damaged or from an unidentified developer. " +
 		"An installed app is checked where it is. Otherwise mead asks the user to approve downloading it to Homebrew's cache, which can be hundreds of megabytes, and checks the download without installing it. If couldntCheck is set, that's not a finding that the app is unsigned.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: ptr(false)}},

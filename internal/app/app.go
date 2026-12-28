@@ -36,6 +36,7 @@ import (
 	"mead/internal/system"
 	"mead/internal/toolbar"
 	"mead/internal/touchid"
+	"mead/internal/trytool"
 )
 
 // gistURLRe matches a gist.github.com URL embedded in `brew gist-logs`
@@ -94,6 +95,9 @@ type App struct {
 	ui uiState
 	// runner stands in for the job manager in tests of the upgrade calls.
 	runner jobRunner
+	// try runs "Try it" commands (see trytool.go).
+	try     *trytool.Runner
+	tryOnce sync.Once
 }
 
 // jobRunner is the part of the job manager the upgrade calls use.

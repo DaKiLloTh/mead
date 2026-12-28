@@ -200,6 +200,27 @@ export const ReleaseNotesFromGitHub: Story = {
   args: { homepage: 'https://github.com/homebrew/homebrew-core' },
 }
 
+/** Try it opens the panel over the details, with the exact command, and closing it returns here. */
+export const TryIt: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Try it' }))
+    const dialog = await canvas.findByRole('dialog', { name: /^Try / })
+    await waitFor(() => expect(dialog).toBeVisible())
+    await waitFor(() => expect(canvas.getByText(/--deny-network -- /)).toBeVisible())
+    await userEvent.click(within(dialog).getAllByRole('button', { name: 'Close' })[0])
+    await waitFor(() => expect(canvas.queryByRole('dialog', { name: /^Try / })).toBeNull())
+  },
+}
+
+/** A cask is an app, so it has no Try it. */
+export const CaskHasNoTryIt: Story = {
+  args: { name: 'visual-studio-code', isCask: true, dependencies: '', autoUpdates: true },
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: /Uninstall/ })
+    await expect(canvas.queryByRole('button', { name: 'Try it' })).toBeNull()
+  },
+}
+
 /** A package that isn't installed shows what installing it would download and take. */
 export const NotInstalled: Story = {
   args: { installed: false, linked: false },

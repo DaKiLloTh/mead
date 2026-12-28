@@ -4,7 +4,7 @@ import ExternalLink from './ExternalLink'
 import TypeBadge from './TypeBadge'
 import ResultCard from './ResultCard'
 import { formatInstalls } from '../lib/discover'
-import { BadgeBrokenIcon, BadgeInstalledIcon, DownloadIcon, ExternalLinkIcon, TapIcon } from './Icons'
+import { BadgeBrokenIcon, BadgeInstalledIcon, BeakerIcon, DownloadIcon, ExternalLinkIcon, TapIcon } from './Icons'
 
 // The two official taps every formula/cask not from a third party belongs
 // to. Anything else means the result comes from a tap Homebrew itself
@@ -23,6 +23,8 @@ interface Props {
   busy: boolean
   onOpenDetail: () => void
   onInstall: () => void
+  /** Opens the Try it panel. Only formulae (command-line tools) can be tried. */
+  onTry?: () => void
 }
 
 /**
@@ -31,7 +33,7 @@ interface Props {
  * reusable and storyable -- Search.tsx now just supplies the data and the
  * two callbacks.
  */
-export default function SearchResultCard({ result: r, installed, busy, onOpenDetail, onInstall }: Props) {
+export default function SearchResultCard({ result: r, installed, busy, onOpenDetail, onInstall, onTry }: Props) {
   const { t, i18n } = useTranslation()
 
   return (
@@ -95,25 +97,41 @@ export default function SearchResultCard({ result: r, installed, busy, onOpenDet
         </div>
       }
       footerRight={
-        installed ? (
-          <span className="badge badge-sm badge-success badge-outline shrink-0 gap-1">
-            <BadgeInstalledIcon className="size-3" />
-            {t('common.badgeInstalled')}
-          </span>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-xs btn-primary shrink-0"
-            disabled={busy}
-            onClick={(e) => {
-              e.stopPropagation()
-              onInstall()
-            }}
-          >
-            {busy ? <span className="loading loading-spinner loading-xs" /> : <DownloadIcon className="size-3.5" />}
-            {t('common.install')}
-          </button>
-        )
+        <div className="flex items-center gap-2 shrink-0">
+          {onTry && !r.isCask && !(r.disabled && !installed) && (
+            <button
+              type="button"
+              className="btn btn-xs btn-ghost"
+              title={t('tryTool.tryItTitle', { name: r.name })}
+              onClick={(e) => {
+                e.stopPropagation()
+                onTry()
+              }}
+            >
+              <BeakerIcon className="size-3.5" />
+              {t('tryTool.tryIt')}
+            </button>
+          )}
+          {installed ? (
+            <span className="badge badge-sm badge-success badge-outline shrink-0 gap-1">
+              <BadgeInstalledIcon className="size-3" />
+              {t('common.badgeInstalled')}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-xs btn-primary shrink-0"
+              disabled={busy}
+              onClick={(e) => {
+                e.stopPropagation()
+                onInstall()
+              }}
+            >
+              {busy ? <span className="loading loading-spinner loading-xs" /> : <DownloadIcon className="size-3.5" />}
+              {t('common.install')}
+            </button>
+          )}
+        </div>
       }
     />
   )

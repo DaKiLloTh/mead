@@ -7,6 +7,7 @@ import { bump, useRefreshEffect } from '../context/RefreshSignal'
 import { confirmInstall } from '../context/InstallPreviewSignal'
 import PackageDetailModal, { DetailTarget } from '../components/PackageDetailModal'
 import SearchResultCard from '../components/SearchResultCard'
+import TryToolDialog from '../components/TryToolDialog'
 import UntrustedTapNotice from '../components/UntrustedTapNotice'
 import { SearchIcon } from '../components/Icons'
 import { loadTaps, untrustedTaps } from '../context/TapsSignal'
@@ -28,6 +29,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   const filter = useSignal<Filter>('all')
   useScreenReport('search', () => [query.value.trim() ? `search: “${query.value.trim()}”` : '', `tab: ${filter.value}`])
   const detail = useSignal<DetailTarget | null>(null)
+  const tryTarget = useSignal<{ name: string; installed: boolean } | null>(null)
   const installedKeys = useSignal<Set<string>>(new Set())
   const rowBusy = useSignal<string | null>(null)
   const searchDesc = useSignal(false)
@@ -179,6 +181,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         busy={rowBusy.value === key}
         onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
         onInstall={() => void quickInstall(r)}
+        onTry={() => (tryTarget.value = { name: r.name, installed: installedKeys.value.has(key) })}
       />
     )
   }
@@ -288,6 +291,14 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
           bump()
         }}
       />
+      {tryTarget.value && (
+        <TryToolDialog
+          key={tryTarget.value.name}
+          name={tryTarget.value.name}
+          installed={tryTarget.value.installed}
+          onClose={() => (tryTarget.value = null)}
+        />
+      )}
     </div>
   )
 }
