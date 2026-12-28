@@ -4,6 +4,7 @@ import type * as assistant from '../../bindings/mead/internal/assistant/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
+import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
 import type * as releasenotes from '../../bindings/mead/internal/releasenotes/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
@@ -60,6 +61,9 @@ export type BundleEntryType =
 export type BrewfileEntry = Plain<brew.BrewfileEntry>
 export type BrewfileDiff = Plain<brew.BrewfileDiff>
 export type BrewfileInfo = Plain<app.BrewfileInfo>
+export type MoveExportSummary = Plain<app.MoveExportSummary>
+export type MovePlan = Plain<move.Plan>
+export type MoveSummary = Plain<move.Summary>
 export type PackageSize = Plain<brew.PackageSize>
 export type TouchIDStatus = Plain<touchid.Status>
 export type MenuBarStatus = Plain<menubar.Status>
@@ -261,6 +265,16 @@ export const api = {
   removeEntryFromBrewfile: (kind: string, name: string) => App.RemoveEntryFromBrewfile(kind, name),
   bundleInstall: (upgrade: boolean) => App.BundleInstall(upgrade),
   brewfileVulns: () => App.BrewfileVulns(),
+
+  // move to a new Mac
+  moveExportSummary: () => App.MoveExportSummary(),
+  exportMoveBundle: (without: BundleEntryType[], includeData: boolean) => App.ExportMoveBundle(without, includeData),
+  pickMoveBundle: () => App.PickMoveBundle(),
+  previewMoveBundle: (file: string) => App.PreviewMoveBundle(file),
+  moveBundleSummary: (file: string) => App.MoveBundleSummary(file),
+  mergeMoveData: (file: string) => App.MergeMoveData(file),
+  importMoveBundle: (file: string, upgrade: boolean) => App.ImportMoveBundle(file, upgrade),
+  finishMoveBundle: (file: string, pins: boolean, services: boolean) => App.FinishMoveBundle(file, pins, services),
 
   gistLogs: (name: string) => App.GistLogs(name),
 

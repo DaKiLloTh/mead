@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
 	"mead/internal/brew"
 	"mead/internal/cooloff"
+	"mead/internal/move"
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
 	"mead/internal/security"
@@ -96,6 +98,20 @@ func (r *Real) CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, 
 		names = append(names, t.Name)
 	}
 	return checkBrewfile(text, pkgs, names)
+}
+
+// DescribeMoveBundle reads a bundle the assistant names. Only an absolute path
+// to a .zip that is a valid bundle is answered, and the file is never changed.
+func (r *Real) DescribeMoveBundle(_ context.Context, file string) (*move.Summary, error) {
+	if !filepath.IsAbs(file) || !strings.EqualFold(filepath.Ext(file), ".zip") {
+		return nil, errors.New("give the full path of a bundle file ending in .zip")
+	}
+	b, err := move.ReadFile(filepath.Clean(file))
+	if err != nil {
+		return nil, err
+	}
+	s := move.Summarize(b)
+	return &s, nil
 }
 
 func (r *Real) Outdated(ctx context.Context) ([]Update, error) {

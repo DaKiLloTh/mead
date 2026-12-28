@@ -14,7 +14,8 @@ import { languageSignal } from '../i18n'
 import { navItems, type ViewKey } from './Sidebar'
 import PackageDetailModal, { type DetailTarget } from './PackageDetailModal'
 import TypeBadge from './TypeBadge'
-import { ChatIcon, PackageIcon, SearchIcon } from './Icons'
+import { ChatIcon, DownloadIcon, PackageIcon, SearchIcon } from './Icons'
+import { openMoveTab } from '../context/MoveSignal'
 import { chatEnabledSignal, openPanel } from '../context/AssistantChatSignal'
 import { ASSISTANT_NAME } from '../lib/assistantName'
 import { HoldToolbar } from '../context/ToolbarSignal'
@@ -33,6 +34,9 @@ interface Props {
   defaultOpen?: boolean
 }
 
+/** Words, besides the label, that find the Move to a new Mac command. Not translated: they are what people type. */
+const MOVE_KEYWORDS = ['move', 'migrate', 'migration', 'new mac', 'transfer', 'bundle', 'export', 'import']
+
 type ResultRow =
   | {
       kind: 'nav'
@@ -42,6 +46,7 @@ type ResultRow =
       view: ViewKey
     }
   | { kind: 'assistant'; rowKey: string; label: string }
+  | { kind: 'move'; rowKey: string; label: string }
   | { kind: 'package'; rowKey: string; label: string; name: string; isCask: boolean }
 
 /**
@@ -141,12 +146,21 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
       chatEnabledSignal.value && (q === '' || label.toLowerCase().includes(q) || 'assistant chat'.includes(q))
         ? [{ kind: 'assistant', rowKey: 'assistant:chat', label }]
         : []
-    return [...navRows, ...chatRows, ...pkgRows]
+    // Moving to a new Mac is a command that opens a tab of Maintenance.
+    const moveLabel = t('moveMac.title')
+    const moveRows: ResultRow[] =
+      q === '' || moveLabel.toLowerCase().includes(q) || MOVE_KEYWORDS.some((k) => k.startsWith(q))
+        ? [{ kind: 'move', rowKey: 'move:new-mac', label: moveLabel }]
+        : []
+    return [...navRows, ...chatRows, ...moveRows, ...pkgRows]
   })
 
   function selectRow(row: ResultRow) {
     if (row.kind === 'nav') {
       onNavigate(row.view)
+    } else if (row.kind === 'move') {
+      openMoveTab()
+      onNavigate('maintenance')
     } else if (row.kind === 'assistant') {
       // After the palette has closed and given focus back, so the panel's own focus is not overwritten.
       setOpen(false)
@@ -243,6 +257,8 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
                   <row.icon className="size-4 shrink-0 opacity-70" />
                 ) : row.kind === 'assistant' ? (
                   <ChatIcon className="size-4 shrink-0 opacity-70" />
+                ) : row.kind === 'move' ? (
+                  <DownloadIcon className="size-4 shrink-0 opacity-70" />
                 ) : (
                   <PackageIcon className="size-4 shrink-0 opacity-70" />
                 )}

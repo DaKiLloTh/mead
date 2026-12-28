@@ -14,7 +14,7 @@ var askSavePath = func(title, filename string) (string, error) {
 
 // askOpenPath shows the system's file picker and returns the chosen path, or ""
 // if the user cancelled.
-func askOpenPath(title string) (string, error) {
+var askOpenPath = func(title string) (string, error) {
 	return application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
 		Title:          title,
 		CanChooseFiles: true,

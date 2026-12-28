@@ -1,11 +1,16 @@
 package mcpserver
 
 import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
 	"mead/internal/brew"
+	"mead/internal/move"
 	"mead/internal/store"
 )
 
@@ -63,5 +68,36 @@ func TestMakeBrewfile(t *testing.T) {
 	}
 	if got := makeBrewfile(brewfilePkgs, data, "nothing"); got != "" {
 		t.Errorf("unknown tag = %q", got)
+	}
+}
+
+func TestRealDescribeMoveBundle(t *testing.T) {
+	r := &Real{}
+	dir := t.TempDir()
+	b := move.Bundle{
+		Manifest: move.NewManifest("3.0.0", "arm64", true),
+		Brewfile: "tap \"a/b\"\nbrew \"wget\"\ncask \"firefox\"\nmas \"Things\", id: 1\n",
+		Data:     move.Data{Notes: map[string]string{"formula:wget": "secret note"}, Tags: map[string][]string{"formula:wget": {"private-tag"}}},
+	}
+	file := filepath.Join(dir, "mead-move.zip")
+	if err := move.WriteFile(file, b); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.DescribeMoveBundle(context.Background(), file)
+	if err != nil || len(got.Formulae) != 1 || len(got.Casks) != 1 || len(got.Taps) != 1 || len(got.Other) != 1 || got.Notes != 1 || got.Tagged != 1 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	raw, _ := json.Marshal(got)
+	if strings.Contains(string(raw), "secret note") || strings.Contains(string(raw), "private-tag") {
+		t.Errorf("the notes or tags leaked: %s", raw)
+	}
+	bad := filepath.Join(dir, "bad.zip")
+	_ = os.WriteFile(bad, []byte("nope"), 0o600)
+	notZip := filepath.Join(dir, "notes.txt")
+	_ = os.WriteFile(notZip, []byte("brew \"wget\""), 0o600)
+	for name, path := range map[string]string{"relative": "mead-move.zip", "not a zip name": notZip, "damaged": bad, "missing": filepath.Join(dir, "none.zip"), "folder": dir + ".zip"} {
+		if _, err := r.DescribeMoveBundle(context.Background(), path); err == nil {
+			t.Errorf("%s: was read", name)
+		}
 	}
 }

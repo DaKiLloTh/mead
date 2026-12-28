@@ -75,6 +75,17 @@ export const WithChatCommand: Story = {
   },
 }
 
+/** Move to a new Mac is a command, found by what people type for it, and it opens that tab of Maintenance. */
+export const MoveToNewMacCommand: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.type(await canvas.findByRole('combobox'), 'migrate')
+    await expect(await canvas.findByRole('option', { name: 'Move to a new Mac' })).toBeInTheDocument()
+    await expect(canvas.getAllByRole('option')).toHaveLength(1)
+    await waitFor(() => expect(canvas.getByRole('option', { name: 'Move to a new Mac' })).toBeVisible())
+  },
+}
+
 export const NoPackagesInstalled: Story = {
   args: { packageCount: 0 },
 }

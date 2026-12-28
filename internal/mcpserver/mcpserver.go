@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"mead/internal/brew"
+	"mead/internal/move"
 	"mead/internal/releasenotes"
 	"os"
 	"strings"
@@ -35,6 +36,8 @@ type Backend interface {
 	Brewfile(ctx context.Context, tag string) (string, error)
 	// CheckBrewfile is what a Brewfile has that this Mac doesn't.
 	CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error)
+	// DescribeMoveBundle is what a "move to a new Mac" bundle at path holds.
+	DescribeMoveBundle(ctx context.Context, path string) (*move.Summary, error)
 	Outdated(ctx context.Context) ([]Update, error)
 	Search(ctx context.Context, query string) ([]Package, error)
 	// ReleaseNotes is what's new in a package's update, from its GitHub releases.
@@ -199,6 +202,10 @@ type brewfileArgs struct {
 
 type checkBrewfileArgs struct {
 	Brewfile string `json:"brewfile" jsonschema:"the Brewfile's text"`
+}
+
+type moveBundleArgs struct {
+	Path string `json:"path" jsonschema:"the full path of a bundle file the user saved with Move to a new Mac in mead, ending in .zip"`
 }
 
 type versionArgs struct {
@@ -448,6 +455,11 @@ func New(b Backend, version string) *mcp.Server {
 		"mas apps, VS Code extensions and the like are listed as skipped, since mead installs only formulae and casks."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a checkBrewfileArgs) (*mcp.CallToolResult, any, error) {
 			return answer(b.CheckBrewfile(ctx, a.Brewfile))
+		})
+	addTool(g, readOnly(DescribeMoveBundle, "What a mead \"Move to a new Mac\" bundle holds: the formulae, casks and taps in its Brewfile, and how many favorites, tags, notes, held updates and pins came with it. "+
+		"It reads the file only, and says nothing of the notes or tags themselves. To bring it onto this Mac the user opens it in mead, under Maintenance, which shows a preview and asks them to approve."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a moveBundleArgs) (*mcp.CallToolResult, any, error) {
+			return answer(b.DescribeMoveBundle(ctx, a.Path))
 		})
 	addTool(g, readOnly("list_leftovers", "Folders in the user's Library (Application Support, Caches, Preferences, Logs and saved state) that look left behind by apps that are gone. It's a best guess, so a folder may still be in use. "+
 		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),
