@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.1](https://github.com/DaKiLloTh/mead/compare/v3.2.0...v3.2.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* setup check timeout, pointing behind dialogs, focusable code boxes ([#488](https://github.com/DaKiLloTh/mead/issues/488)) ([cc559af](https://github.com/DaKiLloTh/mead/commit/cc559afc5659aa79f7742913ad4297301a3e2bcd))
+* Try it and demo bugs ([#491](https://github.com/DaKiLloTh/mead/issues/491)) ([2beac29](https://github.com/DaKiLloTh/mead/commit/2beac2907a400e7ab15321b9eadee1b75201b2fa))
+
 ## [3.2.0](https://github.com/DaKiLloTh/mead/compare/v3.1.0...v3.2.0) (2026-12-28)
 
 
