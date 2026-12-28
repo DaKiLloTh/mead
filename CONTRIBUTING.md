@@ -6,8 +6,8 @@ Thanks for helping. Bug reports, ideas, translations and code are all welcome.
 
 [Open an issue](https://github.com/DaKiLloTh/mead/issues/new). For a bug, include:
 
-- your mead version (`brew list --cask --versions mead` shows it) and macOS version
-- Apple Silicon or Intel
+- your mead version and OS (macOS version, or Linux distribution and desktop environment)
+- your architecture (Apple Silicon, Intel or Linux architecture)
 - what you did, what you expected and what happened
 - any error from the console at the bottom of the window
 
@@ -58,8 +58,9 @@ go test ./...
 cd frontend && npm run check
 ```
 
-`npm run check` runs Prettier, ESLint, the TypeScript compiler and the tests.
-CI runs the same, and both have to pass.
+`npm run check` runs Prettier, ESLint, TypeScript and frontend unit tests. CI
+runs those checks plus Storybook and demo browser tests, Go vet/build/race
+tests, and native macOS and Linux builds.
 
 ### Tests
 
