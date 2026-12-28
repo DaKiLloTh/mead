@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
-=======
-import { useSignal } from '@preact/signals'
 import AskMeadowButton from '../components/AskMeadowButton'
 import { useScreenReport } from '../context/ScreenContextSignal'
->>>>>>> 6493d39 (feat: Meadow sees the screen and points the way)
 import { Trans, useTranslation } from 'react-i18next'
 import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
 import { bySeverity, compareAffected, vulnUpgrade, type VulnUpgrade } from '../lib/vulnUpgrades'
