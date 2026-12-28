@@ -64,7 +64,7 @@ Settings offers one-click installs of the agents Homebrew has a formula for that
 
 ### Keeping tests away from real agents
 
-`MEAD_ASSISTANT_DIRS` (colon-separated folders) replaces every place mead looks for agents: the PATH, Homebrew's folder, the folders in the home folder and Zed's. Set it, in any build, and only those folders are searched. In dry run (`MEAD_DRY_RUN=1`, server build and tests) without it, nothing is searched and the log says `assistant detection disabled in dry run`. Servers started for tests, screenshots and end to end runs set it to a folder holding only the fake agent, and the tests check `pgrep -fl claude-agent-acp` shows nothing else. A custom assistant given as a full path is still run as written.
+`MEAD_ASSISTANT_DIRS` (colon-separated folders) replaces every place mead looks for agents: the PATH, Homebrew's folder, the folders in the home folder and Zed's. Set it, in any build, and only those folders are searched. In dry run (`MEAD_DRY_RUN=1`, server build and tests) without it, nothing is searched and the log says `assistant detection disabled in dry run`. Servers started for tests, screenshots and end to end runs set it to a folder holding only the fake agent, and the tests check `pgrep -fl claude-agent-acp` shows nothing else. With `FAKEAGENT_SCREENSHOT=1` the fake agent calls itself Claude and answers the website screenshot script's questions (`scripts/screenshots/capture.mjs`) in sentences, with a friendly tool row, one real search and a `ui_point` call. The tool's output goes in the tool update, as with a real agent, and the panel shows only the row. A custom assistant given as a full path is still run as written.
 
 ### Why not an SDK
 
