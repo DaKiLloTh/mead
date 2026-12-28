@@ -5,6 +5,12 @@ import type { BrewPackage } from '../../src/lib/api'
 import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
 import { fakeProjectPlan, fakeProjectPreview } from '../../src/test/projectFixtures'
 import { setupFine } from '../../src/test/setupFixtures'
+import {
+  fakeSnapshotDiff,
+  fakeSnapshotRestore,
+  fakeSnapshotSettings,
+  fakeSnapshots,
+} from '../../src/test/snapshotFixtures'
 
 export function fakePackage(name: string, isCask: boolean, overrides: Partial<BrewPackage> = {}): BrewPackage {
   return {
@@ -192,6 +198,16 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.MergeMoveData': () => null,
   'app.App.ImportMoveBundle': () => 'job-move',
   'app.App.FinishMoveBundle': () => [],
+  'app.App.Snapshots': () => fakeSnapshots,
+  'app.App.SnapshotSettings': () => fakeSnapshotSettings,
+  'app.App.SetSnapshotSettings': () => null,
+  'app.App.SaveSnapshot': () => fakeSnapshots[0],
+  'app.App.DeleteSnapshot': () => null,
+  'app.App.SnapshotDiff': () => fakeSnapshotDiff,
+  'app.App.PreviewSnapshotRestore': () => fakeSnapshotRestore,
+  'app.App.RestoreSnapshot': () => 'job-restore',
+  'app.App.ExportSnapshot': () => '/Users/me/Desktop/Brewfile-20261220-090000',
+  'app.App.RevealSnapshots': () => null,
   'app.App.BrewfileVulns': () => 'job-2',
   'app.App.IncludeCasks': () => ({ autoUpdates: false, latest: false }),
   'app.App.SetIncludeCasks': () => null,
@@ -400,6 +416,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'list_collections',
       'make_brewfile',
       'check_brewfile',
+      'list_snapshots',
+      'diff_snapshot',
       'job_log',
       'release_notes',
       'homebrew_health',

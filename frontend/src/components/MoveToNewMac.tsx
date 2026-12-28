@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact'
 import { useComputed, useSignal, useSignalEffect, untracked } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api, type MoveExportSummary, type MovePlan } from '../lib/api'
@@ -6,6 +5,7 @@ import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
 import { CheckIcon, DownloadIcon, ImportIcon } from './Icons'
 import ErrorAlert from './ErrorAlert'
+import PlanGroup from './PlanGroup'
 
 const SETTING_KEYS: Record<string, string> = {
   includeAutoUpdatingCasks: 'moveMac.settingAutoUpdatingCasks',
@@ -14,7 +14,7 @@ const SETTING_KEYS: Record<string, string> = {
   discover: 'moveMac.settingDiscover',
 }
 
-const SKIP_KEYS: Record<string, string> = {
+export const SKIP_KEYS: Record<string, string> = {
   intelOnly: 'moveMac.skipIntelOnly',
   armOnly: 'moveMac.skipArmOnly',
   disabled: 'moveMac.skipDisabled',
@@ -27,17 +27,6 @@ function Row({ label, value }: { label: string; value: number }) {
       <span>{label}</span>
       <span className="font-mono text-xs tabular-nums">{value}</span>
     </li>
-  )
-}
-
-/** One folded list of the preview: a heading with a count, and the names under it. */
-function Group({ title, note, children }: { title: string; note?: string; children: ComponentChildren }) {
-  return (
-    <details className="rounded-box border border-base-300 bg-base-200/40 px-3 py-2">
-      <summary className="cursor-pointer text-sm font-medium">{title}</summary>
-      {note && <p className="text-xs text-base-content/70 mt-2">{note}</p>}
-      <ul className="mt-2 space-y-1 max-h-56 overflow-y-auto pr-1">{children}</ul>
-    </details>
   )
 }
 
@@ -255,24 +244,24 @@ export default function MoveToNewMac() {
             )}
 
             <div className="space-y-2">
-              <Group title={t('moveMac.sectionInstall', { count: p.install.length })}>
+              <PlanGroup title={t('moveMac.sectionInstall', { count: p.install.length })}>
                 {p.install.map((i) => (
                   <li key={`${i.cask}:${i.name}`} className="flex items-center gap-2 text-xs">
                     <span className="badge badge-sm badge-ghost">{i.cask ? 'cask' : 'brew'}</span>
                     <span className="font-mono break-all">{i.name}</span>
                   </li>
                 ))}
-              </Group>
-              <Group title={t('moveMac.sectionPresent', { count: p.present.length })}>
+              </PlanGroup>
+              <PlanGroup title={t('moveMac.sectionPresent', { count: p.present.length })}>
                 {p.present.map((i) => (
                   <li key={`${i.cask}:${i.name}`} className="flex items-center gap-2 text-xs">
                     <span className="badge badge-sm badge-ghost">{i.cask ? 'cask' : 'brew'}</span>
                     <span className="font-mono break-all">{i.name}</span>
                   </li>
                 ))}
-              </Group>
+              </PlanGroup>
               {p.skipped.length > 0 && (
-                <Group title={t('moveMac.sectionSkipped', { count: p.skipped.length })}>
+                <PlanGroup title={t('moveMac.sectionSkipped', { count: p.skipped.length })}>
                   {p.skipped.map((i) => (
                     <li key={`${i.cask}:${i.name}`} className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="badge badge-sm badge-ghost">{i.cask ? 'cask' : 'brew'}</span>
@@ -282,25 +271,25 @@ export default function MoveToNewMac() {
                       </span>
                     </li>
                   ))}
-                </Group>
+                </PlanGroup>
               )}
               {p.tapsToAdd.length > 0 && (
-                <Group title={t('moveMac.sectionTaps', { count: p.tapsToAdd.length })} note={t('moveMac.tapNote')}>
+                <PlanGroup title={t('moveMac.sectionTaps', { count: p.tapsToAdd.length })} note={t('moveMac.tapNote')}>
                   {p.tapsToAdd.map((tap) => (
                     <li key={tap} className="font-mono text-xs break-all">
                       {tap}
                     </li>
                   ))}
-                </Group>
+                </PlanGroup>
               )}
               {p.other.length > 0 && (
-                <Group title={t('moveMac.sectionOther', { count: p.other.length })} note={t('moveMac.otherNote')}>
+                <PlanGroup title={t('moveMac.sectionOther', { count: p.other.length })} note={t('moveMac.otherNote')}>
                   {p.other.map((line) => (
                     <li key={line} className="font-mono text-xs break-all">
                       {line}
                     </li>
                   ))}
-                </Group>
+                </PlanGroup>
               )}
             </div>
 

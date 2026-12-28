@@ -290,7 +290,7 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 		lane = laneMas
 	}
 	run := func() { jm.launchMas(id, args) }
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Interactive: true}, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Interactive: true}, nil, run) {
 		run()
 	}
 	return id
@@ -458,7 +458,7 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		lane = target.lane(args)
 	}
 	run := func() { jm.launch(target, id, lenient, env, onDone, args) }
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, [][]string{args}, run) {
 		run()
 	}
 	return id

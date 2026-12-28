@@ -544,3 +544,37 @@ func TestSkippedCasks(t *testing.T) {
 		t.Errorf("changed from outside: %v", got)
 	}
 }
+
+func TestSnapshotSettingsDefaultOnAndSurviveARestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "mead", "store.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s := &Store{path: path, data: newUserData()}
+	if auto, keep := s.Snapshots(); !auto || keep != 0 {
+		t.Errorf("defaults = %v, %d", auto, keep)
+	}
+	if err := s.SetSnapshots(false, 12); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetSnapshots(false, -4); err != nil {
+		t.Fatal(err)
+	}
+	if _, keep := s.Snapshots(); keep != 0 {
+		t.Errorf("negative keep = %d", keep)
+	}
+	if err := s.SetSnapshots(false, 12); err != nil {
+		t.Fatal(err)
+	}
+	again := &Store{path: path, data: newUserData()}
+	again.load()
+	if auto, keep := again.Snapshots(); auto || keep != 12 {
+		t.Errorf("after restart = %v, %d", auto, keep)
+	}
+	if again.Dir() != filepath.Dir(path) {
+		t.Errorf("dir = %q", again.Dir())
+	}
+	if NewInMemory().Dir() != "" {
+		t.Error("an in-memory store has a folder")
+	}
+}

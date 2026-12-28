@@ -39,6 +39,12 @@ type Backend interface {
 	Brewfile(ctx context.Context, tag string) (string, error)
 	// CheckBrewfile is what a Brewfile has that this Mac doesn't.
 	CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error)
+	// Snapshots are the dated snapshots of what is installed that mead keeps
+	// on this Mac, newest first.
+	Snapshots(ctx context.Context) ([]SnapshotRef, error)
+	// DiffSnapshot is how this Mac differs from a snapshot (the newest if id
+	// is empty). It only reads.
+	DiffSnapshot(ctx context.Context, id string) (*SnapshotDiffAnswer, error)
 	// ScanProject reads a project folder's own manifest files and says what
 	// it needs and what this Mac has of it. It changes nothing.
 	ScanProject(ctx context.Context, path string) (*ProjectAnswer, error)
@@ -261,6 +267,10 @@ type brewfileArgs struct {
 
 type checkBrewfileArgs struct {
 	Brewfile string `json:"brewfile" jsonschema:"the Brewfile's text"`
+}
+
+type snapshotArgs struct {
+	ID string `json:"id,omitempty" jsonschema:"a snapshot's id from list_snapshots, such as 20261220-090000. The newest if left out"`
 }
 
 type moveBundleArgs struct {
@@ -566,6 +576,20 @@ func New(b Backend, version string) *mcp.Server {
 		"mas apps, VS Code extensions and the like are listed as skipped, since mead installs only formulae and casks."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a checkBrewfileArgs) (*mcp.CallToolResult, any, error) {
 			return answer(b.CheckBrewfile(ctx, a.Brewfile))
+		})
+	addTool(g, readOnly(ListSnapshots, "The dated snapshots mead keeps of what is installed on this Mac, newest first: when each was taken (by the user, or by mead before a change or before Upgrade all), how many formulae, casks, taps, App Store apps and VS Code extensions it lists, and what changed since the one before. "+
+		"Use it for \"what did I have last week?\". They are kept on this Mac only. To see exactly what differs from one, call diff_snapshot."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Snapshots(ctx))
+		})
+	addTool(g, readOnly(DiffSnapshot, "How this Mac differs from one of mead's snapshots (the newest if no id is given): what is installed now that wasn't then (added), what was in the snapshot and is gone (removed), and packages whose version changed (updated, with from and to). Taps, formulae, casks, App Store apps and VS Code extensions are all covered, each marked by kind. "+
+		"It only reads. Restoring a snapshot isn't something assistants can do: the user does it in mead, under Maintenance, Snapshots, which shows a preview, installs only what is missing and asks them to approve. To put back a few packages, pass them to install, which asks the user to approve too."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a snapshotArgs) (*mcp.CallToolResult, any, error) {
+			id, err := cleanSnapshotID(a.ID)
+			if err != nil {
+				return nil, nil, err
+			}
+			return answer(b.DiffSnapshot(ctx, id))
 		})
 	addTool(g, readOnly(DescribeMoveBundle, "What a mead \"Move to a new Mac\" bundle holds: the formulae, casks and taps in its Brewfile, and how many favorites, tags, notes, held updates and pins came with it. "+
 		"It reads the file only, and says nothing of the notes or tags themselves. To bring it onto this Mac the user opens it in mead, under Maintenance, which shows a preview and asks them to approve."),

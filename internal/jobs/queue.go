@@ -1,6 +1,9 @@
 package jobs
 
-import "sync"
+import (
+	"strings"
+	"sync"
+)
 
 // Jobs that change something run one at a time, so two of them never fight
 // over Homebrew's lock or leave half-finished work. A job that only reads
@@ -30,6 +33,9 @@ type queueState struct {
 	closed bool
 	// dropped is told about each queued job that mead quit before it could run.
 	dropped func(title, reason string)
+	// before is told of each job that is about to change packages, just
+	// before it runs. See SetBeforeChange.
+	before func(title string, cmds [][]string) bool
 }
 
 type lane struct {
@@ -62,13 +68,58 @@ func (jm *Manager) OnDropped(f func(title, reason string)) {
 	jm.queue.dropped = f
 }
 
+// SetBeforeChange sets what to do just before a job that changes packages
+// runs: the App saves a snapshot of what is installed. It is told the job's
+// title and its brew commands, runs where the job would have run, and the job
+// waits for it. It says whether it saved something, and the job then notes it
+// in its output. Taking too long or failing never stops the job.
+func (jm *Manager) SetBeforeChange(f func(title string, cmds [][]string) bool) {
+	jm.queue.mu.Lock()
+	defer jm.queue.mu.Unlock()
+	jm.queue.before = f
+}
+
+// touchesPackages reports whether any of the brew commands changes which
+// packages are installed or their versions.
+func touchesPackages(cmds [][]string) bool {
+	for _, args := range cmds {
+		for _, a := range args {
+			if strings.HasPrefix(a, "-") {
+				continue
+			}
+			switch a {
+			case "install", "reinstall", "upgrade", "uninstall", "remove", "rm", "autoremove",
+				"cleanup", "migrate", "untap", "bundle", "tap":
+				return true
+			}
+			break
+		}
+	}
+	return false
+}
+
+// withBefore wraps run so the before hook runs first, if there is one and the
+// job touches packages. It reports the wrapped function, and whether it did.
+func (jm *Manager) withBefore(id, title string, cmds [][]string, run func()) (func(), bool) {
+	hook := jm.queue.before
+	if hook == nil || !touchesPackages(cmds) {
+		return run, false
+	}
+	return func() {
+		if hook(title, cmds) {
+			jm.emit(eventJobOutput, OutputEvent{ID: id, Line: "Saved a snapshot of what was installed before this ran.", Stream: "stdout"})
+		}
+		run()
+	}, true
+}
+
 // submit announces job id and decides whether it can run now. It reports true
 // when the caller should run the job at once. Otherwise run is called later,
 // when the jobs ahead have finished. A job with no lane never waits.
 //
 // The start event goes out before run can be called, so output never reaches
 // the page ahead of the job it belongs to.
-func (jm *Manager) submit(laneName, id string, ev StartEvent, run func()) bool {
+func (jm *Manager) submit(laneName, id string, ev StartEvent, cmds [][]string, run func()) bool {
 	q := &jm.queue
 	if laneName == "" {
 		jm.emit(eventJobStart, ev)
@@ -83,9 +134,15 @@ func (jm *Manager) submit(laneName, id string, ev StartEvent, run func()) bool {
 		return false
 	}
 	l := q.lane(laneName)
+	run, hooked := jm.withBefore(id, ev.Title, cmds, run)
 	if l.runID == "" && len(l.pending) == 0 {
 		l.runID, l.runTitle = id, ev.Title
 		jm.emit(eventJobStart, ev)
+		if hooked {
+			// The hook can take a few seconds: don't hold up the caller.
+			go run()
+			return false
+		}
 		return true
 	}
 	l.pending = append(l.pending, &pendingJob{id: id, title: ev.Title, run: run})

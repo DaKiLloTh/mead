@@ -79,6 +79,17 @@ const EXTRA_VIEWS = [
   {
     label: 'Maintenance',
     heading: 'Maintenance',
+    file: 'snapshots',
+    // Dated snapshots of what is installed. The list is empty on a fresh Mac, so the shot shows the
+    // settings and the empty state.
+    prepare: async (page) => {
+      await page.getByRole('tab', { name: 'Snapshots' }).click()
+      await page.getByRole('button', { name: 'Take snapshot' }).waitFor({ timeout: 30_000 })
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
     file: 'move-to-new-mac',
     // The export lists what a bundle for a new Mac holds, with counts from this Mac.
     prepare: async (page) => {

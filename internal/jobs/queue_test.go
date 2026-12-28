@@ -499,7 +499,7 @@ func TestDryRunHeldJobCanBeCancelled(t *testing.T) {
 
 func TestSubmitWithNoLaneNeverWaits(t *testing.T) {
 	jm := NewManagerWithTools(func() (string, error) { return "", os.ErrNotExist }, func() (string, error) { return "", os.ErrNotExist }, (&queueRecorder{}).emit)
-	if !jm.submit("", "x", StartEvent{ID: "x"}, func() {}) {
+	if !jm.submit("", "x", StartEvent{ID: "x"}, nil, func() {}) {
 		t.Error("a job with no lane should start at once")
 	}
 	if jm.Queued() != 0 {

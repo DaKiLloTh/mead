@@ -52,7 +52,7 @@ func (c *lineCapture) String() string {
 func (jm *Manager) StartElevatedUninstall(title string, onDone func(success bool), uninstallArgs []string) string {
 	id := newJobID()
 	run := func() { jm.runElevatedUninstall(id, onDone, uninstallArgs) }
-	if jm.submit(laneBrew, id, StartEvent{ID: id, Title: title}, run) {
+	if jm.submit(laneBrew, id, StartEvent{ID: id, Title: title}, [][]string{{"uninstall"}}, run) {
 		go run()
 	}
 	return id

@@ -188,6 +188,16 @@ export const ConfigBoxIsAFocusableRegion: Story = {
   },
 }
 
+/** Dated snapshots of what is installed, with compare and restore, from their own tab. */
+export const SnapshotsTab: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Snapshots' }))
+    await expect(await canvas.findByRole('button', { name: 'Take snapshot' })).toBeVisible()
+    await expect(await canvas.findByText('First snapshot')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
 /** Export and import a bundle for a new Mac, from its own tab. */
 export const MoveToNewMac: Story = {
   play: async ({ canvas, userEvent }) => {

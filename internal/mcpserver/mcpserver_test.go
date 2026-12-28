@@ -18,6 +18,8 @@ import (
 	"testing"
 	"time"
 
+	"mead/internal/snapshots"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -170,6 +172,21 @@ func (f *fake) Collections() []brew.Collection {
 func (f *fake) Brewfile(_ context.Context, tag string) (string, error) {
 	return "brew \"" + tag + "\"\n", f.err
 }
+func (f *fake) Snapshots(context.Context) ([]SnapshotRef, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return []SnapshotRef{{ID: "20261220-090000", Taken: "2026-12-20T09:00:00Z", Reason: "saved by the user", Changes: "first snapshot", Formulae: 2}}, nil
+}
+
+func (f *fake) DiffSnapshot(_ context.Context, id string) (*SnapshotDiffAnswer, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	f.scanned = append(f.scanned, "diff:"+id)
+	return &SnapshotDiffAnswer{Snapshot: SnapshotRef{ID: "20261220-090000"}, Added: []snapshots.Item{{Kind: "brew", Name: "wget"}}}, nil
+}
+
 func (f *fake) CheckBrewfile(_ context.Context, text string) (*BrewfileCheck, error) {
 	return checkBrewfile(text, nil, nil)
 }
@@ -233,7 +250,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "list_collections make_brewfile check_brewfile list_snapshots diff_snapshot describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -546,6 +563,21 @@ func TestBrewfileTools(t *testing.T) {
 	}
 	if got, isErr := call(t, c, "check_brewfile", map[string]any{"brewfile": "brew \"wget\""}); isErr || !strings.Contains(got, `"name": "wget"`) {
 		t.Errorf("check = %s", got)
+	}
+	if got, isErr := call(t, c, "list_snapshots", nil); isErr || !strings.Contains(got, `"id": "20261220-090000"`) {
+		t.Errorf("list_snapshots = %s", got)
+	}
+	if got, isErr := call(t, c, "diff_snapshot", map[string]any{"id": "latest"}); isErr || !strings.Contains(got, `"name": "wget"`) {
+		t.Errorf("diff_snapshot = %s", got)
+	}
+	if got, isErr := call(t, c, "diff_snapshot", map[string]any{"id": "20261220-090000"}); isErr || !strings.Contains(got, `"added"`) {
+		t.Errorf("diff_snapshot by id = %s", got)
+	}
+	if got, isErr := call(t, c, "diff_snapshot", map[string]any{"id": "../../etc"}); !isErr || !strings.Contains(got, "isn't a snapshot id") {
+		t.Errorf("diff_snapshot with a path = %s", got)
+	}
+	if !slices.Contains(f.scanned, "diff:") || !slices.Contains(f.scanned, "diff:20261220-090000") {
+		t.Errorf("asked for %v", f.scanned)
 	}
 	if got, isErr := call(t, c, "describe_move_bundle", map[string]any{"path": "/x/mead-move.zip"}); isErr || !strings.Contains(got, `"wget"`) || strings.Contains(got, "note") && !strings.Contains(got, `"notes": 2`) {
 		t.Errorf("describe = %s", got)

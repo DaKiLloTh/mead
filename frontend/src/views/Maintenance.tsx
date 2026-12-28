@@ -21,6 +21,7 @@ import {
   AppWindowIcon,
   BeakerIcon,
   CheckIcon,
+  ClockIcon,
   DownloadIcon,
   ImportIcon,
   GearIcon,
@@ -33,6 +34,7 @@ import CodeBox from '../components/CodeBox'
 import CleanupSuggestions from '../components/CleanupSuggestions'
 import KeptBrewfile from '../components/KeptBrewfile'
 import MoveToNewMac from '../components/MoveToNewMac'
+import Snapshots from '../components/Snapshots'
 import { openMoveTabSignal } from '../context/MoveSignal'
 import { openRepairTabSignal } from '../context/RepairSignal'
 import TypeBadge from '../components/TypeBadge'
@@ -47,7 +49,7 @@ import MacOutlookCard from '../components/MacOutlookCard'
 import SetupChecks from '../components/SetupChecks'
 import ErrorAlert from '../components/ErrorAlert'
 
-type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'move' | 'config'
+type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'snapshots' | 'move' | 'config'
 
 const leftoverKindLabelKeys: Record<LeftoverKind, string> = {
   applicationSupport: 'maintenance.kindApplicationSupport',
@@ -422,6 +424,14 @@ export default function Maintenance() {
             ),
           },
           {
+            id: 'snapshots',
+            label: (
+              <>
+                <ClockIcon className="size-3.5 mr-1" /> {t('maintenance.tabSnapshots')}
+              </>
+            ),
+          },
+          {
             id: 'move',
             label: (
               <>
@@ -759,6 +769,7 @@ export default function Maintenance() {
           </div>
         )}
 
+        {tab.value === 'snapshots' && <Snapshots />}
         {tab.value === 'move' && <MoveToNewMac />}
 
         {tab.value === 'brewfile' && (
