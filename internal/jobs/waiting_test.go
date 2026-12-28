@@ -13,9 +13,9 @@ import (
 )
 
 func TestParseProcs(t *testing.T) {
-	out := "    1     0 /sbin/launchd\n  412     1 /Applications/Some App/Contents/MacOS/Some App\n  500   412 /usr/bin/hdiutil\nbad line\n"
+	out := "    1     0 /sbin/launchd\n  412     1 /Applications/Some App/Contents/MacOS/Some App\n  500   412 /usr/bin/hdiutil\n 1001   100 hdiutil\nbad line\n"
 	got := parseProcs(out)
-	want := []procInfo{{1, 0, "launchd"}, {412, 1, "Some App"}, {500, 412, "hdiutil"}}
+	want := []procInfo{{1, 0, "launchd"}, {412, 1, "Some App"}, {500, 412, "hdiutil"}, {1001, 100, "hdiutil"}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
@@ -106,6 +106,12 @@ func (r *waitRecorder) reasons() []string {
 // when macOS's disk service does, so mead only reads the process list.
 func fakeBrewDir(t *testing.T, childName, then string) string {
 	t.Helper()
+	t.Cleanup(func() {
+		if t.Failed() {
+			out, _ := exec.Command("ps", "-A", "-o", "pid,ppid,comm,args").CombinedOutput()
+			t.Logf("process list at failure:\n%s", out)
+		}
+	})
 	dir := t.TempDir()
 	child := filepath.Join(dir, childName)
 	// A symlink: macOS kills a copied system binary, and ps shows the link's name.

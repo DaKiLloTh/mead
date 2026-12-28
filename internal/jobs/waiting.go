@@ -92,7 +92,11 @@ func parseProcs(out string) []procInfo {
 			continue
 		}
 		// comm is a path and may contain spaces; only its base name matters.
-		path := strings.TrimSpace(line[strings.Index(line, f[1])+len(f[1]):])
+		// Skip the two numbers by position: searching for the ppid text would
+		// match inside a longer pid (pid 1001, ppid 100).
+		rest := strings.TrimLeft(line, " \t")
+		rest = strings.TrimLeft(rest[len(f[0]):], " \t")
+		path := strings.TrimSpace(rest[len(f[1]):])
 		procs = append(procs, procInfo{pid: pid, ppid: ppid, name: filepath.Base(path)})
 	}
 	return procs
