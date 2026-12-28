@@ -148,7 +148,7 @@ const reads: Record<string, Fake> = {
     packages.find((p) => p.name === name) ?? { ...packages[0], name, fullName: name, isCask },
   GetSystemInfo: () => ({
     brewPath: '/opt/homebrew/bin/brew',
-    brewVersion: 'Homebrew 5.0.0',
+    brewVersion: 'Homebrew 7.0.21',
     prefix: '/opt/homebrew',
     cellar: '/opt/homebrew/Cellar',
     caskroom: '/opt/homebrew/Caskroom',
@@ -269,7 +269,7 @@ const reads: Record<string, Fake> = {
   Uses: () => [],
   VerifyPackages: () => [],
   VulnWatch: () => ({ on: false, hours: 24, choices: [6, 12, 24, 168] }),
-  Config: () => 'HOMEBREW_VERSION: 5.0.0',
+  Config: () => 'HOMEBREW_VERSION: 7.0.21',
   CopyText: () => true,
   CancelJob: () => false,
   SendJobInput: () => false,

@@ -11,8 +11,13 @@ const TIP_MAX_WIDTH = 256
 const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Where the bee starts its flight: the chat panel if it is open, else the bottom right of the window. */
+/**
+ * Where the bee starts its flight: just above the message box if the chat panel is open (the panel's own bee
+ * sits in its header, and two bees never overlap), else the bottom right of the window.
+ */
 function flightOrigin(): { x: number; y: number } {
+  const input = document.querySelector('#assistant-panel [data-guide="assistant-input"]')?.getBoundingClientRect()
+  if (input && input.width > 0) return { x: input.left + 8, y: Math.max(0, input.top - BEE - 12) }
   const panel = document.getElementById('assistant-panel')?.getBoundingClientRect()
   if (panel && panel.width > 0) return { x: panel.left + 16, y: panel.top + 24 }
   return { x: window.innerWidth - BEE - 16, y: window.innerHeight - BEE - 16 }
