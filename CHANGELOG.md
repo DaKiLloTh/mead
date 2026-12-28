@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.5.0](https://github.com/DaKiLloTh/mead/compare/v3.4.0...v3.5.0) (2026-12-28)
+
+
+### Features
+
+* copy diagnostics for bug reports, and an optional GitHub token ([#540](https://github.com/DaKiLloTh/mead/issues/540)) ([9409c1e](https://github.com/DaKiLloTh/mead/commit/9409c1e9b29e64d3f372e710e5a436e9ca275cbb))
+* explain failed jobs and show job progress ([#539](https://github.com/DaKiLloTh/mead/issues/539)) ([0416b93](https://github.com/DaKiLloTh/mead/commit/0416b93e9bb1e4689282975135760418d9e653e8))
+* house rules for Meadow ([#543](https://github.com/DaKiLloTh/mead/issues/543)) ([0316151](https://github.com/DaKiLloTh/mead/commit/0316151d0a4000fa20c39cbd56ffcee346a52754))
+
+
+### Bug Fixes
+
+* no em-dashes in mead's copy, and a real Snapshots screenshot ([#530](https://github.com/DaKiLloTh/mead/issues/530)) ([e919d15](https://github.com/DaKiLloTh/mead/commit/e919d15ba411211194465b5c99368b2a6a8e6c0f))
+
 ## [3.4.0](https://github.com/DaKiLloTh/mead/compare/v3.3.0...v3.4.0) (2026-12-28)
 
 
