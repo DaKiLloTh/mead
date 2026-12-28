@@ -1382,7 +1382,8 @@
     "settingAutoUpdatingCasks": "Auto-updating casks in Updates",
     "settingLatestCasks": "Latest casks in Updates",
     "settingCoolOff": "Wait for new versions",
-    "settingDiscover": "Discover downloads"
+    "settingDiscover": "Discover downloads",
+    "otherManagers": "The Brewfile also asks the other package managers you have, such as VS Code, cargo, npm, go and uv, what they installed, so mead runs those tools to read their lists."
   },
   "outlook": {
     "title": "Your Mac's outlook",

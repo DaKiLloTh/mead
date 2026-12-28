@@ -79,6 +79,7 @@ it('lists what the export holds, with counts, and hides the data rows when it is
   fireEvent.click(screen.getByRole('checkbox'))
   expect(screen.queryByText('moveMac.inPins')).toBeNull()
   expect(screen.getByText('moveMac.inBrewfile')).toBeTruthy()
+  expect(screen.getByText('moveMac.otherManagers')).toBeTruthy()
 })
 
 it('exports with or without the data and shows where it went', async () => {

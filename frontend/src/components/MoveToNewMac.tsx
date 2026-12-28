@@ -160,6 +160,9 @@ export default function MoveToNewMac() {
             <span className="font-medium">{t('moveMac.inBrewfile')}</span>
             <span className="block text-xs text-base-content/70">{t('moveMac.inBrewfileDetail')}</span>
           </li>
+          <li className="text-sm" data-testid="move-other-managers">
+            <span className="block text-xs text-base-content/70">{t('moveMac.otherManagers')}</span>
+          </li>
           {s && includeData.value && (
             <>
               <Row label={t('moveMac.inFavorites')} value={s.favorites} />

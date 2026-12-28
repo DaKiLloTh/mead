@@ -1382,7 +1382,8 @@
     "settingAutoUpdatingCasks": "Casks con actualización automática en Actualizaciones",
     "settingLatestCasks": "Casks «latest» en Actualizaciones",
     "settingCoolOff": "Espera de versiones nuevas",
-    "settingDiscover": "Descargas de Descubrir"
+    "settingDiscover": "Descargas de Descubrir",
+    "otherManagers": "El Brewfile también pregunta a los otros gestores de paquetes que tengas, como VS Code, cargo, npm, go y uv, qué instalaron, así que mead ejecuta esas herramientas para leer sus listas."
   },
   "outlook": {
     "title": "Perspectiva de tu Mac",

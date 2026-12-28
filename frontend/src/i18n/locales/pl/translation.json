@@ -1426,7 +1426,8 @@
     "settingAutoUpdatingCasks": "Automatycznie aktualizowane caski w Aktualizacjach",
     "settingLatestCasks": "Caski „latest” w Aktualizacjach",
     "settingCoolOff": "Czas oczekiwania na nowe wersje",
-    "settingDiscover": "Pobieranie dla Odkrywania"
+    "settingDiscover": "Pobieranie dla Odkrywania",
+    "otherManagers": "Brewfile pyta też inne menedżery pakietów, takie jak VS Code, cargo, npm, go i uv, co zainstalowały, więc mead uruchamia te narzędzia, żeby odczytać ich listy."
   },
   "outlook": {
     "title": "Perspektywy dla Twojego Maca",

@@ -28,6 +28,7 @@ export const Export: Story = {
     await waitFor(() => expect(list).toHaveTextContent('Packages with tags'))
     await expect(list).toHaveTextContent('Pinned packages')
     await expect(canvas.getByText(/Left out: your history/)).toBeVisible()
+    await expect(canvas.getByText(/also asks the other package managers.*VS Code, cargo, npm, go and uv/)).toBeVisible()
     await expectNoA11yViolations(canvasElement)
   },
 }

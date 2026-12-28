@@ -615,3 +615,32 @@ func TestCancelDuringTheSnapshotCancelsTheJob(t *testing.T) {
 		t.Errorf("brew ran: %q", b)
 	}
 }
+
+// A tap added from an address makes a temporary ssh config. If the job is
+// cancelled while it waits, it never runs onDone, but the file still goes.
+func TestTapAddFromCleansUpWhenCancelledBeforeItStarts(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	dir := t.TempDir()
+	brewPath := filepath.Join(dir, "brew")
+	if err := os.WriteFile(brewPath, []byte("#!/bin/sh\nwhile [ ! -e \""+dir+"/go\" ]; do sleep 0.01; done\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var jm *jobs.Manager
+	jm = jobs.NewManagerWithTools(func() (string, error) { return brewPath, nil }, func() (string, error) { return "", os.ErrNotExist }, func(name string, data ...any) { jm.Log().Record(name, data...) })
+	a := &App{jobs: jm, store: store.NewInMemory()}
+	jm.Start("Install a", "install", "a")
+	id := a.TapAddFrom("a/b", "https://github.com/a/homebrew-b", false)
+	files := func() []string { f, _ := filepath.Glob(filepath.Join(tmp, "mead-ssh-*")); return f }
+	if len(files()) != 1 {
+		t.Fatalf("temp files while waiting: %v", files())
+	}
+	if !jm.Cancel(id) {
+		t.Fatal("not cancelled")
+	}
+	waitFor(t, "the temp file to go", func() bool { return len(files()) == 0 })
+	_ = os.WriteFile(filepath.Join(dir, "go"), nil, 0o644)
+	if h := a.store.Snapshot().History; len(h) != 0 {
+		t.Errorf("history = %+v", h)
+	}
+}

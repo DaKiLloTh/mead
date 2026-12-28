@@ -1426,7 +1426,8 @@
     "settingAutoUpdatingCasks": "Автообновляемые cask-пакеты в «Обновлениях»",
     "settingLatestCasks": "Cask-пакеты «latest» в «Обновлениях»",
     "settingCoolOff": "Ожидание новых версий",
-    "settingDiscover": "Загрузки для «Обзора»"
+    "settingDiscover": "Загрузки для «Обзора»",
+    "otherManagers": "Brewfile также спрашивает другие установленные менеджеры пакетов, например VS Code, cargo, npm, go и uv, что они поставили, поэтому mead запускает эти программы, чтобы прочитать их списки."
   },
   "outlook": {
     "title": "Перспективы вашего Mac",

@@ -1382,7 +1382,8 @@
     "settingAutoUpdatingCasks": "Automatisch aktualisierte Casks in Updates",
     "settingLatestCasks": "Latest-Casks in Updates",
     "settingCoolOff": "Wartezeit für neue Versionen",
-    "settingDiscover": "Discover-Downloads"
+    "settingDiscover": "Discover-Downloads",
+    "otherManagers": "Die Brewfile fragt auch die anderen vorhandenen Paketmanager wie VS Code, cargo, npm, go und uv, was sie installiert haben. mead startet dafür diese Programme."
   },
   "outlook": {
     "title": "Ausblick für Ihren Mac",

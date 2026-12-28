@@ -1366,7 +1366,8 @@
     "settingAutoUpdatingCasks": "「更新」中的自動更新 cask",
     "settingLatestCasks": "「更新」中的 latest cask",
     "settingCoolOff": "等待新版本",
-    "settingDiscover": "「探索」的下載"
+    "settingDiscover": "「探索」的下載",
+    "otherManagers": "Brewfile 也會向 VS Code、cargo、npm、go、uv 等其他套件管理器詢問它們裝了什麼，所以 mead 會執行這些工具來讀取清單。"
   },
   "outlook": {
     "title": "你的 Mac 前景",

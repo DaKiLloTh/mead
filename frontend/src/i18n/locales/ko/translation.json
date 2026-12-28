@@ -1381,7 +1381,8 @@
     "settingAutoUpdatingCasks": "업데이트의 자동 업데이트 캐스크",
     "settingLatestCasks": "업데이트의 latest 캐스크",
     "settingCoolOff": "새 버전 대기 기간",
-    "settingDiscover": "탐색 다운로드"
+    "settingDiscover": "탐색 다운로드",
+    "otherManagers": "Brewfile은 VS Code, cargo, npm, go, uv 같은 다른 패키지 관리자에게도 설치한 항목을 물어봅니다. 목록을 읽기 위해 mead가 그 도구들을 실행합니다."
   },
   "outlook": {
     "title": "내 Mac의 전망",

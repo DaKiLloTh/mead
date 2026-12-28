@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -348,5 +349,19 @@ func TestStartMoveInstallRefusesAnEmptyPlan(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Error("something ran")
+	}
+}
+
+// A move is carried out by the user, so it keeps every package manager's
+// entries. Only mead's own automatic reads leave them out.
+func TestMoveExportKeepsOtherManagersButAutomaticReadsDoNot(t *testing.T) {
+	export, _ := brew.BundleDumpArgs(nil)
+	for _, a := range export {
+		if strings.HasPrefix(a, "--no-") {
+			t.Errorf("the export leaves something out: %v", export)
+		}
+	}
+	if auto := brew.BundleReadArgs(); !slices.Contains(auto, "--no-cargo") || !slices.Contains(auto, "--no-npm") {
+		t.Errorf("an automatic read asks other managers: %v", auto)
 	}
 }
