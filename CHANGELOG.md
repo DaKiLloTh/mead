@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.1.0](https://github.com/DaKiLloTh/mead/compare/v3.0.0...v3.1.0) (2026-12-28)
+
+
+### Features
+
+* add any assistant to Meadow ([#458](https://github.com/DaKiLloTh/mead/issues/458)) ([4e1cec9](https://github.com/DaKiLloTh/mead/commit/4e1cec9328a58a48769028c51bdc9b5a4471f165))
+* assistant backend over the Agent Client Protocol ([#442](https://github.com/DaKiLloTh/mead/issues/442)) ([2cf6402](https://github.com/DaKiLloTh/mead/commit/2cf640234d59d1b878cf200c52e33055ea1edda9))
+* assistant chat panel ([#445](https://github.com/DaKiLloTh/mead/issues/445)) ([028def2](https://github.com/DaKiLloTh/mead/commit/028def28ccad193b7d87e47589875fa4cb24ee61))
+* deprecation card with reason, replacement and date ([#461](https://github.com/DaKiLloTh/mead/issues/461)) ([368529e](https://github.com/DaKiLloTh/mead/commit/368529ea9b3c3dbbb6de80292524afe2d568dab4))
+* move to a new Mac ([#462](https://github.com/DaKiLloTh/mead/issues/462)) ([8b6abdf](https://github.com/DaKiLloTh/mead/commit/8b6abdf718e0bb1fcc00e9adf7f3e12745465ce4))
+* notify about new vulnerabilities ([#465](https://github.com/DaKiLloTh/mead/issues/465)) ([2aa4c43](https://github.com/DaKiLloTh/mead/commit/2aa4c436554ef8fd60872aa9b784b887dad6d424))
+* outlook for Intel and older macOS ([#466](https://github.com/DaKiLloTh/mead/issues/466)) ([2428ce8](https://github.com/DaKiLloTh/mead/commit/2428ce83f9bda225e611517e387745650e498c2c))
+
+
+### Bug Fixes
+
+* assistant lifecycle, chat markdown and robustness fixes from the bug hunt ([#460](https://github.com/DaKiLloTh/mead/issues/460)) ([01a0cfe](https://github.com/DaKiLloTh/mead/commit/01a0cfe232743c9aa4cad0fa68f1d4ce979eb522))
+
 ## [3.0.0](https://github.com/DaKiLloTh/mead/compare/v2.14.1...v3.0.0) (2026-12-27)
 
 
