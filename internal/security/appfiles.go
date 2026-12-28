@@ -10,9 +10,11 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"mead/internal/brew"
 	"mead/internal/dryrun"
+	"mead/internal/procgroup"
 )
 
 // AppFile is a file or folder an app keeps outside its own bundle, such as its
@@ -35,6 +37,7 @@ var runGenerateZap = func(ctx context.Context, cask string) (string, error) {
 	}
 	cmd := exec.CommandContext(ctx, path, "generate-zap", cask)
 	cmd.Env = brew.Env()
+	procgroup.Bound(cmd, time.Second)
 	out, err := cmd.Output()
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {

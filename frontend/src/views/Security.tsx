@@ -1,5 +1,6 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import AskMeadowButton from '../components/AskMeadowButton'
+import CodeBox from '../components/CodeBox'
 import { useScreenReport } from '../context/ScreenContextSignal'
 import { Trans, useTranslation } from 'react-i18next'
 import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
@@ -550,9 +551,9 @@ export default function Security() {
                     {t('security.nothingMissing')}
                   </div>
                 ) : (
-                  <pre className="mockup-code text-xs overflow-x-auto max-h-96">
-                    <code className="whitespace-pre px-4">{missing.value.join('\n')}</code>
-                  </pre>
+                  <CodeBox label={t('codeBox.missing')} className="max-h-96">
+                    {missing.value.join('\n')}
+                  </CodeBox>
                 )}
               </div>
             )}

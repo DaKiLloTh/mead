@@ -105,6 +105,60 @@ describe('pointAt', () => {
     expect(panelOpenSignal.value).toBe(true)
   })
 
+  it('does not point at a control behind an open modal dialog', async () => {
+    addGuide('nav-updates')
+    const d = document.createElement('dialog')
+    d.setAttribute('aria-labelledby', 'dlg-t')
+    d.innerHTML = '<h3 id="dlg-t">First-run setup</h3><button>Close</button>'
+    document.body.append(d)
+    d.setAttribute('open', '')
+    const isModal = (q: string): boolean => q === ':modal'
+    d.matches = isModal as unknown as typeof d.matches // happy-dom has no :modal
+    const r = await pointAt('nav-updates', 'here')
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain('behind an open dialog ("First-run setup")')
+    expect(r.message).toContain('close the dialog')
+    expect(pointingSignal.value).toBeNull()
+    expect(pointerAnnouncementSignal.value).toBe('')
+  })
+
+  it('ignores a dialog that is open but not modal', async () => {
+    addGuide('nav-updates')
+    const d = document.createElement('dialog')
+    d.setAttribute('open', '')
+    document.body.append(d)
+    expect((await pointAt('nav-updates', 'here')).ok).toBe(true)
+  })
+
+  it('still points at a control inside the open dialog', async () => {
+    const d = document.createElement('dialog')
+    document.body.append(d)
+    const el = addGuide('detail-close')
+    d.append(el)
+    d.setAttribute('open', '')
+    const isModal = (q: string): boolean => q === ':modal'
+    d.matches = isModal as unknown as typeof d.matches // happy-dom has no :modal
+    const r = await pointAt('detail-close', 'here')
+    expect(r.ok).toBe(true)
+  })
+
+  it('does not point at a control the chat panel covers', async () => {
+    const el = addGuide('nav-updates')
+    const panel = document.createElement('div')
+    panel.id = 'assistant-panel'
+    document.body.append(panel)
+    const at = vi.fn(() => panel)
+    document.elementFromPoint = at
+    const r = await pointAt('nav-updates', 'here')
+    expect(at).toHaveBeenCalledWith(50, 25)
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain('covered by the chat panel')
+    expect(pointingSignal.value).toBeNull()
+    // Nothing on top of it: it is shown.
+    document.elementFromPoint = vi.fn(() => el)
+    expect((await pointAt('nav-updates', 'here')).ok).toBe(true)
+  })
+
   it('never clicks or focuses the control', async () => {
     const el = addGuide('nav-installed')
     const click = vi.fn()

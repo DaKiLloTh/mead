@@ -23,6 +23,7 @@ import {
   XIcon,
 } from '../components/Icons'
 import Bee, { Honeycomb } from '../components/Bee'
+import CodeBox from '../components/CodeBox'
 import ErrorAlert from '../components/ErrorAlert'
 import { openSetupChecklist } from '../context/SetupSignal'
 import ExternalLink from '../components/ExternalLink'
@@ -195,11 +196,9 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
         <PageTitle className="mb-1">{t('dashboard.title')}</PageTitle>
         <ErrorAlert title={t('dashboard.errorTitle')} message={error} className="mt-4" />
         <p className="text-sm text-base-content/70 mt-4">{t('dashboard.installHint')}</p>
-        <pre className="mockup-code text-xs mt-2">
-          <code className="px-4">
-            /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-          </code>
-        </pre>
+        <CodeBox label={t('codeBox.installCommand')} className="mt-2" nowrap={false}>
+          /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        </CodeBox>
         <div className="flex items-center gap-3 mt-3">
           <ExternalLink className="link inline-flex items-center gap-1 text-sm" href="https://brew.sh">
             brew.sh <ExternalLinkIcon className="size-3" />

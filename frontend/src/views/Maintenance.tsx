@@ -29,6 +29,7 @@ import {
   WrenchIcon,
 } from '../components/Icons'
 import RepairTab from '../components/RepairTab'
+import CodeBox from '../components/CodeBox'
 import CleanupSuggestions from '../components/CleanupSuggestions'
 import KeptBrewfile from '../components/KeptBrewfile'
 import MoveToNewMac from '../components/MoveToNewMac'
@@ -638,11 +639,9 @@ export default function Maintenance() {
               </div>
             )}
             {cleanupOutput.value && orphans.value.length === 0 && (
-              <pre className="mockup-code text-xs overflow-x-auto max-h-96">
-                <code className="whitespace-pre px-4">
-                  {cleanupOutput.value.join('\n') || t('maintenance.nothingToCleanUp')}
-                </code>
-              </pre>
+              <CodeBox label={t('codeBox.cleanupOutput')} className="max-h-96">
+                {cleanupOutput.value.join('\n') || t('maintenance.nothingToCleanUp')}
+              </CodeBox>
             )}
           </div>
         )}
@@ -876,9 +875,9 @@ export default function Maintenance() {
                   )}
 
                   {bundleListResult.value && (
-                    <pre className="mockup-code text-xs overflow-x-auto max-h-64">
-                      <code className="whitespace-pre px-4">{bundleListResult.value}</code>
-                    </pre>
+                    <CodeBox label={t('codeBox.bundleList')} className="max-h-64">
+                      {bundleListResult.value}
+                    </CodeBox>
                   )}
 
                   {cleanupPreview.value && (
@@ -926,9 +925,9 @@ export default function Maintenance() {
           <div className="space-y-3">
             {configLoading.value && <LoadingRow>{t('common.loading')}</LoadingRow>}
             {config.value && (
-              <pre className="mockup-code text-xs overflow-x-auto max-h-128">
-                <code className="whitespace-pre px-4">{config.value}</code>
-              </pre>
+              <CodeBox label={t('codeBox.config')} className="max-h-128">
+                {config.value}
+              </CodeBox>
             )}
           </div>
         )}

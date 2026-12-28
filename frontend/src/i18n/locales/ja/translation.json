@@ -1575,5 +1575,14 @@
     "toolsLabel": "このプロジェクトに必要なツール",
     "wants": "{{version}} を要求",
     "wantsAny": "どのバージョンでも可"
+  },
+  "codeBox": {
+    "dependencyTree": "依存関係ツリー",
+    "assessment": "Gatekeeperの評価",
+    "missing": "不足している依存関係",
+    "cleanupOutput": "クリーンアップの出力",
+    "bundleList": "Brewfileの内容",
+    "config": "Homebrewの設定",
+    "installCommand": "Homebrewのインストールコマンド"
   }
 }

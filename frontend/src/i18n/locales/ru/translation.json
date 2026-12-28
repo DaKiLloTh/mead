@@ -1631,5 +1631,14 @@
     "toolsLabel": "Инструменты, нужные этому проекту",
     "wants": "Требуется {{version}}",
     "wantsAny": "Любая версия"
+  },
+  "codeBox": {
+    "dependencyTree": "Дерево зависимостей",
+    "assessment": "Оценка Gatekeeper",
+    "missing": "Отсутствующие зависимости",
+    "cleanupOutput": "Результат очистки",
+    "bundleList": "Содержимое Brewfile",
+    "config": "Конфигурация Homebrew",
+    "installCommand": "Команда установки Homebrew"
   }
 }

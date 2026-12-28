@@ -15,8 +15,10 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
 	"mead/internal/dryrun"
+	"mead/internal/procgroup"
 )
 
 func baseEnv() []string {
@@ -213,6 +215,7 @@ func runBrewWithEnv(ctx context.Context, env []string, args ...string) (string, 
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Env = env
+	procgroup.Bound(cmd, time.Second)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

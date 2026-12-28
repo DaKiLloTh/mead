@@ -193,6 +193,59 @@ export const OverADialog: Story = {
   },
 }
 
+export const NotBehindAModalDialog: Story = {
+  decorators: [
+    (Story) => (
+      <div>
+        <Story />
+        <dialog className="modal" id="demo-dialog" aria-labelledby="demo-dialog-title">
+          <div className="modal-box">
+            <h3 id="demo-dialog-title">First-run setup</h3>
+            <button type="button" className="btn">
+              Close
+            </button>
+          </div>
+        </dialog>
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const dialog = canvasElement.querySelector('#demo-dialog') as HTMLDialogElement
+    dialog.showModal()
+    const r = await pointAt('nav-updates', 'Click Updates', 60_000)
+    await expect(r.ok).toBe(false)
+    await expect(r.message).toContain('behind an open dialog ("First-run setup")')
+    await expect(pointingSignal.value).toBeNull()
+    await expect(ring()).toBeFalsy()
+    dialog.close()
+    // With the dialog closed it points.
+    await expect((await pointAt('nav-updates', 'Click Updates', 60_000)).ok).toBe(true)
+  },
+}
+
+export const NotUnderTheChatPanel: Story = {
+  decorators: [
+    (Story) => (
+      <div>
+        <Story />
+        <div
+          id="assistant-panel"
+          className="absolute inset-y-0 left-0 z-20 w-64 bg-base-300 p-4"
+          data-testid="demo-panel"
+        >
+          Chat panel
+        </div>
+      </div>
+    ),
+  ],
+  play: async () => {
+    const r = await pointAt('nav-updates', 'Click Updates', 60_000)
+    await expect(r.ok).toBe(false)
+    await expect(r.message).toContain('covered by the chat panel')
+    await expect(pointingSignal.value).toBeNull()
+  },
+}
+
 const TOUR: TourStep[] = [
   { openView: 'updates', point: 'updates-upgrade-all', tip: 'Upgrade everything from here', waitMs: 400 },
   { type: 'Where do I run brew doctor?', send: true, reply: 'It is in Maintenance. I will show you.' },
