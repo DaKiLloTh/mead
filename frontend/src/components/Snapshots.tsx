@@ -353,7 +353,7 @@ export default function Snapshots() {
       {snaps && snaps.length > 0 && (
         <TableShell
           colgroup={[
-            <col key="when" className="w-40" />,
+            <col key="when" className="w-52" />,
             <col key="contents" className="hidden @xl:table-column" />,
             <col key="changes" className="w-44" />,
             <col key="actions" className="w-36 @3xl:w-[17.5rem]" />,
@@ -375,7 +375,7 @@ export default function Snapshots() {
             {snaps.map((x) => (
               <tr key={x.id} className={panel.value?.id === x.id ? 'bg-surface-hi' : ''}>
                 <th scope="row" className="font-normal align-top">
-                  <div className="text-sm">{when(x.taken)}</div>
+                  <div className="text-sm whitespace-nowrap">{when(x.taken)}</div>
                   <div className="text-xs text-base-content/60">
                     {t(REASON_KEYS[x.reason] ?? 'snapshots.reasonManual')}
                   </div>

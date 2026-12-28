@@ -136,9 +136,16 @@ func TestKeepSettingTrimsOldSnapshots(t *testing.T) {
 	}
 }
 
+// auto runs the before-change hook and waits for the snapshot to be written.
+func (s *snapApp) auto(title string, cmds [][]string) bool {
+	ok := s.autoSnapshot(title, cmds)
+	s.snapshots.wg.Wait()
+	return ok
+}
+
 func TestAutoSnapshotRules(t *testing.T) {
 	s := newSnapApp(t)
-	if !s.autoSnapshot("Install a", nil) {
+	if !s.auto("Install a", nil) {
 		t.Fatal("the first change should save a snapshot")
 	}
 	l, _ := s.Snapshots()
@@ -147,24 +154,24 @@ func TestAutoSnapshotRules(t *testing.T) {
 	}
 	// Within the hour, another change saves nothing.
 	s.advance(59 * time.Minute)
-	if s.autoSnapshot("Uninstall b", nil) {
+	if s.auto("Uninstall b", nil) {
 		t.Error("two snapshots within an hour")
 	}
 	// An hour later it does.
 	s.advance(2 * time.Minute)
-	if !s.autoSnapshot("Install c", nil) {
+	if !s.auto("Install c", nil) {
 		t.Error("no snapshot an hour on")
 	}
 	// Upgrade all always does, unless one was only just saved.
 	s.advance(5 * time.Minute)
-	if !s.autoSnapshot("Upgrade all packages (including auto-updating casks)", nil) {
+	if !s.auto("Upgrade all packages (including auto-updating casks)", nil) {
 		t.Error("no snapshot before upgrading all")
 	}
 	if l, _ := s.Snapshots(); l[0].Reason != snapshots.ReasonUpgradeAll {
 		t.Errorf("reason = %q", l[0].Reason)
 	}
 	s.advance(20 * time.Second)
-	if s.autoSnapshot("Upgrade all packages", nil) {
+	if s.auto("Upgrade all packages", nil) {
 		t.Error("a second Upgrade all in a minute took a snapshot")
 	}
 	// Turned off, none are taken. Manual ones still work.
@@ -172,7 +179,7 @@ func TestAutoSnapshotRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.advance(5 * time.Hour)
-	if s.autoSnapshot("Upgrade all packages", nil) {
+	if s.auto("Upgrade all packages", nil) {
 		t.Error("snapshot taken while off")
 	}
 	if _, err := s.SaveSnapshot(); err != nil {
@@ -182,7 +189,7 @@ func TestAutoSnapshotRules(t *testing.T) {
 	s.store.SetSnapshots(true, 0)
 	s.advance(5 * time.Hour)
 	s.err = errors.New("no brew")
-	if s.autoSnapshot("Install d", nil) {
+	if s.auto("Install d", nil) {
 		t.Error("a failed snapshot said it was saved")
 	}
 	if (&App{}).autoSnapshot("Install x", nil) {
@@ -451,5 +458,23 @@ func TestEachJobBatchSavesAtMostOneSnapshotAnHour(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(logPath); !strings.Contains(string(b), "upgrade --formula") {
 		t.Errorf("log = %q", b)
+	}
+}
+
+func TestAutoSnapshotDoesNotHoldUpTheJobOrBreakIt(t *testing.T) {
+	// The hook answers once what is installed has been read, before the
+	// snapshot is written, and a failure never makes it hang.
+	s := newSnapApp(t)
+	s.err = errors.New("no brew")
+	start := time.Now()
+	if s.autoSnapshot("Install a", nil) {
+		t.Error("a failing source said a snapshot was on its way")
+	}
+	if time.Since(start) > 2*time.Second {
+		t.Error("a failing snapshot held the job up")
+	}
+	s.snapshots.wg.Wait()
+	if l, _ := s.Snapshots(); len(l) != 0 {
+		t.Errorf("list = %+v", l)
 	}
 }

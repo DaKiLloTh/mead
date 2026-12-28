@@ -31,9 +31,11 @@ const (
 	// upgradeAllSnapshotEvery is the same for Upgrade all, which always gets
 	// one unless a snapshot was only just taken (a double click, say).
 	upgradeAllSnapshotEvery = time.Minute
-	// snapshotTimeout is the longest taking one can hold up a job.
+	// snapshotTimeout is the longest taking one can run.
 	snapshotTimeout = 40 * time.Second
-	restoreTitle    = "Restore snapshot"
+	// snapshotHold is the longest a job waits for what is installed to be read.
+	snapshotHold = 10 * time.Second
+	restoreTitle = "Restore snapshot"
 )
 
 type snapshotState struct {
@@ -44,6 +46,8 @@ type snapshotState struct {
 	source func(ctx context.Context) (string, []brew.BrewPackage, error)
 	// plan replaces how a Brewfile is planned against this Mac, in tests.
 	plan func(ctx context.Context, b *move.Bundle) (move.Plan, error)
+	// wg counts snapshots being taken in the background.
+	wg sync.WaitGroup
 	// now replaces the clock, in tests.
 	now func() time.Time
 }
@@ -67,24 +71,46 @@ func (a *App) snapshotDir() (string, error) {
 }
 
 // snapshotSource reads what is installed: the Brewfile brew would write, and
-// every package with its version. It only reads.
-func (a *App) snapshotSource(ctx context.Context) (string, []brew.BrewPackage, error) {
+// every package with its version. It only reads. The two reads run side by
+// side. ready, when set, is called once with whether the versions were read:
+// that is the point after which a job may start, because what is installed
+// has been seen.
+func (a *App) snapshotSource(ctx context.Context, ready func(ok bool)) (string, []brew.BrewPackage, error) {
 	if a.snapshots.source != nil {
-		return a.snapshots.source(ctx)
+		text, pkgs, err := a.snapshots.source(ctx)
+		if ready != nil {
+			ready(err == nil)
+		}
+		return text, pkgs, err
 	}
 	args, err := brew.BundleDumpArgs(nil)
 	if err != nil {
+		if ready != nil {
+			ready(false)
+		}
 		return "", nil, err
 	}
-	text, err := brew.RunBrew(ctx, args...)
-	if err != nil {
-		return "", nil, err
+	type dumped struct {
+		text string
+		err  error
 	}
+	dump := make(chan dumped, 1)
+	go func() {
+		text, err := brew.RunBrew(ctx, args...)
+		dump <- dumped{text, err}
+	}()
 	pkgs, err := brew.ListInstalled(ctx)
+	if ready != nil {
+		ready(err == nil)
+	}
+	d := <-dump
 	if err != nil {
 		return "", nil, err
 	}
-	return text, pkgs, nil
+	if d.err != nil {
+		return "", nil, d.err
+	}
+	return d.text, pkgs, nil
 }
 
 // SnapshotSettings says where snapshots are kept and how they are set up.
@@ -148,12 +174,15 @@ func (a *App) Snapshots() ([]snapshots.Info, error) {
 }
 
 // takeSnapshot saves a snapshot of what is installed now.
-func (a *App) takeSnapshot(ctx context.Context, reason string) (*snapshots.Info, error) {
+func (a *App) takeSnapshot(ctx context.Context, reason string, ready func(ok bool)) (*snapshots.Info, error) {
 	dir, err := a.snapshotDir()
 	if err != nil {
+		if ready != nil {
+			ready(false)
+		}
 		return nil, err
 	}
-	text, pkgs, err := a.snapshotSource(ctx)
+	text, pkgs, err := a.snapshotSource(ctx, ready)
 	if err != nil {
 		return nil, err
 	}
@@ -171,12 +200,13 @@ func (a *App) takeSnapshot(ctx context.Context, reason string) (*snapshots.Info,
 func (a *App) SaveSnapshot() (*snapshots.Info, error) {
 	ctx, cancel := context.WithTimeout(a.previewContext(), 2*time.Minute)
 	defer cancel()
-	return a.takeSnapshot(ctx, snapshots.ReasonManual)
+	return a.takeSnapshot(ctx, snapshots.ReasonManual, nil)
 }
 
 // autoSnapshot is what runs just before a job that changes packages: it saves
 // a snapshot unless they are off or one was saved lately. It says whether it
-// saved one. A snapshot that can't be taken never stops the job.
+// saved one. A snapshot that can't be taken never stops the job. It says whether the
+// snapshot is on its way.
 func (a *App) autoSnapshot(title string, _ [][]string) bool {
 	if a.store == nil {
 		return false
@@ -195,13 +225,32 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 	if last := snapshots.Latest(dir); last != nil && a.snapshotNow().Sub(last.Taken) < every {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(a.previewContext(), snapshotTimeout)
-	defer cancel()
-	if _, err := a.takeSnapshot(ctx, reason); err != nil {
-		log.Printf("snapshot before %q: %v", title, err)
+	// The snapshot is taken in the background. The job starts as soon as what
+	// is installed has been read (about a second), not when the files are
+	// written, and a snapshot that fails only logs.
+	ready := make(chan bool, 1)
+	signal := func(ok bool) {
+		select {
+		case ready <- ok:
+		default:
+		}
+	}
+	a.snapshots.wg.Add(1)
+	go func() {
+		defer a.snapshots.wg.Done()
+		ctx, cancel := context.WithTimeout(a.previewContext(), snapshotTimeout)
+		defer cancel()
+		if _, err := a.takeSnapshot(ctx, reason, signal); err != nil {
+			log.Printf("snapshot before %q: %v", title, err)
+			signal(false)
+		}
+	}()
+	select {
+	case ok := <-ready:
+		return ok
+	case <-time.After(snapshotHold):
 		return false
 	}
-	return true
 }
 
 // DeleteSnapshot removes a snapshot.
@@ -236,7 +285,7 @@ func (a *App) snapshotAgainstNow(id string) (*snapshots.Snapshot, string, []brew
 	}
 	ctx, cancel := context.WithTimeout(a.previewContext(), 2*time.Minute)
 	defer cancel()
-	text, pkgs, err := a.snapshotSource(ctx)
+	text, pkgs, err := a.snapshotSource(ctx, nil)
 	if err != nil {
 		return nil, "", nil, err
 	}

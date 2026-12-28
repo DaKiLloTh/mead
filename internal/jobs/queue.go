@@ -71,8 +71,9 @@ func (jm *Manager) OnDropped(f func(title, reason string)) {
 // SetBeforeChange sets what to do just before a job that changes packages
 // runs: the App saves a snapshot of what is installed. It is told the job's
 // title and its brew commands, runs where the job would have run, and the job
-// waits for it. It says whether it saved something, and the job then notes it
-// in its output. Taking too long or failing never stops the job.
+// waits for it only until it has read what is installed. It says whether a
+// snapshot is on its way, and the job then notes it in its output. Taking too
+// long or failing never stops the job.
 func (jm *Manager) SetBeforeChange(f func(title string, cmds [][]string) bool) {
 	jm.queue.mu.Lock()
 	defer jm.queue.mu.Unlock()
@@ -107,7 +108,7 @@ func (jm *Manager) withBefore(id, title string, cmds [][]string, run func()) (fu
 	}
 	return func() {
 		if hook(title, cmds) {
-			jm.emit(eventJobOutput, OutputEvent{ID: id, Line: "Saved a snapshot of what was installed before this ran.", Stream: "stdout"})
+			jm.emit(eventJobOutput, OutputEvent{ID: id, Line: "Saving a snapshot of what was installed before this ran.", Stream: "stdout"})
 		}
 		run()
 	}, true
