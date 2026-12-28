@@ -32,7 +32,8 @@ vi.mock('../context/JobsContext', async () => {
   }
 })
 
-vi.mock('../lib/api', () => ({ api: { sendJobInput: vi.fn(), gistLogs: vi.fn() } }))
+const diagnostics = vi.hoisted(() => vi.fn())
+vi.mock('../lib/api', () => ({ api: { sendJobInput: vi.fn(), gistLogs: vi.fn(), diagnostics } }))
 
 import JobConsole from './JobConsole'
 import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
@@ -208,6 +209,37 @@ describe('JobConsole', () => {
     render(<JobConsole />)
     expect(screen.queryByRole('button', { name: /assistant.ask/ })).toBeNull()
     resetChatForTests()
+  })
+
+  it('offers Copy diagnostics on a failed job only, for that job', async () => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    diagnostics.mockResolvedValue({
+      text: 'the report',
+      issueUrl: 'https://github.com/Homebrew/brew/issues/new/choose',
+    })
+    const failed = {
+      id: 'j2',
+      title: 'Upgrade wget',
+      status: 'error',
+      exitCode: 1,
+      startedAt: 0,
+      endedAt: 1,
+      quiet: false,
+      interactive: false,
+      lines: [{ stream: 'stderr', text: 'Error: no space left' }],
+    }
+    mockJobs.open = true
+    mockJobs.value = [{ ...failed, status: 'success' }]
+    const ok = render(<JobConsole />)
+    expect(screen.queryByRole('button', { name: /diagnostics.button/ })).toBeNull()
+    ok.unmount()
+    mockJobs.value = [failed]
+    render(<JobConsole />)
+    fireEvent.click(screen.getByRole('button', { name: /diagnostics.button/ }))
+    expect((await screen.findByTestId('diagnostics-text')).textContent).toBe('the report')
+    expect(diagnostics).toHaveBeenCalledExactlyOnceWith('j2')
   })
 
   it('exposes the output as a log and gives every job state a text label, not only a colour', () => {

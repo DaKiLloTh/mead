@@ -828,6 +828,13 @@
     "does": "Use a mirror for downloads."
   },
   {
+    "id": "settings-github-token",
+    "view": "settings",
+    "labelKey": "settings.githubTokenTitle",
+    "label": "GitHub access token (optional)",
+    "does": "Raise GitHub's request limit with a token kept in the Keychain."
+  },
+  {
     "id": "settings-cooloff",
     "view": "settings",
     "labelKey": "settings.coolOffTitle",

@@ -3,7 +3,12 @@ package mcpserver
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"mead/internal/redact"
 )
 
 func TestJobLogStartsOff(t *testing.T) {
@@ -69,5 +74,24 @@ func TestTildeHome(t *testing.T) {
 	}
 	if tildeHome(`"/x"`, "/") != `"/x"` {
 		t.Error("a home of / changed the text")
+	}
+}
+
+// The GitHub token the user saved in mead never leaves in an assistant's answer,
+// whatever tool the answer is from.
+func TestAnswersNeverCarryTheSavedGitHubToken(t *testing.T) {
+	const saved = "a-token-that-looks-like-nothing-99"
+	redact.SetSecret(saved)
+	t.Cleanup(func() { redact.SetSecret("") })
+	res, _, err := asJSON(map[string]string{
+		"note": "curl said " + saved,
+		"env":  "HOMEBREW_GITHUB_API_TOKEN=ghp_" + strings.Repeat("Ab1Cd2Ef", 5),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := res.Content[0].(*mcp.TextContent).Text
+	if strings.Contains(text, saved) || strings.Contains(text, "ghp_") {
+		t.Errorf("a token left in the answer: %s", text)
 	}
 }

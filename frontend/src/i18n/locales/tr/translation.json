@@ -894,7 +894,27 @@
     "previewLookupsDescription": "Bir şey yüklemeden önce mead, boyutunu Homebrew'un kayıt defterine (ghcr.io) ve uygulamalar için uygulamanın kendi indirme sunucusuna sorar. Her istek ilgili paketin adını ve her istekte olduğu gibi IP adresini taşır. Başka hiçbir şey gönderilmez. Bu kapalıyken önizleme yalnızca Homebrew'un verdiği boyutları gösterir.",
     "previewLookupsToggle": "Yüklemeden önce indirme boyutlarını sorgula",
     "screenContextTitle": "Ekranımı Meadow’a göster",
-    "screenContextBody": "Her mesajla birlikte Meadow, ekranınızda olanların kısa bir tanımını alır: görünüm, seçili paket, açık iletişim kutusu, görünen hata metni ve etkin filtreler. Ekranda olmayan hiçbir şey gönderilmez; notlarınız ve etiketleriniz yalnızca görünüyorsa gönderilir. Mesaj kutusunun üstündeki çip, tam olarak neyi gördüğünü gösterir."
+    "screenContextBody": "Her mesajla birlikte Meadow, ekranınızda olanların kısa bir tanımını alır: görünüm, seçili paket, açık iletişim kutusu, görünen hata metni ve etkin filtreler. Ekranda olmayan hiçbir şey gönderilmez; notlarınız ve etiketleriniz yalnızca görünüyorsa gönderilir. Mesaj kutusunun üstündeki çip, tam olarak neyi gördüğünü gösterir.",
+    "githubTokenTitle": "GitHub erişim belirteci (isteğe bağlı)",
+    "githubTokenDescription": "GitHub, kim olduğunu belirtmeyen bir ağdan saatte yalnızca 60 isteğe izin verir; ortak veya ofis ağında bu sınıra kolayca ulaşılır. Bir belirteç bunu 5.000'e çıkarır. mead bunu sürüm notlarını almak için kullanır ve çalıştırdığı komutlarda HOMEBREW_GITHUB_API_TOKEN olarak Homebrew'a verir. Terminal değişmez.",
+    "githubTokenHelp": "GitHub'da hiçbir izni olmayan ince ayarlı bir belirteç oluşturun. Yalnızca sizi tanıtması gerekir, bu yüzden hiçbir şeyi okuyamaz veya değiştiremez.",
+    "githubTokenLabel": "GitHub erişim belirteci",
+    "githubTokenSave": "Belirteci kaydet",
+    "githubTokenTest": "Belirteci sına",
+    "githubTokenRemove": "Belirteci kaldır",
+    "githubTokenReplace": "Belirteci değiştir",
+    "githubTokenRemoveTitle": "GitHub belirteci kaldırılsın mı?",
+    "githubTokenRemoveBody": "mead onu Anahtar Zinciri'nden siler ve GitHub'a yeniden belirteçsiz sorar. GitHub'daki belirteciniz, orada silene kadar geçerli kalır.",
+    "githubTokenSaved": "Anahtar Zinciri'nde kayıtlı. {{last4}} ile bitiyor.",
+    "githubTokenSavedNoEnd": "Anahtar Zinciri'nde kayıtlı.",
+    "githubTokenNone": "Kayıtlı belirteç yok. mead GitHub'a belirteçsiz sorar.",
+    "githubTokenTesting": "GitHub'a soruluyor…",
+    "githubTokenResultAccepted": "GitHub bu belirteci kabul ediyor. Saatte {{limit}} isteğe izin veriyor, {{remaining}} istek kaldı ve sayaç {{time}} saatinde yeniden başlıyor.",
+    "githubTokenResultAcceptedNoTime": "GitHub bu belirteci kabul ediyor. Saatte {{limit}} isteğe izin veriyor, {{remaining}} istek kaldı.",
+    "githubTokenResultAnonymous": "Belirteç olmadan GitHub bu ağdan saatte {{limit}} isteğe izin verir. {{remaining}} istek kaldı ve sayaç {{time}} saatinde yeniden başlıyor.",
+    "githubTokenResultAnonymousNoTime": "Belirteç olmadan GitHub bu ağdan saatte {{limit}} isteğe izin verir, {{remaining}} istek kaldı.",
+    "githubTokenError": "Belirteç çalışmadı",
+    "githubTokenNetwork": "Belirteç, sürüm notları için api.github.com'a ve mead brew'u çalıştırdığında Homebrew'un zaten bağlandığı sunuculara gider. mead'in dosyalarına, brew.env'e, günlüklere veya kopyaladığınız tanılamaya asla yazılmaz."
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -1178,7 +1198,11 @@
     "openOnGitHub": "GitHub'da devamını oku",
     "openHomepage": "Ana sayfayı aç",
     "toggle": "{{name}} paketindeki yenilikler",
-    "toggleTitle": "Yenilikler"
+    "toggleTitle": "Yenilikler",
+    "rateLimited": "GitHub şimdilik bu ağdan gelen istekleri sınırladı, bu yüzden sürüm notları alınamıyor.",
+    "rateLimitedAddToken": "GitHub erişim belirteci sınırı yükseltir.",
+    "rateLimitedSettings": "Ayarlar'dan belirteç ekle",
+    "rateLimitedWithToken": "Belirtecinizin hakkı şimdilik doldu. Daha sonra yeniden deneyin."
   },
   "discover": {
     "title": "Keşfet",
@@ -1916,5 +1940,19 @@
     "confirmPyenv": "pyenv için ayrıca her Homebrew Python'unun kendi bin klasörüne python3 ve pip3 kısayolları ekler.",
     "confirmLabel": "{{name}} ile eşitle",
     "done": "{{name}} ile eşitlendi."
+  },
+  "diagnostics": {
+    "button": "Tanılamayı kopyala",
+    "title": "Homebrew hata bildirimi için tanılama",
+    "intro": "Homebrew; brew config, brew doctor ve başarısız olan komutun çıktısını ister. Bu, mead'in bu Mac'te yalnızca okuyan komutlarla topladığı bilgidir. Adınız, ev klasörünüz, Mac'in adı, e-posta adresleri ve belirteçler çıkarıldı. Paylaşmadan önce okuyun.",
+    "nothingSent": "Hiçbir şey yüklenmez. Kopyala, metni panoya koyar. “Homebrew sorunu aç” yalnızca Homebrew'un sorun formunu tarayıcıda açar, mead oraya hiçbir şey yapıştırmaz.",
+    "previewLabel": "Tanılama metni",
+    "gathering": "Tanılama toplanıyor…",
+    "failed": "Tanılama toplanamadı",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı. Metni seçip elle kopyalayın.",
+    "openIssue": "Homebrew sorunu aç",
+    "openIssueLabel": "Homebrew sorununu tarayıcıda aç"
   }
 }

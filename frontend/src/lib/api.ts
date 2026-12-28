@@ -1,6 +1,7 @@
 import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
 import type * as armmove from '../../bindings/mead/internal/armmove/models'
+import type * as ghtoken from '../../bindings/mead/internal/ghtoken/models'
 import type * as envsync from '../../bindings/mead/internal/envsync/models'
 import type * as intelbrew from '../../bindings/mead/internal/intelbrew/models'
 import type * as assistant from '../../bindings/mead/internal/assistant/models'
@@ -73,6 +74,9 @@ export type BrewPackage = Plain<brew.BrewPackage>
 export type Deprecation = Plain<brew.Deprecation>
 export type CacheInfo = Plain<brew.CacheInfo>
 export type OutdatedPackage = Plain<brew.OutdatedPackage>
+export type GitHubTokenStatus = Plain<app.GitHubTokenStatus>
+export type GitHubLimit = Plain<ghtoken.Limit>
+export type DiagnosticsReport = Plain<app.DiagnosticsReport>
 export type ReleaseNotes = Plain<releasenotes.Notes>
 export type Release = Plain<releasenotes.Release>
 export type SearchResult = Plain<brew.SearchResult>
@@ -244,6 +248,11 @@ export const api = {
   assistantActivity: async (): Promise<AssistantActivity[]> => (await App.AssistantActivity()) ?? [],
   clearAssistantActivity: () => App.ClearAssistantActivity(),
   copyText: (text: string) => App.CopyText(text),
+  githubTokenStatus: () => App.GitHubTokenStatus(),
+  saveGithubToken: (token: string) => App.SaveGitHubToken(token),
+  removeGithubToken: () => App.RemoveGitHubToken(),
+  testGithubToken: (token: string) => App.TestGitHubToken(token),
+  diagnostics: (jobId: string) => App.Diagnostics(jobId),
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
   checkCasks: () => App.CheckCasks(),
   setCaskSkipped: (name: string, skip: boolean) => App.SetCaskSkipped(name, skip),

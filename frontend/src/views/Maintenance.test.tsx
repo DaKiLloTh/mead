@@ -25,6 +25,7 @@ const m = vi.hoisted(() => ({
     deleteLeftovers: vi.fn(),
     doctor: vi.fn(),
     doctorWarnings: vi.fn(),
+    diagnostics: vi.fn(),
     applyDoctorFix: vi.fn(),
     cleanup: vi.fn(),
     autoremove: vi.fn(),
@@ -155,6 +156,17 @@ describe('Maintenance doctor tab', () => {
     await waitFor(() => expect(screen.getByText(/Some kegs in your Cellar/)).toBeTruthy())
     expect(screen.getByText(/was not found in your PATH/)).toBeTruthy()
     expect(screen.getAllByText('doctor.fix')).toHaveLength(1)
+  })
+
+  it('has a Copy diagnostics button next to Run Doctor, which asks for no job', async () => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    m.api.diagnostics.mockResolvedValue({ text: 'the report', issueUrl: 'u' })
+    render(<Maintenance />)
+    click('diagnostics.button')
+    expect((await screen.findByTestId('diagnostics-text')).textContent).toBe('the report')
+    expect(m.api.diagnostics).toHaveBeenCalledExactlyOnceWith('')
   })
 
   it('says all is well when doctor has no warnings', async () => {

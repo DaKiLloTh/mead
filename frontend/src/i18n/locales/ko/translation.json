@@ -894,7 +894,27 @@
     "previewLookupsDescription": "무언가를 설치하기 전에 mead가 Homebrew의 레지스트리(ghcr.io)와, 앱의 경우 앱의 다운로드 서버에 크기를 물어봅니다. 각 요청에는 해당 패키지 이름이 들어 있고, 모든 요청이 그렇듯 IP 주소가 전달됩니다. 그 밖의 정보는 전송되지 않습니다. 이 기능을 끄면 미리보기에는 Homebrew가 알려 주는 크기만 표시됩니다.",
     "previewLookupsToggle": "설치 전에 다운로드 크기 조회",
     "screenContextTitle": "Meadow에 내 화면 보여주기",
-    "screenContextBody": "메시지마다 Meadow는 화면에 있는 내용의 짧은 설명을 받습니다. 보기, 선택한 패키지, 열린 대화상자, 표시된 오류 문구, 활성 필터가 해당됩니다. 화면 밖의 내용은 보내지 않으며, 메모와 태그는 화면에 보일 때만 포함됩니다. 메시지 입력란 위의 칩에 보이는 내용이 그대로 표시됩니다."
+    "screenContextBody": "메시지마다 Meadow는 화면에 있는 내용의 짧은 설명을 받습니다. 보기, 선택한 패키지, 열린 대화상자, 표시된 오류 문구, 활성 필터가 해당됩니다. 화면 밖의 내용은 보내지 않으며, 메모와 태그는 화면에 보일 때만 포함됩니다. 메시지 입력란 위의 칩에 보이는 내용이 그대로 표시됩니다.",
+    "githubTokenTitle": "GitHub 액세스 토큰(선택)",
+    "githubTokenDescription": "GitHub는 신원을 밝히지 않는 네트워크에서 시간당 요청을 60건으로 제한하며, 공유 네트워크나 사무실에서는 쉽게 도달합니다. 토큰을 쓰면 5,000건으로 늘어납니다. mead는 릴리스 노트를 가져올 때 이를 사용하고, mead가 실행하는 명령에는 HOMEBREW_GITHUB_API_TOKEN으로 Homebrew에 전달합니다. 터미널은 바뀌지 않습니다.",
+    "githubTokenHelp": "GitHub에서 권한이 전혀 없는 세분화된 토큰을 만드세요. 신원을 확인하는 용도뿐이므로 아무것도 읽거나 바꿀 수 없습니다.",
+    "githubTokenLabel": "GitHub 액세스 토큰",
+    "githubTokenSave": "토큰 저장",
+    "githubTokenTest": "토큰 테스트",
+    "githubTokenRemove": "토큰 삭제",
+    "githubTokenReplace": "토큰 교체",
+    "githubTokenRemoveTitle": "GitHub 토큰을 삭제할까요?",
+    "githubTokenRemoveBody": "mead가 키체인에서 삭제하고 다시 토큰 없이 GitHub에 요청합니다. GitHub에 있는 토큰은 그곳에서 삭제하기 전까지 유효합니다.",
+    "githubTokenSaved": "키체인에 저장됨. 끝자리는 {{last4}}입니다.",
+    "githubTokenSavedNoEnd": "키체인에 저장됨.",
+    "githubTokenNone": "저장된 토큰이 없습니다. mead는 토큰 없이 GitHub에 요청합니다.",
+    "githubTokenTesting": "GitHub에 요청하는 중…",
+    "githubTokenResultAccepted": "GitHub가 이 토큰을 받아들였습니다. 시간당 {{limit}}건까지 허용되고 {{remaining}}건이 남았으며, {{time}}에 다시 처음부터 셉니다.",
+    "githubTokenResultAcceptedNoTime": "GitHub가 이 토큰을 받아들였습니다. 시간당 {{limit}}건까지 허용되고 {{remaining}}건이 남았습니다.",
+    "githubTokenResultAnonymous": "토큰이 없으면 GitHub는 이 네트워크에서 시간당 {{limit}}건을 허용합니다. {{remaining}}건이 남았으며 {{time}}에 다시 셉니다.",
+    "githubTokenResultAnonymousNoTime": "토큰이 없으면 GitHub는 이 네트워크에서 시간당 {{limit}}건을 허용하며 {{remaining}}건이 남았습니다.",
+    "githubTokenError": "토큰이 작동하지 않았습니다",
+    "githubTokenNetwork": "토큰은 릴리스 노트를 위해 api.github.com으로 전송되고, mead가 brew를 실행할 때는 Homebrew가 원래 접속하는 호스트로도 전달됩니다. mead의 파일, brew.env, 로그, 복사한 진단 정보에는 기록되지 않습니다."
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
@@ -1177,7 +1197,11 @@
     "openOnGitHub": "GitHub에서 더 보기",
     "openHomepage": "홈페이지 열기",
     "toggle": "{{name}}의 새로운 기능",
-    "toggleTitle": "새로운 기능"
+    "toggleTitle": "새로운 기능",
+    "rateLimited": "GitHub가 지금은 이 네트워크의 요청을 제한하고 있어 릴리스 노트를 가져올 수 없습니다.",
+    "rateLimitedAddToken": "GitHub 액세스 토큰을 쓰면 한도가 늘어납니다.",
+    "rateLimitedSettings": "설정에서 토큰 추가",
+    "rateLimitedWithToken": "토큰의 한도를 모두 썼습니다. 나중에 다시 시도하세요."
   },
   "discover": {
     "title": "둘러보기",
@@ -1915,5 +1939,19 @@
     "confirmPyenv": "pyenv의 경우 각 Homebrew Python의 bin 폴더 안에 python3, pip3 바로가기도 추가합니다.",
     "confirmLabel": "{{name}}와(과) 동기화",
     "done": "{{name}}와(과) 동기화했습니다."
+  },
+  "diagnostics": {
+    "button": "진단 정보 복사",
+    "title": "Homebrew 버그 보고용 진단 정보",
+    "intro": "Homebrew는 brew config, brew doctor, 그리고 실패한 명령의 출력을 요구합니다. 이것은 mead가 이 Mac에서 읽기 전용 명령으로 모은 내용입니다. 이름, 홈 폴더, Mac 이름, 이메일 주소, 토큰은 제거되었습니다. 공유하기 전에 읽어 보세요.",
+    "nothingSent": "아무것도 업로드되지 않습니다. 복사는 텍스트를 클립보드에 넣습니다. 'Homebrew 이슈 열기'는 브라우저에서 Homebrew 이슈 양식만 열며, mead는 아무것도 붙여 넣지 않습니다.",
+    "previewLabel": "진단 정보 텍스트",
+    "gathering": "진단 정보를 모으는 중…",
+    "failed": "진단 정보를 모으지 못했습니다",
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+    "openIssue": "Homebrew 이슈 열기",
+    "openIssueLabel": "브라우저에서 Homebrew 이슈 열기"
   }
 }

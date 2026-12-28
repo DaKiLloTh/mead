@@ -26,6 +26,15 @@ export const Default: Story = {
   },
 }
 
+/** Next to Run Doctor: Copy diagnostics previews the text for a Homebrew bug report before anything is copied. */
+export const DoctorOffersDiagnostics: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Copy diagnostics' }))
+    await expect(await canvas.findByTestId('diagnostics-text')).toHaveTextContent('Made by mead on this Mac')
+    await expect(canvas.getByRole('link', { name: 'Open a Homebrew issue in your browser' })).toBeInTheDocument()
+  },
+}
+
 export const Repair: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))

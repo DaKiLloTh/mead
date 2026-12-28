@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/preact'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -9,7 +9,12 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 const releaseNotes = vi.fn()
-vi.mock('../lib/api', () => ({ api: { releaseNotes: (...a: unknown[]) => releaseNotes(...a) } }))
+const tokenStatus = vi.fn()
+vi.mock('../lib/api', () => ({
+  api: { releaseNotes: (...a: unknown[]) => releaseNotes(...a), githubTokenStatus: () => tokenStatus() },
+}))
+const requestView = vi.fn()
+vi.mock('../context/NavigationSignal', () => ({ requestView: (v: string) => requestView(v) }))
 vi.mock('@wailsio/runtime', () => ({ Browser: { OpenURL: vi.fn() } }))
 
 import ReleaseNotes, { releaseDate } from './ReleaseNotes'
@@ -23,7 +28,11 @@ const release = (over = {}) => ({
   ...over,
 })
 
-beforeEach(() => releaseNotes.mockReset())
+beforeEach(() => {
+  releaseNotes.mockReset()
+  tokenStatus.mockReset()
+  requestView.mockReset()
+})
 afterEach(cleanup)
 
 describe('releaseDate', () => {
@@ -83,5 +92,39 @@ describe('ReleaseNotes', () => {
     render(<ReleaseNotes name="x" isCask={false} />)
     await screen.findByText('releaseNotes.notOnGitHub')
     expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('points to the GitHub token setting when GitHub has limited requests and none is saved', async () => {
+    releaseNotes.mockResolvedValue({
+      repo: 'o/r',
+      url: 'https://github.com/o/r/releases',
+      releases: [],
+      rateLimited: true,
+    })
+    tokenStatus.mockResolvedValue({ saved: false, last4: '' })
+    render(<ReleaseNotes name="jq" isCask={false} />)
+    const note = await screen.findByTestId('release-notes-limited')
+    expect(note.textContent).toContain('releaseNotes.rateLimited')
+    expect(note.textContent).toContain('releaseNotes.rateLimitedAddToken')
+    fireEvent.click(screen.getByRole('button', { name: 'releaseNotes.rateLimitedSettings' }))
+    expect(requestView).toHaveBeenCalledExactlyOnceWith('settings')
+    expect(screen.getByRole('link', { name: /releaseNotes.openOnGitHub/ })).toBeTruthy()
+  })
+
+  it('says to try later, with no link to Settings, when a token is saved and GitHub still limits', async () => {
+    releaseNotes.mockResolvedValue({ repo: 'o/r', url: 'u', releases: [], rateLimited: true })
+    tokenStatus.mockResolvedValue({ saved: true, last4: 'ab12' })
+    render(<ReleaseNotes name="jq" isCask={false} />)
+    await waitFor(() =>
+      expect(screen.getByTestId('release-notes-limited').textContent).toContain('rateLimitedWithToken')
+    )
+    expect(screen.queryByRole('button', { name: 'releaseNotes.rateLimitedSettings' })).toBeNull()
+  })
+
+  it('still shows the limit message when the token status cannot be read', async () => {
+    releaseNotes.mockResolvedValue({ repo: 'o/r', url: 'u', releases: [], rateLimited: true })
+    tokenStatus.mockRejectedValue('no keychain')
+    render(<ReleaseNotes name="jq" isCask={false} />)
+    expect(await screen.findByTestId('release-notes-limited')).toBeTruthy()
   })
 })

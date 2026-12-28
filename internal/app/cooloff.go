@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"mead/internal/brew"
@@ -74,5 +75,11 @@ func (a *App) ReleaseNotes(name string, isCask bool) (releasenotes.Notes, error)
 	if err != nil {
 		return releasenotes.Notes{}, err
 	}
-	return client.ForPackage(a.ctx, p)
+	notes, err := client.ForPackage(a.ctx, p)
+	if errors.Is(err, releasenotes.ErrRateLimited) {
+		// An answer and not a failure, so the page can point at the GitHub token setting.
+		notes.RateLimited = true
+		return notes, nil
+	}
+	return notes, err
 }

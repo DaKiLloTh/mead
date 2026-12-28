@@ -45,6 +45,7 @@ import Tabs, { TabPanel } from '../components/Tabs'
 import PageTitle from '../components/PageTitle'
 import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
+import CopyDiagnosticsButton from '../components/CopyDiagnosticsButton'
 import MacOutlookCard from '../components/MacOutlookCard'
 import ArmMoveCard from '../components/ArmMoveCard'
 import VersionManagersCard from '../components/VersionManagersCard'
@@ -468,20 +469,23 @@ export default function Maintenance() {
                     : t('doctor.warnings', { count: doctorOutput.value.length })
               }
               actions={
-                <button
-                  data-guide="maintenance-doctor"
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  disabled={doctorRunning.value}
-                  onClick={runDoctor}
-                >
-                  {doctorRunning.value ? (
-                    <span className="loading loading-spinner loading-xs" />
-                  ) : (
-                    <WrenchIcon className="size-4" />
-                  )}
-                  {t('dashboard.runDoctor')}
-                </button>
+                <>
+                  <button
+                    data-guide="maintenance-doctor"
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={doctorRunning.value}
+                    onClick={runDoctor}
+                  >
+                    {doctorRunning.value ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <WrenchIcon className="size-4" />
+                    )}
+                    {t('dashboard.runDoctor')}
+                  </button>
+                  <CopyDiagnosticsButton />
+                </>
               }
             >
               {t('maintenance.doctorDescription')}

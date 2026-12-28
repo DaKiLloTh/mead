@@ -17,6 +17,14 @@ export const Default: Story = {
   },
 }
 
+/** The optional GitHub token sits in Privacy and connections, empty until the user adds one. */
+export const GitHubTokenCard: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('heading', { name: 'GitHub access token (optional)' })).toBeVisible()
+    await expect(await canvas.findByLabelText('GitHub access token')).toHaveValue('')
+  },
+}
+
 export const LanguageSelectIsNamed: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('combobox', { name: 'Language' })).toBeVisible()

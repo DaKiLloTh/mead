@@ -17,6 +17,9 @@ type StartEvent struct {
 	// sudo password prompt partway through. Lets the frontend show an input
 	// box for this job without needing to guess from its output text.
 	Interactive bool `json:"interactive,omitempty"`
+	// Command is the command line a brew job runs, such as "brew upgrade jq".
+	// The job log keeps it for a bug report. It is empty for other jobs.
+	Command string `json:"command,omitempty"`
 	// Position is the job's place in the queue when it has to wait for a job
 	// that is changing Homebrew: 1 means it runs next. The jobs ahead of it
 	// are Position in number, counting the running one. Zero means it started

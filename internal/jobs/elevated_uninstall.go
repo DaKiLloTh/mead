@@ -9,6 +9,7 @@ import (
 
 	"mead/internal/brew"
 	"mead/internal/dryrun"
+	"mead/internal/redact"
 )
 
 // lineCapture collects the lines of one job phase. stdout and stderr are read
@@ -116,7 +117,7 @@ func (jm *Manager) runElevatedRemove(id string, paths []string) error {
 func (jm *Manager) runPhase(id, path string, env []string, args ...string) (string, error) {
 	if dryrun.Enabled() && dryrun.Changes(path, args) {
 		line := dryrun.Message(dryrun.Command(path, args))
-		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: "stdout"})
+		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: redact.Scrub(line), Stream: "stdout"})
 		return line, nil
 	}
 	cmd := exec.Command(path, args...)

@@ -225,6 +225,17 @@ export const Failed: Story = {
   args: { scenario: 'failed' },
 }
 
+/** A failed job offers Copy diagnostics, which opens the preview of the text for a Homebrew bug report. */
+export const FailedJobOffersDiagnostics: Story = {
+  args: { scenario: 'failed' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Copy diagnostics' }))
+    await expect(await canvas.findByTestId('diagnostics-text')).toHaveTextContent('Nothing was sent anywhere')
+    await userEvent.click(within(canvas.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(canvas.queryByTestId('diagnostics-text')).toBeNull())
+  },
+}
+
 export const Collapsed: Story = {
   args: { scenario: 'running', consoleOpen: false },
 }

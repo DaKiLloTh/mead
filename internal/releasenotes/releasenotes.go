@@ -1,10 +1,12 @@
 // Package releasenotes finds what's new in a package's update. It reads the
 // package's GitHub releases when its homepage or source URL is on github.com,
-// through GitHub's public API, without a token.
+// through GitHub's public API.
 //
 // The only thing sent is a request for one repository's releases, made when
 // the user asks to see them (or an assistant asks for them), and the answer is
-// kept for an hour. mead never looks at anything else on GitHub.
+// kept for an hour. mead never looks at anything else on GitHub. Without a
+// token the request is anonymous. If the user saved a GitHub token in mead's
+// settings, it goes along as a bearer token, to api.github.com and nowhere else.
 package releasenotes
 
 import (
@@ -22,6 +24,7 @@ import (
 	"unicode/utf8"
 
 	"mead/internal/brew"
+	"mead/internal/redact"
 )
 
 // Release is one GitHub release.
@@ -44,6 +47,10 @@ type Notes struct {
 	// Releases are the ones after the installed version, up to the latest,
 	// newest first. Empty when there are none to show.
 	Releases []Release `json:"releases"`
+	// RateLimited says GitHub had limited requests from this Mac, so the
+	// releases couldn't be fetched. A GitHub token in mead's settings raises
+	// the limit.
+	RateLimited bool `json:"rateLimited,omitempty"`
 }
 
 const (
@@ -170,11 +177,20 @@ func shorten(s string) string {
 // ErrRateLimited is GitHub saying it's had enough requests from this Mac.
 var ErrRateLimited = errors.New("GitHub has limited requests from this Mac for now, so the release notes can't be fetched. Try again later, or read them on GitHub")
 
+// APIHost is the one host the token is sent to.
+const APIHost = "api.github.com"
+
 // Client fetches release notes and remembers them for an hour.
 type Client struct {
 	HTTP    *http.Client
 	BaseURL string // GitHub's API, replaced in tests
 	Now     func() time.Time
+	// Token gives the GitHub token the user saved, or "". Nil or empty means
+	// the request is anonymous.
+	Token func() string
+	// TokenHost is the host the token may be sent to. It is APIHost unless a
+	// test points BaseURL at a server of its own.
+	TokenHost string
 
 	mu    sync.Mutex
 	cache map[string]cached
@@ -185,8 +201,10 @@ type cached struct {
 	at       time.Time
 }
 
-// Default is the client mead uses.
-var Default = &Client{}
+// Default is the client mead uses. It sends the GitHub token the user saved in
+// mead's settings, if there is one (see package redact for where it is kept in
+// memory); the MCP server runs in another process, where there never is one.
+var Default = &Client{Token: redact.Secret}
 
 func (c *Client) get(ctx context.Context, owner, name string) ([]Release, error) {
 	now := time.Now
@@ -216,6 +234,7 @@ func (c *Client) get(ctx context.Context, owner, name string) ([]Release, error)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	req.Header.Set("User-Agent", "mead")
+	c.authorize(req)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("couldn't reach GitHub: %w", err)
@@ -246,6 +265,24 @@ func (c *Client) get(ctx context.Context, owner, name string) ([]Release, error)
 	c.cache[key] = cached{releases: releases, at: now()}
 	c.mu.Unlock()
 	return releases, nil
+}
+
+// authorize adds the user's token to a request, only when it goes to GitHub's
+// API host.
+func (c *Client) authorize(req *http.Request) {
+	if c.Token == nil {
+		return
+	}
+	host := c.TokenHost
+	if host == "" {
+		host = APIHost
+	}
+	if !strings.EqualFold(req.URL.Hostname(), host) || req.URL.Scheme != "https" && host == APIHost {
+		return
+	}
+	if token := strings.TrimSpace(c.Token()); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 }
 
 // Notes is what's new in going from the installed version to the latest. The

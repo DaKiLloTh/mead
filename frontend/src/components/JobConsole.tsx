@@ -15,6 +15,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, SquareIcon, XIcon
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
 import CommandText from './CommandText'
+import CopyDiagnosticsButton from './CopyDiagnosticsButton'
 
 // Colour is never the only signal: each state has its own shape and a screen reader label.
 function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'error' | 'cancelled' }) {
@@ -317,6 +318,9 @@ export default function JobConsole() {
                     }}
                     question={t('assistant.askJob', { title: selected.title })}
                   />
+                )}
+                {selected.status === 'error' && (
+                  <CopyDiagnosticsButton jobId={selected.id} className="btn btn-ghost btn-xs" />
                 )}
                 {selected.status === 'error' && <GistLogsButton title={selected.title} />}
               </div>

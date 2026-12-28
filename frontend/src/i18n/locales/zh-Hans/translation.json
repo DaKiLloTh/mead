@@ -880,7 +880,27 @@
     "previewLookupsDescription": "安装前，mead 会向 Homebrew 的注册表（ghcr.io）查询大小，对于应用则向应用自己的下载服务器查询。每个请求都会带上相关软件包的名称和您的 IP 地址，与任何请求一样。不会发送其他内容。关闭后，预览只显示 Homebrew 给出的大小。",
     "previewLookupsToggle": "安装前查询下载大小",
     "screenContextTitle": "向 Meadow 显示我的屏幕",
-    "screenContextBody": "每条消息都会附上屏幕上内容的简短描述：当前视图、所选软件包、打开的对话框、可见的错误文字和已启用的筛选。不会发送屏幕之外的内容，备注和标签只有在可见时才会包含。消息框上方的标签会准确显示它能看到什么。"
+    "screenContextBody": "每条消息都会附上屏幕上内容的简短描述：当前视图、所选软件包、打开的对话框、可见的错误文字和已启用的筛选。不会发送屏幕之外的内容，备注和标签只有在可见时才会包含。消息框上方的标签会准确显示它能看到什么。",
+    "githubTokenTitle": "GitHub 访问令牌（可选）",
+    "githubTokenDescription": "GitHub 对不表明身份的网络每小时只允许 60 次请求，在共享网络或办公网络中很容易用完。使用令牌后上限为 5000 次。mead 用它获取发行说明，并在 mead 运行的命令中以 HOMEBREW_GITHUB_API_TOKEN 的形式交给 Homebrew。终端不受影响。",
+    "githubTokenHelp": "在 GitHub 上创建一个不授予任何权限的细粒度令牌。它只用来表明身份，因此不能读取或修改任何内容。",
+    "githubTokenLabel": "GitHub 访问令牌",
+    "githubTokenSave": "保存令牌",
+    "githubTokenTest": "测试令牌",
+    "githubTokenRemove": "移除令牌",
+    "githubTokenReplace": "替换令牌",
+    "githubTokenRemoveTitle": "要移除 GitHub 令牌吗？",
+    "githubTokenRemoveBody": "mead 会把它从钥匙串中删除，并恢复为不带令牌访问 GitHub。你在 GitHub 上的令牌在你到那里删除之前仍然有效。",
+    "githubTokenSaved": "已保存在钥匙串中。末尾为 {{last4}}。",
+    "githubTokenSavedNoEnd": "已保存在钥匙串中。",
+    "githubTokenNone": "尚未保存令牌。mead 不带令牌访问 GitHub。",
+    "githubTokenTesting": "正在询问 GitHub…",
+    "githubTokenResultAccepted": "GitHub 接受此令牌。每小时允许 {{limit}} 次请求，还剩 {{remaining}} 次，计数将在 {{time}} 重新开始。",
+    "githubTokenResultAcceptedNoTime": "GitHub 接受此令牌。每小时允许 {{limit}} 次请求，还剩 {{remaining}} 次。",
+    "githubTokenResultAnonymous": "没有令牌时，GitHub 对这个网络每小时允许 {{limit}} 次请求。还剩 {{remaining}} 次，计数将在 {{time}} 重新开始。",
+    "githubTokenResultAnonymousNoTime": "没有令牌时，GitHub 对这个网络每小时允许 {{limit}} 次请求，还剩 {{remaining}} 次。",
+    "githubTokenError": "令牌无法使用",
+    "githubTokenNetwork": "令牌会发送到 api.github.com 以获取发行说明，在 mead 运行 brew 时也会发送到 Homebrew 本来就会连接的主机。它绝不会写入 mead 的文件、brew.env、日志或你复制的诊断信息。"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",
@@ -1162,7 +1182,11 @@
     "openOnGitHub": "在 GitHub 上了解更多",
     "openHomepage": "打开主页",
     "toggle": "{{name}} 的新内容",
-    "toggleTitle": "新内容"
+    "toggleTitle": "新内容",
+    "rateLimited": "GitHub 暂时限制了这个网络的请求，因此无法获取发行说明。",
+    "rateLimitedAddToken": "GitHub 访问令牌可以提高上限。",
+    "rateLimitedSettings": "在设置中添加令牌",
+    "rateLimitedWithToken": "你的令牌额度暂时用完了，请稍后再试。"
   },
   "discover": {
     "title": "发现",
@@ -1900,5 +1924,19 @@
     "confirmPyenv": "对于 pyenv，它还会在每个 Homebrew Python 自己的 bin 文件夹里添加 python3 和 pip3 快捷方式。",
     "confirmLabel": "与 {{name}} 同步",
     "done": "已与 {{name}} 同步。"
+  },
+  "diagnostics": {
+    "button": "复制诊断信息",
+    "title": "用于 Homebrew 错误报告的诊断信息",
+    "intro": "Homebrew 需要 brew config、brew doctor 以及失败命令的输出。以下内容是 mead 在这台 Mac 上用只读命令收集的。你的姓名、主文件夹、Mac 的名称、电子邮件地址和令牌已被移除。分享之前请先看一遍。",
+    "nothingSent": "不会上传任何内容。“复制”会把文本放进剪贴板。“打开 Homebrew 议题”只会在浏览器中打开 Homebrew 的议题表单，mead 不会往里面粘贴任何内容。",
+    "previewLabel": "诊断信息文本",
+    "gathering": "正在收集诊断信息…",
+    "failed": "无法收集诊断信息",
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "无法复制。请选中文本后手动复制。",
+    "openIssue": "打开 Homebrew 议题",
+    "openIssueLabel": "在浏览器中打开 Homebrew 议题"
   }
 }

@@ -132,3 +132,20 @@ func TestLogShowsACancelledJobAsCancelled(t *testing.T) {
 		t.Errorf("cancelled: %+v", got)
 	}
 }
+
+func TestLogFindsAJobAndKeepsItsCommand(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "a", Title: "Upgrade jq", Command: "brew upgrade jq"})
+	l.Record(eventJobOutput, OutputEvent{ID: "a", Line: "Error: boom"})
+	got, ok := l.Find("a")
+	if !ok || got.Command != "brew upgrade jq" || len(got.Output) != 1 {
+		t.Fatalf("found %+v, %v", got, ok)
+	}
+	got.Output[0] = "changed"
+	if again, _ := l.Find("a"); again.Output[0] != "Error: boom" {
+		t.Error("Find returned the log's own slice")
+	}
+	if _, ok := l.Find("nope"); ok {
+		t.Error("found a job that isn't there")
+	}
+}

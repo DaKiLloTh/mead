@@ -3,6 +3,7 @@ package releasenotes
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -228,5 +229,77 @@ func TestNotesDropsAHomepageThatIsNotWeb(t *testing.T) {
 	n, err := c.Notes(t.Context(), "smb://host/share", "https://example.com/t.tar.gz", "1", "2")
 	if err != nil || n.URL != "" {
 		t.Errorf("smb homepage: %+v, %v", n, err)
+	}
+}
+
+// A made-up token, never a real one.
+const testToken = "ghp_" + "Test1Test1Test1Test1Test1Test1Test1"
+
+// serverSeeing records the Authorization header of each request it gets.
+func serverSeeing(t *testing.T, seen *[]string) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*seen = append(*seen, r.Header.Get("Authorization"))
+		_, _ = w.Write([]byte(releasesJSON))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestTheSavedTokenGoesAsABearerTokenToTheAPIHostOnly(t *testing.T) {
+	var seen []string
+	srv := serverSeeing(t, &seen)
+	u, _ := url.Parse(srv.URL)
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Token: func() string { return " " + testToken + "\n" }, TokenHost: u.Hostname()}
+	if _, err := c.Notes(t.Context(), "https://github.com/o/r", "", "1.10.0", "2.0.1"); err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 1 || seen[0] != "Bearer "+testToken {
+		t.Errorf("Authorization = %q", seen)
+	}
+}
+
+func TestTheTokenIsNotSentToAnyOtherHost(t *testing.T) {
+	var seen []string
+	srv := serverSeeing(t, &seen)
+	// The test server is on 127.0.0.1, not api.github.com, so the token stays home.
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Token: func() string { return testToken }}
+	if _, err := c.Notes(t.Context(), "https://github.com/o/r", "", "1.10.0", "2.0.1"); err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 1 || seen[0] != "" {
+		t.Errorf("Authorization = %q, want none", seen)
+	}
+	// Not over plain http to the real host either.
+	req, _ := http.NewRequest("GET", "http://api.github.com/x", nil)
+	c.authorize(req)
+	if req.Header.Get("Authorization") != "" {
+		t.Error("sent over http")
+	}
+	req, _ = http.NewRequest("GET", "https://api.github.com/x", nil)
+	c.authorize(req)
+	if req.Header.Get("Authorization") != "Bearer "+testToken {
+		t.Error("not sent to api.github.com over https")
+	}
+	req, _ = http.NewRequest("GET", "https://api.github.com.evil.example/x", nil)
+	c.authorize(req)
+	if req.Header.Get("Authorization") != "" {
+		t.Error("sent to a look-alike host")
+	}
+}
+
+func TestNoTokenMeansAnAnonymousRequest(t *testing.T) {
+	var seen []string
+	srv := serverSeeing(t, &seen)
+	u, _ := url.Parse(srv.URL)
+	for _, tok := range []func() string{nil, func() string { return "" }, func() string { return "  " }} {
+		seen = nil
+		c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Token: tok, TokenHost: u.Hostname()}
+		if _, err := c.Notes(t.Context(), "https://github.com/o/r", "", "1.10.0", "2.0.1"); err != nil {
+			t.Fatal(err)
+		}
+		if len(seen) != 1 || seen[0] != "" {
+			t.Errorf("Authorization = %q", seen)
+		}
 	}
 }

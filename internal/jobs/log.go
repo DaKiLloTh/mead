@@ -19,6 +19,8 @@ const (
 type LogEntry struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
+	// Command is the command line a brew job ran, when it is known.
+	Command string `json:"command,omitempty"`
 	// Started is when the job began, in RFC 3339. It is empty while the job
 	// waits in the queue (Queued says when it was asked for).
 	Started string `json:"started,omitempty"`
@@ -68,7 +70,7 @@ func (l *Log) Record(name string, data ...any) {
 			return
 		}
 		now := l.now().Format(time.RFC3339)
-		e := &LogEntry{ID: ev.ID, Title: ev.Title, Started: now, Status: "running", Output: []string{}}
+		e := &LogEntry{ID: ev.ID, Title: ev.Title, Command: ev.Command, Started: now, Status: "running", Output: []string{}}
 		if ev.Position > 0 {
 			e.Status, e.Position, e.WaitingFor, e.Queued, e.Started = "queued", ev.Position, ev.WaitingFor, now, ""
 		}
@@ -135,6 +137,19 @@ func (l *Log) dropOld() {
 		}
 		l.entries = append(l.entries[:drop], l.entries[drop+1:]...)
 	}
+}
+
+// Find is the job with this id, as a copy.
+func (l *Log) Find(id string) (LogEntry, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	e := l.find(id)
+	if e == nil {
+		return LogEntry{}, false
+	}
+	c := *e
+	c.Output = append([]string{}, e.Output...)
+	return c, true
 }
 
 // Recent is the last n jobs, newest first, as copies.
