@@ -71,15 +71,28 @@ type Options struct {
 	BrewPath   string
 	Casks      []Cask
 	CaskAppDir string
+	// GOOS, Arch and Candidates stand in for this machine's, in tests. Empty
+	// means ask the system.
+	GOOS, Arch string
+	Candidates []string
 }
 
 // Real checks this Mac.
 func Real(ctx context.Context, o Options) Report {
 	home, _ := os.UserHomeDir()
 	in := Inputs{
-		GOOS: runtime.GOOS, Arch: platform.CurrentMac().Arch, Home: home,
-		Shell: os.Getenv("SHELL"), Candidates: brew.BrewCandidates(home), BrewPath: o.BrewPath, Casks: o.Casks, CaskAppDir: o.CaskAppDir,
+		GOOS: runtime.GOOS, Arch: platform.CurrentMac().Arch, Home: home, Candidates: brew.BrewCandidates(home),
+		Shell: os.Getenv("SHELL"), BrewPath: o.BrewPath, Casks: o.Casks, CaskAppDir: o.CaskAppDir,
 		UID: os.Getuid(), Groups: groupNames(ctx),
+	}
+	if o.GOOS != "" {
+		in.GOOS = o.GOOS
+	}
+	if o.Arch != "" {
+		in.Arch = o.Arch
+	}
+	if o.Candidates != nil {
+		in.Candidates = o.Candidates
 	}
 	if u, err := user.Current(); err == nil {
 		in.User = u.Username

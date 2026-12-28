@@ -702,7 +702,8 @@ func TestRealReadsThisMac(t *testing.T) {
 	}
 	t.Setenv("SHELL", "/bin/zsh")
 	t.Setenv("HOME", f.home)
-	r := Real(context.Background(), Options{BrewPath: f.brew(), CaskAppDir: "/x"})
+	// Not this machine's Homebrew: a fake Mac with only the fixture's brew.
+	r := Real(context.Background(), Options{BrewPath: f.brew(), CaskAppDir: "/x", GOOS: "darwin", Arch: "arm64", Candidates: []string{}})
 	if r.Brew != f.brew() || r.Prefix != f.prefix || r.User == "" || len(r.Checks) != 8 {
 		t.Errorf("report = %+v", r)
 	}
@@ -771,5 +772,42 @@ func TestLoadDefaultsAreReadOnly(t *testing.T) {
 	})
 	if len(r.Checks) != 8 || get(t, r, CheckBrew).Status != StatusProblem {
 		t.Errorf("report = %+v", r)
+	}
+}
+
+func TestLinuxDefaults(t *testing.T) {
+	f := newFixture(t)
+	in := f.inputs()
+	in.GOOS, in.Arch = "linux", "x86_64"
+	// Linux has no admin group to be in.
+	in.Groups = nil
+	if c := get(t, Run(in), CheckAdmin); c.Status != StatusOK {
+		t.Errorf("admin = %+v", c)
+	}
+	// Linuxbrew's own prefix is the standard one, and /opt/homebrew isn't.
+	for brew, want := range map[string]string{
+		"/home/linuxbrew/.linuxbrew/bin/brew": StatusOK,
+		"/opt/homebrew/bin/brew":              StatusWarning,
+	} {
+		if c := checkPrefix(in, prefixOf(brew)); c.Status != want || c.Reason != "" {
+			t.Errorf("%s: prefix = %+v", brew, c)
+		}
+	}
+	// Bash on Linux reads ~/.bashrc, and ~/.profile counts as setting it up.
+	in.Shell = "/bin/bash"
+	c := checkShell(in, f.prefix, readProfile(in))
+	if c.Status != StatusWarning || c.Items[0] != "~/.bashrc" || !strings.Contains(c.Commands[1].Text, ">> ~/.bashrc") {
+		t.Errorf("shell = %+v", c)
+	}
+	f.write(f.home+"/.profile", `eval "$(`+f.brew()+` shellenv)"`+"\n", 0o644)
+	if c := checkShell(in, f.prefix, readProfile(in)); c.Status != StatusOK {
+		t.Errorf("shell with .profile = %+v", c)
+	}
+	// On a Mac the same bash gets ~/.bash_profile.
+	in.GOOS = "darwin"
+	f2 := newFixture(t)
+	in.Home = f2.home
+	if c := checkShell(in, f.prefix, readProfile(in)); c.Items[0] != "~/.bash_profile" {
+		t.Errorf("mac bash = %+v", c)
 	}
 }

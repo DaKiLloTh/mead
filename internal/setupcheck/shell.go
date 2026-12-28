@@ -92,6 +92,10 @@ func shellLine(in Inputs, prefix string) (line, file string) {
 	brew := filepath.Join(prefix, "bin/brew")
 	switch filepath.Base(in.Shell) {
 	case "bash", "sh":
+		// Linuxbrew's instructions use ~/.bashrc, which Linux terminals read.
+		if in.GOOS == "linux" {
+			return `eval "$(` + brew + ` shellenv)"`, "~/.bashrc"
+		}
 		return `eval "$(` + brew + ` shellenv)"`, "~/.bash_profile"
 	case "fish":
 		return brew + " shellenv | source", "~/.config/fish/config.fish"
