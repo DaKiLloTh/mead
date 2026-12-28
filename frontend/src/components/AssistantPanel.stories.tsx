@@ -20,6 +20,8 @@ import {
   screenSharingSignal,
   screenViewSignal,
 } from '../context/ScreenContextSignal'
+import { projectSetupSignal, resetProjectSetupForTests } from '../context/ProjectSetupSignal'
+import { fakeProjectPlan, fakeProjectPreview } from '../test/projectFixtures'
 import { expectNoA11yViolations } from '../test/axe'
 
 const claude = { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp', source: '' }
@@ -410,6 +412,71 @@ export const AskedAboutAnItem: Story = {
     )
     await userEvent.click(canvas.getByRole('button', { name: 'Remove' }))
     await expect(attachedSignal.value).toBeNull()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** A project folder was chosen: its card sits above the conversation, and the panel is a drop target. */
+export const WithProjectCard: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetProjectSetupForTests()
+    projectSetupSignal.value = {
+      state: 'ready',
+      path: '/Users/sam/Code/web-app',
+      plan: fakeProjectPlan(),
+      error: '',
+      selected: ['node', 'pnpm'],
+      preview: fakeProjectPreview(),
+      previewLoading: false,
+      previewError: '',
+      writeBrewfile: false,
+      install: 'idle',
+    }
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('heading', { name: 'Set up web-app' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Install selected (2)' })).toBeEnabled()
+    await expect(canvasElement.querySelector('aside')).toHaveAttribute('data-file-drop-target')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** Meadow is off, and the card still works: the scan is local. */
+export const ProjectCardWithMeadowOff: Story = {
+  beforeEach: () => {
+    chat([], 'off', { enabled: false })
+    resetProjectSetupForTests()
+    projectSetupSignal.value = {
+      state: 'choose',
+      path: '',
+      plan: null,
+      error: '',
+      selected: [],
+      preview: null,
+      previewLoading: false,
+      previewError: '',
+      writeBrewfile: false,
+      install: 'idle',
+    }
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('heading', { name: 'Set up a project' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Choose a folder…' })).toBeEnabled()
+    await expect(canvas.getByTestId('chat-off')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** The button under the message box opens the chooser, and the folder it returns is read. */
+export const SetUpAProjectButton: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetProjectSetupForTests()
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Set up a project…/ }))
+    await expect(await canvas.findByRole('heading', { name: 'Set up web-app', level: 3 })).toBeVisible()
     await expectNoA11yViolations(canvasElement)
   },
 }

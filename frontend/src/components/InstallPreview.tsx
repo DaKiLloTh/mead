@@ -20,7 +20,7 @@ const toneClass: Record<PreviewBadge['tone'], string> = {
   neutral: 'badge-ghost',
 }
 
-function Badge({ badge }: { badge: PreviewBadge }) {
+export function Badge({ badge }: { badge: PreviewBadge }) {
   const { t } = useTranslation()
   return (
     <span
@@ -35,7 +35,7 @@ function Badge({ badge }: { badge: PreviewBadge }) {
 }
 
 /** A size, or "Unknown" with what mead found out in the tooltip and for screen readers. */
-function Size({ bytes }: { bytes: InstallPreviewItem['download'] }) {
+export function Size({ bytes }: { bytes: InstallPreviewItem['download'] }) {
   const { t } = useTranslation()
   const size = sizeOf(bytes)
   if (size) return <span title={bytes.source || undefined}>{size}</span>

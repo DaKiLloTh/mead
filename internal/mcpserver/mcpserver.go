@@ -39,6 +39,9 @@ type Backend interface {
 	Brewfile(ctx context.Context, tag string) (string, error)
 	// CheckBrewfile is what a Brewfile has that this Mac doesn't.
 	CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error)
+	// ScanProject reads a project folder's own manifest files and says what
+	// it needs and what this Mac has of it. It changes nothing.
+	ScanProject(ctx context.Context, path string) (*ProjectAnswer, error)
 	// DescribeMoveBundle is what a "move to a new Mac" bundle at path holds.
 	DescribeMoveBundle(ctx context.Context, path string) (*move.Summary, error)
 	Outdated(ctx context.Context) ([]Update, error)
@@ -522,6 +525,13 @@ func New(b Backend, version string) *mcp.Server {
 		"It reads the file only, and says nothing of the notes or tags themselves. To bring it onto this Mac the user opens it in mead, under Maintenance, which shows a preview and asks them to approve."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a moveBundleArgs) (*mcp.CallToolResult, any, error) {
 			return answer(b.DescribeMoveBundle(ctx, a.Path))
+		})
+	addTool(g, readOnly(ScanProject, "Read a project folder's well-known manifest files (package.json, .nvmrc, .tool-versions, pyproject.toml, requirements*.txt, Gemfile, go.mod, Cargo.toml, Dockerfile, compose files, a Makefile, a Brewfile and a README's brew install lines) at its top and one folder down, and say which tools it needs, which versions, what this Mac already has, what a version manager (asdf, mise, nvm, pyenv...) supplies, and what is left to install, with sizes and where each comes from. "+
+		"It never reads .env files, keys or other secrets, files over 256 KB, or links, and lists exactly which files it read and which it left alone. It changes nothing and runs nothing. Give the folder's full path. "+
+		"Each tool has a status: install, mismatch, installed, managed (a version manager supplies it: say so and give its command, don't fight it), elsewhere (found on this Mac, not from Homebrew) or unavailable. install holds the ticked formulae to pass to the install tool. "+
+		"The user sees the same plan as a card in mead (Meadow panel, Set up a project) and installs it with one approval there."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a scanProjectArgs) (*mcp.CallToolResult, any, error) {
+			return answer(scanProject(ctx, b, a.Path))
 		})
 	addTool(g, readOnly("list_leftovers", "Folders in the user's Library (Application Support, Caches, Preferences, Logs and saved state) that look left behind by apps that are gone. It's a best guess, so a folder may still be in use. "+
 		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),

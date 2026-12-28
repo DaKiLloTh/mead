@@ -930,3 +930,10 @@ body {
   line-height: 1.35;
   pointer-events: none;
 }
+
+/* Wails adds this class to the Meadow panel while a folder from Finder is dragged over it. */
+.assistant-panel.file-drop-target-active {
+  outline: 2px dashed var(--focus-ring);
+  outline-offset: -4px;
+  background: var(--surface-hi);
+}

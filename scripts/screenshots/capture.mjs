@@ -18,8 +18,10 @@
 
 import { chromium } from 'playwright'
 import { mkdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
 const [, , serverUrl, outDir] = process.argv
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '')
 if (!serverUrl || !outDir) {
   console.error('usage: node capture.mjs <serverUrl> <outDir>')
   process.exit(2)
@@ -202,6 +204,14 @@ async function captureTheme(browser, theme, outDir) {
     await page.getByTestId('guide-ring').waitFor({ timeout: 30_000 })
     await page.waitForTimeout(1_200)
     await shoot(page, `${outDir}/assistant-pointing${suffix}.png`)
+    // Setting up a project: the card reads this repository's own files (read only, nothing is installed).
+    // The folder chooser is native, so the path is typed.
+    await page.getByRole('button', { name: /Set up a project/ }).click()
+    await page.getByLabel("Or type the folder's path").fill(repoRoot)
+    await page.getByRole('button', { name: 'Scan', exact: true }).click()
+    await page.getByTestId('project-tool').first().waitFor({ timeout: 60_000 })
+    await page.getByTestId('project-totals').waitFor({ timeout: 60_000 }).catch(() => {})
+    await shoot(page, `${outDir}/assistant-project${suffix}.png`)
     await page.keyboard.press('Escape')
   } catch (err) {
     console.warn(`skipping the assistant panel (${theme}): ${err.message}`)

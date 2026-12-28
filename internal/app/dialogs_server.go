@@ -8,7 +8,7 @@ import (
 )
 
 // The server build has no native dialogs. For tests in a browser, the paths
-// they would pick come from MEAD_TEST_SAVE_PATH and MEAD_TEST_OPEN_PATH.
+// they would pick come from MEAD_TEST_SAVE_PATH, MEAD_TEST_OPEN_PATH and MEAD_TEST_FOLDER_PATH.
 // The shipped app doesn't read them.
 func init() {
 	askSavePath = func(string, string) (string, error) {
@@ -16,6 +16,9 @@ func init() {
 	}
 	askOpenPath = func(string) (string, error) {
 		return testPath("MEAD_TEST_OPEN_PATH")
+	}
+	askOpenFolder = func(string) (string, error) {
+		return testPath("MEAD_TEST_FOLDER_PATH")
 	}
 }
 

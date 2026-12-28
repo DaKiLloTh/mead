@@ -17,6 +17,7 @@ import (
 	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/platform"
+	"mead/internal/projectscan"
 	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/setupcheck"
@@ -32,6 +33,9 @@ type Real struct {
 	UserData func() store.UserData
 	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
+
+	// ProjectSource replaces where project plans look at this Mac, in tests.
+	ProjectSource *projectscan.Source
 
 	// Previewer works out install previews. Tests replace it.
 	Previewer     *installpreview.Previewer
@@ -119,6 +123,41 @@ func (r *Real) DescribeMoveBundle(_ context.Context, file string) (*move.Summary
 	}
 	s := move.Summarize(b)
 	return &s, nil
+}
+
+// ScanProject reads a project folder and works out what it needs. It opens
+// only the well-known manifest files (see package projectscan), and the answer
+// carries names and versions, never text from them.
+func (r *Real) ScanProject(ctx context.Context, path string) (*ProjectAnswer, error) {
+	src := projectscan.Source{}
+	if r.ProjectSource != nil {
+		src = *r.ProjectSource
+	}
+	plan, err := projectscan.Load(ctx, path, src)
+	if err != nil {
+		return nil, err
+	}
+	out := &ProjectAnswer{Plan: plan}
+	var refs []PackageRef
+	for _, it := range plan.Items {
+		if it.Selected && it.Formula != "" {
+			refs = append(refs, PackageRef{Name: it.Formula})
+		}
+	}
+	if len(refs) == 0 {
+		return out, nil
+	}
+	if len(refs) > MaxPackages*3 {
+		refs = refs[:MaxPackages*3]
+		out.PreviewNote = "Sizes are for the first 30 tools only."
+	}
+	pv, err := r.PlanInstall(ctx, refs)
+	if err != nil {
+		out.PreviewNote = "Sizes and trust couldn't be worked out: " + err.Error()
+		return out, nil
+	}
+	out.InstallPreview = pv
+	return out, nil
 }
 
 func (r *Real) Outdated(ctx context.Context) ([]Update, error) {
@@ -493,7 +532,10 @@ func (r *Real) Permissions() Permissions {
 
 // data is mead's data, without notes, tags and favorites unless the user shares them.
 func (r *Real) data() store.UserData {
-	d := r.UserData()
+	var d store.UserData
+	if r.UserData != nil {
+		d = r.UserData()
+	}
 	if !r.Permissions().ShareNotes {
 		d.Notes, d.Tags, d.Favorites = nil, nil, nil
 	}

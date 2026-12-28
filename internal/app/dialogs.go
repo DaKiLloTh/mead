@@ -20,3 +20,14 @@ var askOpenPath = func(title string) (string, error) {
 		CanChooseFiles: true,
 	}).PromptForSingleSelection()
 }
+
+// askOpenFolder shows the system's folder picker and returns the chosen folder,
+// or "" if the user cancelled.
+var askOpenFolder = func(title string) (string, error) {
+	return application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title:                title,
+		CanChooseDirectories: true,
+		CanChooseFiles:       false,
+		CanCreateDirectories: false,
+	}).PromptForSingleSelection()
+}

@@ -14,8 +14,9 @@ import { languageSignal } from '../i18n'
 import { navItems, type ViewKey } from './Sidebar'
 import PackageDetailModal, { type DetailTarget } from './PackageDetailModal'
 import TypeBadge from './TypeBadge'
-import { ChatIcon, DownloadIcon, PackageIcon, SearchIcon } from './Icons'
+import { BrewfileIcon, ChatIcon, DownloadIcon, PackageIcon, SearchIcon } from './Icons'
 import { openMoveTab } from '../context/MoveSignal'
+import { chooseProjectFolder } from '../context/ProjectSetupSignal'
 import { chatEnabledSignal, openPanel } from '../context/AssistantChatSignal'
 import { ASSISTANT_NAME } from '../lib/assistantName'
 import { HoldToolbar } from '../context/ToolbarSignal'
@@ -36,6 +37,8 @@ interface Props {
 
 /** Words, besides the label, that find the Move to a new Mac command. Not translated: they are what people type. */
 const MOVE_KEYWORDS = ['move', 'migrate', 'migration', 'new mac', 'transfer', 'bundle', 'export', 'import']
+/** Words, besides the label, that find the Set up a project command. */
+const PROJECT_KEYWORDS = ['project', 'folder', 'repo', 'setup', 'set up', 'dependencies', 'brewfile']
 
 type ResultRow =
   | {
@@ -47,6 +50,7 @@ type ResultRow =
     }
   | { kind: 'assistant'; rowKey: string; label: string }
   | { kind: 'move'; rowKey: string; label: string }
+  | { kind: 'project'; rowKey: string; label: string }
   | { kind: 'package'; rowKey: string; label: string; name: string; isCask: boolean }
 
 /**
@@ -152,7 +156,13 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
       q === '' || moveLabel.toLowerCase().includes(q) || MOVE_KEYWORDS.some((k) => k.startsWith(q))
         ? [{ kind: 'move', rowKey: 'move:new-mac', label: moveLabel }]
         : []
-    return [...navRows, ...chatRows, ...moveRows, ...pkgRows]
+    // Setting up a project works without Meadow: the scan is local and the card opens in the panel.
+    const projectLabel = t('projectSetup.paletteLabel')
+    const projectRows: ResultRow[] =
+      q === '' || projectLabel.toLowerCase().includes(q) || PROJECT_KEYWORDS.some((k) => k.startsWith(q))
+        ? [{ kind: 'project', rowKey: 'project:setup', label: projectLabel }]
+        : []
+    return [...navRows, ...chatRows, ...projectRows, ...moveRows, ...pkgRows]
   })
 
   function selectRow(row: ResultRow) {
@@ -161,6 +171,11 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
     } else if (row.kind === 'move') {
       openMoveTab()
       onNavigate('maintenance')
+    } else if (row.kind === 'project') {
+      // After the palette has closed and given focus back, so the panel's own focus is not overwritten.
+      setOpen(false)
+      setTimeout(() => void chooseProjectFolder(), 0)
+      return
     } else if (row.kind === 'assistant') {
       // After the palette has closed and given focus back, so the panel's own focus is not overwritten.
       setOpen(false)
@@ -258,6 +273,8 @@ export default function CommandPalette({ onNavigate, defaultOpen = false }: Prop
                   <row.icon className="size-4 shrink-0 opacity-70" />
                 ) : row.kind === 'assistant' ? (
                   <ChatIcon className="size-4 shrink-0 opacity-70" />
+                ) : row.kind === 'project' ? (
+                  <BrewfileIcon className="size-4 shrink-0 opacity-70" />
                 ) : row.kind === 'move' ? (
                   <DownloadIcon className="size-4 shrink-0 opacity-70" />
                 ) : (
