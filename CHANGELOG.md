@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.2.0](https://github.com/DaKiLloTh/mead/compare/v3.1.0...v3.2.0) (2026-12-28)
+
+
+### Features
+
+* cleanup suggestions from real usage ([#467](https://github.com/DaKiLloTh/mead/issues/467)) ([568d029](https://github.com/DaKiLloTh/mead/commit/568d029e951b6124e81e8757532e1c2423fe3303))
+* install preview with sizes, trust and what will run ([#468](https://github.com/DaKiLloTh/mead/issues/468)) ([8578ef0](https://github.com/DaKiLloTh/mead/commit/8578ef0c7d6e26611a320b8703dc30373f8f78e4))
+* live demo build for the website ([#472](https://github.com/DaKiLloTh/mead/issues/472)) ([9b308f9](https://github.com/DaKiLloTh/mead/commit/9b308f91c985ae76d229c9f30a9da038139400d3))
+* Meadow sees the screen and points the way ([#469](https://github.com/DaKiLloTh/mead/issues/469)) ([1917e08](https://github.com/DaKiLloTh/mead/commit/1917e080a0cfe3c17bc213ea2ddaadd00180dae9))
+* Meadow sets up a project folder ([#479](https://github.com/DaKiLloTh/mead/issues/479)) ([559bfe0](https://github.com/DaKiLloTh/mead/commit/559bfe08549b2ae86a41f9da899f1c329155d108))
+* setup checks for non-admin accounts, custom prefixes and PATH ([#475](https://github.com/DaKiLloTh/mead/issues/475)) ([5ea73fa](https://github.com/DaKiLloTh/mead/commit/5ea73fac377c9fc4f8e0f3aa110d6582d7cbf4f5))
+* try a tool without installing it ([#474](https://github.com/DaKiLloTh/mead/issues/474)) ([2470b5c](https://github.com/DaKiLloTh/mead/commit/2470b5c7625cc465f65a778105e08a1da4cb60db))
+
+
+### Bug Fixes
+
+* tables adapt to the space left by the Meadow panel ([#477](https://github.com/DaKiLloTh/mead/issues/477)) ([a72da55](https://github.com/DaKiLloTh/mead/commit/a72da55b1d67fb124e9945a762e7273f14ac3485))
+* wait for an assistant's last words before reporting why its check failed ([#473](https://github.com/DaKiLloTh/mead/issues/473)) ([de1e847](https://github.com/DaKiLloTh/mead/commit/de1e8476f6ff08dd65c0f8e67d7ff0614b935fc1))
+
 ## [3.1.0](https://github.com/DaKiLloTh/mead/compare/v3.0.0...v3.1.0) (2026-12-28)
 
 
