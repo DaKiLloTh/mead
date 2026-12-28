@@ -621,7 +621,8 @@
     "previousConfirmBody": "Cela installe {{name}}@{{version}} à côté de la version actuelle. Il est compilé depuis les sources et ne reçoit pas de mises à jour. La commande {{name}} lance toujours la version actuelle. Pour lancer l'ancienne, utilisez son propre dossier, par exemple $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Épingler aussi {{name}} pour qu'il ne soit plus mis à jour",
     "previousCaskNote": "Homebrew ne peut pas revenir en arrière sur un cask, donc les apps mises à jour ici n'ont pas de version précédente à installer.",
-    "errorTitle": "Impossible de charger l'historique"
+    "errorTitle": "Impossible de charger l'historique",
+    "noteQuit": "Non exécuté : mead s'est fermé pendant l'attente"
   },
   "settings": {
     "title": "Réglages",
@@ -956,7 +957,16 @@
     "waitingLabel": "Pourquoi c'est long",
     "waitDiskImage": "Le téléchargement est terminé et macOS ouvre l'image disque. Cela peut prendre du temps pour une grosse app, ou une fenêtre macOS vous attend : cherchez une boîte de dialogue sur l'image disque, comme un contrat de licence ou une demande de sécurité.",
     "waitDiskImageStuck": "macOS ouvre l'image disque depuis plus d'une minute et ne répond peut-être plus au sujet de ses disques. Le téléchargement est bon. Annulez cette tâche, redémarrez le Mac et réessayez. Le téléchargement terminé est réutilisé.",
-    "waitPassword": "Une demande de mot de passe vous attend peut-être, sans doute derrière une autre fenêtre. Cherchez une fenêtre macOS qui demande votre mot de passe."
+    "waitPassword": "Une demande de mot de passe vous attend peut-être, sans doute derrière une autre fenêtre. Cherchez une fenêtre macOS qui demande votre mot de passe.",
+    "waitingCount_one": "{{count}} en attente",
+    "waitingCount_other": "{{count}} en attente",
+    "queuedStatus": "En attente",
+    "waitingFor": "En attente de : {{title}}",
+    "queueNext": "Prochaine tâche",
+    "jobsAhead_one": "{{count}} tâche devant",
+    "jobsAhead_other": "{{count}} tâches devant",
+    "runNext": "Lancer ensuite",
+    "queuedOutput": "Rien n'a encore été exécuté. Cette tâche démarre quand celle qui la précède est terminée."
   },
   "confirmDialog": {
     "cancel": "Annuler",

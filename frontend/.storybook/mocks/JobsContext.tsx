@@ -35,6 +35,7 @@ export function useJobs() {
   return {
     jobs: mockJobsSignal.value,
     activeCount: mockJobsSignal.value.filter((j) => j.status === 'running').length,
+    queuedCount: mockJobsSignal.value.filter((j) => j.status === 'queued').length,
     toasts: mockToastsSignal.value,
     dismissToast: (id: string) => {
       mockToastsSignal.value = mockToastsSignal.value.filter((t) => t.id !== id)
@@ -66,8 +67,9 @@ export function useJobs() {
       mockSelectedJobIdSignal.value = id
     },
     cancelJob: () => {},
+    runJobNext: () => {},
     clearFinishedJobs: () => {
-      mockJobsSignal.value = mockJobsSignal.value.filter((j) => j.status === 'running')
+      mockJobsSignal.value = mockJobsSignal.value.filter((j) => j.status === 'running' || j.status === 'queued')
     },
   }
 }

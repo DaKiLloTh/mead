@@ -87,6 +87,7 @@ export function startJobEvents() {
   eventsStarted = true
   Events.On('job:start', (event) => tracker.handleStart(event.data))
   Events.On('job:output', (event) => tracker.handleOutput(event.data))
+  Events.On('job:queue', (event) => tracker.handleQueue(event.data))
   Events.On('job:waiting', (event) => tracker.handleWaiting(event.data))
   Events.On('job:done', (event) => tracker.handleDone(event.data))
   // The user clicked a job's notification.
@@ -103,6 +104,10 @@ function cancelJob(id: string) {
   void api.cancelJob(id)
 }
 
+function runJobNext(id: string) {
+  void api.runJobNext(id)
+}
+
 function clearFinishedJobs() {
   tracker.clearFinished()
   selectedJobIdSignal.value = null
@@ -113,6 +118,7 @@ export function useJobs() {
   return {
     jobs,
     activeCount: jobs.filter((j) => j.status === 'running').length,
+    queuedCount: jobs.filter((j) => j.status === 'queued').length,
     toasts: toastsSignal.value,
     dismissToast,
     pauseToast,
@@ -124,6 +130,7 @@ export function useJobs() {
     selectedJobId: selectedJobIdSignal.value,
     setSelectedJobId: (id: string | null) => (selectedJobIdSignal.value = id),
     cancelJob,
+    runJobNext,
     clearFinishedJobs,
   }
 }

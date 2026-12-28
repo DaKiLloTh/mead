@@ -30,6 +30,9 @@ type HistoryEntry struct {
 	// formula, when mead could read them. They let History offer to undo it.
 	From string `json:"from,omitempty"`
 	To   string `json:"to,omitempty"`
+	// Note says why a job didn't run: "quit" when mead quit while it was still
+	// waiting in the queue.
+	Note string `json:"note,omitempty"`
 }
 
 // Settings holds mead's own app-level preferences (as opposed to Homebrew's,

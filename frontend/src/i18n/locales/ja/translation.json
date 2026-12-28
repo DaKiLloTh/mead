@@ -593,7 +593,8 @@
     "previousConfirmBody": "現在のバージョンの隣に {{name}}@{{version}} をインストールします。ソースからビルドされ、更新は受け取りません。{{name}} コマンドは引き続き現在のバージョンを実行します。古い方を実行するには、$(brew --prefix {{name}}@{{version}})/bin/{{name}} のようにそれ自身のフォルダを使います。",
     "previousPin": "これ以上アップグレードされないように {{name}} もピン留めする",
     "previousCaskNote": "Homebrew は cask をロールバックできないため、ここでアップグレードしたアプリにはインストールできる前のバージョンがありません。",
-    "errorTitle": "履歴を読み込めませんでした"
+    "errorTitle": "履歴を読み込めませんでした",
+    "noteQuit": "実行されませんでした: 待機中に mead が終了しました"
   },
   "settings": {
     "title": "設定",
@@ -926,7 +927,16 @@
     "waitingLabel": "時間がかかっている理由",
     "waitDiskImage": "ダウンロードは完了し、macOSがディスクイメージを開いています。大きなアプリでは時間がかかることがあります。または、macOSのウインドウが応答を待っているかもしれません。使用許諾契約やセキュリティの確認など、ディスクイメージに関するダイアログを探してください。",
     "waitDiskImageStuck": "macOSが1分以上ディスクイメージを開いており、ディスクについて応答していない可能性があります。ダウンロードは問題ありません。このジョブをキャンセルし、Macを再起動してもう一度試してください。完了したダウンロードは再利用されます。",
-    "waitPassword": "パスワードの入力待ちかもしれません。ほかのウインドウの後ろにある可能性があります。パスワードを求めるmacOSのウインドウを探してください。"
+    "waitPassword": "パスワードの入力待ちかもしれません。ほかのウインドウの後ろにある可能性があります。パスワードを求めるmacOSのウインドウを探してください。",
+    "waitingCount_other": "{{count}}件が待機中",
+    "queuedStatus": "待機中",
+    "waitingFor": "待機中: {{title}}",
+    "queueNext": "次に実行",
+    "jobsAhead_other": "前に{{count}}件",
+    "runNext": "次に実行する",
+    "queuedOutput": "まだ何も実行されていません。前のジョブが終わると開始します。",
+    "waitingCount_one": "{{count}}件が待機中",
+    "jobsAhead_one": "前に{{count}}件"
   },
   "confirmDialog": {
     "cancel": "キャンセル",

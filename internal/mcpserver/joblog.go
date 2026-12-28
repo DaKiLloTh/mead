@@ -23,8 +23,15 @@ type JobRecord struct {
 	ExitCode int    `json:"exitCode,omitempty"`
 	Error    string `json:"error,omitempty"`
 	// Waiting says what a running job is waiting on, when it printed nothing for a while.
-	Waiting string   `json:"waiting,omitempty"`
-	Output  []string `json:"output"`
+	Waiting string `json:"waiting,omitempty"`
+	// Position is a queued job's place in line: 1 runs next, and that many jobs,
+	// counting the running one, are ahead of it. Status is "queued" then.
+	Position int `json:"position,omitempty"`
+	// WaitingFor is the title of the running job a queued job waits for.
+	WaitingFor string `json:"waitingFor,omitempty"`
+	// Queued is when a job that had to wait was asked for.
+	Queued string   `json:"queued,omitempty"`
+	Output []string `json:"output"`
 	// Trimmed says earlier lines were left out.
 	Trimmed bool `json:"trimmed,omitempty"`
 }
@@ -116,7 +123,7 @@ func trimJobs(jobs []JobRecord) []JobRecord {
 	out := make([]JobRecord, len(jobs))
 	for i, j := range jobs {
 		lines := []string{}
-		j.Title, j.Error = CleanJobText(j.Title), CleanJobText(j.Error)
+		j.Title, j.Error, j.WaitingFor = CleanJobText(j.Title), CleanJobText(j.Error), CleanJobText(j.WaitingFor)
 		for _, l := range j.Output {
 			l = CleanJobText(l)
 			if strings.TrimSpace(l) != "" {

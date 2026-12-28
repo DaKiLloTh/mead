@@ -607,7 +607,8 @@
     "previousConfirmBody": "현재 버전 옆에 {{name}}@{{version}}을 설치합니다. 소스에서 빌드되고 업데이트는 받지 않습니다. {{name}} 명령은 계속 현재 버전을 실행합니다. 이전 버전은 $(brew --prefix {{name}}@{{version}})/bin/{{name}}처럼 자체 폴더로 실행하세요.",
     "previousPin": "더 이상 업그레이드되지 않도록 {{name}}도 고정",
     "previousCaskNote": "Homebrew는 cask를 롤백할 수 없으므로 여기서 업그레이드한 앱에는 설치할 이전 버전이 없습니다.",
-    "errorTitle": "기록을 불러오지 못했습니다"
+    "errorTitle": "기록을 불러오지 못했습니다",
+    "noteQuit": "실행되지 않음: 대기 중에 mead가 종료되었습니다"
   },
   "settings": {
     "title": "설정",
@@ -941,7 +942,16 @@
     "waitingLabel": "오래 걸리는 이유",
     "waitDiskImage": "다운로드가 끝났고 macOS가 디스크 이미지를 여는 중입니다. 큰 앱은 시간이 걸릴 수 있고, macOS 창이 응답을 기다리고 있을 수도 있습니다. 사용권 계약이나 보안 확인 같은 디스크 이미지 관련 대화상자를 찾아보세요.",
     "waitDiskImageStuck": "macOS가 1분 넘게 디스크 이미지를 열고 있으며 디스크에 대해 응답하지 않을 수 있습니다. 다운로드는 정상입니다. 이 작업을 취소하고 Mac을 다시 시작한 뒤 다시 시도하세요. 완료된 다운로드는 재사용됩니다.",
-    "waitPassword": "암호 입력을 기다리고 있을 수 있으며, 다른 창 뒤에 있을 수도 있습니다. 암호를 요청하는 macOS 창을 찾아보세요."
+    "waitPassword": "암호 입력을 기다리고 있을 수 있으며, 다른 창 뒤에 있을 수도 있습니다. 암호를 요청하는 macOS 창을 찾아보세요.",
+    "waitingCount_other": "{{count}}개 대기 중",
+    "queuedStatus": "대기 중",
+    "waitingFor": "대기 중: {{title}}",
+    "queueNext": "다음 순서",
+    "jobsAhead_other": "앞에 작업 {{count}}개",
+    "runNext": "다음에 실행",
+    "queuedOutput": "아직 아무것도 실행되지 않았습니다. 앞선 작업이 끝나면 시작합니다.",
+    "waitingCount_one": "{{count}}개 대기 중",
+    "jobsAhead_one": "앞에 작업 {{count}}개"
   },
   "confirmDialog": {
     "cancel": "취소",

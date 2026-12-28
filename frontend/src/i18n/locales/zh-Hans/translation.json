@@ -593,7 +593,8 @@
     "previousConfirmBody": "这会在当前版本旁安装 {{name}}@{{version}}。它从源码构建,不会收到更新。{{name}} 命令仍然运行当前版本。要运行旧版本,请使用它自己的目录,例如 $(brew --prefix {{name}}@{{version}})/bin/{{name}}。",
     "previousPin": "同时固定 {{name}},使它不再被升级",
     "previousCaskNote": "Homebrew 无法回滚 cask,所以在这里升级的应用没有可安装的上一个版本。",
-    "errorTitle": "无法加载历史记录"
+    "errorTitle": "无法加载历史记录",
+    "noteQuit": "未运行：等待期间 mead 已退出"
   },
   "settings": {
     "title": "设置",
@@ -926,7 +927,16 @@
     "waitingLabel": "为什么这么久",
     "waitDiskImage": "下载已完成，macOS 正在打开磁盘映像。大型应用可能需要一些时间，也可能有 macOS 窗口在等你：请查找与磁盘映像有关的对话框，例如许可协议或安全提示。",
     "waitDiskImageStuck": "macOS 打开磁盘映像已超过一分钟，可能没有响应其磁盘。下载本身没有问题。请取消此任务，重启 Mac 后再试。已完成的下载会被复用。",
-    "waitPassword": "可能有密码提示在等你，也许在其他窗口后面。请查找要求输入密码的 macOS 窗口。"
+    "waitPassword": "可能有密码提示在等你，也许在其他窗口后面。请查找要求输入密码的 macOS 窗口。",
+    "waitingCount_other": "{{count}} 个在等待",
+    "queuedStatus": "等待中",
+    "waitingFor": "正在等待：{{title}}",
+    "queueNext": "下一个运行",
+    "jobsAhead_other": "前面还有 {{count}} 个任务",
+    "runNext": "下一个运行",
+    "queuedOutput": "还没有运行任何内容。前面的任务完成后，这个任务才会开始。",
+    "waitingCount_one": "{{count}} 个在等待",
+    "jobsAhead_one": "前面还有 {{count}} 个任务"
   },
   "confirmDialog": {
     "cancel": "取消",

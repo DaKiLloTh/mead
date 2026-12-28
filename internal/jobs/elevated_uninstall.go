@@ -51,8 +51,10 @@ func (c *lineCapture) String() string {
 // real error is reported instead of retrying blindly.
 func (jm *Manager) StartElevatedUninstall(title string, onDone func(success bool), uninstallArgs []string) string {
 	id := newJobID()
-	jm.emit(eventJobStart, StartEvent{ID: id, Title: title})
-	go jm.runElevatedUninstall(id, onDone, uninstallArgs)
+	run := func() { jm.runElevatedUninstall(id, onDone, uninstallArgs) }
+	if jm.submit(laneBrew, id, StartEvent{ID: id, Title: title}, run) {
+		go run()
+	}
 	return id
 }
 
@@ -160,5 +162,5 @@ func (jm *Manager) succeedDone(id string, onDone func(success bool)) {
 	if onDone != nil {
 		onDone(true)
 	}
-	jm.emit(eventJobDone, DoneEvent{ID: id, Success: true, ExitCode: 0})
+	jm.finish(DoneEvent{ID: id, Success: true, ExitCode: 0})
 }

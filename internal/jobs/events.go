@@ -17,6 +17,21 @@ type StartEvent struct {
 	// sudo password prompt partway through. Lets the frontend show an input
 	// box for this job without needing to guess from its output text.
 	Interactive bool `json:"interactive,omitempty"`
+	// Position is the job's place in the queue when it has to wait for a job
+	// that is changing Homebrew: 1 means it runs next. The jobs ahead of it
+	// are Position in number, counting the running one. Zero means it started
+	// at once. See QueueEvent.
+	Position int `json:"position,omitempty"`
+	// WaitingFor is the title of the running job a queued job waits for.
+	WaitingFor string `json:"waitingFor,omitempty"`
+}
+
+// QueueEvent is emitted when a queued job's place changes, and when it leaves
+// the queue to run (Position 0).
+type QueueEvent struct {
+	ID         string `json:"id"`
+	Position   int    `json:"position"`
+	WaitingFor string `json:"waitingFor,omitempty"`
 }
 
 // OutputEvent is emitted for each line of a job's combined stdout/stderr.

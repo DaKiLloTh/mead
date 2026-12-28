@@ -105,6 +105,7 @@ export default function History() {
                     <DownloadIcon className="size-3.5" /> {t('history.previousButton', { version: e.from })}
                   </button>
                 )}
+                {e.note === 'quit' && <span className="text-xs text-(--text-muted) ml-2">{t('history.noteQuit')}</span>}
                 {e.via && (
                   <span className="badge badge-xs badge-outline ml-2">
                     {t('history.viaAssistant', { name: e.via })}

@@ -29,6 +29,7 @@ const (
 	eventJobStart  = "job:start"
 	eventJobOutput = "job:output"
 	eventJobDone   = "job:done"
+	eventJobQueue  = "job:queue"
 )
 
 // Manager launches and tracks background brew commands.
@@ -67,6 +68,12 @@ type Manager struct {
 	procs                   func(context.Context) ([]procInfo, error)
 	waitPoll                time.Duration
 	quietBefore, stuckAfter time.Duration
+
+	// The queue of jobs that change things (see queue.go).
+	queue queueState
+	// holds are the dry run jobs being held for dryrun.Hold, by job id. Closing
+	// one cancels the job.
+	holds map[string]chan struct{}
 }
 
 // NewManager creates an empty job Manager. Call setContext once the Wails
@@ -75,6 +82,7 @@ func NewManager() *Manager {
 	jm := &Manager{
 		cmd:           make(map[string]*exec.Cmd),
 		ptyIn:         make(map[string]*os.File),
+		holds:         make(map[string]chan struct{}),
 		masPath:       brew.ResolveMasPath,
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
@@ -132,11 +140,23 @@ type binaryTarget struct {
 	// an explicit env. A nil defaultEnv leaves cmd.Env nil, i.e. the
 	// subprocess simply inherits this process's environment.
 	defaultEnv func() []string
+	// lane names the queue a job with these arguments waits in, or is empty
+	// for a job that only reads and runs at once (see queue.go).
+	lane func(args []string) string
 }
 
 // brewTarget runs brew from wherever brewPath finds it, which a test can replace.
 func (jm *Manager) brewTarget() binaryTarget {
-	return binaryTarget{resolve: func() (string, error) { return jm.brewPath() }, defaultEnv: brew.Env}
+	return binaryTarget{
+		resolve:    func() (string, error) { return jm.brewPath() },
+		defaultEnv: brew.Env,
+		lane: func(args []string) string {
+			if dryrun.BrewChanges(args) {
+				return laneBrew
+			}
+			return ""
+		},
+	}
 }
 
 // Fail immediately reports a job that never started (e.g. failed input
@@ -156,8 +176,33 @@ func (jm *Manager) skipDryRun(id, path string, args []string, onDone func(succes
 		return false
 	}
 	jm.emit(eventJobOutput, OutputEvent{ID: id, Line: dryrun.Message(dryrun.Command(path, args)), Stream: "stdout"})
-	jm.succeedDone(id, onDone)
+	hold := dryrun.Hold()
+	if hold <= 0 {
+		jm.succeedDone(id, onDone)
+		return true
+	}
+	// Keep the job running for a while, as a real one would, so a test can see
+	// the jobs behind it wait.
+	cancel := make(chan struct{})
+	jm.mu.Lock()
+	jm.holds[id] = cancel
+	jm.mu.Unlock()
+	go func() {
+		select {
+		case <-time.After(hold):
+			jm.dropHold(id)
+			jm.succeedDone(id, onDone)
+		case <-cancel:
+			jm.failDone(id, onDone, "signal: killed")
+		}
+	}()
 	return true
+}
+
+func (jm *Manager) dropHold(id string) {
+	jm.mu.Lock()
+	delete(jm.holds, id)
+	jm.mu.Unlock()
 }
 
 // failDone invokes onDone(false) if provided, then emits the job:done failure
@@ -169,7 +214,7 @@ func (jm *Manager) failDone(id string, onDone func(success bool), errMsg string)
 	if onDone != nil {
 		onDone(false)
 	}
-	jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errMsg})
+	jm.finish(DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errMsg})
 }
 
 // Start launches `brew <args...>` in the background, streaming its combined
@@ -240,22 +285,33 @@ func (jm *Manager) StartQuietWithEnv(title string, env []string, args ...string)
 // internal/system/touchid.go) the fingerprint sheet appears with no typing.
 func (jm *Manager) StartMas(title string, args ...string) string {
 	id := newJobID()
-	jm.emit(eventJobStart, StartEvent{ID: id, Title: title, Interactive: true})
+	lane := ""
+	if dryrun.MasChanges(args) {
+		lane = laneMas
+	}
+	run := func() { jm.launchMas(id, args) }
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Interactive: true}, run) {
+		run()
+	}
+	return id
+}
 
+// launchMas runs the mas job id, once the queue lets it.
+func (jm *Manager) launchMas(id string, args []string) {
 	masPath, err := jm.masPath()
 	if err != nil {
 		jm.failDone(id, nil, err.Error())
-		return id
+		return
 	}
 
 	if jm.skipDryRun(id, masPath, args, nil) {
-		return id
+		return
 	}
 
 	ptmx, tty, err := pty.Open()
 	if err != nil {
 		jm.failDone(id, nil, err.Error())
-		return id
+		return
 	}
 
 	cmd := exec.Command(masPath, args...)
@@ -267,14 +323,14 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 		_ = ptmx.Close()
 		_ = tty.Close()
 		jm.failDone(id, nil, "failed to create output pipes")
-		return id
+		return
 	}
 
 	if err := cmd.Start(); err != nil {
 		_ = ptmx.Close()
 		_ = tty.Close()
 		jm.failDone(id, nil, err.Error())
-		return id
+		return
 	}
 	// The child has its own copy of the slave side now; keeping ours open
 	// would stop the master from ever seeing EOF when the child exits.
@@ -312,10 +368,9 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 		if err != nil {
 			done.Error = err.Error()
 		}
-		jm.emit(eventJobDone, done)
+		jm.finish(done)
 	}()
 
-	return id
 }
 
 // pipePTY streams a pty-backed job's combined output the same way pipe does
@@ -398,15 +453,26 @@ func resolveOsascript() (string, error) {
 
 func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet bool, env []string, onDone func(success bool), args ...string) string {
 	id := newJobID()
-	jm.emit(eventJobStart, StartEvent{ID: id, Title: title, Quiet: quiet})
+	lane := ""
+	if target.lane != nil {
+		lane = target.lane(args)
+	}
+	run := func() { jm.launch(target, id, lenient, env, onDone, args) }
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, run) {
+		run()
+	}
+	return id
+}
 
+// launch runs the job id, once the queue lets it.
+func (jm *Manager) launch(target binaryTarget, id string, lenient bool, env []string, onDone func(success bool), args []string) {
 	path, err := target.resolve()
 	if err != nil {
 		jm.failDone(id, onDone, err.Error())
-		return id
+		return
 	}
 	if jm.skipDryRun(id, path, args, onDone) {
-		return id
+		return
 	}
 
 	cmd := exec.Command(path, args...)
@@ -424,12 +490,12 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 
 	if err1 != nil || err2 != nil {
 		jm.failDone(id, onDone, "failed to create output pipes")
-		return id
+		return
 	}
 
 	if err := cmd.Start(); err != nil {
 		jm.failDone(id, onDone, err.Error())
-		return id
+		return
 	}
 
 	jm.mu.Lock()
@@ -458,10 +524,9 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		if onDone != nil {
 			onDone(done.Success)
 		}
-		jm.emit(eventJobDone, done)
+		jm.finish(done)
 	}()
 
-	return id
 }
 
 // scanLines splits on '\n' or '\r' so carriage-return-driven progress
@@ -507,10 +572,19 @@ func (jm *Manager) pipeCapturing(wg *sync.WaitGroup, id, stream string, r io.Rea
 	}
 }
 
-// Cancel terminates a running job, if any.
+// Cancel terminates a running job, or takes a job that is still waiting out of
+// the queue.
 func (jm *Manager) Cancel(id string) bool {
+	if jm.cancelQueued(id) {
+		return true
+	}
 	jm.mu.Lock()
 	defer jm.mu.Unlock()
+	if hold, ok := jm.holds[id]; ok {
+		delete(jm.holds, id)
+		close(hold)
+		return true
+	}
 	cmd, ok := jm.cmd[id]
 	if !ok || cmd.Process == nil {
 		return false

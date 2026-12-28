@@ -137,6 +137,15 @@ the backend reads the job's process tree and names a disk image wait (`hdiutil`,
 or a DiskImages helper under brew), the same wait after a minute, or a `sudo` asking for a
 password. It goes away when the job prints or finishes.
 
+Queued jobs: a job that changes something waits for the one running (the Go side keeps
+one queue for Homebrew and one for `mas`). It shows in the job list with a clock icon
+(`ClockIcon`, label "Waiting"), in the header as an outline badge next to the running
+badge ("2 waiting"), and in its status row as "Waiting for <running job>" with "Next in
+line" or "N jobs ahead", then **Run next** (only when something is ahead of it in the
+queue besides the running job) and **Cancel**. Its output pane says nothing has run yet.
+A cancelled queued job ends as failed with "Cancelled before it started." The console's
+close button stays hidden while any job waits.
+
 Disabled buttons keep a quiet look (8% text-colour fill) with the muted text tone for the label.
 
 Keyboard focus: every focusable control gets a 2px solid gold ring (`--focus-ring`,

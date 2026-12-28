@@ -607,7 +607,8 @@
     "previousConfirmBody": "Das installiert {{name}}@{{version}} neben der aktuellen Version. Es wird aus dem Quellcode gebaut und erhält keine Updates. Der Befehl {{name}} startet weiterhin die aktuelle Version. Die alte startest du über ihren eigenen Ordner, etwa $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "{{name}} auch anheften, damit es nicht weiter aktualisiert wird",
     "previousCaskNote": "Homebrew kann ein Cask nicht zurücksetzen, daher gibt es für hier aktualisierte Apps keine vorherige Version zum Installieren.",
-    "errorTitle": "Verlauf konnte nicht geladen werden"
+    "errorTitle": "Verlauf konnte nicht geladen werden",
+    "noteQuit": "Nicht ausgeführt: mead wurde beendet, während der Auftrag wartete"
   },
   "settings": {
     "title": "Einstellungen",
@@ -941,7 +942,16 @@
     "waitingLabel": "Warum das so lange dauert",
     "waitDiskImage": "Der Download ist fertig und macOS öffnet das Disk-Image. Bei einer großen App kann das dauern, oder ein macOS-Fenster wartet auf dich: Such nach einem Dialog zum Disk-Image, etwa einer Lizenzvereinbarung oder einer Sicherheitsabfrage.",
     "waitDiskImageStuck": "macOS öffnet das Disk-Image seit über einer Minute und antwortet möglicherweise nicht mehr zu seinen Laufwerken. Der Download ist in Ordnung. Brich diesen Auftrag ab, starte den Mac neu und versuche es erneut. Der fertige Download wird wiederverwendet.",
-    "waitPassword": "Möglicherweise wartet eine Passwortabfrage auf dich, vielleicht hinter einem anderen Fenster. Such nach einem macOS-Fenster, das nach deinem Passwort fragt."
+    "waitPassword": "Möglicherweise wartet eine Passwortabfrage auf dich, vielleicht hinter einem anderen Fenster. Such nach einem macOS-Fenster, das nach deinem Passwort fragt.",
+    "waitingCount_one": "{{count}} wartet",
+    "waitingCount_other": "{{count}} warten",
+    "queuedStatus": "Wartet",
+    "waitingFor": "Wartet auf: {{title}}",
+    "queueNext": "Als Nächstes dran",
+    "jobsAhead_one": "{{count}} Auftrag davor",
+    "jobsAhead_other": "{{count}} Aufträge davor",
+    "runNext": "Als Nächstes ausführen",
+    "queuedOutput": "Noch nichts gelaufen. Dieser Auftrag startet, sobald der vor ihm fertig ist."
   },
   "confirmDialog": {
     "cancel": "Abbrechen",

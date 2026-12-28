@@ -607,7 +607,8 @@
     "previousConfirmBody": "Esto instala {{name}}@{{version}} junto a la versión actual. Se compila desde el código fuente y no recibe actualizaciones. El comando {{name}} sigue ejecutando la versión actual. Para ejecutar la antigua, usa su propia carpeta, como $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Fijar también {{name}} para que no se actualice más",
     "previousCaskNote": "Homebrew no puede revertir un cask, así que las apps actualizadas aquí no tienen una versión anterior que instalar.",
-    "errorTitle": "No se pudo cargar el historial"
+    "errorTitle": "No se pudo cargar el historial",
+    "noteQuit": "No se ejecutó: mead se cerró mientras esperaba"
   },
   "settings": {
     "title": "Ajustes",
@@ -941,7 +942,16 @@
     "waitingLabel": "Por qué tarda tanto",
     "waitDiskImage": "La descarga ha terminado y macOS está abriendo la imagen de disco. Puede tardar en una app grande, o puede que una ventana de macOS te esté esperando: busca un diálogo sobre la imagen de disco, como un acuerdo de licencia o un aviso de seguridad.",
     "waitDiskImageStuck": "macOS lleva más de un minuto abriendo la imagen de disco y puede que no esté respondiendo sobre sus discos. La descarga está bien. Cancela esta tarea, reinicia el Mac e inténtalo de nuevo. Se reutiliza la descarga terminada.",
-    "waitPassword": "Puede que una solicitud de contraseña te esté esperando, quizá detrás de otra ventana. Busca una ventana de macOS que pida tu contraseña."
+    "waitPassword": "Puede que una solicitud de contraseña te esté esperando, quizá detrás de otra ventana. Busca una ventana de macOS que pida tu contraseña.",
+    "waitingCount_one": "{{count}} en espera",
+    "waitingCount_other": "{{count}} en espera",
+    "queuedStatus": "En espera",
+    "waitingFor": "Esperando a: {{title}}",
+    "queueNext": "Siguiente en la cola",
+    "jobsAhead_one": "{{count}} tarea por delante",
+    "jobsAhead_other": "{{count}} tareas por delante",
+    "runNext": "Ejecutar a continuación",
+    "queuedOutput": "Todavía no se ha ejecutado nada. Esta tarea empieza cuando termine la anterior."
   },
   "confirmDialog": {
     "cancel": "Cancelar",

@@ -639,7 +639,8 @@
     "previousConfirmBody": "To instaluje {{name}}@{{version}} obok bieżącej wersji. Jest budowany ze źródeł i nie dostaje aktualizacji. Polecenie {{name}} nadal uruchamia bieżącą wersję. Starą uruchomisz z jej własnego folderu, na przykład $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Przypnij też {{name}}, aby nie był dalej aktualizowany",
     "previousCaskNote": "Homebrew nie potrafi cofnąć cask, więc aplikacje zaktualizowane tutaj nie mają poprzedniej wersji do zainstalowania.",
-    "errorTitle": "Nie udało się wczytać historii"
+    "errorTitle": "Nie udało się wczytać historii",
+    "noteQuit": "Nie uruchomiono: mead zamknięto w trakcie oczekiwania"
   },
   "settings": {
     "title": "Ustawienia",
@@ -979,7 +980,20 @@
     "waitingLabel": "Dlaczego to trwa",
     "waitDiskImage": "Pobieranie się zakończyło, a macOS otwiera obraz dysku. W dużej aplikacji może to chwilę potrwać albo okno macOS czeka na Ciebie: poszukaj okna dotyczącego obrazu dysku, na przykład z umową licencyjną lub pytaniem o bezpieczeństwo.",
     "waitDiskImageStuck": "macOS otwiera obraz dysku od ponad minuty i może nie odpowiadać w sprawie swoich dysków. Pobrany plik jest w porządku. Anuluj to zadanie, uruchom Maca ponownie i spróbuj jeszcze raz. Ukończone pobieranie zostanie użyte ponownie.",
-    "waitPassword": "Może czekać na Ciebie prośba o hasło, być może za innym oknem. Poszukaj okna macOS z prośbą o hasło."
+    "waitPassword": "Może czekać na Ciebie prośba o hasło, być może za innym oknem. Poszukaj okna macOS z prośbą o hasło.",
+    "waitingCount_one": "{{count}} czeka",
+    "waitingCount_few": "{{count}} czekają",
+    "waitingCount_many": "{{count}} czeka",
+    "waitingCount_other": "{{count}} czeka",
+    "queuedStatus": "Czeka",
+    "waitingFor": "Czeka na: {{title}}",
+    "queueNext": "Następne w kolejce",
+    "jobsAhead_one": "{{count}} zadanie przed nim",
+    "jobsAhead_few": "{{count}} zadania przed nim",
+    "jobsAhead_many": "{{count}} zadań przed nim",
+    "jobsAhead_other": "{{count}} zadania przed nim",
+    "runNext": "Uruchom jako następne",
+    "queuedOutput": "Nic jeszcze nie ruszyło. To zadanie wystartuje, gdy skończy się poprzednie."
   },
   "confirmDialog": {
     "cancel": "Anuluj",

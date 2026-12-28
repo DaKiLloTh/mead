@@ -621,7 +621,8 @@
     "previousConfirmBody": "Installa {{name}}@{{version}} accanto alla versione attuale. Viene compilato dai sorgenti e non riceve aggiornamenti. Il comando {{name}} esegue ancora la versione attuale. Per eseguire quella vecchia, usa la sua cartella, ad esempio $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Blocca anche {{name}} perché non venga più aggiornato",
     "previousCaskNote": "Homebrew non può ripristinare un cask, quindi le app aggiornate qui non hanno una versione precedente da installare.",
-    "errorTitle": "Impossibile caricare la cronologia"
+    "errorTitle": "Impossibile caricare la cronologia",
+    "noteQuit": "Non eseguito: mead è stato chiuso mentre era in attesa"
   },
   "settings": {
     "title": "Impostazioni",
@@ -956,7 +957,16 @@
     "waitingLabel": "Perché ci vuole tempo",
     "waitDiskImage": "Il download è finito e macOS sta aprendo l'immagine disco. Con un'app grande può richiedere tempo, oppure una finestra di macOS potrebbe aspettarti: cerca una finestra sull'immagine disco, come un contratto di licenza o una richiesta di sicurezza.",
     "waitDiskImageStuck": "macOS apre l'immagine disco da più di un minuto e forse non risponde sui suoi dischi. Il download è a posto. Annulla questa attività, riavvia il Mac e riprova. Il download completato viene riutilizzato.",
-    "waitPassword": "Una richiesta di password potrebbe essere in attesa, magari dietro un'altra finestra. Cerca una finestra di macOS che chiede la tua password."
+    "waitPassword": "Una richiesta di password potrebbe essere in attesa, magari dietro un'altra finestra. Cerca una finestra di macOS che chiede la tua password.",
+    "waitingCount_one": "{{count}} in attesa",
+    "waitingCount_other": "{{count}} in attesa",
+    "queuedStatus": "In attesa",
+    "waitingFor": "In attesa di: {{title}}",
+    "queueNext": "Prossima in coda",
+    "jobsAhead_one": "{{count}} attività davanti",
+    "jobsAhead_other": "{{count}} attività davanti",
+    "runNext": "Esegui subito dopo",
+    "queuedOutput": "Non è ancora stato eseguito nulla. Questa attività parte quando finisce quella che la precede."
   },
   "confirmDialog": {
     "cancel": "Annulla",

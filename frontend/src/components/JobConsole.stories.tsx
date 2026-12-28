@@ -110,7 +110,26 @@ const waitingJob = (waiting: NonNullable<JobState['waiting']>): JobState => ({
   ],
 })
 
+const queuedJob = (name: string, position: number): JobState => ({
+  id: 'install-' + name,
+  title: 'Install ' + name,
+  status: 'queued',
+  position,
+  waitingFor: 'Install wget',
+  startedAt: Date.now() - 2_000,
+  quiet: false,
+  interactive: false,
+  lines: [],
+})
+
 const scenarios = {
+  queue: [
+    runningJob,
+    queuedJob('jq', 1),
+    queuedJob('ripgrep', 2),
+    queuedJob('a-very-long-package-name-that-keeps-going', 3),
+  ],
+  queueNext: [runningJob, queuedJob('jq', 1)],
   waitingDiskImage: [waitingJob('diskImage')],
   waitingDiskImageStuck: [waitingJob('diskImageStuck')],
   waitingPassword: [waitingJob('password')],
@@ -343,5 +362,31 @@ export const ActiveRowStatusIcons: Story = {
         expect(ratio(getComputedStyle(icon).color, getComputedStyle(btn).backgroundColor)).toBeGreaterThanOrEqual(3)
       )
     }
+  },
+}
+
+/** Three installs queued behind a running one: the console says what each waits for. */
+export const Queued: Story = {
+  args: { scenario: 'queue' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('3 waiting')).toBeVisible()
+    await expect(canvas.getByText('1 running')).toBeVisible()
+    await expect(canvas.getByText('Waiting for Install wget')).toBeVisible()
+    await expect(canvas.getByText('3 jobs ahead')).toBeVisible()
+    await expect(canvas.getByText(/This job starts when the one ahead of it finishes/)).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Run next' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: /Install jq/ }))
+    await expect(await canvas.findByText('Next in line')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Run next' })).toBeNull()
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeVisible()
+  },
+}
+
+export const QueuedNext: Story = {
+  args: { scenario: 'queueNext' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Next in line')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Run next' })).toBeNull()
   },
 }

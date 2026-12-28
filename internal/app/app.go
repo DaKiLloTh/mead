@@ -130,7 +130,17 @@ func New(background bool) *App {
 		// startup over what's a nice-to-have (favorites/tags/history).
 		st = store.NewInMemory()
 	}
-	return &App{jobs: jobs.NewManager(), store: st, discover: discover.NewClient(), background: background, window: windowState{dockHidden: background}}
+	a := &App{jobs: jobs.NewManager(), store: st, discover: discover.NewClient(), background: background, window: windowState{dockHidden: background}}
+	a.jobs.OnDropped(a.recordDropped)
+	return a
+}
+
+// recordDropped leaves a note in History for a queued job that mead quit
+// before it could run, so nobody wonders whether it happened.
+func (a *App) recordDropped(title, reason string) {
+	a.store.AppendHistory(store.HistoryEntry{
+		Time: time.Now().Format(time.RFC3339), Action: "skipped", Name: title, Note: reason,
+	})
 }
 
 // ServiceStartup is called by Wails when the app starts. The context is
@@ -1066,8 +1076,16 @@ func (a *App) ServicesCleanup() string {
 	return a.jobs.Start("Clean up unused services", "services", "cleanup")
 }
 
+// CancelJob stops a running job, or takes one that is still waiting its turn
+// out of the queue.
 func (a *App) CancelJob(id string) bool {
 	return a.jobs.Cancel(id)
+}
+
+// RunJobNext moves a job that is waiting its turn to the front of the queue,
+// so it starts as soon as the running job finishes.
+func (a *App) RunJobNext(id string) bool {
+	return a.jobs.RunNext(id)
 }
 
 // TouchIDSudoStatus reports whether fingerprint authorization for sudo is

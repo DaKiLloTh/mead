@@ -369,6 +369,7 @@ const reads: Record<string, Fake> = {
   Config: () => 'HOMEBREW_VERSION: 7.0.21',
   CopyText: () => true,
   CancelJob: () => false,
+  RunJobNext: () => false,
   SendJobInput: () => false,
 }
 
