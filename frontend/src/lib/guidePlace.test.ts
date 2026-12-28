@@ -17,6 +17,18 @@ describe('guide placement', () => {
     expect(p.tip.x).toBeGreaterThan(p.bee.x)
   })
 
+  it('stays inside the part of the window the target is in', () => {
+    // A page 0..600 wide beside a panel from 600: the tip does not run over the panel.
+    const page = { left: 0, top: 56, width: 600, height: 644 }
+    const p = place({ left: 400, top: 300, width: 100, height: 30 }, bee, tip, page)
+    expect(p.tip.x + tip.width).toBeLessThanOrEqual(600 - 8)
+    // And a target in the panel keeps them inside the panel.
+    const panel = { left: 600, top: 56, width: 400, height: 644 }
+    const q = place({ left: 650, top: 300, width: 100, height: 30 }, bee, tip, panel)
+    expect(q.bee.x).toBeGreaterThanOrEqual(600 + 8)
+    expect(q.tip.x + tip.width).toBeLessThanOrEqual(1000 - 8)
+  })
+
   it('goes above a target at the bottom of the window', () => {
     const p = place({ left: 400, top: 650, width: 100, height: 30 }, bee, tip, vp)
     expect(p.side).toBe('above')
