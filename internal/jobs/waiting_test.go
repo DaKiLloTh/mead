@@ -106,19 +106,27 @@ func (r *waitRecorder) reasons() []string {
 // when macOS's disk service does, so mead only reads the process list.
 func fakeBrewDir(t *testing.T, childName, then string) string {
 	t.Helper()
+	dir := t.TempDir()
 	t.Cleanup(func() {
 		if t.Failed() {
 			out, _ := exec.Command("ps", "-A", "-o", "pid,ppid,comm,args").CombinedOutput()
-			t.Logf("process list at failure:\n%s", out)
+			var ours []string
+			for _, l := range strings.Split(string(out), "\n") {
+				if strings.Contains(l, dir) || strings.Contains(l, "hdiutil") || strings.Contains(l, "sudo") {
+					ours = append(ours, l)
+				}
+			}
+			trace, _ := os.ReadFile(filepath.Join(dir, "trace"))
+			t.Logf("processes of this test:\n%s\nbrew's stderr:\n%s", strings.Join(ours, "\n"), trace)
 		}
 	})
-	dir := t.TempDir()
 	child := filepath.Join(dir, childName)
 	// A symlink: macOS kills a copied system binary, and ps shows the link's name.
 	if err := os.Symlink("/bin/sleep", child); err != nil {
 		t.Fatal(err)
 	}
 	script := `#!/bin/sh
+exec 2>` + dir + `/trace
 echo "==> Would upgrade 1 requested outdated package"
 echo "==> Fetching downloads for: some-app"
 ` + dir + `/` + childName + ` 120 &
