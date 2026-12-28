@@ -6,6 +6,7 @@ import { effect } from '@preact/signals'
 import { jobsSignal, toastsSignal } from '../context/JobsContext'
 import { callLog, DEMO_MESSAGE, setDemoNotifier } from './backend'
 import { startDemoTour, segments, type DemoTour } from './tour'
+import { pointingSignal } from '../context/GuideCursorSignal'
 
 // The website demo (docs/demo.md): the real app on made-up data, in a 1280x800 window (launcher.html scales it to fit the page).
 //   ?interactive=1  no tour: click around the fake data. Anything that would change something shows a toast.
@@ -79,6 +80,35 @@ void initI18n().finally(() => {
     document.documentElement.dataset.demoState = 'running'
     // For the page's own tests: how many times the loop has gone round.
     const t = tour
+    // For the page's own tests: every time the pointer's ring lands on its target, record "id|tip;".
+    // A step only holds for a couple of seconds, so a test on a slow machine reads this record rather
+    // than trying to catch the ring while it is on screen.
+    effect(() => {
+      const p = pointingSignal.value
+      if (!p) return
+      const started = Date.now()
+      const look = setInterval(() => {
+        const ring = document.querySelector('[data-testid="guide-ring"]')?.getBoundingClientRect()
+        const el = document.querySelector(`[data-guide="${p.id}"]`)?.getBoundingClientRect()
+        const inside =
+          ring &&
+          el &&
+          el.width > 0 &&
+          el.left >= ring.left - 1 &&
+          el.right <= ring.right + 1 &&
+          el.top >= ring.top - 1 &&
+          el.bottom <= ring.bottom + 1
+        if (inside || Date.now() - started > 4000) {
+          clearInterval(look)
+          if (inside) {
+            const tip = document.querySelector('[data-testid="guide-tip"]')?.textContent ?? ''
+            document.documentElement.dataset.demoLanded =
+              (document.documentElement.dataset.demoLanded ?? '') + `${p.id}|${tip};`
+          }
+        }
+      }, 50)
+      return () => clearInterval(look)
+    })
     effect(() => {
       document.documentElement.dataset.demoLoops = String(t.loops.value)
       // Which segment of the tour is running, so a test waits on the tour itself and not on the clock.
