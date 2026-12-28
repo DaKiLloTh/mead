@@ -1055,7 +1055,8 @@
     "jobsAhead_one": "{{count}} attività davanti",
     "jobsAhead_other": "{{count}} attività davanti",
     "runNext": "Esegui subito dopo",
-    "queuedOutput": "Non è ancora stato eseguito nulla. Questa attività parte quando finisce quella che la precede."
+    "queuedOutput": "Non è ancora stato eseguito nulla. Questa attività parte quando finisce quella che la precede.",
+    "statusCancelled": "Annullato"
   },
   "confirmDialog": {
     "cancel": "Annulla",
@@ -1396,7 +1397,8 @@
     "settingAutoUpdatingCasks": "Cask con aggiornamento automatico in Aggiornamenti",
     "settingLatestCasks": "Cask «latest» in Aggiornamenti",
     "settingCoolOff": "Attesa per le nuove versioni",
-    "settingDiscover": "Download di Scopri"
+    "settingDiscover": "Download di Scopri",
+    "otherManagers": "Il Brewfile chiede anche agli altri gestori di pacchetti presenti, come VS Code, cargo, npm, go e uv, che cosa hanno installato, quindi mead avvia questi strumenti per leggere i loro elenchi."
   },
   "outlook": {
     "title": "Prospettive per il tuo Mac",

@@ -27,7 +27,7 @@ export interface JobState {
   id: string
   title: string
   lines: JobLine[]
-  status: 'queued' | 'running' | 'success' | 'error'
+  status: 'queued' | 'running' | 'success' | 'error' | 'cancelled'
   exitCode?: number
   error?: string
   startedAt: number
@@ -96,6 +96,8 @@ export interface JobDonePayload {
   success: boolean
   exitCode: number
   error?: string
+  /** The job never started: it was cancelled while it waited, or mead quit first. It did not fail. */
+  cancelled?: boolean
 }
 
 export interface JobTrackerCallbacks {
@@ -197,8 +199,9 @@ export class JobTracker {
       j.id === payload.id
         ? {
             ...j,
-            status: (payload.success ? 'success' : 'error') as JobState['status'],
-            exitCode: payload.exitCode,
+            status: (payload.cancelled ? 'cancelled' : payload.success ? 'success' : 'error') as JobState['status'],
+            // A job that never started has no exit code to show.
+            exitCode: payload.cancelled ? undefined : payload.exitCode,
             error: payload.error,
             endedAt: this.now(),
             waiting: undefined,
@@ -223,6 +226,8 @@ export class JobTracker {
     // caller (App.tsx's periodic background update) is responsible for
     // logging a failure itself if it wants that visible for debugging.
     if (job.quiet) return
+    // A cancelled job is not news: no toast, no notification. The console shows it.
+    if (job.status === 'cancelled') return
     this.callbacks.onJobDone?.(job)
     if (this.callbacks.ownJobsOnly && !resolve) return
 

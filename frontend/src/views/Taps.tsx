@@ -13,6 +13,7 @@ import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
+import { useRowBusy } from '../lib/useRowBusy'
 
 function TrustBadge({ trust }: { trust: string }) {
   const { t } = useTranslation()
@@ -37,7 +38,7 @@ export default function Taps() {
   const withAddress = useSignal(false)
   const address = useSignal('')
   const addError = useSignal<string | null>(null)
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const expanded = useSignal<string | null>(null)
   const removeError = useSignal<Record<string, string>>({})
 
@@ -94,9 +95,7 @@ export default function Taps() {
   }
 
   async function changeTrust(tap: Tap) {
-    rowBusy.value = tap.name
-    await (tap.trust === 'untrusted' ? trust(tap.name) : untrust(tap.name))
-    rowBusy.value = null
+    await rowBusy.track(tap.name, () => (tap.trust === 'untrusted' ? trust(tap.name) : untrust(tap.name)))
   }
 
   async function removeTap(name: string) {
@@ -106,10 +105,8 @@ export default function Taps() {
       confirmLabel: t('taps.confirmRemoveLabel'),
     })
     if (!ok) return
-    rowBusy.value = name
     removeError.value = { ...removeError.value, [name]: '' }
-    const job = await runAction(() => api.tapRemove(name))
-    rowBusy.value = null
+    const job = await rowBusy.track(name, () => runAction(() => api.tapRemove(name)))
     if (job.status === 'error') {
       removeError.value = { ...removeError.value, [name]: job.error || t('taps.removeFailedFallback') }
       return
@@ -125,9 +122,7 @@ export default function Taps() {
       confirmLabel: t('taps.confirmForceRemoveLabel'),
     })
     if (!ok) return
-    rowBusy.value = name
-    await runAction(() => api.tapRemoveForce(name))
-    rowBusy.value = null
+    await rowBusy.track(name, () => runAction(() => api.tapRemoveForce(name)))
     removeError.value = { ...removeError.value, [name]: '' }
     bump()
   }
@@ -228,7 +223,7 @@ export default function Taps() {
                       data-guide="taps-trust"
                       type="button"
                       className={`btn btn-xs ${tap.trust === 'untrusted' ? 'btn-primary' : 'btn-ghost'}`}
-                      disabled={rowBusy.value === tap.name}
+                      disabled={rowBusy.has(tap.name)}
                       onClick={() => void changeTrust(tap)}
                     >
                       {tap.trust === 'untrusted' ? t('taps.trustButton') : t('taps.untrustButton')}
@@ -238,7 +233,7 @@ export default function Taps() {
                     data-guide="taps-untap"
                     type="button"
                     className="btn btn-xs btn-ghost text-error"
-                    disabled={rowBusy.value === tap.name}
+                    disabled={rowBusy.has(tap.name)}
                     onClick={() => void removeTap(tap.name)}
                     title={t('taps.untapTooltip')}
                   >

@@ -12,6 +12,16 @@ import (
 // `brew upgrade` with several packages, a failure doesn't stop the rest, but
 // the job is reported as failed. Cancelling does stop the rest.
 func (jm *Manager) StartSequence(title string, onDone func(success bool), cmds ...[]string) string {
+	return jm.startSequence(title, false, onDone, cmds)
+}
+
+// StartUpgradeAll is StartSequence for the job that upgrades everything
+// outdated. mead saves a snapshot before it more often than before other jobs.
+func (jm *Manager) StartUpgradeAll(title string, onDone func(success bool), cmds ...[]string) string {
+	return jm.startSequence(title, true, onDone, cmds)
+}
+
+func (jm *Manager) startSequence(title string, upgradeAll bool, onDone func(success bool), cmds [][]string) string {
 	id := newJobID()
 	lane := ""
 	for _, args := range cmds {
@@ -42,7 +52,7 @@ func (jm *Manager) StartSequence(title string, onDone func(success bool), cmds .
 		}
 		jm.succeedDone(id, onDone)
 	}
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title}, cmds, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title}, ChangeInfo{Cmds: cmds, UpgradeAll: upgradeAll}, run) {
 		go run()
 	}
 	return id

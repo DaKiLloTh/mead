@@ -11,13 +11,13 @@ import { trustSignal } from '../context/TrustSignal'
 import { tapsSignal } from '../context/TapsSignal'
 import AskMeadowButton from './AskMeadowButton'
 import { failedJobDetail } from '../lib/jobExcerpt'
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, XIcon } from './Icons'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, SquareIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
 import CommandText from './CommandText'
 
 // Colour is never the only signal: each state has its own shape and a screen reader label.
-function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'error' }) {
+function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'error' | 'cancelled' }) {
   const { t } = useTranslation()
   if (status === 'queued') {
     return (
@@ -45,6 +45,17 @@ function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'er
         aria-label={t('jobConsole.statusSuccess')}
       >
         <CheckIcon className="size-3.5" aria-hidden="true" />
+      </span>
+    )
+  }
+  if (status === 'cancelled') {
+    return (
+      <span
+        className="status-icon inline-flex shrink-0 text-base-content/60"
+        role="img"
+        aria-label={t('jobConsole.statusCancelled')}
+      >
+        <SquareIcon className="size-3.5" aria-hidden="true" />
       </span>
     )
   }
@@ -276,7 +287,9 @@ export default function JobConsole() {
                             // pure: an impure call here would make render output nondeterministic.
                             duration: duration(selected.startedAt, selected.endedAt ?? selected.startedAt),
                           })
-                        : t('jobConsole.failedExitCode', { code: selected.exitCode ?? '?' })}
+                        : selected.status === 'cancelled'
+                          ? t('jobConsole.statusCancelled')
+                          : t('jobConsole.failedExitCode', { code: selected.exitCode ?? '?' })}
                 </span>
                 <span className="flex-1" />
                 {selected.status === 'queued' && (
@@ -342,7 +355,11 @@ export default function JobConsole() {
                 ))
               ) : (
                 <div className="opacity-50">
-                  {selected?.status === 'queued' ? t('jobConsole.queuedOutput') : t('jobConsole.waitingForOutput')}
+                  {selected?.status === 'queued'
+                    ? t('jobConsole.queuedOutput')
+                    : selected?.status === 'cancelled'
+                      ? ''
+                      : t('jobConsole.waitingForOutput')}
                 </div>
               )}
               {selected?.error && (

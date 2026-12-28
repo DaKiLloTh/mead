@@ -21,6 +21,7 @@ import TouchIdBanner from '../components/TouchIdBanner'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
 import StatusBanner from '../components/StatusBanner'
+import { useRowBusy } from '../lib/useRowBusy'
 
 // How often, and for how long, to check whether the Terminal window finished.
 const TOUCH_ID_POLL_MS = 2000
@@ -31,7 +32,7 @@ export default function AppStore() {
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
   const { available, apps, outdated, loading, error } = appStoreSignal.value
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const installingMas = useSignal(false)
   const upgradingAll = useSignal(false)
   const touchId = useSignal<TouchIDStatus | null>(null)
@@ -112,9 +113,7 @@ export default function AppStore() {
   // otherwise a "Password:" line in the job console with an input box.
   // Nothing for this view to catch or retry.
   async function upgrade(id: string) {
-    rowBusy.value = id
-    await runAction(() => api.masUpgrade(id))
-    rowBusy.value = null
+    await rowBusy.track(id, () => runAction(() => api.masUpgrade(id)))
     loadAppStore()
   }
 
@@ -148,9 +147,7 @@ export default function AppStore() {
       confirmLabel: t('common.install'),
     })
     if (!ok) return
-    rowBusy.value = r.id
-    await runAction(() => api.masInstall(r.id, r.free))
-    rowBusy.value = null
+    await rowBusy.track(r.id, () => runAction(() => api.masInstall(r.id, r.free)))
     loadAppStore()
   }
 
@@ -162,9 +159,7 @@ export default function AppStore() {
       danger: true,
     })
     if (!ok) return
-    rowBusy.value = id
-    await runAction(() => api.masUninstall(id))
-    rowBusy.value = null
+    await rowBusy.track(id, () => runAction(() => api.masUninstall(id)))
     loadAppStore()
   }
 
@@ -329,10 +324,10 @@ export default function AppStore() {
                             data-guide="appstore-row-install"
                             type="button"
                             className="btn btn-xs btn-primary"
-                            disabled={rowBusy.value === r.id}
+                            disabled={rowBusy.has(r.id)}
                             onClick={() => void installApp(r)}
                           >
-                            {rowBusy.value === r.id ? (
+                            {rowBusy.has(r.id) ? (
                               <span className="loading loading-spinner loading-xs" />
                             ) : (
                               t('common.install')
@@ -397,10 +392,10 @@ export default function AppStore() {
                           data-guide="appstore-row-upgrade"
                           type="button"
                           className="btn btn-xs btn-primary"
-                          disabled={rowBusy.value === app.id}
+                          disabled={rowBusy.has(app.id)}
                           onClick={() => upgrade(app.id)}
                         >
-                          {rowBusy.value === app.id ? (
+                          {rowBusy.has(app.id) ? (
                             <span className="loading loading-spinner loading-xs" />
                           ) : (
                             t('common.upgrade')
@@ -411,7 +406,7 @@ export default function AppStore() {
                         data-guide="appstore-row-uninstall"
                         type="button"
                         className="btn btn-xs btn-ghost btn-square text-error"
-                        disabled={rowBusy.value === app.id}
+                        disabled={rowBusy.has(app.id)}
                         title={t('appstore.uninstallTooltip')}
                         aria-label={t('appstore.uninstallAria', { name: app.name })}
                         onClick={() => void uninstallApp(app.id, app.name)}

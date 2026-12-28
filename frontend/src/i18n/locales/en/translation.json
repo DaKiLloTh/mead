@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "{{count}} job ahead",
     "jobsAhead_other": "{{count}} jobs ahead",
     "runNext": "Run next",
-    "queuedOutput": "Nothing has run yet. This job starts when the one ahead of it finishes."
+    "queuedOutput": "Nothing has run yet. This job starts when the one ahead of it finishes.",
+    "statusCancelled": "Cancelled"
   },
   "confirmDialog": {
     "cancel": "Cancel",
@@ -1381,7 +1382,8 @@
     "settingAutoUpdatingCasks": "Auto-updating casks in Updates",
     "settingLatestCasks": "Latest casks in Updates",
     "settingCoolOff": "Wait for new versions",
-    "settingDiscover": "Discover downloads"
+    "settingDiscover": "Discover downloads",
+    "otherManagers": "The Brewfile also asks the other package managers you have, such as VS Code, cargo, npm, go and uv, what they installed, so mead runs those tools to read their lists."
   },
   "outlook": {
     "title": "Your Mac's outlook",

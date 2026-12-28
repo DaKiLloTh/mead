@@ -410,6 +410,12 @@ func itemsOf(brewfile string) []Item {
 	return out
 }
 
+func readKinds(items []Item) []Item {
+	return slices.DeleteFunc(items, func(it Item) bool {
+		return !slices.Contains([]string{"tap", "brew", "cask", "mas"}, it.Kind)
+	})
+}
+
 // kindRank puts taps first, as a Brewfile does.
 func kindRank(kind string) int {
 	i := slices.Index([]string{"tap", "brew", "cask", "mas", "vscode"}, kind)
@@ -435,7 +441,9 @@ func sortItems(items []Item) {
 // from the snapshot.
 func Compare(snap *Snapshot, nowBrewfile string, nowPkgs []Pkg) Diff {
 	d := Diff{Info: snap.Info, Added: []Item{}, Removed: []Item{}, Updated: []Update{}}
-	then, now := itemsOf(snap.Brewfile), itemsOf(nowBrewfile)
+	// Snapshots read only Homebrew's own state and the App Store, so entries
+	// an older snapshot has for other package managers are not compared.
+	then, now := readKinds(itemsOf(snap.Brewfile)), readKinds(itemsOf(nowBrewfile))
 	thenSet, nowSet := map[string]bool{}, map[string]bool{}
 	for _, it := range then {
 		thenSet[itemKey(it)] = true

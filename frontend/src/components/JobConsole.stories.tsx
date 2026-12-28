@@ -128,8 +128,22 @@ const flagsJob: JobState = {
   title: 'Install ripgrep-all (--build-from-source)',
 }
 
+// Cancelled while it waited in the queue: it never ran.
+const cancelledJob: JobState = {
+  id: 'install-pgrep',
+  title: 'Install pgrep',
+  status: 'cancelled',
+  error: 'Cancelled before it started.',
+  startedAt: Date.now() - 10_000,
+  endedAt: Date.now() - 5_000,
+  quiet: false,
+  interactive: false,
+  lines: [],
+}
+
 const scenarios = {
   flags: [flagsJob],
+  cancelled: [runningJob, cancelledJob],
   queue: [
     runningJob,
     queuedJob('jq', 1),
@@ -419,5 +433,19 @@ export const QueuedNext: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Next in line')).toBeVisible()
     await expect(canvas.queryByRole('button', { name: 'Run next' })).toBeNull()
+  },
+}
+
+/** A job cancelled while it waited is quiet: its own label, no exit code, no gist button, no "Waiting for output". */
+export const CancelledBeforeItStarted: Story = {
+  args: { scenario: 'cancelled' },
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByRole('img', { name: 'Cancelled' })).length).toBeGreaterThan(0)
+    await expect(canvas.getAllByText('Cancelled').length).toBeGreaterThan(0)
+    await expect(canvas.getByText('Cancelled before it started.')).toBeVisible()
+    await expect(canvas.queryByText(/Failed \(exit/)).toBeNull()
+    await expect(canvas.queryByText('Waiting for output...')).toBeNull()
+    await expect(canvas.queryByRole('button', { name: /gist/i })).toBeNull()
+    await expect(canvas.queryByRole('img', { name: 'Failed' })).toBeNull()
   },
 }

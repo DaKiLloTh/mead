@@ -9,7 +9,7 @@ vi.mock('../components/ReleaseNotes', () => ({
   default: (p: { name: string; isCask: boolean }) => <div>notes for {p.name}</div>,
 }))
 const { api } = vi.hoisted(() => ({
-  api: { outdated: vi.fn(), upgradeAll: vi.fn(), includeCasks: vi.fn(), setIncludeCasks: vi.fn() },
+  api: { outdated: vi.fn(), upgrade: vi.fn(), upgradeAll: vi.fn(), includeCasks: vi.fn(), setIncludeCasks: vi.fn() },
 }))
 vi.mock('../lib/api', () => ({ api }))
 vi.mock('../components/PackageDetailModal', () => ({ default: () => null }))
@@ -22,8 +22,12 @@ vi.mock('../components/UpgradePreview', () => ({
     </div>
   ),
 }))
+// A test can swap in its own runAction to hold a job open.
+const jobs = vi.hoisted(() => ({
+  runAction: async (action: () => Promise<string>): Promise<unknown> => void (await action()),
+}))
 vi.mock('../context/JobsContext', () => ({
-  useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()) }),
+  useJobs: () => ({ runAction: (action: () => Promise<string>) => jobs.runAction(action) }),
 }))
 vi.mock('../context/UserDataContext', () => ({ useUserData: () => ({ snoozedUntil: () => null }) }))
 vi.mock('../context/RefreshSignal', async () => {
@@ -211,4 +215,38 @@ it('offers Ask Meadow on an outdated row only while Meadow is on', () => {
   expect(chatDraftSignal.value).toBe('assistant.askOutdated')
   expect(attachedSignal.value?.detail).toBe('outdated formula: node, installed 1, latest 2')
   resetChatForTests()
+})
+
+it('keeps the Upgrade of each row off while its own job is queued or running', async () => {
+  const defaultRun = jobs.runAction
+  const held: Record<string, () => void> = {}
+  api.upgrade.mockImplementation(async (name: string) => name)
+  jobs.runAction = async (action) => {
+    const name = await action()
+    await new Promise<void>((resolve) => (held[name] = resolve))
+    return { status: 'success' }
+  }
+  try {
+    outdatedSignal.value = { items: [item('one'), item('two')], loading: false, error: null }
+    render(<Updates />)
+    const buttons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[data-guide="updates-row-upgrade"]'))
+    fireEvent.click(buttons()[0]!)
+    await waitFor(() => expect(buttons()[0]!.disabled).toBe(true))
+    fireEvent.click(buttons()[1]!)
+    await waitFor(() => expect(buttons()[1]!.disabled).toBe(true))
+    expect(buttons()[0]!.disabled).toBe(true)
+    // The second job ending leaves the first row busy; the first ending leaves the second busy.
+    held['two']!()
+    await waitFor(() => expect(buttons()[1]!.disabled).toBe(false))
+    expect(buttons()[0]!.disabled).toBe(true)
+    fireEvent.click(buttons()[1]!)
+    await waitFor(() => expect(buttons()[1]!.disabled).toBe(true))
+    held['one']!()
+    await waitFor(() => expect(buttons()[0]!.disabled).toBe(false))
+    expect(buttons()[1]!.disabled).toBe(true)
+    held['two']!()
+    await waitFor(() => expect(buttons()[1]!.disabled).toBe(false))
+  } finally {
+    jobs.runAction = defaultRun
+  }
 })

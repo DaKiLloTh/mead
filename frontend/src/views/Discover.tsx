@@ -13,6 +13,7 @@ import ErrorAlert from '../components/ErrorAlert'
 import { confirmInstall } from '../context/InstallPreviewSignal'
 import EmptyState from '../components/EmptyState'
 import { TrendingIcon } from '../components/Icons'
+import { useRowBusy } from '../lib/useRowBusy'
 
 type Tab = 'popular' | 'trending'
 
@@ -32,7 +33,7 @@ export default function Discover() {
   const reload = useSignal(0)
   const detail = useSignal<DetailTarget | null>(null)
   const installedKeys = useSignal<Set<string>>(new Set())
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
 
   useRefreshEffect(() => {
     api
@@ -88,9 +89,7 @@ export default function Discover() {
     const key = `${isCask ? 'c' : 'f'}:${name}`
     const choice = await confirmInstall(name, isCask)
     if (!choice) return
-    rowBusy.value = key
-    const job = await runAction(() => api.installWith(name, isCask, choice.options))
-    rowBusy.value = null
+    const job = await rowBusy.track(key, () => runAction(() => api.installWith(name, isCask, choice.options)))
     if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()
   }
@@ -181,7 +180,7 @@ export default function Discover() {
                       key={key}
                       result={r}
                       installed={installedKeys.value.has(key)}
-                      busy={rowBusy.value === key}
+                      busy={rowBusy.has(key)}
                       onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
                       onInstall={() => void quickInstall(r.name, r.isCask)}
                     />

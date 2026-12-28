@@ -15,6 +15,7 @@ import Tabs, { TabPanel } from '../components/Tabs'
 import EmptyState from '../components/EmptyState'
 import PageTitle from '../components/PageTitle'
 import { Popularity, sortByPopularity } from '../lib/discover'
+import { useRowBusy } from '../lib/useRowBusy'
 
 type Filter = 'all' | 'formula' | 'cask'
 type Sort = 'relevance' | 'popularity'
@@ -31,7 +32,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   const detail = useSignal<DetailTarget | null>(null)
   const tryTarget = useSignal<{ name: string; installed: boolean } | null>(null)
   const installedKeys = useSignal<Set<string>>(new Set())
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const searchDesc = useSignal(false)
   const sort = useSignal<Sort>('relevance')
   const popularity = useSignal<Popularity | null>(null)
@@ -165,9 +166,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
     const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
     const choice = await confirmInstall(r.name, r.isCask)
     if (!choice) return
-    rowBusy.value = key
-    const job = await runAction(() => api.installWith(r.name, r.isCask, choice.options))
-    rowBusy.value = null
+    const job = await rowBusy.track(key, () => runAction(() => api.installWith(r.name, r.isCask, choice.options)))
     if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()
   }
@@ -179,7 +178,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         key={key}
         result={r}
         installed={installedKeys.value.has(key)}
-        busy={rowBusy.value === key}
+        busy={rowBusy.has(key)}
         onOpenDetail={() => (detail.value = { name: r.name, isCask: r.isCask })}
         onInstall={() => void quickInstall(r)}
         onTry={() => (tryTarget.value = { name: r.name, installed: installedKeys.value.has(key) })}

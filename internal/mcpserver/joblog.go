@@ -18,7 +18,7 @@ const (
 // JobRecord is one job the app ran.
 type JobRecord struct {
 	Title    string `json:"title"`
-	Started  string `json:"started"`
+	Started  string `json:"started,omitempty"`
 	Status   string `json:"status"`
 	ExitCode int    `json:"exitCode,omitempty"`
 	Error    string `json:"error,omitempty"`

@@ -1,6 +1,7 @@
 package jobs
 
 import (
+	"context"
 	"slices"
 	"strings"
 	"sync"
@@ -20,7 +21,8 @@ type hookLog struct {
 	delay  time.Duration
 }
 
-func (h *hookLog) hook(title string, cmds [][]string) bool {
+func (h *hookLog) hook(_ context.Context, c ChangeInfo) bool {
+	title, cmds := c.Title, c.Cmds
 	time.Sleep(h.delay)
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -137,5 +139,112 @@ func TestTouchesPackages(t *testing.T) {
 	}
 	if touchesPackages(nil) {
 		t.Error("no commands counts")
+	}
+}
+
+// A hook that waits until it is cancelled, as a snapshot read does.
+func waitsForCancel(started chan<- struct{}, ended chan<- error) func(context.Context, ChangeInfo) bool {
+	return func(ctx context.Context, _ ChangeInfo) bool {
+		started <- struct{}{}
+		select {
+		case <-ctx.Done():
+			ended <- ctx.Err()
+		case <-time.After(5 * time.Second):
+			ended <- nil
+		}
+		return false
+	}
+}
+
+func TestCancelDuringTheHookCancelsTheJobAndTheHook(t *testing.T) {
+	q := newQueueRig(t)
+	started, ended := make(chan struct{}, 2), make(chan error, 2)
+	q.jm.SetBeforeChange(waitsForCancel(started, ended))
+	var ran []bool
+	first := q.jm.StartTracked("Install a", func(ok bool) { ran = append(ran, ok) }, "install", "a")
+	<-started
+	notRun := make(chan string, 1)
+	q.jm.OnNotRun(first, func(r string) { notRun <- r })
+	second := q.jm.Start("Pin b", "pin", "b")
+	if !q.jm.Cancel(first) {
+		t.Fatal("Cancel found nothing to cancel during the hook")
+	}
+	if err := <-ended; err == nil {
+		t.Error("the hook was not told to stop")
+	}
+	d := q.waitDone(t, first)
+	if d.Success || !d.Cancelled || d.Error != errCancelledQueued {
+		t.Errorf("done = %+v", d)
+	}
+	select {
+	case r := <-notRun:
+		if r != errCancelledQueued {
+			t.Errorf("reason = %q", r)
+		}
+	case <-time.After(2 * time.Second):
+		t.Error("OnNotRun was not called")
+	}
+	q.release("a", "b")
+	q.waitDone(t, second)
+	if slices.Contains(q.logLines(), "start install a") {
+		t.Error("brew ran the cancelled job")
+	}
+	if len(ran) != 0 {
+		t.Errorf("onDone for a job that never ran: %v", ran)
+	}
+	if q.jm.Cancel(first) {
+		t.Error("a cancelled job was cancelled twice")
+	}
+}
+
+func TestCancelledJobHandsTheQueueToTheNext(t *testing.T) {
+	q := newQueueRig(t)
+	started, ended := make(chan struct{}, 2), make(chan error, 2)
+	hold := true
+	q.jm.SetBeforeChange(func(ctx context.Context, c ChangeInfo) bool {
+		if hold {
+			hold = false
+			return waitsForCancel(started, ended)(ctx, c)
+		}
+		return false
+	})
+	first := q.jm.Start("Install a", "install", "a")
+	<-started
+	next := q.jm.Start("Install b", "install", "b")
+	q.jm.Cancel(first)
+	q.waitLine(t, "start install b")
+	q.release("b")
+	if d := q.waitDone(t, next); !d.Success {
+		t.Errorf("next job: %+v", d)
+	}
+}
+
+func TestUpgradeAllIsAKindNotATitle(t *testing.T) {
+	q := newQueueRig(t)
+	var mu sync.Mutex
+	got := map[string]bool{}
+	q.jm.SetBeforeChange(func(_ context.Context, c ChangeInfo) bool {
+		mu.Lock()
+		defer mu.Unlock()
+		got[c.Title] = c.UpgradeAll
+		return false
+	})
+	// Upgrade all with some packages snoozed names the rest.
+	a := q.jm.StartUpgradeAll("Upgrade all packages", nil, []string{"upgrade", "x"}, []string{"upgrade", "y"})
+	q.waitLine(t, "start upgrade x")
+	q.release("x", "y")
+	q.waitDone(t, a)
+	b := q.jm.StartSequence("Upgrade all of them", nil, []string{"upgrade", "z"})
+	q.waitLine(t, "start upgrade z")
+	q.release("z")
+	q.waitDone(t, b)
+	c := q.jm.Start("Upgrade allure", "upgrade", "allure")
+	q.waitLine(t, "start upgrade allure")
+	q.release("allure")
+	q.waitDone(t, c)
+	mu.Lock()
+	defer mu.Unlock()
+	if !got["Upgrade all packages"] || got["Upgrade all of them"] || got["Upgrade allure"] {
+		t.Errorf("kinds = %v", got)
 	}
 }

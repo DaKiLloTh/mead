@@ -8,11 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"sync"
 	"time"
 
 	"mead/internal/brew"
+	"mead/internal/jobs"
 	"mead/internal/move"
 	"mead/internal/security"
 	"mead/internal/snapshots"
@@ -86,20 +86,13 @@ func (a *App) snapshotSource(ctx context.Context, ready func(ok bool)) (string, 
 		}
 		return text, pkgs, err
 	}
-	args, err := brew.BundleDumpArgs(nil)
-	if err != nil {
-		if ready != nil {
-			ready(false)
-		}
-		return "", nil, err
-	}
 	type dumped struct {
 		text string
 		err  error
 	}
 	dump := make(chan dumped, 1)
 	go func() {
-		text, err := brew.RunBrew(ctx, args...)
+		text, err := brew.ReadBrewfile(ctx)
 		dump <- dumped{text, err}
 	}()
 	pkgs, err := brew.ListInstalled(ctx)
@@ -214,7 +207,11 @@ func (a *App) SaveSnapshot() (*snapshots.Info, error) {
 // a snapshot unless they are off or one was saved lately. It says whether it
 // saved one. A snapshot that can't be taken never stops the job. It says whether the
 // snapshot is on its way.
-func (a *App) autoSnapshot(title string, _ [][]string) bool {
+//
+// Its context ends if the job is cancelled while the snapshot is read, which
+// stops the read.
+func (a *App) autoSnapshot(jobCtx context.Context, c jobs.ChangeInfo) bool {
+	title := c.Title
 	if a.store == nil {
 		return false
 	}
@@ -226,7 +223,7 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 		return false
 	}
 	reason, every := snapshots.ReasonAuto, autoSnapshotEvery
-	if strings.HasPrefix(title, "Upgrade all") {
+	if c.UpgradeAll {
 		reason, every = snapshots.ReasonUpgradeAll, upgradeAllSnapshotEvery
 	}
 	if last := snapshots.Latest(dir); last != nil && a.snapshotNow().Sub(last.Taken) < every {
@@ -244,10 +241,12 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 		}
 	}
 	ctx, cancel := context.WithTimeout(a.previewContext(), snapshotTimeout)
+	stop := context.AfterFunc(jobCtx, cancel)
 	a.snapshots.wg.Add(1)
 	go func() {
 		defer a.snapshots.wg.Done()
 		defer cancel()
+		defer stop()
 		if _, err := a.takeSnapshot(ctx, reason, signal); err != nil {
 			log.Printf("snapshot before %q: %v", title, err)
 			signal(false)
@@ -256,6 +255,8 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 	select {
 	case ok := <-ready:
 		return ok
+	case <-jobCtx.Done():
+		return false
 	case <-time.After(a.snapshotHold()):
 		cancel()
 		return false

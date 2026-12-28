@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "Önünde {{count}} iş var",
     "jobsAhead_other": "Önünde {{count}} iş var",
     "runNext": "Sıradaki olarak çalıştır",
-    "queuedOutput": "Henüz hiçbir şey çalışmadı. Bu iş, önündeki bitince başlar."
+    "queuedOutput": "Henüz hiçbir şey çalışmadı. Bu iş, önündeki bitince başlar.",
+    "statusCancelled": "İptal edildi"
   },
   "confirmDialog": {
     "cancel": "İptal",
@@ -1381,7 +1382,8 @@
     "settingAutoUpdatingCasks": "Güncellemeler'de kendini güncelleyen cask'ler",
     "settingLatestCasks": "Güncellemeler'de latest cask'ler",
     "settingCoolOff": "Yeni sürümler için bekleme",
-    "settingDiscover": "Keşfet indirmeleri"
+    "settingDiscover": "Keşfet indirmeleri",
+    "otherManagers": "Brewfile, VS Code, cargo, npm, go ve uv gibi sahip olduğunuz diğer paket yöneticilerine de ne yüklediklerini sorar; bu yüzden mead listelerini okumak için bu araçları çalıştırır."
   },
   "outlook": {
     "title": "Mac'inizin görünümü",

@@ -12,6 +12,7 @@ import ResultCard from '../components/ResultCard'
 import PageTitle from '../components/PageTitle'
 import EmptyState from '../components/EmptyState'
 import SummaryStat from '../components/SummaryStat'
+import { useRowBusy } from '../lib/useRowBusy'
 
 // Whether the installed app's version differs from the cask's, meaning
 // brew's --adopt (which only succeeds for an identical on-disk version)
@@ -29,7 +30,7 @@ export default function Adopt() {
   const { runAction } = useJobs()
   const confirm = useConfirm()
   const { items: candidates, scanning, error } = adoptSignal.value
-  const adopting = useSignal<string | null>(null)
+  const adopting = useRowBusy()
   const detail = useSignal<DetailTarget | null>(null)
 
   async function adopt(c: AdoptCandidate) {
@@ -62,9 +63,7 @@ export default function Adopt() {
       })
       if (!ok) return
     }
-    adopting.value = c.caskToken
-    await runAction(() => api.adoptCask(c.caskToken, force))
-    adopting.value = null
+    await adopting.track(c.caskToken, () => runAction(() => api.adoptCask(c.caskToken, force)))
     markAdopted(c.caskToken)
     bump()
   }
@@ -152,10 +151,10 @@ export default function Adopt() {
                         data-guide="adopt-row-adopt"
                         type="button"
                         className="btn btn-xs btn-primary shrink-0"
-                        disabled={adopting.value === c.caskToken}
+                        disabled={adopting.has(c.caskToken)}
                         onClick={() => adopt(c)}
                       >
-                        {adopting.value === c.caskToken ? (
+                        {adopting.has(c.caskToken) ? (
                           <span className="loading loading-spinner loading-xs" />
                         ) : (
                           <DownloadIcon className="size-3.5" />

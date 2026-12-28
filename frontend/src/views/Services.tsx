@@ -14,6 +14,7 @@ import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
+import { useRowBusy } from '../lib/useRowBusy'
 
 function statusBadge(status: string) {
   const s = status.toLowerCase()
@@ -28,7 +29,7 @@ export default function Services() {
   const { runAction } = useJobs()
   const confirm = useConfirm()
   const { services, loading, error } = servicesSignal.value
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const cleaningUp = useSignal(false)
   const open = useSignal<{ name: string; errors: boolean } | null>(null)
 
@@ -45,9 +46,7 @@ export default function Services() {
   })
 
   async function act(name: string, action: () => Promise<string>) {
-    rowBusy.value = name
-    await runAction(action)
-    rowBusy.value = null
+    await rowBusy.track(name, () => runAction(action))
     loadServices()
     bump()
   }
@@ -183,7 +182,7 @@ export default function Services() {
                             data-guide="services-stop"
                             type="button"
                             className="btn btn-xs btn-ghost"
-                            disabled={rowBusy.value === s.name}
+                            disabled={rowBusy.has(s.name)}
                             onClick={() => act(s.name, () => api.serviceStop(s.name))}
                             title={t('services.stopTooltip')}
                           >
@@ -194,7 +193,7 @@ export default function Services() {
                             data-guide="services-start"
                             type="button"
                             className="btn btn-xs btn-ghost text-success"
-                            disabled={rowBusy.value === s.name}
+                            disabled={rowBusy.has(s.name)}
                             onClick={() => (open.value = { name: s.name, errors: false })}
                             title={t('services.startTooltip')}
                           >
@@ -205,7 +204,7 @@ export default function Services() {
                           data-guide="services-restart"
                           type="button"
                           className="btn btn-xs btn-ghost"
-                          disabled={rowBusy.value === s.name}
+                          disabled={rowBusy.has(s.name)}
                           onClick={() => act(s.name, () => api.serviceRestart(s.name))}
                           title={t('services.restartTooltip')}
                         >
@@ -221,7 +220,7 @@ export default function Services() {
                           key={`${s.name} ${s.pid} ${open.value.errors}`}
                           service={s}
                           showErrors={open.value.errors}
-                          busy={rowBusy.value === s.name}
+                          busy={rowBusy.has(s.name)}
                           onRun={() => act(s.name, () => api.serviceRun(s.name))}
                           onStart={() => act(s.name, () => api.serviceStart(s.name))}
                           onKill={() => kill(s.name)}

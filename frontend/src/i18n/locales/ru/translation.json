@@ -1082,7 +1082,8 @@
     "jobsAhead_many": "{{count}} задач впереди",
     "jobsAhead_other": "{{count}} задачи впереди",
     "runNext": "Запустить следующим",
-    "queuedOutput": "Ничего ещё не запускалось. Эта задача начнётся, когда завершится предыдущая."
+    "queuedOutput": "Ничего ещё не запускалось. Эта задача начнётся, когда завершится предыдущая.",
+    "statusCancelled": "Отменено"
   },
   "confirmDialog": {
     "cancel": "Отмена",
@@ -1425,7 +1426,8 @@
     "settingAutoUpdatingCasks": "Автообновляемые cask-пакеты в «Обновлениях»",
     "settingLatestCasks": "Cask-пакеты «latest» в «Обновлениях»",
     "settingCoolOff": "Ожидание новых версий",
-    "settingDiscover": "Загрузки для «Обзора»"
+    "settingDiscover": "Загрузки для «Обзора»",
+    "otherManagers": "Brewfile также спрашивает другие установленные менеджеры пакетов, например VS Code, cargo, npm, go и uv, что они поставили, поэтому mead запускает эти программы, чтобы прочитать их списки."
   },
   "outlook": {
     "title": "Перспективы вашего Mac",

@@ -129,6 +129,7 @@ type jobRunner interface {
 	Fail(title, errMsg string) string
 	StartTracked(title string, onDone func(success bool), args ...string) string
 	StartSequence(title string, onDone func(success bool), cmds ...[]string) string
+	StartUpgradeAll(title string, onDone func(success bool), cmds ...[]string) string
 }
 
 // job is what runs the upgrade jobs: the job manager, unless a test replaced it.
@@ -664,7 +665,7 @@ func (a *App) UpgradeAll(greedy brew.Greedy) string {
 	// History can offer to put one back.
 	before := a.versionsBefore()
 	summary, perFormula := a.record("upgrade", "all packages", false), a.recordUpgrades(before)
-	return a.job().StartSequence(title, func(success bool) {
+	return a.job().StartUpgradeAll(title, func(success bool) {
 		summary(success)
 		perFormula(success)
 	}, cmds...)
@@ -913,10 +914,13 @@ func (a *App) TapAddFrom(name, address string, change bool) string {
 		return a.jobs.Fail(title, err.Error())
 	}
 	record := a.record("tap", name, false)
-	return a.jobs.StartTrackedWithEnv(title, env, func(success bool) {
+	id := a.jobs.StartTrackedWithEnv(title, env, func(success bool) {
 		cleanup()
 		record(success)
 	}, args...)
+	// A job cancelled while it waits never runs onDone, but its files go.
+	a.jobs.OnNotRun(id, func(string) { cleanup() })
+	return id
 }
 
 func (a *App) TapRemove(name string) string {

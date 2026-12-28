@@ -21,6 +21,7 @@ import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
 import { DeprecationNotice } from '../components/DeprecationCard'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
+import { useRowBusy } from '../lib/useRowBusy'
 
 export default function Updates() {
   const { t } = useTranslation()
@@ -39,7 +40,7 @@ export default function Updates() {
   const greedyItems = useSignal<OutdatedPackage[]>([])
   const greedyLoading = useSignal(false)
   const greedyError = useSignal<string | null>(null)
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const upgradingAll = useSignal(false)
   const previewing = useSignal(false)
   const showSnoozed = useSignal(false)
@@ -133,9 +134,7 @@ export default function Updates() {
   // refresh(); only the greedy-specific fetch needs an explicit call here,
   // to avoid firing two outdated fetches back to back in the common case.
   async function upgradeOne(p: OutdatedPackage) {
-    rowBusy.value = p.name
-    await runAction(() => api.upgrade(p.name, p.isCask))
-    rowBusy.value = null
+    await rowBusy.track(p.name, () => runAction(() => api.upgrade(p.name, p.isCask)))
     if (anyGreedy.value) loadGreedy()
     bump()
   }
@@ -356,13 +355,13 @@ export default function Updates() {
                               data-guide="updates-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-primary"
-                              disabled={rowBusy.value === p.name}
+                              disabled={rowBusy.has(p.name)}
                               onClick={(e) => {
                                 e.stopPropagation()
                                 upgradeOne(p)
                               }}
                             >
-                              {rowBusy.value === p.name ? (
+                              {rowBusy.has(p.name) ? (
                                 <span className="loading loading-spinner loading-xs" />
                               ) : (
                                 t('common.upgrade')

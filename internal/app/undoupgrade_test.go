@@ -109,6 +109,10 @@ func (f *fakeJobs) StartSequence(title string, onDone func(bool), cmds ...[]stri
 	return "job"
 }
 
+func (f *fakeJobs) StartUpgradeAll(title string, onDone func(bool), cmds ...[]string) string {
+	return f.StartSequence(title, onDone, cmds...)
+}
+
 // versionsFake serves installed versions from a map that a test changes to
 // stand for the upgrade, and counts the brew calls.
 func versionsFake(t *testing.T, m map[string]string) *int {

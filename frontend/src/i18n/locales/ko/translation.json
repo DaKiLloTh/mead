@@ -1040,7 +1040,8 @@
     "runNext": "다음에 실행",
     "queuedOutput": "아직 아무것도 실행되지 않았습니다. 앞선 작업이 끝나면 시작합니다.",
     "waitingCount_one": "{{count}}개 대기 중",
-    "jobsAhead_one": "앞에 작업 {{count}}개"
+    "jobsAhead_one": "앞에 작업 {{count}}개",
+    "statusCancelled": "취소됨"
   },
   "confirmDialog": {
     "cancel": "취소",
@@ -1380,7 +1381,8 @@
     "settingAutoUpdatingCasks": "업데이트의 자동 업데이트 캐스크",
     "settingLatestCasks": "업데이트의 latest 캐스크",
     "settingCoolOff": "새 버전 대기 기간",
-    "settingDiscover": "탐색 다운로드"
+    "settingDiscover": "탐색 다운로드",
+    "otherManagers": "Brewfile은 VS Code, cargo, npm, go, uv 같은 다른 패키지 관리자에게도 설치한 항목을 물어봅니다. 목록을 읽기 위해 mead가 그 도구들을 실행합니다."
   },
   "outlook": {
     "title": "내 Mac의 전망",

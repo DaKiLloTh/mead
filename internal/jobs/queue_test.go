@@ -499,11 +499,51 @@ func TestDryRunHeldJobCanBeCancelled(t *testing.T) {
 
 func TestSubmitWithNoLaneNeverWaits(t *testing.T) {
 	jm := NewManagerWithTools(func() (string, error) { return "", os.ErrNotExist }, func() (string, error) { return "", os.ErrNotExist }, (&queueRecorder{}).emit)
-	if !jm.submit("", "x", StartEvent{ID: "x"}, nil, func() {}) {
+	if !jm.submit("", "x", StartEvent{ID: "x"}, ChangeInfo{}, func() {}) {
 		t.Error("a job with no lane should start at once")
 	}
 	if jm.Queued() != 0 {
 		t.Error("queued")
 	}
 	jm.release("not-a-job")
+}
+
+func TestCancelledAndDroppedQueuedJobsCallOnNotRunNotOnDone(t *testing.T) {
+	q := newQueueRig(t)
+	var done []bool
+	notRun := map[string]string{}
+	var mu sync.Mutex
+	watch := func(id string) {
+		q.jm.OnNotRun(id, func(r string) { mu.Lock(); notRun[id] = r; mu.Unlock() })
+	}
+	first := q.jm.Start("Install a", "install", "a")
+	q.waitLine(t, "start install a")
+	second := q.jm.StartTracked("Install b", func(ok bool) { done = append(done, ok) }, "install", "b")
+	third := q.jm.StartTracked("Install c", func(ok bool) { done = append(done, ok) }, "install", "c")
+	watch(second)
+	if !q.jm.Cancel(second) {
+		t.Fatal("not cancelled")
+	}
+	d := q.waitDone(t, second)
+	if !d.Cancelled || d.Success {
+		t.Errorf("cancelled job: %+v", d)
+	}
+	// Asking after the fact still hears about it.
+	q.jm.OnNotRun(second, func(r string) { mu.Lock(); notRun[second+"late"] = r; mu.Unlock() })
+	watch(third)
+	q.jm.DropQueued(DropQuit)
+	q.waitDone(t, third)
+	mu.Lock()
+	defer mu.Unlock()
+	if notRun[second] != errCancelledQueued || notRun[second+"late"] != errCancelledQueued || notRun[third] != errDroppedQuit {
+		t.Errorf("notRun = %v", notRun)
+	}
+	if d, _ := q.rec.done(third); !d.Cancelled {
+		t.Errorf("dropped job: %+v", d)
+	}
+	if len(done) != 0 {
+		t.Errorf("onDone ran for jobs that never ran: %v", done)
+	}
+	q.release("a")
+	q.waitDone(t, first)
 }

@@ -31,6 +31,7 @@ import { rankBySearch } from '../lib/searchRelevance'
 import { showContextMenu } from '../lib/contextMenu'
 import PageTitle from '../components/PageTitle'
 import { DeprecationNotice } from '../components/DeprecationCard'
+import { useRowBusy } from '../lib/useRowBusy'
 
 export type Filter = 'all' | 'formula' | 'cask' | 'outdated' | 'favorites' | 'deprecated' | 'disabled' | 'pinned'
 
@@ -57,7 +58,7 @@ export default function Installed({ initialFilter }: Props) {
   const query = useSignal('')
   useScreenReport('installed', () => [`tab: ${filter.value}`, query.value ? `search: “${query.value}”` : ''])
   const detail = useSignal<DetailTarget | null>(null)
-  const rowBusy = useSignal<string | null>(null)
+  const rowBusy = useRowBusy()
   const selected = useSignal<Set<string>>(new Set())
   const bulkBusy = useSignal(false)
 
@@ -135,38 +136,36 @@ export default function Installed({ initialFilter }: Props) {
     })
     if (!ok) return
     const zap = checked[0] ?? false
-    rowBusy.value = p.name
-    await uninstallWithElevation(
-      { name: p.name, isCask: p.isCask, zap },
-      {
-        title: t('installed.elevateUninstallTitle'),
-        body: t('installed.elevateUninstallBody'),
-        confirmLabel: t('installed.elevateUninstallConfirmLabel'),
-      }
+    await rowBusy.track(p.name, () =>
+      uninstallWithElevation(
+        { name: p.name, isCask: p.isCask, zap },
+        {
+          title: t('installed.elevateUninstallTitle'),
+          body: t('installed.elevateUninstallBody'),
+          confirmLabel: t('installed.elevateUninstallConfirmLabel'),
+        }
+      )
     )
-    rowBusy.value = null
     loadLeaves()
     bump()
   }
 
   async function quickUpgrade(p: BrewPackage) {
-    rowBusy.value = p.name
-    await runAction(() => api.upgrade(p.name, p.isCask))
-    rowBusy.value = null
+    await rowBusy.track(p.name, () => runAction(() => api.upgrade(p.name, p.isCask)))
     loadLeaves()
     bump()
   }
 
   async function togglePin(p: BrewPackage) {
-    rowBusy.value = p.name
-    await runAction(() => (p.pinned ? api.unpin(p.name, p.isCask) : api.pin(p.name, p.isCask)))
-    rowBusy.value = null
+    await rowBusy.track(p.name, () =>
+      runAction(() => (p.pinned ? api.unpin(p.name, p.isCask) : api.pin(p.name, p.isCask)))
+    )
     load()
   }
 
   // The same actions as the row's own buttons.
   function openRowMenu(e: MouseEvent, p: BrewPackage) {
-    const disabled = rowBusy.value === p.name
+    const disabled = rowBusy.has(p.name)
     showContextMenu(e, [
       { label: t('menu.showDetails'), run: () => (detail.value = { name: p.name, isCask: p.isCask }) },
       { label: t('menu.openInNewWindow'), run: () => void api.openPackageWindow(p.name, p.isCask) },
@@ -441,7 +440,7 @@ export default function Installed({ initialFilter }: Props) {
                               data-guide="installed-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-ghost text-warning"
-                              disabled={rowBusy.value === p.name}
+                              disabled={rowBusy.has(p.name)}
                               onClick={() => quickUpgrade(p)}
                               title={t('installed.upgradeTooltip')}
                             >
@@ -473,7 +472,7 @@ export default function Installed({ initialFilter }: Props) {
                             data-guide="installed-row-pin"
                             type="button"
                             className="btn btn-xs btn-ghost"
-                            disabled={rowBusy.value === p.name}
+                            disabled={rowBusy.has(p.name)}
                             onClick={() => togglePin(p)}
                             title={
                               p.pinned
@@ -489,7 +488,7 @@ export default function Installed({ initialFilter }: Props) {
                             data-guide="installed-row-uninstall"
                             type="button"
                             className="btn btn-xs btn-ghost text-error"
-                            disabled={rowBusy.value === p.name}
+                            disabled={rowBusy.has(p.name)}
                             onClick={() => quickUninstall(p)}
                             title={t('installed.uninstallTooltip')}
                           >

@@ -94,7 +94,8 @@ func (a *App) MoveExportSummary() (MoveExportSummary, error) {
 }
 
 // ExportMoveBundle saves a bundle of this Mac's Brewfile (leaving out the
-// entry types in without) and, if includeData is set, mead's data. It returns
+// entry types in without; the other package managers are included, because
+// the user is carrying everything over) and, if includeData is set, mead's data. It returns
 // the path the user chose, or "" if they cancelled.
 func (a *App) ExportMoveBundle(without []string, includeData bool) (string, error) {
 	args, err := brew.BundleDumpArgs(without)

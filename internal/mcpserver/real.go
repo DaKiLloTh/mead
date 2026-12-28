@@ -155,11 +155,7 @@ func (r *Real) DiffSnapshot(ctx context.Context, id string) (*SnapshotDiffAnswer
 	dump := r.DumpBrewfile
 	if dump == nil {
 		dump = func(ctx context.Context) (string, error) {
-			args, err := brew.BundleDumpArgs(nil)
-			if err != nil {
-				return "", err
-			}
-			return brew.RunBrew(ctx, args...)
+			return brew.ReadBrewfile(ctx)
 		}
 	}
 	text, err := dump(ctx)
