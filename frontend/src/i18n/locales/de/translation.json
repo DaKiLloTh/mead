@@ -115,9 +115,9 @@
     "statCasksInstalled": "Installierte Casks",
     "runDoctor": "Doctor ausführen",
     "healthTitle": "Zustand",
-    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind",
+    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
     "deprecated": "Veraltet",
-    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind",
+    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
     "disabled": "Deaktiviert",
     "pinnedTooltip": "Angeheftete Formeln",
     "pinned": "Angeheftet",
@@ -705,7 +705,8 @@
       "job_log": "Ausgabe von Aufgaben (privat: aus, bis du es einschaltest)",
       "release_notes": "Versionshinweise",
       "describe_move_bundle": "Ein Umzugspaket für einen neuen Mac lesen (privat: aus, bis du es einschaltest)",
-      "cleanup_suggestions": "Aufräumvorschläge"
+      "cleanup_suggestions": "Aufräumvorschläge",
+      "plan_install": "Installationsplan"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",
@@ -801,7 +802,10 @@
     "vulnWatchWeekly": "Wöchentlich",
     "vulnWatchSixHours": "Alle 6 Stunden",
     "vulnWatchTwelveHours": "Alle 12 Stunden",
-    "vulnWatchFailedTitle": "Einstellung konnte nicht gespeichert werden"
+    "vulnWatchFailedTitle": "Einstellung konnte nicht gespeichert werden",
+    "previewLookupsTitle": "Installationsvorschau",
+    "previewLookupsDescription": "Bevor du etwas installierst, fragt mead bei Homebrews Registry (ghcr.io) und bei Apps beim Download-Server der App nach der Größe. Jede Anfrage nennt das Paket, um das es geht, und enthält deine IP-Adresse, wie jede Anfrage. Sonst wird nichts gesendet. Ohne das zeigt die Vorschau nur die Größen, die Homebrew selbst nennt.",
+    "previewLookupsToggle": "Download-Größen vor dem Installieren abfragen"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
@@ -1318,5 +1322,38 @@
     "excludedFavorite": "ein Favorit",
     "excludedService": "ein laufender Dienst",
     "excludedOther": "ausgelassen"
+  },
+  "installPreview": {
+    "title": "{{name}} installieren?",
+    "loading": "Ermittle, was installiert wird",
+    "slow": "Suche läuft noch. Du kannst schon installieren.",
+    "error": "Konnte nicht ermitteln, was installiert wird",
+    "errorHint": "Du kannst trotzdem installieren.",
+    "alreadyInstalled": "Bereits installiert. Erneutes Installieren bewirkt nichts.",
+    "download": "Download",
+    "onDisk": "Auf der Festplatte",
+    "atLeast": "Mindestens {{size}}",
+    "unknown": "Unbekannt",
+    "columnPackage": "Paket",
+    "dependencies": "Installiert außerdem: {{count}}",
+    "noDependencies": "Sonst muss nichts installiert werden.",
+    "badgeSource": "Wird aus dem Quellcode gebaut",
+    "badgeUntrustedTap": "Nicht vertrauter Tap",
+    "badgeTrustUnknown": "Tap-Vertrauen unbekannt",
+    "badgeAdmin": "Fragt nach deinem Passwort",
+    "badgeVulns": "Sicherheitslücken: {{count}}",
+    "badgeVulnsChecking": "Prüfe Sicherheitslücken",
+    "badgeVulnsUnknown": "Sicherheitslücken unbekannt",
+    "badgeAttested": "Build beglaubigt",
+    "badgeNoAttestation": "Keine Beglaubigung",
+    "badgeAttestationUnknown": "Beglaubigung unbekannt",
+    "badgeDeprecated": "Abgekündigt",
+    "badgeDisabled": "Deaktiviert",
+    "tapLabel": "Aus {{tap}}",
+    "lookupsOff": "Größenabfragen sind in den Einstellungen aus, deshalb werden nur die Größen angezeigt, die Homebrew selbst nennt.",
+    "planReason": "Es ließ sich nicht ermitteln, welche Abhängigkeiten fehlen ({{reason}}), deshalb steht nur {{name}} in der Liste.",
+    "sizeLine": "Download {{download}} · Auf der Festplatte {{disk}}",
+    "sizeLineDependencies": "Enthält Abhängigkeiten: {{count}}",
+    "sizeLineLoading": "Ermittle Größen"
   }
 }

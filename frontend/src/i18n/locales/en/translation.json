@@ -115,9 +115,9 @@
     "statCasksInstalled": "Casks installed",
     "runDoctor": "Run doctor",
     "healthTitle": "Health",
-    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream",
+    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream. Open the list to see why and what replaces each.",
     "deprecated": "Deprecated",
-    "disabledTooltip": "Formulae/casks disabled upstream",
+    "disabledTooltip": "Formulae/casks disabled upstream. Open the list to see why and what replaces each.",
     "disabled": "Disabled",
     "pinnedTooltip": "Pinned formulae",
     "pinned": "Pinned",
@@ -705,7 +705,8 @@
       "job_log": "Job output (private: off until you turn it on)",
       "release_notes": "Release notes",
       "describe_move_bundle": "Read a Move to a new Mac bundle (private: off until you turn it on)",
-      "cleanup_suggestions": "Cleanup suggestions"
+      "cleanup_suggestions": "Cleanup suggestions",
+      "plan_install": "Install plan"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
@@ -801,7 +802,10 @@
     "vulnWatchWeekly": "Weekly",
     "vulnWatchSixHours": "Every 6 hours",
     "vulnWatchTwelveHours": "Every 12 hours",
-    "vulnWatchFailedTitle": "Couldn't save this setting"
+    "vulnWatchFailedTitle": "Couldn't save this setting",
+    "previewLookupsTitle": "Install preview",
+    "previewLookupsDescription": "Before you install something, mead asks Homebrew's registry (ghcr.io) and, for apps, the app's own download server how big it is. Each request names the package it's about and carries your IP address, as any request does. Nothing else is sent. Without this, the preview only shows the sizes Homebrew gives.",
+    "previewLookupsToggle": "Look up download sizes before installing"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",
@@ -1318,5 +1322,38 @@
     "excludedFavorite": "a favorite",
     "excludedService": "a running service",
     "excludedOther": "left out"
+  },
+  "installPreview": {
+    "title": "Install {{name}}?",
+    "loading": "Working out what this will install",
+    "slow": "Still looking things up. You can install now.",
+    "error": "Couldn't work out what this will install",
+    "errorHint": "You can still install it.",
+    "alreadyInstalled": "Already installed. Installing it again does nothing.",
+    "download": "Download",
+    "onDisk": "On disk",
+    "atLeast": "At least {{size}}",
+    "unknown": "Unknown",
+    "columnPackage": "Package",
+    "dependencies": "Also installs: {{count}}",
+    "noDependencies": "Nothing else needs installing.",
+    "badgeSource": "Builds from source",
+    "badgeUntrustedTap": "Untrusted tap",
+    "badgeTrustUnknown": "Tap trust unknown",
+    "badgeAdmin": "Asks for your password",
+    "badgeVulns": "Vulnerabilities: {{count}}",
+    "badgeVulnsChecking": "Checking vulnerabilities",
+    "badgeVulnsUnknown": "Vulnerabilities unknown",
+    "badgeAttested": "Build attested",
+    "badgeNoAttestation": "No attestation",
+    "badgeAttestationUnknown": "Attestation unknown",
+    "badgeDeprecated": "Deprecated",
+    "badgeDisabled": "Disabled",
+    "tapLabel": "From {{tap}}",
+    "lookupsOff": "Size lookups are off in Settings, so only the sizes Homebrew gives are shown.",
+    "planReason": "Couldn't tell which dependencies are missing ({{reason}}), so only {{name}} is listed.",
+    "sizeLine": "Download {{download}} · On disk {{disk}}",
+    "sizeLineDependencies": "Includes dependencies: {{count}}",
+    "sizeLineLoading": "Looking up sizes"
   }
 }

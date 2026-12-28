@@ -121,9 +121,9 @@
     "statCasksInstalled": "Установлено cask",
     "runDoctor": "Запустить doctor",
     "healthTitle": "Состояние",
-    "deprecatedTooltip": "Формулы и cask, снятые с поддержки в источнике (deprecated)",
+    "deprecatedTooltip": "Формулы и cask, снятые с поддержки в источнике (deprecated) Откройте список, чтобы увидеть причину и замену для каждого.",
     "deprecated": "Неподдерживаемые",
-    "disabledTooltip": "Формулы и cask, отключённые в источнике",
+    "disabledTooltip": "Формулы и cask, отключённые в источнике. Откройте список, чтобы увидеть причину и замену для каждого.",
     "disabled": "Отключённые",
     "pinnedTooltip": "Закреплённые формулы",
     "pinned": "Закреплённые",
@@ -737,7 +737,8 @@
       "job_log": "Вывод задач (приватно: выключено, пока вы не включите)",
       "release_notes": "Заметки о выпуске",
       "describe_move_bundle": "Чтение набора для переезда на новый Mac (приватно: выключено, пока вы не включите)",
-      "cleanup_suggestions": "Предложения по очистке"
+      "cleanup_suggestions": "Предложения по очистке",
+      "plan_install": "План установки"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил.",
     "assistantsActivityTitle": "Что запрашивали ассистенты",
@@ -835,7 +836,10 @@
     "vulnWatchWeekly": "Каждую неделю",
     "vulnWatchSixHours": "Каждые 6 часов",
     "vulnWatchTwelveHours": "Каждые 12 часов",
-    "vulnWatchFailedTitle": "Не удалось сохранить настройку"
+    "vulnWatchFailedTitle": "Не удалось сохранить настройку",
+    "previewLookupsTitle": "Предпросмотр установки",
+    "previewLookupsDescription": "Перед установкой mead спрашивает размер у реестра Homebrew (ghcr.io) и, для приложений, у сервера загрузки самого приложения. Каждый запрос называет нужный пакет и содержит ваш IP-адрес, как и любой запрос. Больше ничего не отправляется. Если отключить, предпросмотр покажет только размеры, которые сообщает Homebrew.",
+    "previewLookupsToggle": "Запрашивать размеры загрузок перед установкой"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
@@ -1358,5 +1362,38 @@
     "excludedFavorite": "избранное",
     "excludedService": "работающая служба",
     "excludedOther": "пропущено"
+  },
+  "installPreview": {
+    "title": "Установить {{name}}?",
+    "loading": "Определяем, что будет установлено",
+    "slow": "Поиск ещё идёт. Можно устанавливать.",
+    "error": "Не удалось определить, что будет установлено",
+    "errorHint": "Всё равно можно установить.",
+    "alreadyInstalled": "Уже установлено. Повторная установка ничего не изменит.",
+    "download": "Загрузка",
+    "onDisk": "На диске",
+    "atLeast": "Не менее {{size}}",
+    "unknown": "Неизвестно",
+    "columnPackage": "Пакет",
+    "dependencies": "Также устанавливает: {{count}}",
+    "noDependencies": "Больше ничего устанавливать не нужно.",
+    "badgeSource": "Собирается из исходников",
+    "badgeUntrustedTap": "Ненадёжный tap",
+    "badgeTrustUnknown": "Доверие к tap неизвестно",
+    "badgeAdmin": "Запросит ваш пароль",
+    "badgeVulns": "Уязвимости: {{count}}",
+    "badgeVulnsChecking": "Проверка уязвимостей",
+    "badgeVulnsUnknown": "Уязвимости неизвестны",
+    "badgeAttested": "Сборка заверена",
+    "badgeNoAttestation": "Нет заверения",
+    "badgeAttestationUnknown": "Заверение неизвестно",
+    "badgeDeprecated": "Не поддерживается",
+    "badgeDisabled": "Отключено",
+    "tapLabel": "Из {{tap}}",
+    "lookupsOff": "Запросы размеров отключены в настройках, поэтому показаны только размеры, которые сообщает Homebrew.",
+    "planReason": "Не удалось определить, каких зависимостей не хватает ({{reason}}), поэтому в списке только {{name}}.",
+    "sizeLine": "Загрузка {{download}} · На диске {{disk}}",
+    "sizeLineDependencies": "Включает зависимости: {{count}}",
+    "sizeLineLoading": "Определяем размеры"
   }
 }

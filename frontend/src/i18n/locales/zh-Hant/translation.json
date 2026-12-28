@@ -112,9 +112,9 @@
     "statCasksInstalled": "已安裝的 casks",
     "runDoctor": "執行 doctor",
     "healthTitle": "健康狀態",
-    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks",
+    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
     "deprecated": "已棄用",
-    "disabledTooltip": "上游已停用的 formulae／casks",
+    "disabledTooltip": "上游已停用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 formulae",
     "pinned": "已固定",
@@ -691,7 +691,8 @@
       "job_log": "工作輸出(隱私:需手動開啟,預設關閉)",
       "release_notes": "發行說明",
       "describe_move_bundle": "讀取移轉到新 Mac 的套件包(隱私:需手動開啟,預設關閉)",
-      "cleanup_suggestions": "清理建議"
+      "cleanup_suggestions": "清理建議",
+      "plan_install": "安裝計畫"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -787,7 +788,10 @@
     "vulnWatchWeekly": "每週",
     "vulnWatchSixHours": "每 6 小時",
     "vulnWatchTwelveHours": "每 12 小時",
-    "vulnWatchFailedTitle": "無法儲存此設定"
+    "vulnWatchFailedTitle": "無法儲存此設定",
+    "previewLookupsTitle": "安裝預覽",
+    "previewLookupsDescription": "安裝前，mead 會向 Homebrew 的登錄庫（ghcr.io）查詢大小，對於 App 則向 App 自己的下載伺服器查詢。每個請求都會帶上相關套件的名稱和您的 IP 位址，與任何請求一樣。不會傳送其他內容。關閉後，預覽只顯示 Homebrew 提供的大小。",
+    "previewLookupsToggle": "安裝前查詢下載大小"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -1302,5 +1306,38 @@
     "excludedFavorite": "我的最愛",
     "excludedService": "正在執行的服務",
     "excludedOther": "已排除"
+  },
+  "installPreview": {
+    "title": "安裝 {{name}}？",
+    "loading": "正在計算將安裝的內容",
+    "slow": "仍在查詢。您現在就可以安裝。",
+    "error": "無法確定將安裝的內容",
+    "errorHint": "您仍然可以安裝。",
+    "alreadyInstalled": "已安裝。再次安裝不會有任何變化。",
+    "download": "下載",
+    "onDisk": "磁碟佔用",
+    "atLeast": "至少 {{size}}",
+    "unknown": "未知",
+    "columnPackage": "套件",
+    "dependencies": "同時安裝：{{count}}",
+    "noDependencies": "不需要再安裝其他內容。",
+    "badgeSource": "從原始碼建置",
+    "badgeUntrustedTap": "不受信任的 tap",
+    "badgeTrustUnknown": "tap 信任狀態未知",
+    "badgeAdmin": "會要求輸入密碼",
+    "badgeVulns": "漏洞：{{count}}",
+    "badgeVulnsChecking": "正在檢查漏洞",
+    "badgeVulnsUnknown": "漏洞情況未知",
+    "badgeAttested": "建置已認證",
+    "badgeNoAttestation": "無建置認證",
+    "badgeAttestationUnknown": "建置認證情況未知",
+    "badgeDeprecated": "已棄用",
+    "badgeDisabled": "已停用",
+    "tapLabel": "來自 {{tap}}",
+    "lookupsOff": "大小查詢在「設定」中已關閉，因此只顯示 Homebrew 提供的大小。",
+    "planReason": "無法確定缺少哪些相依項目（{{reason}}），因此只列出 {{name}}。",
+    "sizeLine": "下載 {{download}} · 磁碟佔用 {{disk}}",
+    "sizeLineDependencies": "包含相依項目：{{count}}",
+    "sizeLineLoading": "正在查詢大小"
   }
 }

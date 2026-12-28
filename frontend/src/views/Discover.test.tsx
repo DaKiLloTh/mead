@@ -22,6 +22,10 @@ const discoverMock = vi.fn()
 const enabledMock = vi.fn()
 const setEnabledMock = vi.fn()
 const installMock = vi.fn()
+const confirmInstallMock = vi.fn()
+vi.mock('../context/InstallPreviewSignal', () => ({
+  confirmInstall: (...a: unknown[]) => confirmInstallMock(...a),
+}))
 vi.mock('../lib/api', () => ({
   api: {
     discover: (kind: string) => discoverMock(kind),
@@ -64,6 +68,7 @@ describe('Discover', () => {
     setEnabledMock.mockReset()
     setEnabledMock.mockResolvedValue(null)
     installMock.mockReset()
+    confirmInstallMock.mockReset().mockResolvedValue(true)
     runAction.mockReset()
     runAction.mockImplementation(async (fn: () => Promise<string>) => {
       await fn()
@@ -99,7 +104,19 @@ describe('Discover', () => {
     await screen.findByText('wget')
     fireEvent.click(screen.getAllByText('common.install')[0])
     await waitFor(() => expect(installMock).toHaveBeenCalledWith('wget', false))
+    expect(confirmInstallMock).toHaveBeenCalledWith('wget', false)
     expect(runAction).toHaveBeenCalledTimes(1)
+  })
+
+  it('installs nothing when the install preview is cancelled', async () => {
+    confirmInstallMock.mockResolvedValue(false)
+    const Discover = (await import('./Discover')).default
+    render(<Discover />)
+    await screen.findByText('wget')
+    fireEvent.click(screen.getAllByText('common.install')[0])
+    await waitFor(() => expect(confirmInstallMock).toHaveBeenCalledWith('wget', false))
+    expect(installMock).not.toHaveBeenCalled()
+    expect(runAction).not.toHaveBeenCalled()
   })
 
   it('shows an error with retry when offline, then recovers', async () => {

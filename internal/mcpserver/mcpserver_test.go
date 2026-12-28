@@ -5,6 +5,7 @@ import (
 	"errors"
 	"mead/internal/brew"
 	"mead/internal/cleanup"
+	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/releasenotes"
 	"os"
@@ -25,6 +26,7 @@ type fake struct {
 	changes []string
 	clients []string
 	last    ChangeRequest
+	planned []PackageRef
 	since   time.Time
 	until   time.Time
 
@@ -82,6 +84,20 @@ func (f *fake) Doctor(context.Context) ([]brew.DoctorWarning, error) {
 }
 func (f *fake) Plan(context.Context) (*Plan, error) {
 	return &Plan{Upgrades: []PlanItem{{Name: "curl", To: "8.1", Advisories: []string{"CVE-2"}}}}, f.err
+}
+func (f *fake) PlanInstall(_ context.Context, refs []PackageRef) (*installpreview.Preview, error) {
+	f.mu.Lock()
+	f.planned = refs
+	f.mu.Unlock()
+	items := []installpreview.Item{}
+	for _, r := range refs {
+		items = append(items, installpreview.Item{
+			Name: r.Name, IsCask: r.Cask, Requested: true,
+			Download: installpreview.Bytes{Known: true, Bytes: 1000, Human: "1 KB"},
+			Disk:     installpreview.Bytes{Reason: "Homebrew doesn't publish how much space a cask takes once installed"},
+		})
+	}
+	return &installpreview.Preview{Items: items}, f.err
 }
 func (f *fake) CheckApp(_ context.Context, name, _ string) (*AppCheck, error) {
 	return &AppCheck{Name: name, Signed: true, Notarized: true}, f.err
@@ -178,7 +194,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

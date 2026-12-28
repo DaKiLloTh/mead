@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"mead/internal/brew"
 	"mead/internal/cleanup"
+	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/releasenotes"
 	"os"
@@ -60,6 +61,8 @@ type Backend interface {
 	Doctor(ctx context.Context) ([]brew.DoctorWarning, error)
 	// Plan is what upgrading everything would do.
 	Plan(ctx context.Context) (*Plan, error)
+	// PlanInstall is what installing packages would do, without doing it.
+	PlanInstall(ctx context.Context, packages []PackageRef) (*installpreview.Preview, error)
 	// CheckApp is who signed a cask's app, downloading it if it isn't installed.
 	CheckApp(ctx context.Context, name, client string) (*AppCheck, error)
 	WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error)
@@ -119,6 +122,11 @@ type Details struct {
 	Dependencies []string `json:"dependencies,omitempty"`
 	Caveats      string   `json:"caveats,omitempty"`
 	Note         string   `json:"note,omitempty"`
+	// InstallPreview is what installing it would do, for a package that
+	// isn't installed: sizes, where it's from, whether it asks for a
+	// password and its known vulnerabilities. Anything mead couldn't find
+	// out says "known": false or "unknown" with the reason.
+	InstallPreview *installpreview.Preview `json:"installPreview,omitempty"`
 	// Deprecation is set when Homebrew has deprecated or disabled the package.
 	Deprecation *Deprecation `json:"deprecation,omitempty"`
 }
@@ -337,7 +345,8 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Search(ctx, q))
 		})
-	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, whether Homebrew deprecated or disabled it (with the reason, the dates and the replacement), and the user's note, tags and favorite if they share them."),
+	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, whether Homebrew deprecated or disabled it (with the reason, the dates and the replacement), and the user's note, tags and favorite if they share them. "+
+		"For a package that isn't installed it adds installPreview: what installing it would do, with the download and installed sizes of it and the dependencies it's missing, where it's from, and its known vulnerabilities. See plan_install."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
 			if err := checkName(p, a.Name); err != nil {
 				return nil, nil, err
@@ -408,6 +417,27 @@ func New(b Backend, version string) *mcp.Server {
 		"It leaves out what the user snoozed, pinned or is holding back for a few days, and says why. Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Plan(ctx))
+		})
+	addTool(g, readOnly("plan_install", "What installing packages would do, without doing it: which dependencies are missing and come along, the download size and the installed (on disk) size of each, whether it builds from source, which tap it's from and whether Homebrew trusts that tap, whether the bottle has a published build attestation, whether a cask needs an administrator's password, and known vulnerabilities (open and already patched), for formulae. "+
+		"Give one package in name, or up to 10 in packages. Sizes are reported separately: download is what's fetched, onDisk is what it takes once installed, and totals add only what's known. Where mead couldn't find something out it says known: false or \"unknown\" with the reason, so say so plainly and never estimate a number. Homebrew doesn't publish what a cask takes on disk. "+
+		"Use it before install, then pass the packages to install. Takes a few seconds, because it asks Homebrew and its servers."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a listArgs) (*mcp.CallToolResult, any, error) {
+			if a.Name != "" && len(a.Packages) > 0 {
+				return nil, nil, errors.New("give either name or packages")
+			}
+			list := ChangeRequest{Name: a.Name, Cask: a.Cask, Packages: a.Packages}.List()
+			if len(list) > MaxPackages {
+				return nil, nil, fmt.Errorf("that's %d packages. Plan up to %d at a time", len(list), MaxPackages)
+			}
+			for _, ref := range list {
+				if strings.TrimSpace(ref.Name) == "" {
+					return nil, nil, errors.New("give the package's name")
+				}
+				if err := checkName(p, ref.Name); err != nil {
+					return nil, nil, err
+				}
+			}
+			return answer(b.PlanInstall(ctx, list))
 		})
 	addTool(g, &mcp.Tool{Name: "check_app_signature", Description: "Who signed a cask's app, whether Apple notarized it, and whether macOS would open it. Use it before installing an app, or when macOS says an app is damaged or from an unidentified developer. " +
 		"An installed app is checked where it is. Otherwise mead asks the user to approve downloading it to Homebrew's cache, which can be hundreds of megabytes, and checks the download without installing it. If couldntCheck is set, that's not a finding that the app is unsigned.",

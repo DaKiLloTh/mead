@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 import type { BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/api'
 import { fakePackage } from '../../.storybook/mocks/wailsApi'
+import { fakeInstallPreview } from '../test/installPreviewFixtures'
+import { forgetInstallPreviews } from '../context/InstallPreviewSignal'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -30,6 +32,12 @@ vi.mock('../context/JobsContext', () => ({
     },
     notify,
   }),
+}))
+
+const confirmInstallMock = vi.fn(async () => true)
+vi.mock('../context/InstallPreviewSignal', async (importActual) => ({
+  ...(await importActual<typeof import('../context/InstallPreviewSignal')>()),
+  confirmInstall: (...a: unknown[]) => (confirmInstallMock as (...x: unknown[]) => Promise<boolean>)(...a),
 }))
 
 const confirmMock = vi.fn(async (_opts: { title: string; danger?: boolean }) => ({
@@ -64,6 +72,7 @@ vi.mock('./DependencyGraph', () => ({ default: () => null }))
 vi.mock('./PackageIcon', () => ({ default: () => null }))
 
 const getInfo = vi.fn()
+const previewInstall = vi.fn()
 const uses = vi.fn(async () => [] as string[])
 const inspectCaskSecurity = vi.fn()
 const inspectCaskBeforeInstall = vi.fn()
@@ -80,6 +89,7 @@ vi.mock('../lib/api', () => ({
       (inspectCaskBeforeInstall as (...x: unknown[]) => Promise<PreInstallSecurityInfo>)(...a),
     removeQuarantine: (...a: unknown[]) => (removeQuarantine as (...x: unknown[]) => Promise<void>)(...a),
     install: vi.fn(async () => 'job-1'),
+    previewInstall: (...a: unknown[]) => previewInstall(...a),
     upgrade: vi.fn(async () => 'job-1'),
     reinstall: vi.fn(async () => 'job-1'),
     uninstall: vi.fn(async () => 'job-1'),
@@ -120,6 +130,11 @@ function preInstallInfo(overrides: Partial<PreInstallSecurityInfo> = {}): PreIns
 }
 
 beforeEach(() => {
+  forgetInstallPreviews()
+  previewInstall.mockReset()
+  previewInstall.mockResolvedValue(fakeInstallPreview())
+  confirmInstallMock.mockReset()
+  confirmInstallMock.mockResolvedValue(true)
   getInfo.mockReset()
   uses.mockReset()
   uses.mockResolvedValue([])
@@ -549,5 +564,41 @@ describe('deprecation card', () => {
     fireEvent.click(screen.getByText('deprecation.installReplacement:openimageio'))
     await waitFor(() => expect(api.install).toHaveBeenCalledWith('openimageio', false))
     expect(confirmMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('installing from the details', () => {
+  const notInstalled = () => getInfo.mockResolvedValue(fakePackage('zbar', false, { installed: false }))
+
+  it('shows what installing would download and take', async () => {
+    notInstalled()
+    render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    await screen.findByText(/installPreview.sizeLine(?!Loading)/)
+    expect(previewInstall).toHaveBeenCalledWith('zbar', false)
+  })
+
+  it('has no size line for a package that is installed', async () => {
+    getInfo.mockResolvedValue(fakePackage('zbar', false, { installed: true }))
+    render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    await screen.findByText('common.uninstall')
+    expect(previewInstall).not.toHaveBeenCalled()
+  })
+
+  it('asks the install preview first and installs when it is confirmed', async () => {
+    notInstalled()
+    render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    fireEvent.click(await screen.findByText('common.install'))
+    await waitFor(() => expect(api.install).toHaveBeenCalledWith('zbar', false))
+    expect(confirmInstallMock).toHaveBeenCalledWith('zbar', false)
+  })
+
+  it('installs nothing when the preview is cancelled', async () => {
+    notInstalled()
+    confirmInstallMock.mockResolvedValue(false)
+    render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    fireEvent.click(await screen.findByText('common.install'))
+    await waitFor(() => expect(confirmInstallMock).toHaveBeenCalled())
+    expect(api.install).not.toHaveBeenCalled()
+    expect((screen.getByText('common.install') as HTMLButtonElement).disabled).toBe(false)
   })
 })

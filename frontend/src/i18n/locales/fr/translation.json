@@ -118,9 +118,9 @@
     "statCasksInstalled": "Casks installés",
     "runDoctor": "Lancer doctor",
     "healthTitle": "État de santé",
-    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont",
+    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
     "deprecated": "Dépréciés",
-    "disabledTooltip": "Formules/casks désactivés en amont",
+    "disabledTooltip": "Formules/casks désactivés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
     "disabled": "Désactivés",
     "pinnedTooltip": "Formules épinglées",
     "pinned": "Épinglés",
@@ -719,7 +719,8 @@
       "job_log": "Sortie des tâches (privé : désactivé tant que vous ne l'activez pas)",
       "release_notes": "Notes de version",
       "describe_move_bundle": "Lire un lot pour passer à un nouveau Mac (privé : désactivé tant que vous ne l'activez pas)",
-      "cleanup_suggestions": "Suggestions de nettoyage"
+      "cleanup_suggestions": "Suggestions de nettoyage",
+      "plan_install": "Plan d'installation"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",
@@ -815,7 +816,10 @@
     "vulnWatchWeekly": "Chaque semaine",
     "vulnWatchSixHours": "Toutes les 6 heures",
     "vulnWatchTwelveHours": "Toutes les 12 heures",
-    "vulnWatchFailedTitle": "Impossible d'enregistrer ce réglage"
+    "vulnWatchFailedTitle": "Impossible d'enregistrer ce réglage",
+    "previewLookupsTitle": "Aperçu d'installation",
+    "previewLookupsDescription": "Avant d'installer quelque chose, mead interroge le registre de Homebrew (ghcr.io) et, pour les apps, le serveur de téléchargement de l'app, pour connaître sa taille. Chaque requête nomme le paquet concerné et porte votre adresse IP, comme toute requête. Rien d'autre n'est envoyé. Sans cela, l'aperçu n'affiche que les tailles données par Homebrew.",
+    "previewLookupsToggle": "Rechercher les tailles de téléchargement avant d'installer"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
@@ -1333,5 +1337,38 @@
     "excludedFavorite": "un favori",
     "excludedService": "un service en cours",
     "excludedOther": "écarté"
+  },
+  "installPreview": {
+    "title": "Installer {{name}} ?",
+    "loading": "Calcul de ce qui sera installé",
+    "slow": "Recherche en cours. Vous pouvez déjà installer.",
+    "error": "Impossible de déterminer ce qui sera installé",
+    "errorHint": "Vous pouvez quand même l'installer.",
+    "alreadyInstalled": "Déjà installé. Le réinstaller ne change rien.",
+    "download": "Téléchargement",
+    "onDisk": "Sur le disque",
+    "atLeast": "Au moins {{size}}",
+    "unknown": "Inconnu",
+    "columnPackage": "Paquet",
+    "dependencies": "Installe aussi : {{count}}",
+    "noDependencies": "Rien d'autre à installer.",
+    "badgeSource": "Compilé depuis les sources",
+    "badgeUntrustedTap": "Tap non approuvé",
+    "badgeTrustUnknown": "Confiance du tap inconnue",
+    "badgeAdmin": "Demande votre mot de passe",
+    "badgeVulns": "Vulnérabilités : {{count}}",
+    "badgeVulnsChecking": "Recherche de vulnérabilités",
+    "badgeVulnsUnknown": "Vulnérabilités inconnues",
+    "badgeAttested": "Build attesté",
+    "badgeNoAttestation": "Aucune attestation",
+    "badgeAttestationUnknown": "Attestation inconnue",
+    "badgeDeprecated": "Déprécié",
+    "badgeDisabled": "Désactivé",
+    "tapLabel": "Depuis {{tap}}",
+    "lookupsOff": "Les recherches de taille sont désactivées dans les réglages : seules les tailles données par Homebrew s'affichent.",
+    "planReason": "Impossible de savoir quelles dépendances manquent ({{reason}}) : seul {{name}} est listé.",
+    "sizeLine": "Téléchargement {{download}} · Sur le disque {{disk}}",
+    "sizeLineDependencies": "Inclut des dépendances : {{count}}",
+    "sizeLineLoading": "Recherche des tailles"
   }
 }
