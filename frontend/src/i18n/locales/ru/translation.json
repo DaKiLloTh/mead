@@ -825,7 +825,8 @@
       "check_mac_outlook": "Перспективы этого Mac (Intel и старые macOS)",
       "scan_project": "Чтение папки проекта (приватно: выключено, пока вы не включите)",
       "list_snapshots": "Список снимков установленного",
-      "diff_snapshot": "Сравнение снимка с текущим состоянием"
+      "diff_snapshot": "Сравнение снимка с текущим состоянием",
+      "house_rules": "Читать правила дома"
     },
     "assistantsApproveHint": "Каждое изменение ждёт вас: mead просит подтвердить его через Touch ID или пароль и говорит, какой ассистент попросил.",
     "assistantsActivityTitle": "Что запрашивали ассистенты",
@@ -948,7 +949,30 @@
     "githubTokenResultAnonymous": "Без токена GitHub разрешает {{limit}} запросов в час из этой сети. Осталось {{remaining}}, отсчёт начнётся заново в {{time}}.",
     "githubTokenResultAnonymousNoTime": "Без токена GitHub разрешает {{limit}} запросов в час из этой сети, осталось {{remaining}}.",
     "githubTokenError": "Токен не сработал",
-    "githubTokenNetwork": "Токен отправляется на api.github.com для заметок о выпусках и на узлы, с которыми Homebrew и так связывается, когда mead запускает brew. Он никогда не записывается в файлы mead, brew.env, журналы и скопированную диагностику."
+    "githubTokenNetwork": "Токен отправляется на api.github.com для заметок о выпусках и на узлы, с которыми Homebrew и так связывается, когда mead запускает brew. Он никогда не записывается в файлы mead, brew.env, журналы и скопированную диагностику.",
+    "houseRulesTitle": "Правила дома",
+    "houseRulesIntro": "Короткие пожелания, которым Meadow следует в каждом новом разговоре, например: «Я использую pyenv, поэтому никогда не предлагай brew python для проектов». Они могут только сделать Meadow осторожнее. Они ничего не одобряют и не дают больше доступа, а каждое изменение по-прежнему сначала спрашивает вас.",
+    "houseRulesPrivacy": "Правила хранятся на этом Mac. Они уходят провайдеру ассистента вместе с остальным разговором и любому ассистенту, которого вы подключили сами и который использует инструмент house_rules. Изменения касаются новых разговоров, а не уже идущего.",
+    "houseRulesEnabled": "Использовать правила дома",
+    "houseRulesLabel": "Новое правило",
+    "houseRulesPlaceholder": "Например: я обновляю postgresql вручную, никогда не предлагай его",
+    "houseRulesAdd": "Добавить правило",
+    "houseRulesCount": "Правил: {{count}} из {{max}}",
+    "houseRulesChars": "Символов: {{used}} из {{max}}",
+    "houseRulesEdit": "Изменить",
+    "houseRulesDelete": "Удалить",
+    "houseRulesSave": "Сохранить",
+    "houseRulesCancel": "Отмена",
+    "houseRulesEmpty": "Правил пока нет. Напишите свои или начните с подсказки.",
+    "houseRulesSuggestions": "Подсказки",
+    "houseRulesSuggestion1": "Я использую pyenv для проектов на Python, поэтому не предлагай для них brew python.",
+    "houseRulesSuggestion2": "Не обновляй postgresql. Я обновляю его вручную.",
+    "houseRulesSuggestion3": "Предпочитай casks формулам для приложений с окном.",
+    "houseRulesSuggestion4": "Спрашивай меня, прежде чем предлагать пакет из тапа, который я не добавлял.",
+    "houseRulesAddSuggestion": "Добавить это правило",
+    "houseRulesFull": "Это максимум правил ({{max}}). Удалите одно, чтобы добавить другое.",
+    "houseRulesHint": "Правило это просьба. Чтобы mead что-то удержал, закрепите пакет или отложите его обновление: это mead выполняет сам.",
+    "houseRulesFailed": "Не удалось сохранить правила"
   },
   "packageDetail": {
     "closeAriaLabel": "Закрыть",
@@ -1345,7 +1369,12 @@
     "attachVuln": "уязвимость {{name}}",
     "attachOutdated": "обновление {{name}}",
     "attachSetup": "проверку настройки",
-    "askSetup": "Что означает эта проверка настройки на моём Mac и что мне делать?"
+    "askSetup": "Что означает эта проверка настройки на моём Mac и что мне делать?",
+    "houseRulesEdit": "Изменить правила дома",
+    "houseRulesUsing_one": "Используется {{count}} правило дома",
+    "houseRulesUsing_few": "Используются {{count}} правила дома",
+    "houseRulesUsing_many": "Используется {{count}} правил дома",
+    "houseRulesUsing_other": "Используется {{count}} правила дома"
   },
   "deprecation": {
     "titleDeprecated": "Устарело",

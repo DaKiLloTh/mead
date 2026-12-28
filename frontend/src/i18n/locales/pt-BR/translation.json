@@ -807,7 +807,8 @@
       "check_mac_outlook": "Perspectivas deste Mac (Intel e macOS antigos)",
       "scan_project": "Ler uma pasta de projeto (privado: desligado até você ligar)",
       "list_snapshots": "Listar instantâneos do que estava instalado",
-      "diff_snapshot": "Comparar um instantâneo com o estado atual"
+      "diff_snapshot": "Comparar um instantâneo com o estado atual",
+      "house_rules": "Ler suas regras da casa"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",
@@ -928,7 +929,30 @@
     "githubTokenResultAnonymous": "Sem token, o GitHub permite {{limit}} solicitações por hora desta rede. Restam {{remaining}} e a contagem recomeça às {{time}}.",
     "githubTokenResultAnonymousNoTime": "Sem token, o GitHub permite {{limit}} solicitações por hora desta rede e restam {{remaining}}.",
     "githubTokenError": "O token não funcionou",
-    "githubTokenNetwork": "O token vai para api.github.com para as notas de versão e para os hosts que o Homebrew já contata quando o mead executa o brew. Ele nunca é gravado em arquivos do mead, no brew.env, em logs nem no diagnóstico copiado."
+    "githubTokenNetwork": "O token vai para api.github.com para as notas de versão e para os hosts que o Homebrew já contata quando o mead executa o brew. Ele nunca é gravado em arquivos do mead, no brew.env, em logs nem no diagnóstico copiado.",
+    "houseRulesTitle": "Regras da casa",
+    "houseRulesIntro": "Preferências curtas que o Meadow segue em toda conversa nova, como \"Uso pyenv, então nunca sugira brew python para projetos\". Elas só podem deixar o Meadow mais cuidadoso. Não aprovam nada nem dão mais acesso, e toda mudança ainda pergunta a você primeiro.",
+    "houseRulesPrivacy": "As regras ficam neste Mac. Vão para o provedor do assistente com o resto da conversa, e para qualquer assistente que você conectar e que use a ferramenta house_rules. Mudá-las afeta conversas novas, não uma em andamento.",
+    "houseRulesEnabled": "Usar as regras da casa",
+    "houseRulesLabel": "Nova regra",
+    "houseRulesPlaceholder": "Por exemplo: atualizo o postgresql à mão, nunca sugira",
+    "houseRulesAdd": "Adicionar regra",
+    "houseRulesCount": "{{count}} de {{max}} regras",
+    "houseRulesChars": "{{used}} de {{max}} caracteres",
+    "houseRulesEdit": "Editar",
+    "houseRulesDelete": "Excluir",
+    "houseRulesSave": "Salvar",
+    "houseRulesCancel": "Cancelar",
+    "houseRulesEmpty": "Ainda não há regras. Escreva as suas ou comece por uma sugestão.",
+    "houseRulesSuggestions": "Sugestões",
+    "houseRulesSuggestion1": "Uso pyenv para projetos Python, então não sugira brew python para eles.",
+    "houseRulesSuggestion2": "Não atualize o postgresql. Eu atualizo à mão.",
+    "houseRulesSuggestion3": "Prefira casks a fórmulas para apps com janela.",
+    "houseRulesSuggestion4": "Pergunte antes de sugerir um pacote de um tap que não adicionei.",
+    "houseRulesAddSuggestion": "Adicionar esta regra",
+    "houseRulesFull": "Esse é o máximo de regras ({{max}}). Exclua uma para adicionar outra.",
+    "houseRulesHint": "Uma regra é um pedido. Para o mead segurar algo, fixe o pacote ou adie a atualização dele: isso o mead aplica por conta própria.",
+    "houseRulesFailed": "Não foi possível salvar as regras"
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",
@@ -1316,7 +1340,10 @@
     "attachVuln": "a vulnerabilidade de {{name}}",
     "attachOutdated": "a atualização de {{name}}",
     "attachSetup": "uma verificação da configuração",
-    "askSetup": "O que esta verificação da configuração significa no meu Mac e o que devo fazer?"
+    "askSetup": "O que esta verificação da configuração significa no meu Mac e o que devo fazer?",
+    "houseRulesEdit": "Editar regras da casa",
+    "houseRulesUsing_one": "Usando {{count}} regra da casa",
+    "houseRulesUsing_other": "Usando {{count}} regras da casa"
   },
   "deprecation": {
     "titleDeprecated": "Obsoleto",

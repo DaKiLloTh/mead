@@ -17,6 +17,7 @@ import {
   sendMessage,
   startChat,
 } from '../context/AssistantChatSignal'
+import { houseRulesInUseSignal, loadHouseRules, showHouseRules } from '../context/HouseRulesSignal'
 import {
   captureScreen,
   chipText,
@@ -168,6 +169,21 @@ function announcement(items: ChatItem[]): string {
   return ''
 }
 
+/** Says the user's house rules are in use, so they are never hidden, with a way to edit them. */
+function HouseRulesNote() {
+  const { t } = useTranslation()
+  const n = houseRulesInUseSignal.value
+  if (n === 0) return null
+  return (
+    <p className="flex items-center gap-2 text-xs text-base-content/70" data-testid="chat-house-rules">
+      <span className="min-w-0 flex-1">{t('assistant.houseRulesUsing', { count: n })}</span>
+      <button type="button" className="link shrink-0" onClick={showHouseRules}>
+        {t('assistant.houseRulesEdit')}
+      </button>
+    </p>
+  )
+}
+
 /** What Meadow can see, in plain words, with the switch that turns it off. Also the item asked about. */
 function ContextChip() {
   const { t } = useTranslation()
@@ -248,6 +264,7 @@ export default function AssistantPanel() {
       const input = inputEl.peek()
       ;(input && !input.disabled ? input : panelEl.peek())?.focus()
       void loadAgents()
+      void loadHouseRules()
     })
     return () => {
       if (opener?.isConnected && opener !== document.body) opener.focus()
@@ -448,6 +465,7 @@ export default function AssistantPanel() {
           void send(draft.value)
         }}
       >
+        {enabled && !noAgents && <HouseRulesNote />}
         {enabled && !noAgents && <ContextChip />}
         <div className="flex items-end gap-2">
           <textarea

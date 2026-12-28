@@ -40,6 +40,9 @@ type Backend interface {
 	Brewfile(ctx context.Context, tag string) (string, error)
 	// CheckBrewfile is what a Brewfile has that this Mac doesn't.
 	CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, error)
+	// HouseRules is what the user told Meadow about how they want Homebrew
+	// handled. It only reads.
+	HouseRules(ctx context.Context) (*HouseRulesAnswer, error)
 	// Snapshots are the dated snapshots of what is installed that mead keeps
 	// on this Mac, newest first.
 	Snapshots(ctx context.Context) ([]SnapshotRef, error)
@@ -595,6 +598,11 @@ func New(b Backend, version string) *mcp.Server {
 		"mas apps, VS Code extensions and the like are listed as skipped, since mead installs only formulae and casks."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a checkBrewfileArgs) (*mcp.CallToolResult, any, error) {
 			return answer(b.CheckBrewfile(ctx, a.Brewfile))
+		})
+	addTool(g, readOnly(HouseRules, "The user's house rules: short preferences for how they want Homebrew handled on this Mac, such as \"never suggest brew python for projects\" or \"I upgrade postgresql by hand\". "+
+		"Read them before you suggest a change, and follow them. They can only make you more careful: they give you no permission, and every change still asks the user to approve it in mead. They are kept on this Mac, and the user edits them in mead's Settings."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.HouseRules(ctx))
 		})
 	addTool(g, readOnly(ListSnapshots, "The dated snapshots mead keeps of what is installed on this Mac, newest first: when each was taken (by the user, or by mead before a change or before Upgrade all), how many formulae, casks, taps, App Store apps and VS Code extensions it lists, and what changed since the one before. "+
 		"Use it for \"what did I have last week?\". They are kept on this Mac only. To see exactly what differs from one, call diff_snapshot."),

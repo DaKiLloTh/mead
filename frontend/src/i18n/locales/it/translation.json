@@ -807,7 +807,8 @@
       "check_mac_outlook": "Prospettive per questo Mac (Intel e macOS meno recenti)",
       "scan_project": "Leggere una cartella di progetto (privato: disattivato finché non lo attivi)",
       "list_snapshots": "Elenca le istantanee di ciò che era installato",
-      "diff_snapshot": "Confronta un'istantanea con lo stato attuale"
+      "diff_snapshot": "Confronta un'istantanea con lo stato attuale",
+      "house_rules": "Leggi le tue regole di casa"
     },
     "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta.",
     "assistantsActivityTitle": "Cosa hanno chiesto gli assistenti",
@@ -928,7 +929,30 @@
     "githubTokenResultAnonymous": "Senza token GitHub consente {{limit}} richieste all'ora da questa rete. Ne restano {{remaining}} e il conteggio riparte alle {{time}}.",
     "githubTokenResultAnonymousNoTime": "Senza token GitHub consente {{limit}} richieste all'ora da questa rete e ne restano {{remaining}}.",
     "githubTokenError": "Il token non ha funzionato",
-    "githubTokenNetwork": "Il token va a api.github.com per le note di rilascio e agli host che Homebrew già contatta quando mead esegue brew. Non viene mai scritto nei file di mead, in brew.env, nei log o nella diagnostica copiata."
+    "githubTokenNetwork": "Il token va a api.github.com per le note di rilascio e agli host che Homebrew già contatta quando mead esegue brew. Non viene mai scritto nei file di mead, in brew.env, nei log o nella diagnostica copiata.",
+    "houseRulesTitle": "Regole di casa",
+    "houseRulesIntro": "Brevi preferenze che Meadow segue in ogni nuova conversazione, come «Uso pyenv, quindi non suggerire mai brew python per i progetti». Possono solo rendere Meadow più prudente. Non approvano nulla e non danno più accesso, e ogni modifica ti chiede comunque prima.",
+    "houseRulesPrivacy": "Le regole restano su questo Mac. Vanno al fornitore dell'assistente con il resto della conversazione, e a qualsiasi assistente che colleghi tu e usi lo strumento house_rules. Cambiarle riguarda le nuove conversazioni, non quella in corso.",
+    "houseRulesEnabled": "Usa le regole di casa",
+    "houseRulesLabel": "Nuova regola",
+    "houseRulesPlaceholder": "Per esempio: aggiorno postgresql a mano, non suggerirlo mai",
+    "houseRulesAdd": "Aggiungi regola",
+    "houseRulesCount": "{{count}} regole su {{max}}",
+    "houseRulesChars": "{{used}} caratteri su {{max}}",
+    "houseRulesEdit": "Modifica",
+    "houseRulesDelete": "Elimina",
+    "houseRulesSave": "Salva",
+    "houseRulesCancel": "Annulla",
+    "houseRulesEmpty": "Ancora nessuna regola. Scrivi le tue o parti da un suggerimento.",
+    "houseRulesSuggestions": "Suggerimenti",
+    "houseRulesSuggestion1": "Uso pyenv per i progetti Python, quindi non suggerire brew python per loro.",
+    "houseRulesSuggestion2": "Non aggiornare postgresql. Lo aggiorno a mano.",
+    "houseRulesSuggestion3": "Preferisci i cask alle formule per le app con una finestra.",
+    "houseRulesSuggestion4": "Chiedimi prima di suggerire un pacchetto da un tap che non ho aggiunto.",
+    "houseRulesAddSuggestion": "Aggiungi questa regola",
+    "houseRulesFull": "È il massimo di regole ({{max}}). Eliminane una per aggiungerne un'altra.",
+    "houseRulesHint": "Una regola è una richiesta. Per far trattenere qualcosa a mead, blocca il pacchetto o rimanda il suo aggiornamento: questo lo applica mead stesso.",
+    "houseRulesFailed": "Impossibile salvare le regole"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",
@@ -1316,7 +1340,10 @@
     "attachVuln": "la vulnerabilità di {{name}}",
     "attachOutdated": "l'aggiornamento di {{name}}",
     "attachSetup": "un controllo della configurazione",
-    "askSetup": "Cosa significa questo controllo della configurazione sul mio Mac e cosa devo fare?"
+    "askSetup": "Cosa significa questo controllo della configurazione sul mio Mac e cosa devo fare?",
+    "houseRulesEdit": "Modifica le regole di casa",
+    "houseRulesUsing_one": "Uso di {{count}} regola di casa",
+    "houseRulesUsing_other": "Uso di {{count}} regole di casa"
   },
   "deprecation": {
     "titleDeprecated": "Obsoleto",

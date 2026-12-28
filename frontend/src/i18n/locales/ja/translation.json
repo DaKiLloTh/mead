@@ -779,7 +779,8 @@
       "check_mac_outlook": "このMacの見通し (Intelと古いmacOS)",
       "scan_project": "プロジェクトフォルダを読む（非公開：オンにするまでオフ）",
       "list_snapshots": "インストール内容のスナップショットを一覧表示",
-      "diff_snapshot": "スナップショットを現在と比較"
+      "diff_snapshot": "スナップショットを現在と比較",
+      "house_rules": "ハウスルールを読む"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -900,7 +901,30 @@
     "githubTokenResultAnonymous": "トークンがない場合、GitHub はこのネットワークから 1 時間に {{limit}} 件まで許可します。残りは {{remaining}} 件で、{{time}} にリセットされます。",
     "githubTokenResultAnonymousNoTime": "トークンがない場合、GitHub はこのネットワークから 1 時間に {{limit}} 件まで許可します。残りは {{remaining}} 件です。",
     "githubTokenError": "トークンを使えませんでした",
-    "githubTokenNetwork": "トークンはリリースノートのために api.github.com へ送られ、mead が brew を実行するときは Homebrew がもともと接続するホストにも渡ります。mead のファイル、brew.env、ログ、コピーした診断情報には書き込まれません。"
+    "githubTokenNetwork": "トークンはリリースノートのために api.github.com へ送られ、mead が brew を実行するときは Homebrew がもともと接続するホストにも渡ります。mead のファイル、brew.env、ログ、コピーした診断情報には書き込まれません。",
+    "houseRulesTitle": "ハウスルール",
+    "houseRulesIntro": "Meadowがすべての新しい会話で守る短い希望です。たとえば「pyenvを使っているので、プロジェクトにbrewのpythonは提案しないで」。Meadowをより慎重にすることしかできません。何かを承認したり、より多くのアクセスを与えたりはできず、変更は毎回先にあなたに確認します。",
+    "houseRulesPrivacy": "ルールはこのMacに保存されます。会話の残りと一緒にアシスタントの提供元に送られ、あなたが自分で接続してhouse_rulesツールを使うアシスタントにも渡ります。変更は新しい会話に反映され、進行中の会話には反映されません。",
+    "houseRulesEnabled": "ハウスルールを使う",
+    "houseRulesLabel": "新しいルール",
+    "houseRulesPlaceholder": "例: postgresqlは手動で更新するので、提案しないで",
+    "houseRulesAdd": "ルールを追加",
+    "houseRulesCount": "{{max}}件中{{count}}件のルール",
+    "houseRulesChars": "{{max}}文字中{{used}}文字",
+    "houseRulesEdit": "編集",
+    "houseRulesDelete": "削除",
+    "houseRulesSave": "保存",
+    "houseRulesCancel": "キャンセル",
+    "houseRulesEmpty": "ルールはまだありません。自分で書くか、候補から始めてください。",
+    "houseRulesSuggestions": "候補",
+    "houseRulesSuggestion1": "Pythonのプロジェクトにはpyenvを使っているので、brewのpythonは提案しないで。",
+    "houseRulesSuggestion2": "postgresqlは更新しないで。手動で更新します。",
+    "houseRulesSuggestion3": "ウィンドウのあるアプリはformulaよりcaskを優先して。",
+    "houseRulesSuggestion4": "追加していないtapのパッケージを提案する前に確認して。",
+    "houseRulesAddSuggestion": "このルールを追加",
+    "houseRulesFull": "ルールの上限({{max}}件)です。追加するには1件削除してください。",
+    "houseRulesHint": "ルールはお願いです。meadに止めてほしいときは、パッケージをピン留めするか更新をスヌーズしてください。これはmead自身が守ります。",
+    "houseRulesFailed": "ルールを保存できませんでした"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -1285,7 +1309,9 @@
     "attachVuln": "{{name}}の脆弱性",
     "attachOutdated": "{{name}}のアップデート",
     "attachSetup": "セットアップの確認",
-    "askSetup": "このセットアップの確認は私のMacで何を意味し、どうすればよいか教えてください。"
+    "askSetup": "このセットアップの確認は私のMacで何を意味し、どうすればよいか教えてください。",
+    "houseRulesEdit": "ハウスルールを編集",
+    "houseRulesUsing_other": "ハウスルールを{{count}}件使用中"
   },
   "deprecation": {
     "titleDeprecated": "非推奨",

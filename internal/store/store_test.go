@@ -1,6 +1,7 @@
 package store
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -634,5 +635,48 @@ func TestStoreInstallOptionsSurviveARestart(t *testing.T) {
 	raw, err := os.ReadFile(path)
 	if err != nil || !strings.Contains(string(raw), `"installOptions"`) {
 		t.Fatalf("not written: %v %s", err, raw)
+	}
+}
+
+func TestHouseRulesDefaultOnAndEmptyThenPersist(t *testing.T) {
+	s := NewInMemory()
+	if rules, on := s.HouseRules(); len(rules) != 0 || !on {
+		t.Errorf("default = %v, %v", rules, on)
+	}
+	if err := s.SetHouseRules([]string{"  Use pyenv\n", "Prefer casks"}, false); err != nil {
+		t.Fatal(err)
+	}
+	if rules, on := s.HouseRules(); len(rules) != 2 || rules[0] != "Use pyenv" || on {
+		t.Errorf("saved = %v, %v", rules, on)
+	}
+}
+
+func TestHouseRulesLimitsLeaveTheListAlone(t *testing.T) {
+	s := NewInMemory()
+	if err := s.SetHouseRules([]string{"keep me"}, true); err != nil {
+		t.Fatal(err)
+	}
+	long := strings.Repeat("a", 201)
+	if err := s.SetHouseRules([]string{"x", long}, true); err == nil {
+		t.Error("a rule over 200 characters was saved")
+	}
+	many := make([]string, 21)
+	for i := range many {
+		many[i] = fmt.Sprint("rule ", i)
+	}
+	if err := s.SetHouseRules(many, true); err == nil {
+		t.Error("21 rules were saved")
+	}
+	if rules, _ := s.HouseRules(); len(rules) != 1 || rules[0] != "keep me" {
+		t.Errorf("a refused save changed the list: %v", rules)
+	}
+}
+
+func TestHouseRulesReadFromAHandEditedFileAreTidied(t *testing.T) {
+	s := NewInMemory()
+	s.data.Settings.HouseRules = []string{"fine", "", strings.Repeat("b", 900), "bad\x00char"}
+	rules, _ := s.HouseRules()
+	if len(rules) != 2 || rules[0] != "fine" || rules[1] != "badchar" {
+		t.Errorf("got %v", rules)
 	}
 }

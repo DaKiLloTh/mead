@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
 vi.mock('../lib/api', () => ({ api: m.api }))
 vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => m.confirm }))
 vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ runAction: m.runAction, notify: m.notify }) }))
+vi.mock('./HouseRules', () => ({ default: () => <div data-testid="house-rules" /> }))
 vi.mock('./CustomAssistantDialog', () => ({
   default: (p: { agent: { id: string } | null; onClose: () => void; onSaved: (id: string, name: string) => void }) => (
     <div data-testid="dialog">

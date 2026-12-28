@@ -73,7 +73,7 @@ export const NoAgents: Story = {
   parameters: { backend: { 'app.App.AssistantAgents': () => [] } },
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByTestId('chat-no-agents-setting')).toBeVisible()
-    await expect(canvas.getByRole('checkbox')).toBeDisabled()
+    await expect(canvas.getByRole('checkbox', { name: 'Turn on Meadow' })).toBeDisabled()
     await expect(canvas.getByText('claude-agent-acp')).toHaveAttribute(
       'href',
       expect.stringContaining('claude-agent-acp')
@@ -204,6 +204,15 @@ export const FailsToSave: Story = {
     await expect(await canvas.findByText(/settings file is read-only/)).toBeVisible()
     await expect(sw).not.toBeChecked()
     await expect(chatSettingsErrorSignal.value).toContain('read-only')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const HasHouseRules: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const rules = await canvas.findByTestId('house-rules')
+    await expect(rules).toBeVisible()
+    await expect(canvas.getByRole('group', { name: 'House rules' })).toBe(rules)
     await expectNoA11yViolations(canvasElement)
   },
 }

@@ -779,7 +779,8 @@
       "check_mac_outlook": "這台 Mac 的前景（Intel 和舊版 macOS）",
       "scan_project": "讀取專案資料夾（私密：開啟前為關閉）",
       "list_snapshots": "列出已安裝內容的快照",
-      "diff_snapshot": "將快照與現在比較"
+      "diff_snapshot": "將快照與現在比較",
+      "house_rules": "讀取你的使用規則"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -900,7 +901,30 @@
     "githubTokenResultAnonymous": "沒有權杖時，GitHub 對這個網路每小時允許 {{limit}} 次請求。還剩 {{remaining}} 次，計數將在 {{time}} 重新開始。",
     "githubTokenResultAnonymousNoTime": "沒有權杖時，GitHub 對這個網路每小時允許 {{limit}} 次請求，還剩 {{remaining}} 次。",
     "githubTokenError": "權杖無法使用",
-    "githubTokenNetwork": "權杖會傳送到 api.github.com 以取得發行說明，在 mead 執行 brew 時也會傳送到 Homebrew 本來就會連線的主機。它絕不會寫入 mead 的檔案、brew.env、記錄或你拷貝的診斷資訊。"
+    "githubTokenNetwork": "權杖會傳送到 api.github.com 以取得發行說明，在 mead 執行 brew 時也會傳送到 Homebrew 本來就會連線的主機。它絕不會寫入 mead 的檔案、brew.env、記錄或你拷貝的診斷資訊。",
+    "houseRulesTitle": "使用規則",
+    "houseRulesIntro": "Meadow 在每次新對話中遵守的簡短偏好，例如「我用 pyenv，所以別替專案推薦 brew python」。它們只能讓 Meadow 更謹慎，不能核准任何事，也不會給予更多權限，每次變更仍會先詢問你。",
+    "houseRulesPrivacy": "規則儲存在這台 Mac 上。它們會和對話的其餘部分一起傳給助理的供應商，也會傳給你自己連接並使用 house_rules 工具的助理。修改只影響新對話，不影響進行中的對話。",
+    "houseRulesEnabled": "使用規則",
+    "houseRulesLabel": "新規則",
+    "houseRulesPlaceholder": "例如：我手動升級 postgresql，不要建議升級它",
+    "houseRulesAdd": "新增規則",
+    "houseRulesCount": "第 {{count}} 條，共 {{max}} 條規則",
+    "houseRulesChars": "已用 {{used}}/{{max}} 個字元",
+    "houseRulesEdit": "編輯",
+    "houseRulesDelete": "刪除",
+    "houseRulesSave": "儲存",
+    "houseRulesCancel": "取消",
+    "houseRulesEmpty": "還沒有規則。自己寫一條，或從建議開始。",
+    "houseRulesSuggestions": "建議",
+    "houseRulesSuggestion1": "我的 Python 專案用 pyenv，所以不要替它們推薦 brew python。",
+    "houseRulesSuggestion2": "不要升級 postgresql，我手動升級。",
+    "houseRulesSuggestion3": "對有視窗的 App，優先用 cask 而不是 formula。",
+    "houseRulesSuggestion4": "推薦我沒新增的 tap 裡的套件之前，先問我。",
+    "houseRulesAddSuggestion": "新增這條規則",
+    "houseRulesFull": "規則已達上限({{max}} 條)。刪除一條後才能新增。",
+    "houseRulesHint": "規則只是請求。想讓 mead 擋住某件事，請固定套件或延後它的更新，這些由 mead 自己執行。",
+    "houseRulesFailed": "無法儲存規則"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -1285,7 +1309,9 @@
     "attachVuln": "{{name}}的漏洞",
     "attachOutdated": "{{name}}的更新",
     "attachSetup": "一項設定檢查",
-    "askSetup": "這項設定檢查在我的 Mac 上代表什麼，我該怎麼做？"
+    "askSetup": "這項設定檢查在我的 Mac 上代表什麼，我該怎麼做？",
+    "houseRulesEdit": "編輯使用規則",
+    "houseRulesUsing_other": "正在使用 {{count}} 條規則"
   },
   "deprecation": {
     "titleDeprecated": "已棄用",

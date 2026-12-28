@@ -74,6 +74,17 @@ const asResult = (p: {
 const allResults = [...packages.map(asResult), ...catalog.map(asResult)]
 
 const chatSettings = { enabled: true, agent: '' }
+// House rules live in the page only, so a visitor can try the list. The real checks are on the Go side.
+const houseRules = { rules: [] as string[], on: true, maxRules: 20, maxLength: 200 }
+function setHouseRules(rules: unknown, on: unknown) {
+  if (Array.isArray(rules))
+    houseRules.rules = rules
+      .map((r) => String(r).trim())
+      .filter(Boolean)
+      .slice(0, 20)
+  houseRules.on = on !== false
+  return { ...houseRules, rules: [...houseRules.rules] }
+}
 const doctorWarnings = [
   {
     text: 'Some kegs in your Cellar are not linked.\nFormulae that depend on them will fail to build or run.\n\nRun `brew link` on these:\n  tree',
@@ -157,6 +168,8 @@ const reads: Record<string, Fake> = {
   CoolOffDays: () => 0,
   CoreTapped: () => false,
   CustomAssistants: () => [],
+  HouseRules: () => ({ ...houseRules, rules: [...houseRules.rules] }),
+  SetHouseRules: setHouseRules,
   DamagedStore: () => '',
   Deps: () => 'openssl@3\nzlib',
   DepsGraph: (name: string) => ({

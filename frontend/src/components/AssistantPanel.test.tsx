@@ -12,8 +12,11 @@ const m = vi.hoisted(() => ({
     assistantAsk: vi.fn(),
     assistantCancel: vi.fn(),
     assistantChat: vi.fn(),
+    houseRules: vi.fn(),
   },
+  requestView: vi.fn(),
 }))
+vi.mock('../context/NavigationSignal', () => ({ requestView: m.requestView }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
 vi.mock('@wailsio/runtime', () => ({ Events: { On: vi.fn() } }))
@@ -24,6 +27,7 @@ vi.mock('../context/ProjectSetupSignal', async (orig) => ({
 }))
 
 import AssistantPanel from './AssistantPanel'
+import { houseRulesFocusSignal, resetHouseRulesForTests } from '../context/HouseRulesSignal'
 import { projectSetupSignal, resetProjectSetupForTests } from '../context/ProjectSetupSignal'
 import { fakeProjectPlan } from '../test/projectFixtures'
 import {
@@ -45,6 +49,8 @@ const ev = (seq: number, e: Omit<ChatEvent, 'seq'>): ChatEvent => ({ seq, ...e }
 beforeEach(() => {
   vi.resetAllMocks()
   resetChatForTests()
+  resetHouseRulesForTests()
+  m.api.houseRules.mockResolvedValue({ rules: [], on: true, maxRules: 20, maxLength: 200 })
   chatEnabledSignal.value = true
   panelOpenSignal.value = true
   chatAgentsSignal.value = [claude]
@@ -341,4 +347,27 @@ it('shows the project card above the conversation, and not when there is none', 
   expect(card).toBeTruthy()
   expect(card.compareDocumentPosition(v.getByTestId('chat-empty')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   act(() => resetProjectSetupForTests())
+})
+
+it('says nothing about house rules when there are none, or they are off', async () => {
+  show([], 'ready')
+  const v = render(<AssistantPanel />)
+  await waitFor(() => expect(m.api.houseRules).toHaveBeenCalled())
+  expect(v.queryByTestId('chat-house-rules')).toBeNull()
+  cleanup()
+  m.api.houseRules.mockResolvedValue({ rules: ['a', 'b'], on: false, maxRules: 20, maxLength: 200 })
+  const off = render(<AssistantPanel />)
+  await waitFor(() => expect(m.api.houseRules).toHaveBeenCalledTimes(2))
+  expect(off.queryByTestId('chat-house-rules')).toBeNull()
+})
+
+it('shows how many house rules are in use, with a link to edit them', async () => {
+  m.api.houseRules.mockResolvedValue({ rules: ['a', 'b', 'c'], on: true, maxRules: 20, maxLength: 200 })
+  show([], 'ready')
+  const v = render(<AssistantPanel />)
+  const note = await v.findByTestId('chat-house-rules')
+  expect(note.textContent).toContain('assistant.houseRulesUsing')
+  fireEvent.click(v.getByText('assistant.houseRulesEdit'))
+  expect(m.requestView).toHaveBeenCalledWith('settings')
+  expect(houseRulesFocusSignal.value).toBe(1)
 })

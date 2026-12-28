@@ -793,7 +793,8 @@
       "check_mac_outlook": "Bu Mac'in görünümü (Intel ve eski macOS)",
       "scan_project": "Proje klasörünü oku (özel: siz açana kadar kapalı)",
       "list_snapshots": "Kurulu olanların anlık görüntülerini listele",
-      "diff_snapshot": "Bir anlık görüntüyü şimdiki durumla karşılaştır"
+      "diff_snapshot": "Bir anlık görüntüyü şimdiki durumla karşılaştır",
+      "house_rules": "Ev kurallarınızı oku"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -914,7 +915,30 @@
     "githubTokenResultAnonymous": "Belirteç olmadan GitHub bu ağdan saatte {{limit}} isteğe izin verir. {{remaining}} istek kaldı ve sayaç {{time}} saatinde yeniden başlıyor.",
     "githubTokenResultAnonymousNoTime": "Belirteç olmadan GitHub bu ağdan saatte {{limit}} isteğe izin verir, {{remaining}} istek kaldı.",
     "githubTokenError": "Belirteç çalışmadı",
-    "githubTokenNetwork": "Belirteç, sürüm notları için api.github.com'a ve mead brew'u çalıştırdığında Homebrew'un zaten bağlandığı sunuculara gider. mead'in dosyalarına, brew.env'e, günlüklere veya kopyaladığınız tanılamaya asla yazılmaz."
+    "githubTokenNetwork": "Belirteç, sürüm notları için api.github.com'a ve mead brew'u çalıştırdığında Homebrew'un zaten bağlandığı sunuculara gider. mead'in dosyalarına, brew.env'e, günlüklere veya kopyaladığınız tanılamaya asla yazılmaz.",
+    "houseRulesTitle": "Ev kuralları",
+    "houseRulesIntro": "Meadow'un her yeni konuşmada uyduğu kısa tercihler, örneğin \"pyenv kullanıyorum, projeler için brew python önerme\". Meadow'u yalnızca daha dikkatli yapabilirler. Hiçbir şeyi onaylamazlar, daha fazla erişim vermezler ve her değişiklik yine önce size sorar.",
+    "houseRulesPrivacy": "Kurallar bu Mac'te tutulur. Konuşmanın geri kalanıyla birlikte asistanın sağlayıcısına ve kendi bağladığınız, house_rules aracını kullanan her asistana gider. Değiştirmek yeni konuşmaları etkiler, süren birini etkilemez.",
+    "houseRulesEnabled": "Ev kurallarını kullan",
+    "houseRulesLabel": "Yeni kural",
+    "houseRulesPlaceholder": "Örneğin: postgresql'i elle güncellerim, asla önerme",
+    "houseRulesAdd": "Kural ekle",
+    "houseRulesCount": "{{max}} kuraldan {{count}}",
+    "houseRulesChars": "{{max}} karakterden {{used}}",
+    "houseRulesEdit": "Düzenle",
+    "houseRulesDelete": "Sil",
+    "houseRulesSave": "Kaydet",
+    "houseRulesCancel": "İptal",
+    "houseRulesEmpty": "Henüz kural yok. Kendinizinkini yazın ya da bir öneriyle başlayın.",
+    "houseRulesSuggestions": "Öneriler",
+    "houseRulesSuggestion1": "Python projeleri için pyenv kullanıyorum, onlar için brew python önerme.",
+    "houseRulesSuggestion2": "postgresql'i güncelleme. Onu elle güncellerim.",
+    "houseRulesSuggestion3": "Pencereli uygulamalar için formül yerine cask'i tercih et.",
+    "houseRulesSuggestion4": "Eklemediğim bir tap'ten paket önermeden önce bana sor.",
+    "houseRulesAddSuggestion": "Bu kuralı ekle",
+    "houseRulesFull": "Bu, olabilecek en fazla kural sayısı ({{max}}). Başka eklemek için birini silin.",
+    "houseRulesHint": "Kural bir istektir. mead'in bir şeyi tutmasını istiyorsanız paketi sabitleyin ya da güncellemesini erteleyin: bunları mead kendisi uygular.",
+    "houseRulesFailed": "Kurallar kaydedilemedi"
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -1301,7 +1325,10 @@
     "attachVuln": "{{name}} güvenlik açığı",
     "attachOutdated": "{{name}} güncellemesi",
     "attachSetup": "bir kurulum denetimi",
-    "askSetup": "Bu kurulum denetimi Mac'imde ne anlama geliyor ve ne yapmalıyım?"
+    "askSetup": "Bu kurulum denetimi Mac'imde ne anlama geliyor ve ne yapmalıyım?",
+    "houseRulesEdit": "Ev kurallarını düzenle",
+    "houseRulesUsing_one": "{{count}} ev kuralı kullanılıyor",
+    "houseRulesUsing_other": "{{count}} ev kuralı kullanılıyor"
   },
   "deprecation": {
     "titleDeprecated": "Kullanımdan kaldırıldı",

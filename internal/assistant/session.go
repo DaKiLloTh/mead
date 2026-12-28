@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 	"unicode"
+
+	"mead/internal/houserules"
 )
 
 // ProtocolVersion is the ACP version mead speaks.
@@ -41,6 +43,10 @@ type Options struct {
 	Custom func() []Agent
 	// Version is mead's version, for the agent to see.
 	Version string
+	// Rules is the user's house rules, in use now, or nil. They are put in
+	// the first message of a conversation, after mead's own instructions
+	// (internal/houserules).
+	Rules func() []string
 }
 
 // How much of the conversation is kept for a panel opened later. Replies come
@@ -600,7 +606,7 @@ func (m *Manager) SendWithScreen(text, screen string) error {
 			prompt = screenIntro + screen + "\n</screen>\n\n" + prompt
 		}
 		if first {
-			prompt = preamble + prompt
+			prompt = preamble + m.rulesText() + prompt
 		}
 	}
 	m.mu.Unlock()
@@ -630,6 +636,14 @@ func (m *Manager) SendWithScreen(text, screen string) error {
 		}
 	}()
 	return nil
+}
+
+// rulesText is the user's house rules as the agent is shown them, or "".
+func (m *Manager) rulesText() string {
+	if m.opts.Rules == nil {
+		return ""
+	}
+	return houserules.Prompt(m.opts.Rules())
 }
 
 // Cancel asks the agent to stop what it's doing. If it doesn't end the turn
