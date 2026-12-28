@@ -634,6 +634,21 @@
     "does": "On the Doctor tab, when nodenv, pyenv or rbenv is installed: shows which of Homebrew's node, python and ruby versions are linked into it, and runs brew nodenv-sync, pyenv-sync or rbenv-sync as a job after a confirm."
   },
   {
+    "id": "maintenance-arm-move-plan",
+    "view": "maintenance",
+    "labelKey": "armMove.plan",
+    "label": "Plan the move",
+    "does": "In the Move Homebrew to Apple Silicon card: shows or hides the plan (what is installed under the Intel Homebrew, what would be installed with arm64 bottles, and the steps to remove the Intel one). Only reads.",
+    "needs": "the Doctor tab open and an Intel Homebrew still in /usr/local"
+  },
+  {
+    "id": "maintenance-version-sync",
+    "view": "maintenance",
+    "label": "Sync with a version manager",
+    "does": "In the Version managers card: runs brew nodenv-sync, pyenv-sync or rbenv-sync so that manager sees Homebrew's versions, after a confirm.",
+    "needs": "the Doctor tab open and nodenv, pyenv or rbenv installed"
+  },
+  {
     "id": "maintenance-clear-cache",
     "view": "maintenance",
     "labelKey": "maintenance.clearCacheButton",

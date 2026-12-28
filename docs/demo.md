@@ -13,9 +13,9 @@ npx vite preview --config vite.demo.config.ts    # or any static server on dist-
 
 `index.html` (`frontend/launcher.html`) is a small page with no app code. It holds the app window, `app.html` (`src/demo/main.tsx`), in an iframe and scales that to fit. The app sees a real 1280 by 800 window, so its media queries and viewport units behave as on a Mac. `vite.demo.config.ts` builds both. The bundle is relative (`base: './'`), so it works from any folder: the site serves it at `assets/demo/index.html`.
 
-| Query | Does |
-|---|---|
-| none | Runs the tour and loops. |
+| Query            | Does                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| none             | Runs the tour and loops.                                                                                    |
 | `?interactive=1` | No tour. Click around the fake data. Anything that would change something shows the toast "This is a demo". |
 
 ## How it works
@@ -44,12 +44,12 @@ mead-site embeds it in a sandboxed iframe (`sandbox="allow-scripts"`, no `allow-
 
 ## Checks
 
-| Layer | File | Checks |
-|---|---|---|
-| Unit | `src/demo/backend.test.ts` | Every binding has one fake, ids match Wails, changing calls toast once and finish as a job, the data has what the tour needs. |
-| Unit | `src/demo/tour.test.ts`, `runtime.test.ts` | Targets exist in the guide, the length, loop, reset, pause and play. |
-| Build | `src/demo/noNetwork.test.ts` | Builds the demo and fails if the output has the Wails transport, `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, a worker, or loads anything that is not its own file. |
-| End to end | `scripts/demo/check.mjs` | On the built files in Chromium, on its own page and in a sandboxed iframe: the pointer lands on the right ids, the loop resets, pause and play, scaling, reduced motion is a still frame, interactive mode, no console error or warning, no request outside its origin (they are aborted and counted). `--shots DIR` saves frames. |
+| Layer      | File                                       | Checks                                                                                                                                                                                                                                                                                                                             |
+| ---------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit       | `src/demo/backend.test.ts`                 | Every binding has one fake, ids match Wails, changing calls toast once and finish as a job, the data has what the tour needs.                                                                                                                                                                                                      |
+| Unit       | `src/demo/tour.test.ts`, `runtime.test.ts` | Targets exist in the guide, the length, loop, reset, pause and play.                                                                                                                                                                                                                                                               |
+| Build      | `src/demo/noNetwork.test.ts`               | Builds the demo and fails if the output has the Wails transport, `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, a worker, or loads anything that is not its own file.                                                                                                                                        |
+| End to end | `scripts/demo/check.mjs`                   | On the built files in Chromium, on its own page and in a sandboxed iframe: the pointer lands on the right ids, the loop resets, pause and play, scaling, reduced motion is a still frame, interactive mode, no console error or warning, no request outside its origin (they are aborted and counted). `--shots DIR` saves frames. |
 
 CI runs all of it on every PR (`ci.yml`).
 

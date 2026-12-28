@@ -69,18 +69,20 @@ func TestSearchFindsByQuestion(t *testing.T) {
 
 func TestNewerScreensCanBePointedAt(t *testing.T) {
 	for id, view := range map[string]string{
-		"snapshots-take":        "maintenance",
-		"snapshots-auto":        "maintenance",
-		"snapshots-row-compare": "maintenance",
-		"snapshots-row-restore": "maintenance",
-		"casks-check":           "maintenance",
-		"casks-row-reinstall":   "maintenance",
-		"casks-row-remove":      "maintenance",
-		"casks-row-skip":        "maintenance",
-		"install-options":       "dialog:install-preview",
-		"install-command":       "dialog:install-preview",
-		"detail-commands":       "dialog:package",
-		"security-tabs":         "security",
+		"snapshots-take":            "maintenance",
+		"snapshots-auto":            "maintenance",
+		"snapshots-row-compare":     "maintenance",
+		"snapshots-row-restore":     "maintenance",
+		"casks-check":               "maintenance",
+		"casks-row-reinstall":       "maintenance",
+		"casks-row-remove":          "maintenance",
+		"casks-row-skip":            "maintenance",
+		"install-options":           "dialog:install-preview",
+		"install-command":           "dialog:install-preview",
+		"detail-commands":           "dialog:package",
+		"maintenance-arm-move-plan": "maintenance",
+		"maintenance-version-sync":  "maintenance",
+		"security-tabs":             "security",
 	} {
 		e, ok := ByID(id)
 		if !ok || e.View != view {
