@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "{{count}} tarea por delante",
     "jobsAhead_other": "{{count}} tareas por delante",
     "runNext": "Ejecutar a continuación",
-    "queuedOutput": "Todavía no se ha ejecutado nada. Esta tarea empieza cuando termine la anterior."
+    "queuedOutput": "Todavía no se ha ejecutado nada. Esta tarea empieza cuando termine la anterior.",
+    "statusCancelled": "Cancelado"
   },
   "confirmDialog": {
     "cancel": "Cancelar",

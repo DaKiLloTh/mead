@@ -74,6 +74,11 @@ type Manager struct {
 	// holds are the dry run jobs being held for dryrun.Hold, by job id. Closing
 	// one cancels the job.
 	holds map[string]chan struct{}
+	// pre has the jobs that wait for the before-change hook (see withBefore).
+	pre map[string]*hookState
+	// notRunWait and notRun are for OnNotRun.
+	notRunWait map[string][]func(string)
+	notRun     map[string]string
 }
 
 // NewManager creates an empty job Manager. Call setContext once the Wails
@@ -290,7 +295,7 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 		lane = laneMas
 	}
 	run := func() { jm.launchMas(id, args) }
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Interactive: true}, nil, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Interactive: true}, ChangeInfo{}, run) {
 		run()
 	}
 	return id
@@ -337,9 +342,9 @@ func (jm *Manager) launchMas(id string, args []string) {
 	_ = tty.Close()
 
 	jm.mu.Lock()
-	jm.cmd[id] = cmd
 	jm.ptyIn[id] = ptmx
 	jm.mu.Unlock()
+	jm.track(id, cmd)
 
 	var pipes sync.WaitGroup
 	pipes.Add(2)
@@ -458,7 +463,7 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		lane = target.lane(args)
 	}
 	run := func() { jm.launch(target, id, lenient, env, onDone, args) }
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, [][]string{args}, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, ChangeInfo{Cmds: [][]string{args}}, run) {
 		run()
 	}
 	return id
@@ -498,9 +503,7 @@ func (jm *Manager) launch(target binaryTarget, id string, lenient bool, env []st
 		return
 	}
 
-	jm.mu.Lock()
-	jm.cmd[id] = cmd
-	jm.mu.Unlock()
+	jm.track(id, cmd)
 
 	stopWatch := jm.watchWaiting(id, cmd.Process.Pid)
 	var wg sync.WaitGroup
@@ -587,6 +590,13 @@ func (jm *Manager) Cancel(id string) bool {
 	}
 	cmd, ok := jm.cmd[id]
 	if !ok || cmd.Process == nil {
+		// Waiting for the before-change hook, or just about to start: the job
+		// is stopped before brew runs, or the moment it does.
+		if st := jm.pre[id]; st != nil && !st.cancelled {
+			st.cancelled = true
+			st.cancel()
+			return true
+		}
 		return false
 	}
 	killGroup(cmd)

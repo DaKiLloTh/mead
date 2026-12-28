@@ -1,6 +1,8 @@
 package jobs
 
 import (
+	"context"
+	"os/exec"
 	"strings"
 	"sync"
 )
@@ -35,7 +37,26 @@ type queueState struct {
 	dropped func(title, reason string)
 	// before is told of each job that is about to change packages, just
 	// before it runs. See SetBeforeChange.
-	before func(title string, cmds [][]string) bool
+	before func(ctx context.Context, c ChangeInfo) bool
+}
+
+// ChangeInfo is what the before-change hook is told about a job.
+type ChangeInfo struct {
+	Title string
+	// Cmds are the job's brew commands.
+	Cmds [][]string
+	// UpgradeAll is true for the job that upgrades everything outdated. It is
+	// the kind the caller gave the job, not read from its title or commands
+	// (with packages snoozed, Upgrade all names the rest).
+	UpgradeAll bool
+}
+
+// hookState is a job that has a before-change hook to wait for. It lets Cancel
+// stop the job while the hook runs and in the gap before brew starts.
+type hookState struct {
+	ctx       context.Context
+	cancel    context.CancelFunc
+	cancelled bool
 }
 
 type lane struct {
@@ -70,11 +91,12 @@ func (jm *Manager) OnDropped(f func(title, reason string)) {
 
 // SetBeforeChange sets what to do just before a job that changes packages
 // runs: the App saves a snapshot of what is installed. It is told the job's
-// title and its brew commands, runs where the job would have run, and the job
-// waits for it only until it has read what is installed. It says whether a
+// title, its brew commands and its kind, runs where the job would have run, and
+// the job waits for it only until it has read what is installed. Its context
+// ends if the job is cancelled meanwhile, and the job then never runs. It says whether a
 // snapshot is on its way, and the job then notes it in its output. Taking too
 // long or failing never stops the job.
-func (jm *Manager) SetBeforeChange(f func(title string, cmds [][]string) bool) {
+func (jm *Manager) SetBeforeChange(f func(ctx context.Context, c ChangeInfo) bool) {
 	jm.queue.mu.Lock()
 	defer jm.queue.mu.Unlock()
 	jm.queue.before = f
@@ -101,17 +123,101 @@ func touchesPackages(cmds [][]string) bool {
 
 // withBefore wraps run so the before hook runs first, if there is one and the
 // job touches packages. It reports the wrapped function, and whether it did.
-func (jm *Manager) withBefore(id, title string, cmds [][]string, run func()) (func(), bool) {
+// A job cancelled while the hook runs, or before it starts, never runs.
+func (jm *Manager) withBefore(id string, info ChangeInfo, run func()) (func(), bool) {
 	hook := jm.queue.before
-	if hook == nil || !touchesPackages(cmds) {
+	if hook == nil || !touchesPackages(info.Cmds) {
 		return run, false
 	}
+	ctx, cancel := context.WithCancel(context.Background())
+	st := &hookState{ctx: ctx, cancel: cancel}
+	jm.mu.Lock()
+	if jm.pre == nil {
+		jm.pre = map[string]*hookState{}
+	}
+	jm.pre[id] = st
+	jm.mu.Unlock()
 	return func() {
-		if hook(title, cmds) {
+		if jm.hookCancelled(st) {
+			jm.cancelledBeforeStart(id)
+			return
+		}
+		noted := hook(ctx, info)
+		if jm.hookCancelled(st) {
+			jm.cancelledBeforeStart(id)
+			return
+		}
+		if noted {
 			jm.emit(eventJobOutput, OutputEvent{ID: id, Line: "Saving a snapshot of what was installed before this ran.", Stream: "stdout"})
 		}
 		run()
 	}, true
+}
+
+func (jm *Manager) hookCancelled(st *hookState) bool {
+	jm.mu.Lock()
+	defer jm.mu.Unlock()
+	return st.cancelled
+}
+
+// cancelledBeforeStart ends a job that was cancelled before brew was started.
+func (jm *Manager) cancelledBeforeStart(id string) {
+	jm.endNotRun(id, errCancelledQueued)
+	jm.finish(DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errCancelledQueued, Cancelled: true})
+}
+
+// track records the process of job id, so Cancel can stop it. A job that was
+// cancelled in the moment before it started is stopped at once.
+func (jm *Manager) track(id string, cmd *exec.Cmd) {
+	jm.mu.Lock()
+	jm.cmd[id] = cmd
+	st := jm.pre[id]
+	stop := st != nil && st.cancelled
+	jm.mu.Unlock()
+	if stop {
+		killGroup(cmd)
+	}
+}
+
+// OnNotRun calls f if job id ends without ever starting: it was cancelled while
+// it waited, or mead quit before its turn. onDone is not called for such a job,
+// because nothing ran and History has nothing to record, so a caller that
+// waits for the job (an assistant's tool call) or has something to clean up
+// asks for this too. f is called at once if that already happened.
+func (jm *Manager) OnNotRun(id string, f func(reason string)) {
+	jm.mu.Lock()
+	if reason, ok := jm.notRun[id]; ok {
+		jm.mu.Unlock()
+		f(reason)
+		return
+	}
+	if jm.notRunWait == nil {
+		jm.notRunWait = map[string][]func(string){}
+	}
+	jm.notRunWait[id] = append(jm.notRunWait[id], f)
+	jm.mu.Unlock()
+}
+
+// endNotRun tells the OnNotRun callers of job id.
+func (jm *Manager) endNotRun(id, reason string) {
+	jm.mu.Lock()
+	fs := jm.notRunWait[id]
+	delete(jm.notRunWait, id)
+	if jm.notRun == nil {
+		jm.notRun = map[string]string{}
+	}
+	if len(jm.notRun) > 200 {
+		clear(jm.notRun)
+	}
+	jm.notRun[id] = reason
+	if st := jm.pre[id]; st != nil {
+		st.cancel()
+		delete(jm.pre, id)
+	}
+	jm.mu.Unlock()
+	for _, f := range fs {
+		f(reason)
+	}
 }
 
 // submit announces job id and decides whether it can run now. It reports true
@@ -120,7 +226,7 @@ func (jm *Manager) withBefore(id, title string, cmds [][]string, run func()) (fu
 //
 // The start event goes out before run can be called, so output never reaches
 // the page ahead of the job it belongs to.
-func (jm *Manager) submit(laneName, id string, ev StartEvent, cmds [][]string, run func()) bool {
+func (jm *Manager) submit(laneName, id string, ev StartEvent, info ChangeInfo, run func()) bool {
 	q := &jm.queue
 	if laneName == "" {
 		jm.emit(eventJobStart, ev)
@@ -131,11 +237,13 @@ func (jm *Manager) submit(laneName, id string, ev StartEvent, cmds [][]string, r
 	if q.closed {
 		// mead is quitting: report the job and drop it.
 		jm.emit(eventJobStart, ev)
-		jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errDroppedQuit})
+		jm.endNotRun(id, errDroppedQuit)
+		jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errDroppedQuit, Cancelled: true})
 		return false
 	}
 	l := q.lane(laneName)
-	run, hooked := jm.withBefore(id, ev.Title, cmds, run)
+	info.Title = ev.Title
+	run, hooked := jm.withBefore(id, info, run)
 	if l.runID == "" && len(l.pending) == 0 {
 		l.runID, l.runTitle = id, ev.Title
 		jm.emit(eventJobStart, ev)
@@ -154,6 +262,12 @@ func (jm *Manager) submit(laneName, id string, ev StartEvent, cmds [][]string, r
 
 // finish reports job id as done, then lets the next job in its queue run.
 func (jm *Manager) finish(d DoneEvent) {
+	jm.mu.Lock()
+	if st := jm.pre[d.ID]; st != nil {
+		st.cancel()
+		delete(jm.pre, d.ID)
+	}
+	jm.mu.Unlock()
 	jm.emit(eventJobDone, d)
 	jm.release(d.ID)
 }
@@ -204,7 +318,8 @@ func (jm *Manager) cancelQueued(id string) bool {
 			jm.announce(l)
 			q.mu.Unlock()
 			// Nothing ran, so there is nothing for History to record.
-			jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errCancelledQueued})
+			jm.endNotRun(id, errCancelledQueued)
+			jm.emit(eventJobDone, DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errCancelledQueued, Cancelled: true})
 			return true
 		}
 	}
@@ -264,6 +379,7 @@ func (jm *Manager) DropQueued(reason string) {
 		if f != nil {
 			f(p.title, reason)
 		}
-		jm.emit(eventJobDone, DoneEvent{ID: p.id, Success: false, ExitCode: -1, Error: errDroppedQuit})
+		jm.endNotRun(p.id, errDroppedQuit)
+		jm.emit(eventJobDone, DoneEvent{ID: p.id, Success: false, ExitCode: -1, Error: errDroppedQuit, Cancelled: true})
 	}
 }

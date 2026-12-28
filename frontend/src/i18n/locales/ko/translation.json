@@ -1040,7 +1040,8 @@
     "runNext": "다음에 실행",
     "queuedOutput": "아직 아무것도 실행되지 않았습니다. 앞선 작업이 끝나면 시작합니다.",
     "waitingCount_one": "{{count}}개 대기 중",
-    "jobsAhead_one": "앞에 작업 {{count}}개"
+    "jobsAhead_one": "앞에 작업 {{count}}개",
+    "statusCancelled": "취소됨"
   },
   "confirmDialog": {
     "cancel": "취소",

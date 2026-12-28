@@ -1082,7 +1082,8 @@
     "jobsAhead_many": "{{count}} zadań przed nim",
     "jobsAhead_other": "{{count}} zadania przed nim",
     "runNext": "Uruchom jako następne",
-    "queuedOutput": "Nic jeszcze nie ruszyło. To zadanie wystartuje, gdy skończy się poprzednie."
+    "queuedOutput": "Nic jeszcze nie ruszyło. To zadanie wystartuje, gdy skończy się poprzednie.",
+    "statusCancelled": "Anulowano"
   },
   "confirmDialog": {
     "cancel": "Anuluj",

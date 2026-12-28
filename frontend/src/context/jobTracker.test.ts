@@ -318,6 +318,39 @@ describe('queued jobs', () => {
     expect(notifications.at(-1)?.message).toContain('Cancelled before it started.')
   })
 
+  it('shows a cancelled queued job as cancelled: no exit code, no toast, no notification', () => {
+    const { tracker, jobsSnapshots, notifications } = makeTracker()
+    const done: JobState[] = []
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    const before = notifications.length
+    tracker.handleDone({
+      id: 'b',
+      success: false,
+      exitCode: -1,
+      error: 'Cancelled before it started.',
+      cancelled: true,
+    })
+    expect(find(jobsSnapshots, 'b')).toMatchObject({ status: 'cancelled', exitCode: undefined, position: undefined })
+    expect(notifications.length).toBe(before)
+    expect(done).toEqual([])
+  })
+
+  it('still settles runAction for a job cancelled while it waited', async () => {
+    const { tracker } = makeTracker()
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    const p = tracker.runAction(() => Promise.resolve('b'))
+    tracker.handleDone({ id: 'b', success: false, exitCode: -1, cancelled: true })
+    await expect(p).resolves.toMatchObject({ status: 'cancelled' })
+  })
+
+  it('does not call onJobDone for a cancelled job', () => {
+    const onJobDone = vi.fn()
+    const tracker = new JobTracker({ onJobsChange: () => {}, onNotify: () => {}, onJobDone })
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1 })
+    tracker.handleDone({ id: 'b', success: false, exitCode: -1, cancelled: true })
+    expect(onJobDone).not.toHaveBeenCalled()
+  })
+
   it('keeps queued jobs when the finished ones are cleared', () => {
     const { tracker, jobsSnapshots } = makeTracker()
     tracker.handleStart({ id: 'a', title: 'Install a' })

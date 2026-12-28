@@ -1025,7 +1025,8 @@
     "runNext": "次に実行する",
     "queuedOutput": "まだ何も実行されていません。前のジョブが終わると開始します。",
     "waitingCount_one": "{{count}}件が待機中",
-    "jobsAhead_one": "前に{{count}}件"
+    "jobsAhead_one": "前に{{count}}件",
+    "statusCancelled": "キャンセル済み"
   },
   "confirmDialog": {
     "cancel": "キャンセル",

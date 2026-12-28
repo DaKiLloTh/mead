@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "Önünde {{count}} iş var",
     "jobsAhead_other": "Önünde {{count}} iş var",
     "runNext": "Sıradaki olarak çalıştır",
-    "queuedOutput": "Henüz hiçbir şey çalışmadı. Bu iş, önündeki bitince başlar."
+    "queuedOutput": "Henüz hiçbir şey çalışmadı. Bu iş, önündeki bitince başlar.",
+    "statusCancelled": "İptal edildi"
   },
   "confirmDialog": {
     "cancel": "İptal",

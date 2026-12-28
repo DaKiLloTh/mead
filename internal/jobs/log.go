@@ -19,9 +19,10 @@ const (
 type LogEntry struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
-	// Started is when the job began, in RFC 3339.
-	Started string `json:"started"`
-	// Status is "queued", "running", "succeeded" or "failed".
+	// Started is when the job began, in RFC 3339. It is empty while the job
+	// waits in the queue (Queued says when it was asked for).
+	Started string `json:"started,omitempty"`
+	// Status is "queued", "running", "succeeded", "failed" or "cancelled".
 	Status   string `json:"status"`
 	ExitCode int    `json:"exitCode,omitempty"`
 	Error    string `json:"error,omitempty"`
@@ -66,9 +67,10 @@ func (l *Log) Record(name string, data ...any) {
 		if name != eventJobStart {
 			return
 		}
-		e := &LogEntry{ID: ev.ID, Title: ev.Title, Started: l.now().Format(time.RFC3339), Status: "running", Output: []string{}}
+		now := l.now().Format(time.RFC3339)
+		e := &LogEntry{ID: ev.ID, Title: ev.Title, Started: now, Status: "running", Output: []string{}}
 		if ev.Position > 0 {
-			e.Status, e.Position, e.WaitingFor, e.Queued = "queued", ev.Position, ev.WaitingFor, e.Started
+			e.Status, e.Position, e.WaitingFor, e.Queued, e.Started = "queued", ev.Position, ev.WaitingFor, now, ""
 		}
 		l.entries = append(l.entries, e)
 		l.dropOld()
@@ -101,6 +103,9 @@ func (l *Log) Record(name string, data ...any) {
 			e.Status, e.ExitCode, e.Error = "failed", ev.ExitCode, ev.Error
 			if ev.Success {
 				e.Status = "succeeded"
+			}
+			if ev.Cancelled {
+				e.Status = "cancelled"
 			}
 		}
 	}

@@ -1055,7 +1055,8 @@
     "jobsAhead_one": "{{count}} attività davanti",
     "jobsAhead_other": "{{count}} attività davanti",
     "runNext": "Esegui subito dopo",
-    "queuedOutput": "Non è ancora stato eseguito nulla. Questa attività parte quando finisce quella che la precede."
+    "queuedOutput": "Non è ancora stato eseguito nulla. Questa attività parte quando finisce quella che la precede.",
+    "statusCancelled": "Annullato"
   },
   "confirmDialog": {
     "cancel": "Annulla",

@@ -1025,7 +1025,8 @@
     "runNext": "下一個執行",
     "queuedOutput": "還沒有執行任何內容。前面的工作完成後，這個工作才會開始。",
     "waitingCount_one": "{{count}} 個在等待",
-    "jobsAhead_one": "前面還有 {{count}} 個工作"
+    "jobsAhead_one": "前面還有 {{count}} 個工作",
+    "statusCancelled": "已取消"
   },
   "confirmDialog": {
     "cancel": "取消",

@@ -67,11 +67,12 @@ func TestLabelIsWhatChangedSincePrevious(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Added: tap cask-fonts, jq, iterm2. Removed: terraform, vscode. Updated: git.
-	if b.Change != (Change{Added: 3, Removed: 2, Updated: 1}) {
+	// Added: tap cask-fonts, jq, iterm2. Removed: terraform (the vscode entry is
+	// not compared). Updated: git.
+	if b.Change != (Change{Added: 3, Removed: 1, Updated: 1}) {
 		t.Errorf("change = %+v", b.Change)
 	}
-	if !strings.Contains(b.Summary(), "3 added, 2 removed, 1 updated") {
+	if !strings.Contains(b.Summary(), "3 added, 1 removed, 1 updated") {
 		t.Errorf("summary = %q", b.Summary())
 	}
 	c, _ := Take(dir, Input{Brewfile: dumpB, Pkgs: []brew.BrewPackage{pk("git", false, "2.51")}, Now: t0.Add(2 * time.Hour)}, 5)
@@ -219,7 +220,7 @@ func TestDiffAcrossEveryKind(t *testing.T) {
 	if got := names(d.Added); got != "tap:homebrew/cask-fonts brew:jq cask:iterm2" {
 		t.Errorf("added = %s", got)
 	}
-	if got := names(d.Removed); got != "brew:hashicorp/tap/terraform vscode:golang.go" {
+	if got := names(d.Removed); got != "brew:hashicorp/tap/terraform" {
 		t.Errorf("removed = %s", got)
 	}
 	if len(d.Updated) != 2 || d.Updated[0] != (Update{Name: "git", From: "2.50", To: "2.51"}) || d.Updated[1].Name != "openssl@3" {
@@ -250,6 +251,14 @@ func TestDiffNamesIgnoreCaseAndOfficialTapPrefix(t *testing.T) {
 func TestDiffOfNothing(t *testing.T) {
 	d := Compare(&Snapshot{}, "", nil)
 	if d.Added == nil || d.Removed == nil || d.Updated == nil || d.Same != 0 {
+		t.Errorf("diff = %+v", d)
+	}
+}
+
+func TestCompareIgnoresOtherManagersInOlderSnapshots(t *testing.T) {
+	snap := &Snapshot{Brewfile: "brew \"git\"\ncargo \"ripgrep\"\nvscode \"a.b\"\nnpm \"left-pad\"\n"}
+	d := Compare(snap, "brew \"git\"\n", nil)
+	if len(d.Removed) != 0 || len(d.Added) != 0 || d.Same != 1 {
 		t.Errorf("diff = %+v", d)
 	}
 }

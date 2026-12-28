@@ -1055,7 +1055,8 @@
     "jobsAhead_one": "{{count}} tâche devant",
     "jobsAhead_other": "{{count}} tâches devant",
     "runNext": "Lancer ensuite",
-    "queuedOutput": "Rien n'a encore été exécuté. Cette tâche démarre quand celle qui la précède est terminée."
+    "queuedOutput": "Rien n'a encore été exécuté. Cette tâche démarre quand celle qui la précède est terminée.",
+    "statusCancelled": "Annulé"
   },
   "confirmDialog": {
     "cancel": "Annuler",

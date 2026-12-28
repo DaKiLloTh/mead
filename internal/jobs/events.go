@@ -47,4 +47,7 @@ type DoneEvent struct {
 	Success  bool   `json:"success"`
 	ExitCode int    `json:"exitCode"`
 	Error    string `json:"error,omitempty"`
+	// Cancelled is true for a job that never started because it was cancelled
+	// while it waited, or because mead quit first. It did not fail: nothing ran.
+	Cancelled bool `json:"cancelled,omitempty"`
 }

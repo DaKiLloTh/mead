@@ -100,7 +100,7 @@ func TestSnapshotErrorsAreReported(t *testing.T) {
 	if _, err := noDir.SnapshotSettings(); err == nil || noDir.SetSnapshotSettings(true, 5) == nil || noDir.DeleteSnapshot("20261220-090000") == nil {
 		t.Error("no data folder: want errors")
 	}
-	if noDir.autoSnapshot("Install a", nil) {
+	if noDir.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Install a"}) {
 		t.Error("auto snapshot with no folder")
 	}
 }
@@ -139,7 +139,14 @@ func TestKeepSettingTrimsOldSnapshots(t *testing.T) {
 
 // auto runs the before-change hook and waits for the snapshot to be written.
 func (s *snapApp) auto(title string, cmds [][]string) bool {
-	ok := s.autoSnapshot(title, cmds)
+	ok := s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: title})
+	s.snapshots.wg.Wait()
+	return ok
+}
+
+// autoAll is auto for the Upgrade all job.
+func (s *snapApp) autoAll(title string) bool {
+	ok := s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: title, UpgradeAll: true})
 	s.snapshots.wg.Wait()
 	return ok
 }
@@ -165,14 +172,14 @@ func TestAutoSnapshotRules(t *testing.T) {
 	}
 	// Upgrade all always does, unless one was only just saved.
 	s.advance(5 * time.Minute)
-	if !s.auto("Upgrade all packages (including auto-updating casks)", nil) {
+	if !s.autoAll("Upgrade all packages (including auto-updating casks)") {
 		t.Error("no snapshot before upgrading all")
 	}
 	if l, _ := s.Snapshots(); l[0].Reason != snapshots.ReasonUpgradeAll {
 		t.Errorf("reason = %q", l[0].Reason)
 	}
 	s.advance(20 * time.Second)
-	if s.auto("Upgrade all packages", nil) {
+	if s.autoAll("Upgrade all packages") {
 		t.Error("a second Upgrade all in a minute took a snapshot")
 	}
 	// Turned off, none are taken. Manual ones still work.
@@ -180,7 +187,7 @@ func TestAutoSnapshotRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.advance(5 * time.Hour)
-	if s.auto("Upgrade all packages", nil) {
+	if s.autoAll("Upgrade all packages") {
 		t.Error("snapshot taken while off")
 	}
 	if _, err := s.SaveSnapshot(); err != nil {
@@ -193,7 +200,7 @@ func TestAutoSnapshotRules(t *testing.T) {
 	if s.auto("Install d", nil) {
 		t.Error("a failed snapshot said it was saved")
 	}
-	if (&App{}).autoSnapshot("Install x", nil) {
+	if (&App{}).autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Install x"}) {
 		t.Error("an app with no store took a snapshot")
 	}
 }
@@ -452,7 +459,7 @@ func TestEachJobBatchSavesAtMostOneSnapshotAnHour(t *testing.T) {
 	}
 	s.advance(5 * time.Minute)
 	run(func() string {
-		return s.jobs.StartSequence("Upgrade all packages", nil, []string{"upgrade", "--formula"})
+		return s.jobs.StartUpgradeAll("Upgrade all packages", nil, []string{"upgrade", "--formula"})
 	})
 	if l, _ := s.Snapshots(); len(l) != 2 || l[0].Reason != snapshots.ReasonUpgradeAll {
 		t.Errorf("after Upgrade all: %+v", l)
@@ -468,7 +475,7 @@ func TestAutoSnapshotDoesNotHoldUpTheJobOrBreakIt(t *testing.T) {
 	s := newSnapApp(t)
 	s.err = errors.New("no brew")
 	start := time.Now()
-	if s.autoSnapshot("Install a", nil) {
+	if s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Install a"}) {
 		t.Error("a failing source said a snapshot was on its way")
 	}
 	if time.Since(start) > 2*time.Second {
@@ -490,7 +497,7 @@ func TestAutoSnapshotHoldsTheJobUntilTheReadIsDone(t *testing.T) {
 		note("read done")
 		return s.dump, s.pkgs, nil
 	}
-	if !s.autoSnapshot("Install a", nil) {
+	if !s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Install a"}) {
 		t.Fatal("no snapshot")
 	}
 	note("job starts")
@@ -511,7 +518,7 @@ func TestAutoSnapshotTakingTooLongStartsTheJobAndDropsTheSnapshot(t *testing.T) 
 		return s.dump, s.pkgs, nil
 	}
 	start := time.Now()
-	if s.autoSnapshot("Install a", nil) {
+	if s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Install a"}) {
 		t.Error("a snapshot that took too long was reported as on its way")
 	}
 	if time.Since(start) > 300*time.Millisecond {
@@ -520,5 +527,91 @@ func TestAutoSnapshotTakingTooLongStartsTheJobAndDropsTheSnapshot(t *testing.T) 
 	s.snapshots.wg.Wait()
 	if l, _ := s.Snapshots(); len(l) != 0 {
 		t.Errorf("a snapshot that may include the change was saved: %+v", l)
+	}
+}
+
+func TestAPackageNamedAllIsNotUpgradeAll(t *testing.T) {
+	s := newSnapApp(t)
+	for i, title := range []string{"Upgrade allure", "Upgrade all-the-icons", "Upgrade allmacs"} {
+		if i == 0 && !s.auto(title, nil) {
+			t.Fatal("no first snapshot")
+		}
+		s.advance(2 * time.Minute)
+		if i > 0 && s.auto(title, nil) {
+			t.Errorf("%q took a snapshot two minutes after the last", title)
+		}
+	}
+	if l, _ := s.Snapshots(); len(l) != 1 || l[0].Reason != snapshots.ReasonAuto {
+		t.Errorf("snapshots = %+v", l)
+	}
+	// The kind the caller gave decides, not the title.
+	s.advance(2 * time.Minute)
+	if !s.autoSnapshot(context.Background(), jobs.ChangeInfo{Title: "Mise a jour", UpgradeAll: true}) {
+		t.Error("an Upgrade all with another title took no snapshot")
+	}
+	s.snapshots.wg.Wait()
+	if l, _ := s.Snapshots(); l[0].Reason != snapshots.ReasonUpgradeAll {
+		t.Errorf("reason = %q", l[0].Reason)
+	}
+}
+
+func TestCancellingTheJobStopsTheSnapshotRead(t *testing.T) {
+	s := newSnapApp(t)
+	read := make(chan struct{})
+	stopped := make(chan error, 1)
+	s.snapshots.source = func(ctx context.Context) (string, []brew.BrewPackage, error) {
+		close(read)
+		<-ctx.Done()
+		stopped <- ctx.Err()
+		return "", nil, ctx.Err()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	got := make(chan bool, 1)
+	go func() { got <- s.autoSnapshot(ctx, jobs.ChangeInfo{Title: "Install a"}) }()
+	<-read
+	cancel()
+	select {
+	case ok := <-got:
+		if ok {
+			t.Error("said a snapshot was on its way")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the hook ignored the cancel")
+	}
+	select {
+	case <-stopped:
+	case <-time.After(2 * time.Second):
+		t.Error("the read was not stopped")
+	}
+	s.snapshots.wg.Wait()
+	if l, _ := s.Snapshots(); len(l) != 0 {
+		t.Errorf("a cancelled read saved a snapshot: %+v", l)
+	}
+}
+
+func TestCancelDuringTheSnapshotCancelsTheJob(t *testing.T) {
+	s, dir := newRestoreApp(t)
+	read := make(chan struct{}, 1)
+	s.snapshots.source = func(ctx context.Context) (string, []brew.BrewPackage, error) {
+		read <- struct{}{}
+		<-ctx.Done()
+		return "", nil, ctx.Err()
+	}
+	id := s.jobs.Start("Install a", "install", "a")
+	<-read
+	if !s.jobs.Cancel(id) {
+		t.Fatal("Cancel did nothing during the snapshot")
+	}
+	waitFor(t, "the job to end", func() bool {
+		for _, e := range s.jobs.Recent(5) {
+			if e.ID == id && e.Status == "cancelled" {
+				return true
+			}
+		}
+		return false
+	})
+	time.Sleep(100 * time.Millisecond)
+	if b, _ := os.ReadFile(filepath.Join(dir, "log")); len(b) != 0 {
+		t.Errorf("brew ran: %q", b)
 	}
 }

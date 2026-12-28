@@ -52,7 +52,7 @@ func (c *lineCapture) String() string {
 func (jm *Manager) StartElevatedUninstall(title string, onDone func(success bool), uninstallArgs []string) string {
 	id := newJobID()
 	run := func() { jm.runElevatedUninstall(id, onDone, uninstallArgs) }
-	if jm.submit(laneBrew, id, StartEvent{ID: id, Title: title}, [][]string{{"uninstall"}}, run) {
+	if jm.submit(laneBrew, id, StartEvent{ID: id, Title: title}, ChangeInfo{Cmds: [][]string{{"uninstall"}}}, run) {
 		go run()
 	}
 	return id
@@ -135,9 +135,7 @@ func (jm *Manager) runPhase(id, path string, env []string, args ...string) (stri
 		return "", err
 	}
 
-	jm.mu.Lock()
-	jm.cmd[id] = cmd
-	jm.mu.Unlock()
+	jm.track(id, cmd)
 
 	capture := &lineCapture{}
 	stopWatch := jm.watchWaiting(id, cmd.Process.Pid)

@@ -109,3 +109,26 @@ func TestLogKeepsQueuedJobsWhenForgettingOldOnes(t *testing.T) {
 		t.Error("a queued job was forgotten")
 	}
 }
+
+func TestLogQueuedJobHasNoStartedTimeUntilItRuns(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "a", Title: "Install a"})
+	l.Record(eventJobStart, StartEvent{ID: "b", Title: "Install b", Position: 1, WaitingFor: "Install a"})
+	got := l.Recent(1)[0]
+	if got.Started != "" || got.Queued == "" || got.Status != "queued" {
+		t.Errorf("queued: %+v", got)
+	}
+	l.Record(eventJobQueue, QueueEvent{ID: "b"})
+	if got := l.Recent(1)[0]; got.Started == "" || got.Status != "running" {
+		t.Errorf("running: %+v", got)
+	}
+}
+
+func TestLogShowsACancelledJobAsCancelled(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "b", Title: "Install b", Position: 1, WaitingFor: "Install a"})
+	l.Record(eventJobDone, DoneEvent{ID: "b", ExitCode: -1, Error: errCancelledQueued, Cancelled: true})
+	if got := l.Recent(1)[0]; got.Status != "cancelled" || got.Started != "" {
+		t.Errorf("cancelled: %+v", got)
+	}
+}

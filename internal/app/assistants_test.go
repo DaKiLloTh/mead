@@ -91,7 +91,7 @@ func newAssistantEnv(t *testing.T, perms mcpserver.Permissions) *assistantEnv {
 		e.reasons = append(e.reasons, reason)
 		return e.approve, nil
 	}
-	startAssistantJob = func(_ *App, title string, onDone func(bool), args ...string) {
+	startAssistantJob = func(_ *App, title string, onDone func(bool), _ func(string), args ...string) {
 		e.titles = append(e.titles, title)
 		e.ran = append(e.ran, args)
 		go onDone(e.succeeds && !e.failing[args[0]])
@@ -181,7 +181,7 @@ func TestAssistantChangeWhenThePromptCantShow(t *testing.T) {
 
 func TestAssistantChangeWhenMeadQuits(t *testing.T) {
 	e := newAssistantEnv(t, allowInstall())
-	startAssistantJob = func(*App, string, func(bool), ...string) {} // never finishes
+	startAssistantJob = func(*App, string, func(bool), func(string), ...string) {} // never finishes
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: "install", Name: "wget"}); res.Done || !strings.Contains(res.Message, "quit") {
@@ -260,7 +260,7 @@ func TestAssistantInstallsAListWithOneApproval(t *testing.T) {
 
 func TestAssistantListStopsAtAFailure(t *testing.T) {
 	e := newAssistantEnv(t, allowInstall())
-	startAssistantJob = func(_ *App, title string, onDone func(bool), args ...string) {
+	startAssistantJob = func(_ *App, title string, onDone func(bool), _ func(string), args ...string) {
 		e.ran = append(e.ran, args)
 		go onDone(args[len(args)-1] != "bad")
 	}
@@ -593,7 +593,7 @@ func TestAssistantOlderVersionFailures(t *testing.T) {
 
 func TestAssistantOlderVersionWhenMeadQuits(t *testing.T) {
 	e := newAssistantEnv(t, allowVersions())
-	startAssistantJob = func(*App, string, func(bool), ...string) {}
+	startAssistantJob = func(*App, string, func(bool), func(string), ...string) {}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if res := e.app.assistantChange(ctx, mcpserver.ChangeRequest{Action: mcpserver.InstallVersion, Name: "jq", Version: "1.7"}); !strings.Contains(res.Message, "quit") {
@@ -731,7 +731,7 @@ func TestAssistantUpgradeRecordsVersions(t *testing.T) {
 		return out, nil
 	}
 	t.Cleanup(func() { installedVersions = real })
-	startAssistantJob = func(_ *App, _ string, onDone func(bool), _ ...string) {
+	startAssistantJob = func(_ *App, _ string, onDone func(bool), _ func(string), _ ...string) {
 		m["jq"] = "1.8"
 		onDone(true)
 	}
@@ -762,4 +762,59 @@ func TestAssistantJobLogSaysWhatARunningJobIsWaitingOn(t *testing.T) {
 	if res.Jobs[0].Waiting != "" {
 		t.Errorf("no longer waiting, got %q", res.Jobs[0].Waiting)
 	}
+}
+
+func TestAssistantChangeReturnsWhenTheUserCancelsTheQueuedJob(t *testing.T) {
+	e := newAssistantEnv(t, allowInstall())
+	startAssistantJob = func(_ *App, _ string, _ func(bool), notRun func(string), _ ...string) {
+		go notRun("Cancelled before it started.")
+	}
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Name: "wget", Client: "Claude"})
+	if res.Done || !strings.Contains(res.Message, "cancelled it before it started") || strings.Contains(res.Message, "output is in mead") {
+		t.Errorf("result = %+v", res)
+	}
+	if h := e.app.store.Snapshot().History; len(h) != 0 {
+		t.Errorf("a job that never ran was recorded: %+v", h)
+	}
+	// With a list, the ones done before and not tried are named.
+	n := 0
+	startAssistantJob = func(_ *App, _ string, onDone func(bool), notRun func(string), _ ...string) {
+		n++
+		if n == 2 {
+			go notRun("Cancelled before it started.")
+			return
+		}
+		go onDone(true)
+	}
+	res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: "install", Client: "Claude", Packages: []mcpserver.PackageRef{{Name: "a"}, {Name: "b"}, {Name: "c"}}})
+	if res.Done || !strings.Contains(res.Message, "before it started") || !strings.Contains(res.Message, "Done before that: a.") || !strings.Contains(res.Message, "Not tried: c.") {
+		t.Errorf("list result = %+v", res)
+	}
+}
+
+func TestStartAssistantJobReportsACancelledQueuedJob(t *testing.T) {
+	dir := t.TempDir()
+	brewPath := filepath.Join(dir, "brew")
+	if err := os.WriteFile(brewPath, []byte("#!/bin/sh\nwhile [ ! -e \""+dir+"/go\" ]; do sleep 0.01; done\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var jm *jobs.Manager
+	jm = jobs.NewManagerWithTools(func() (string, error) { return brewPath, nil }, func() (string, error) { return "", os.ErrNotExist }, func(name string, data ...any) { jm.Log().Record(name, data...) })
+	a := &App{jobs: jm, store: store.NewInMemory()}
+	jm.Start("Install a", "install", "a")
+	notRun := make(chan string, 1)
+	startAssistantJob(a, "Install b", func(bool) { t.Error("onDone for a job that never ran") }, func(r string) { notRun <- r }, "install", "b")
+	second := jm.Recent(1)[0].ID
+	if !jm.Cancel(second) {
+		t.Fatal("not cancelled")
+	}
+	select {
+	case r := <-notRun:
+		if r == "" {
+			t.Error("no reason")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no call")
+	}
+	_ = os.WriteFile(filepath.Join(dir, "go"), nil, 0o644)
 }

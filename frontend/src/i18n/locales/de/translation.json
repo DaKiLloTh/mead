@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "{{count}} Auftrag davor",
     "jobsAhead_other": "{{count}} Aufträge davor",
     "runNext": "Als Nächstes ausführen",
-    "queuedOutput": "Noch nichts gelaufen. Dieser Auftrag startet, sobald der vor ihm fertig ist."
+    "queuedOutput": "Noch nichts gelaufen. Dieser Auftrag startet, sobald der vor ihm fertig ist.",
+    "statusCancelled": "Abgebrochen"
   },
   "confirmDialog": {
     "cancel": "Abbrechen",

@@ -117,8 +117,12 @@ func officialTap(tap string) bool {
 
 // startAssistantJob runs an approved change as an ordinary job. A variable so
 // tests don't run brew.
-var startAssistantJob = func(a *App, title string, onDone func(bool), args ...string) {
-	a.jobs.StartTracked(title, onDone, args...)
+//
+// notRun is called, instead of onDone, if the job ends without ever starting
+// because it was cancelled while it waited, or mead quit.
+var startAssistantJob = func(a *App, title string, onDone func(bool), notRun func(reason string), args ...string) {
+	id := a.jobs.StartTracked(title, onDone, args...)
+	a.jobs.OnNotRun(id, notRun)
 }
 
 // startAssistantBridge answers assistants' change requests (see
@@ -344,11 +348,21 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	// One at a time, so each has its own output and History entry. A failure
 	// or a cancelled job stops the rest.
 	for i, pkg := range pkgs {
-		success, finished := a.runAssistantJob(ctx, req, pkg, commands[i])
+		success, finished, notRun := a.runAssistantJob(ctx, req, pkg, commands[i])
 		if !finished {
 			return refuse("mead quit before it finished.")
 		}
 		if !success {
+			if notRun != "" {
+				msg := fmt.Sprintf("The user cancelled it before it started, so mead didn't %s %s.", verb, pkg.Name)
+				if i > 0 {
+					msg += fmt.Sprintf(" Done before that: %s.", joinAnd(names[:i]))
+				}
+				if i+1 < len(names) {
+					msg += fmt.Sprintf(" Not tried: %s.", joinAnd(names[i+1:]))
+				}
+				return refuse(msg)
+			}
 			msg := fmt.Sprintf("The user approved it, but Homebrew couldn't %s %s, or the user cancelled it. The output is in mead.", verb, pkg.Name)
 			if i > 0 {
 				msg += fmt.Sprintf(" Done before that: %s.", joinAnd(names[:i]))
@@ -486,20 +500,24 @@ func (a *App) assistantInstallVersion(ctx context.Context, req mcpserver.ChangeR
 		return refuse(fmt.Sprintf("The user didn't approve this, so mead didn't install %s %s.", req.Name, req.Version))
 	}
 	if !tapped {
-		if success, finished := a.runJob(ctx, fmt.Sprintf("Download Homebrew's history (asked by %s)", req.Client), brew.CoreTapArgs); !finished {
+		if success, finished, notRun := a.runJob(ctx, fmt.Sprintf("Download Homebrew's history (asked by %s)", req.Client), brew.CoreTapArgs); !finished {
 			return refuse("mead quit before it finished.")
+		} else if notRun != "" {
+			return refuse("The user cancelled it before it started, so mead didn't download Homebrew's history or install anything.")
 		} else if !success {
 			return refuse("The user approved it, but Homebrew couldn't download its history, or the user cancelled it. The output is in mead.")
 		}
 	}
 	versioned := req.Name + "@" + req.Version
-	success, finished := a.runAssistantJob(ctx, req, mcpserver.PackageRef{Name: versioned}, args)
+	success, finished, notRun := a.runAssistantJob(ctx, req, mcpserver.PackageRef{Name: versioned}, args)
 	if !tapped {
 		a.runJob(ctx, "Remove Homebrew's history again", brew.CoreUntapArgs)
 	}
 	switch {
 	case !finished:
 		return refuse("mead quit before it finished.")
+	case notRun != "":
+		return refuse(fmt.Sprintf("The user cancelled it before it started, so mead didn't install %s.", versioned))
 	case !success:
 		return refuse(fmt.Sprintf("The user approved it, but Homebrew couldn't build %s, or the user cancelled it. The output is in mead.", versioned))
 	}
@@ -540,22 +558,29 @@ func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResul
 }
 
 // runJob runs a job that isn't recorded in History, such as fetching
-// Homebrew's history. finished is false if mead quits first.
-func (a *App) runJob(ctx context.Context, title string, args []string) (success, finished bool) {
+// Homebrew's history. finished is false if mead quits first. notRun is set,
+// with the reason, if the job ended without starting (the user cancelled it
+// while it waited).
+func (a *App) runJob(ctx context.Context, title string, args []string) (success, finished bool, notRun string) {
 	done := make(chan bool, 1)
-	startAssistantJob(a, title, func(success bool) { done <- success }, args...)
+	gone := make(chan string, 1)
+	startAssistantJob(a, title, func(success bool) { done <- success }, func(reason string) { gone <- reason }, args...)
 	select {
 	case success := <-done:
-		return success, true
+		return success, true, ""
+	case reason := <-gone:
+		return false, true, reason
 	case <-ctx.Done():
-		return false, false
+		return false, false, ""
 	}
 }
 
 // runAssistantJob runs one approved change and records it in History.
-// finished is false if mead quits first.
-func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, pkg mcpserver.PackageRef, args []string) (success, finished bool) {
+// finished is false if mead quits first. notRun is set, with the reason, if the
+// job ended without starting.
+func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, pkg mcpserver.PackageRef, args []string) (success, finished bool, notRun string) {
 	done := make(chan bool, 1)
+	gone := make(chan string, 1)
 	verb := changeVerb(req.Action)
 	title := fmt.Sprintf("%s %s (asked by %s)", strings.ToUpper(verb[:1])+verb[1:], pkg.Name, req.Client)
 	// An upgraded formula notes its versions, so History can offer to undo it.
@@ -576,11 +601,13 @@ func (a *App) runAssistantJob(ctx context.Context, req mcpserver.ChangeRequest, 
 		}
 		a.store.AppendHistory(entry)
 		done <- success
-	}, args...)
+	}, func(reason string) { gone <- reason }, args...)
 	select {
 	case success := <-done:
-		return success, true
+		return success, true, ""
+	case reason := <-gone:
+		return false, true, reason
 	case <-ctx.Done():
-		return false, false
+		return false, false, ""
 	}
 }

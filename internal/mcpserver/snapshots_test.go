@@ -95,7 +95,7 @@ func TestRealDiffsTheNewestSnapshotAgainstNow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(a.Added) != 1 || a.Added[0].Name != "jq" || len(a.Removed) != 2 || len(a.Updated) != 1 || a.Updated[0].To != "2.51" {
+	if len(a.Added) != 1 || a.Added[0].Name != "jq" || len(a.Removed) != 1 || len(a.Updated) != 1 || a.Updated[0].To != "2.51" {
 		t.Errorf("answer = %+v", a)
 	}
 	r.DumpBrewfile = func(context.Context) (string, error) { return "", errors.New("no brew") }

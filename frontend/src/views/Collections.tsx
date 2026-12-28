@@ -9,13 +9,14 @@ import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import { collectionKey } from '../lib/collectionText'
+import { useRowBusy } from '../lib/useRowBusy'
 
 export default function Collections() {
   const { t } = useTranslation()
   const { runAction } = useJobs()
   const collections = useSignal<Collection[] | null>(null)
   const error = useSignal<string | null>(null)
-  const installing = useSignal<string | null>(null)
+  const installing = useRowBusy()
 
   function load() {
     error.value = null
@@ -29,9 +30,7 @@ export default function Collections() {
   useSignalEffect(() => untracked(load))
 
   async function install(c: Collection) {
-    installing.value = c.name
-    await runAction(() => api.installCollection(c.name))
-    installing.value = null
+    await installing.track(c.name, () => runAction(() => api.installCollection(c.name)))
     bump()
   }
 
@@ -75,10 +74,10 @@ export default function Collections() {
                     data-guide="collections-install"
                     type="button"
                     className="btn btn-sm btn-primary"
-                    disabled={installing.value === c.name}
+                    disabled={installing.has(c.name)}
                     onClick={() => install(c)}
                   >
-                    {installing.value === c.name ? (
+                    {installing.has(c.name) ? (
                       <span className="loading loading-spinner loading-xs" />
                     ) : (
                       <DownloadIcon className="size-4" />

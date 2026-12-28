@@ -97,7 +97,7 @@ func (a *App) MoveExportSummary() (MoveExportSummary, error) {
 // entry types in without) and, if includeData is set, mead's data. It returns
 // the path the user chose, or "" if they cancelled.
 func (a *App) ExportMoveBundle(without []string, includeData bool) (string, error) {
-	args, err := brew.BundleDumpArgs(without)
+	args, err := brew.BundleReadArgsWithout(without)
 	if err != nil {
 		return "", err
 	}

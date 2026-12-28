@@ -1040,7 +1040,8 @@
     "jobsAhead_one": "{{count}} job ahead",
     "jobsAhead_other": "{{count}} jobs ahead",
     "runNext": "Run next",
-    "queuedOutput": "Nothing has run yet. This job starts when the one ahead of it finishes."
+    "queuedOutput": "Nothing has run yet. This job starts when the one ahead of it finishes.",
+    "statusCancelled": "Cancelled"
   },
   "confirmDialog": {
     "cancel": "Cancel",
