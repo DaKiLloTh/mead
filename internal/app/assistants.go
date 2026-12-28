@@ -505,7 +505,8 @@ func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResul
 		}
 		jobs = append(jobs, mcpserver.JobRecord{
 			Title: mcpserver.CleanJobText(e.Title), Started: e.Started, Status: e.Status, ExitCode: e.ExitCode,
-			Error: mcpserver.CleanJobText(e.Error), Waiting: e.Waiting, Output: out, Trimmed: e.Trimmed,
+			Error: mcpserver.CleanJobText(e.Error), Waiting: e.Waiting, Position: e.Position,
+			WaitingFor: mcpserver.CleanJobText(e.WaitingFor), Queued: e.Queued, Output: out, Trimmed: e.Trimmed,
 		})
 	}
 	return mcpserver.ChangeResult{Done: true, Jobs: jobs}

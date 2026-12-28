@@ -27,7 +27,7 @@ export interface JobState {
   id: string
   title: string
   lines: JobLine[]
-  status: 'running' | 'success' | 'error'
+  status: 'queued' | 'running' | 'success' | 'error'
   exitCode?: number
   error?: string
   startedAt: number
@@ -50,6 +50,20 @@ export interface JobState {
    * prints again or finishes. Absent when it isn't waiting.
    */
   waiting?: WaitReason
+  /**
+   * For a queued job: its place in line (1 runs next; that many jobs, counting
+   * the running one, are ahead of it) and the title of the running job it
+   * waits for. See internal/jobs/queue.go.
+   */
+  position?: number
+  waitingFor?: string
+}
+
+export interface JobQueuePayload {
+  id: string
+  /** 0 means the job left the queue and is running now. */
+  position: number
+  waitingFor?: string
 }
 
 /** The reasons the backend gives for a quiet job (internal/jobs/waiting.go). */
@@ -67,6 +81,8 @@ export interface JobStartPayload {
   title: string
   quiet?: boolean
   interactive?: boolean
+  position?: number
+  waitingFor?: string
 }
 
 export interface JobOutputPayload {
@@ -111,7 +127,7 @@ export class JobTracker {
   }
 
   clearFinished(): void {
-    this.setJobs(this.jobs.filter((j) => j.status === 'running'))
+    this.setJobs(this.jobs.filter((j) => j.status === 'running' || j.status === 'queued'))
   }
 
   private setJobs(next: JobState[]) {
@@ -122,9 +138,20 @@ export class JobTracker {
   handleStart = (payload: JobStartPayload): void => {
     const quiet = payload.quiet ?? false
     const interactive = payload.interactive ?? false
+    const position = payload.position ?? 0
+    const queued = position > 0
     this.setJobs([
       ...this.jobs,
-      { id: payload.id, title: payload.title, lines: [], status: 'running', startedAt: this.now(), quiet, interactive },
+      {
+        id: payload.id,
+        title: payload.title,
+        lines: [],
+        status: queued ? 'queued' : 'running',
+        startedAt: this.now(),
+        quiet,
+        interactive,
+        ...(queued ? { position, waitingFor: payload.waitingFor } : {}),
+      },
     ])
     // A quiet job (e.g. the periodic background `brew update`, see
     // App.UpdateQuiet) still lands in the job list above, but shouldn't pop
@@ -141,6 +168,19 @@ export class JobTracker {
           ? { ...j, waiting: undefined, lines: [...j.lines, { stream: payload.stream, text: payload.line }] }
           : j
       )
+    )
+  }
+
+  /** A queued job moved up the line, or left it to run. */
+  handleQueue = (payload: JobQueuePayload): void => {
+    this.setJobs(
+      this.jobs.map((j) => {
+        if (j.id !== payload.id || (j.status !== 'queued' && j.status !== 'running')) return j
+        if (payload.position > 0) {
+          return { ...j, status: 'queued', position: payload.position, waitingFor: payload.waitingFor }
+        }
+        return { ...j, status: 'running', position: undefined, waitingFor: undefined, startedAt: this.now() }
+      })
     )
   }
 
@@ -162,6 +202,8 @@ export class JobTracker {
             error: payload.error,
             endedAt: this.now(),
             waiting: undefined,
+            position: undefined,
+            waitingFor: undefined,
           }
         : j
     )
@@ -201,7 +243,7 @@ export class JobTracker {
     // independent of any Preact re-render, so this reliably reflects a
     // job:done that raced ahead of `action()` resolving.
     const existing = this.jobs.find((j) => j.id === id)
-    if (existing && existing.status !== 'running') {
+    if (existing && existing.status !== 'running' && existing.status !== 'queued') {
       return existing
     }
     return new Promise<JobState>((resolve) => {

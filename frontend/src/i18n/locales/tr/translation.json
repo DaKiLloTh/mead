@@ -607,7 +607,8 @@
     "previousConfirmBody": "Bu, {{name}}@{{version}} sürümünü mevcut sürümün yanına kurar. Kaynaktan derlenir ve güncelleme almaz. {{name}} komutu hâlâ mevcut sürümü çalıştırır. Eskisini kendi klasöründen çalıştırın, örneğin $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "{{name}} daha fazla yükseltilmesin diye sabitle",
     "previousCaskNote": "Homebrew bir cask'i geri alamaz, bu yüzden burada yükseltilen uygulamaların kurulacak bir önceki sürümü yoktur.",
-    "errorTitle": "Geçmiş yüklenemedi"
+    "errorTitle": "Geçmiş yüklenemedi",
+    "noteQuit": "Çalışmadı: mead beklerken kapandı"
   },
   "settings": {
     "title": "Ayarlar",
@@ -941,7 +942,16 @@
     "waitingLabel": "Neden uzun sürüyor",
     "waitDiskImage": "İndirme bitti ve macOS disk görüntüsünü açıyor. Büyük bir uygulamada bu biraz sürebilir ya da bir macOS penceresi sizi bekliyor olabilir: lisans sözleşmesi veya güvenlik sorusu gibi disk görüntüsüyle ilgili bir pencere arayın.",
     "waitDiskImageStuck": "macOS disk görüntüsünü bir dakikadan uzun süredir açıyor ve disklerine yanıt vermiyor olabilir. İndirme sorunsuz. Bu işi iptal edin, Mac'i yeniden başlatın ve tekrar deneyin. Tamamlanan indirme yeniden kullanılır.",
-    "waitPassword": "Sizi bir parola istemi bekliyor olabilir, belki başka bir pencerenin arkasında. Parolanızı isteyen bir macOS penceresi arayın."
+    "waitPassword": "Sizi bir parola istemi bekliyor olabilir, belki başka bir pencerenin arkasında. Parolanızı isteyen bir macOS penceresi arayın.",
+    "waitingCount_one": "{{count}} bekliyor",
+    "waitingCount_other": "{{count}} bekliyor",
+    "queuedStatus": "Bekliyor",
+    "waitingFor": "Bekleniyor: {{title}}",
+    "queueNext": "Sırada sonraki",
+    "jobsAhead_one": "Önünde {{count}} iş var",
+    "jobsAhead_other": "Önünde {{count}} iş var",
+    "runNext": "Sıradaki olarak çalıştır",
+    "queuedOutput": "Henüz hiçbir şey çalışmadı. Bu iş, önündeki bitince başlar."
   },
   "confirmDialog": {
     "cancel": "İptal",

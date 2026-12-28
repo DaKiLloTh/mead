@@ -14,6 +14,7 @@ import (
 
 	"mead/internal/assistant"
 	"mead/internal/brew"
+	"mead/internal/jobs"
 	"mead/internal/mcpserver"
 	"mead/internal/store"
 )
@@ -119,6 +120,9 @@ func (a *App) chatManager() *assistant.Manager {
 // ServiceShutdown stops the assistant, and everything it started, when mead
 // quits.
 func (a *App) ServiceShutdown() error {
+	if a.jobs != nil {
+		a.jobs.DropQueued(jobs.DropQuit)
+	}
 	if a.try != nil {
 		a.try.Shutdown()
 	}

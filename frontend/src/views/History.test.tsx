@@ -82,3 +82,21 @@ it('leaves loading and shows the error with a retry when the history cannot be r
   fireEvent.click(getByText('common.tryAgain'))
   expect(await findByText('history.noActivity')).toBeTruthy()
 })
+
+it('says a queued job never ran when mead quit while it waited', async () => {
+  m.api.getUserData.mockResolvedValue({
+    history: [
+      {
+        time: '2026-12-01T10:00:00Z',
+        action: 'skipped',
+        name: 'Install wget',
+        isCask: false,
+        success: false,
+        note: 'quit',
+      },
+    ],
+  })
+  const { findByText, container } = render(<History />)
+  await findByText('history.noteQuit')
+  expect(container.textContent).toContain('Install wget')
+})

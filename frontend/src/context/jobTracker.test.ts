@@ -280,3 +280,69 @@ describe('a tracker for a small window', () => {
     expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget — done')
   })
 })
+
+describe('queued jobs', () => {
+  const find = (snaps: JobState[][], id: string) => snaps.at(-1)!.find((j) => j.id === id)!
+
+  it('shows a job that has to wait as queued, with its place and what it waits for', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'a', title: 'Install a' })
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    expect(find(jobsSnapshots, 'a').status).toBe('running')
+    expect(find(jobsSnapshots, 'b')).toMatchObject({ status: 'queued', position: 1, waitingFor: 'Install a' })
+  })
+
+  it('moves a queued job up the line, then starts it when it leaves the queue', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 3, waitingFor: 'Install a' })
+    tracker.handleQueue({ id: 'b', position: 1, waitingFor: 'Install z' })
+    expect(find(jobsSnapshots, 'b')).toMatchObject({ status: 'queued', position: 1, waitingFor: 'Install z' })
+    tracker.handleQueue({ id: 'b', position: 0 })
+    const b = find(jobsSnapshots, 'b')
+    expect(b.status).toBe('running')
+    expect(b.position).toBeUndefined()
+    expect(b.waitingFor).toBeUndefined()
+    // a late queue event for a finished job changes nothing
+    tracker.handleDone({ id: 'b', success: true, exitCode: 0 })
+    tracker.handleQueue({ id: 'b', position: 2 })
+    expect(find(jobsSnapshots, 'b').status).toBe('success')
+    tracker.handleQueue({ id: 'nobody', position: 1 })
+  })
+
+  it('clears the place when a queued job is cancelled, and reports it as failed', () => {
+    const { tracker, jobsSnapshots, notifications } = makeTracker()
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    tracker.handleDone({ id: 'b', success: false, exitCode: -1, error: 'Cancelled before it started.' })
+    const b = find(jobsSnapshots, 'b')
+    expect(b).toMatchObject({ status: 'error', position: undefined, waitingFor: undefined })
+    expect(notifications.at(-1)?.message).toContain('Cancelled before it started.')
+  })
+
+  it('keeps queued jobs when the finished ones are cleared', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'a', title: 'Install a' })
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    tracker.handleStart({ id: 'c', title: 'Install c' })
+    tracker.handleDone({ id: 'c', success: true, exitCode: 0 })
+    tracker.clearFinished()
+    expect(jobsSnapshots.at(-1)!.map((j) => j.id)).toEqual(['a', 'b'])
+  })
+
+  it('does not resolve runAction for a job that is still waiting its turn', async () => {
+    const { tracker } = makeTracker()
+    tracker.handleStart({ id: 'b', title: 'Install b', position: 1, waitingFor: 'Install a' })
+    let settled = false
+    const p = tracker
+      .runAction(async () => 'b')
+      .then((j) => {
+        settled = true
+        return j
+      })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    tracker.handleQueue({ id: 'b', position: 0 })
+    tracker.handleDone({ id: 'b', success: true, exitCode: 0 })
+    expect((await p).status).toBe('success')
+  })
+})

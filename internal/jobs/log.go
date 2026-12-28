@@ -21,10 +21,17 @@ type LogEntry struct {
 	Title string `json:"title"`
 	// Started is when the job began, in RFC 3339.
 	Started string `json:"started"`
-	// Status is "running", "succeeded" or "failed".
+	// Status is "queued", "running", "succeeded" or "failed".
 	Status   string `json:"status"`
 	ExitCode int    `json:"exitCode,omitempty"`
 	Error    string `json:"error,omitempty"`
+	// Position is a queued job's place in line: 1 runs next, and that many
+	// jobs, counting the running one, are ahead of it. Zero once it runs.
+	Position int `json:"position,omitempty"`
+	// WaitingFor is the title of the running job a queued job waits for.
+	WaitingFor string `json:"waitingFor,omitempty"`
+	// Queued is when a job that had to wait was asked for, in RFC 3339.
+	Queued string `json:"queued,omitempty"`
 	// Waiting says, in a sentence, what a running job is waiting on while it
 	// prints nothing. Empty when it isn't waiting.
 	Waiting string `json:"waiting,omitempty"`
@@ -59,7 +66,11 @@ func (l *Log) Record(name string, data ...any) {
 		if name != eventJobStart {
 			return
 		}
-		l.entries = append(l.entries, &LogEntry{ID: ev.ID, Title: ev.Title, Started: l.now().Format(time.RFC3339), Status: "running", Output: []string{}})
+		e := &LogEntry{ID: ev.ID, Title: ev.Title, Started: l.now().Format(time.RFC3339), Status: "running", Output: []string{}}
+		if ev.Position > 0 {
+			e.Status, e.Position, e.WaitingFor, e.Queued = "queued", ev.Position, ev.WaitingFor, e.Started
+		}
+		l.entries = append(l.entries, e)
 		l.dropOld()
 	case OutputEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobOutput {
@@ -73,13 +84,20 @@ func (l *Log) Record(name string, data ...any) {
 				e.Trimmed = true
 			}
 		}
+	case QueueEvent:
+		if e := l.find(ev.ID); e != nil && name == eventJobQueue && (e.Status == "queued" || e.Status == "running") {
+			e.Position, e.WaitingFor = ev.Position, ev.WaitingFor
+			if ev.Position == 0 && e.Status == "queued" {
+				e.Status, e.Started = "running", l.now().Format(time.RFC3339)
+			}
+		}
 	case WaitingEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobWaiting {
 			e.Waiting = waitingText(ev.Reason)
 		}
 	case DoneEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobDone {
-			e.Waiting = ""
+			e.Waiting, e.Position, e.WaitingFor = "", 0, ""
 			e.Status, e.ExitCode, e.Error = "failed", ev.ExitCode, ev.Error
 			if ev.Success {
 				e.Status = "succeeded"
@@ -102,7 +120,7 @@ func (l *Log) dropOld() {
 	for len(l.entries) > keepJobs {
 		drop := -1
 		for i, e := range l.entries {
-			if e.Status != "running" {
+			if e.Status != "running" && e.Status != "queued" {
 				drop = i
 				break
 			}

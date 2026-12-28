@@ -6,7 +6,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-const mockJobs = vi.hoisted(() => ({ value: [] as unknown[], open: false }))
+const mockJobs = vi.hoisted(() => ({ value: [] as unknown[], open: false, cancel: vi.fn(), runNext: vi.fn() }))
 
 vi.mock('../context/JobsContext', async () => {
   const { signal } = await import('@preact/signals')
@@ -19,12 +19,14 @@ vi.mock('../context/JobsContext', async () => {
     selectedJobIdSignal: signal(null),
     useJobs: () => ({
       jobs: mockJobs.value,
-      activeCount: mockJobs.value.some((j) => (j as { status: string }).status === 'running') ? 1 : 0,
+      activeCount: mockJobs.value.filter((j) => (j as { status: string }).status === 'running').length,
+      queuedCount: mockJobs.value.filter((j) => (j as { status: string }).status === 'queued').length,
       consoleOpen: mockJobs.open,
       setConsoleOpen: vi.fn(),
       selectedJobId: null,
       setSelectedJobId: vi.fn(),
-      cancelJob: vi.fn(),
+      cancelJob: mockJobs.cancel,
+      runJobNext: mockJobs.runNext,
       clearFinishedJobs: vi.fn(),
     }),
   }
@@ -81,6 +83,47 @@ describe('JobConsole', () => {
     const again = render(<JobConsole />)
     expect(again.container.querySelector('[data-waiting]')).toBeNull()
     expect(container).toBeTruthy()
+  })
+
+  it('shows a queued job as waiting, with its place, Run next and Cancel', () => {
+    const queued = (id: string, position: number) => ({
+      id,
+      title: 'Install ' + id,
+      status: 'queued',
+      position,
+      waitingFor: 'Install a',
+      startedAt: 0,
+      quiet: false,
+      interactive: false,
+      lines: [],
+    })
+    mockJobs.cancel.mockClear()
+    mockJobs.runNext.mockClear()
+    mockJobs.open = true
+    mockJobs.value = [{ ...queued('a', 0), status: 'running', position: undefined }, queued('b', 1), queued('c', 2)]
+    const { container } = render(<JobConsole />)
+    // The header counts running and waiting jobs apart.
+    expect(container.textContent).toContain('jobConsole.running')
+    expect(container.textContent).toContain('jobConsole.waitingCount')
+    // The last job is selected: second in line, so it can jump the queue.
+    expect(container.textContent).toContain('jobConsole.waitingFor')
+    expect(container.querySelector('[data-queue-position="2"]')!.textContent).toBe('jobConsole.jobsAhead')
+    expect(container.textContent).toContain('jobConsole.queuedOutput')
+    expect(screen.getAllByRole('img', { name: 'jobConsole.queuedStatus' }).length).toBe(3)
+    fireEvent.click(screen.getByRole('button', { name: 'jobConsole.runNext' }))
+    expect(mockJobs.runNext).toHaveBeenCalledWith('c')
+    fireEvent.click(screen.getByRole('button', { name: 'jobConsole.cancel' }))
+    expect(mockJobs.cancel).toHaveBeenCalledWith('c')
+    // The close button stays away while anything is still waiting.
+    expect(screen.queryByLabelText('jobConsole.closeTooltip')).toBeNull()
+    cleanup()
+
+    // Next in line has nowhere to jump to.
+    mockJobs.value = [queued('b', 1)]
+    const next = render(<JobConsole />)
+    expect(next.container.querySelector('[data-queue-position="1"]')!.textContent).toBe('jobConsole.queueNext')
+    expect(screen.queryByRole('button', { name: 'jobConsole.runNext' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'jobConsole.cancel' })).toBeTruthy()
   })
 
   it('keeps brew spacing, marks errors and uses icons for close and collapse', () => {

@@ -62,3 +62,50 @@ func TestLogForgetsOldFinishedJobs(t *testing.T) {
 		t.Error("a running job was forgotten")
 	}
 }
+
+func TestLogRecordsAQueuedJob(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "a", Title: "Install a"})
+	l.Record(eventJobStart, StartEvent{ID: "b", Title: "Install b", Position: 1, WaitingFor: "Install a"})
+	got := l.Recent(1)[0]
+	if got.Status != "queued" || got.Position != 1 || got.WaitingFor != "Install a" || got.Queued == "" {
+		t.Fatalf("queued entry: %+v", got)
+	}
+	l.Record(eventJobQueue, QueueEvent{ID: "b", Position: 2, WaitingFor: "Install z"})
+	if got := l.Recent(1)[0]; got.Position != 2 || got.WaitingFor != "Install z" || got.Status != "queued" {
+		t.Errorf("moved: %+v", got)
+	}
+	l.Record(eventJobQueue, QueueEvent{ID: "b"})
+	got = l.Recent(1)[0]
+	if got.Status != "running" || got.Position != 0 || got.WaitingFor != "" || got.Queued == "" {
+		t.Errorf("started: %+v", got)
+	}
+	l.Record(eventJobQueue, QueueEvent{ID: "nobody", Position: 3})
+	l.Record(eventJobDone, DoneEvent{ID: "b", Success: true})
+	if got := l.Recent(1)[0]; got.Status != "succeeded" {
+		t.Errorf("done: %+v", got)
+	}
+}
+
+func TestLogCancelledQueuedJobFailsAndLosesItsPlace(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "b", Title: "Install b", Position: 1, WaitingFor: "Install a"})
+	l.Record(eventJobDone, DoneEvent{ID: "b", ExitCode: -1, Error: errCancelledQueued})
+	got := l.Recent(1)[0]
+	if got.Status != "failed" || got.Position != 0 || got.WaitingFor != "" || got.Error != errCancelledQueued {
+		t.Errorf("cancelled: %+v", got)
+	}
+}
+
+func TestLogKeepsQueuedJobsWhenForgettingOldOnes(t *testing.T) {
+	l := NewLog()
+	l.Record(eventJobStart, StartEvent{ID: "q", Title: "queued", Position: 1})
+	for i := range keepJobs + 3 {
+		id := fmt.Sprint("j", i)
+		l.Record(eventJobStart, StartEvent{ID: id})
+		l.Record(eventJobDone, DoneEvent{ID: id, Success: true})
+	}
+	if got := l.find("q"); got == nil {
+		t.Error("a queued job was forgotten")
+	}
+}

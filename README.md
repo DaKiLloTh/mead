@@ -27,6 +27,7 @@ A native Homebrew GUI for macOS, built with Go + [Wails](https://wails.io) + Pre
 - **Homebrew settings**: keep old versions, how long downloads are kept, and whether upgrades quit running apps, saved in Homebrew's own `brew.env` so the terminal follows them too
 - **Mirrors and proxy**: pick a download mirror (Tsinghua or USTC, or your own https address) and an HTTPS or SOCKS proxy, saved in the same `brew.env` so mead and the terminal agree. A mirror is trusted to serve what you install
 - Favorites, tags, and private notes per package, all persisted locally
+- **A queue for changes**: jobs that change something (install, upgrade, upgrade all, uninstall, reinstall, cleanup, autoremove, tap, untap, link, pin, Brewfile install, services start and stop) run one at a time, in the order you asked, so two of them never fight over Homebrew's lock. A job that has to wait shows as "Waiting for Install foo" in the job console, with how many jobs are ahead of it, **Cancel** (takes it out of the queue) and **Run next** (moves it to the front). Reading (info, search, outdated, doctor) never waits. App Store changes through `mas` queue among themselves, apart from Homebrew. A job that fails doesn't stop the ones behind it. Each job keeps its own confirm and password prompts. A queued job isn't remembered after mead quits: it is dropped and History says so ("Didn't run: mead quit while it was waiting"). Meadow's job log shows `queued` jobs with their place and what they wait for. In dry run, each queued job logs "would run" when its turn comes.
 - A live streaming console for every brew command, with cancel support
 - **Mac menus**: every page and main command in the menu bar with a shortcut, and a right-click menu on installed packages
 - **Renamed packages**: when Homebrew has renamed a package but it's still installed under the old name, the Dashboard lists it with a "Move to new name" button that asks first and then runs `brew migrate`
@@ -120,6 +121,8 @@ Mac (install, upgrade, uninstall, pin, services, writing `brew.env` or a
 Brewfile, moving files to the Trash) writes `dry run: would run ...` to the
 job's output and reports success without running, while commands that only
 read still run. Set `MEAD_DRY_RUN=0` to make real changes from the browser.
+`MEAD_DRY_RUN_HOLD_MS=3000` makes each skipped job take that long, as a real
+one would, so you can watch jobs queue up behind each other.
 The variable only works in this server build (`-tags server`) and in tests; the
 shipped app ignores it. The server build has no native file dialogs, so a script
 sets `MEAD_TEST_SAVE_PATH` and `MEAD_TEST_OPEN_PATH` to the files an export saves

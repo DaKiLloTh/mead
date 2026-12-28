@@ -607,7 +607,8 @@
     "previousConfirmBody": "This installs {{name}}@{{version}} beside the current version. It is built from source and gets no updates. The {{name}} command still runs the current version. To run the old one, use its own folder, such as $(brew --prefix {{name}}@{{version}})/bin/{{name}}.",
     "previousPin": "Also pin {{name}} so it isn't upgraded further",
     "previousCaskNote": "Homebrew can't roll back a cask, so apps upgraded here have no previous version to install.",
-    "errorTitle": "Couldn't load history"
+    "errorTitle": "Couldn't load history",
+    "noteQuit": "Didn't run: mead quit while it was waiting"
   },
   "settings": {
     "title": "Settings",
@@ -941,7 +942,16 @@
     "waitingLabel": "Why this is taking a while",
     "waitDiskImage": "The download is done and macOS is opening the disk image. This can take a while for a large app, or a macOS window may be waiting for you: check for a dialog about the disk image, such as a license agreement or a security prompt.",
     "waitDiskImageStuck": "macOS has been opening the disk image for over a minute and may not be answering about its disks. The download is fine. Cancel this job, restart your Mac and try again. The finished download is reused.",
-    "waitPassword": "A password prompt may be waiting for you, perhaps behind another window. Check for a macOS window asking for your password."
+    "waitPassword": "A password prompt may be waiting for you, perhaps behind another window. Check for a macOS window asking for your password.",
+    "waitingCount_one": "{{count}} waiting",
+    "waitingCount_other": "{{count}} waiting",
+    "queuedStatus": "Waiting",
+    "waitingFor": "Waiting for {{title}}",
+    "queueNext": "Next in line",
+    "jobsAhead_one": "{{count}} job ahead",
+    "jobsAhead_other": "{{count}} jobs ahead",
+    "runNext": "Run next",
+    "queuedOutput": "Nothing has run yet. This job starts when the one ahead of it finishes."
   },
   "confirmDialog": {
     "cancel": "Cancel",

@@ -2,6 +2,7 @@ package dryrun
 
 import (
 	"testing"
+	"time"
 )
 
 func TestBrewChanges(t *testing.T) {
@@ -119,5 +120,20 @@ func TestMessage(t *testing.T) {
 	got := Message(Command("/opt/homebrew/bin/brew", []string{"upgrade", "x"}))
 	if got != "dry run: would run brew upgrade x" {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestHold(t *testing.T) {
+	t.Setenv(Env, "1")
+	for in, want := range map[string]time.Duration{"": 0, "x": 0, "-5": 0, "0": 0, "250": 250 * time.Millisecond} {
+		t.Setenv(HoldEnv, in)
+		if got := Hold(); got != want {
+			t.Errorf("%q: %v, want %v", in, got, want)
+		}
+	}
+	t.Setenv(Env, "")
+	t.Setenv(HoldEnv, "250")
+	if Hold() != 0 {
+		t.Error("with dry run off there is no hold")
 	}
 }

@@ -9,13 +9,24 @@ import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { tapsSignal } from '../context/TapsSignal'
 import AskMeadowButton from './AskMeadowButton'
 import { failedJobDetail } from '../lib/jobExcerpt'
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
 
 // Colour is never the only signal: each state has its own shape and a screen reader label.
-function StatusIcon({ status }: { status: 'running' | 'success' | 'error' }) {
+function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'error' }) {
   const { t } = useTranslation()
+  if (status === 'queued') {
+    return (
+      <span
+        className="status-icon inline-flex shrink-0 text-base-content/60"
+        role="img"
+        aria-label={t('jobConsole.queuedStatus')}
+      >
+        <ClockIcon className="size-3.5" aria-hidden="true" />
+      </span>
+    )
+  }
   if (status === 'running') {
     return (
       <span className="status-icon inline-flex shrink-0" role="img" aria-label={t('jobConsole.runningStatus')}>
@@ -94,7 +105,17 @@ function GistLogsButton({ title }: { title: string }) {
 
 export default function JobConsole() {
   const { t } = useTranslation()
-  const { jobs, activeCount, consoleOpen, setConsoleOpen, setSelectedJobId, cancelJob, clearFinishedJobs } = useJobs()
+  const {
+    jobs,
+    activeCount,
+    queuedCount,
+    consoleOpen,
+    setConsoleOpen,
+    setSelectedJobId,
+    cancelJob,
+    runJobNext,
+    clearFinishedJobs,
+  } = useJobs()
   const bodyEl = useSignalRef<HTMLDivElement | null>(null)
   const rootEl = useSignalRef<HTMLDivElement | null>(null)
 
@@ -176,13 +197,16 @@ export default function JobConsole() {
           {activeCount > 0 && (
             <span className="badge badge-primary badge-sm">{t('jobConsole.running', { count: activeCount })}</span>
           )}
+          {queuedCount > 0 && (
+            <span className="badge badge-outline badge-sm">{t('jobConsole.waitingCount', { count: queuedCount })}</span>
+          )}
           <span className="flex-1" />
           {selected && <span className="text-base-content/60 truncate max-w-xs">{selected.title}</span>}
           <span className="text-base-content/50" aria-hidden="true">
             {consoleOpen ? <ChevronDownIcon className="size-4" /> : <ChevronUpIcon className="size-4" />}
           </span>
         </button>
-        {activeCount === 0 && (
+        {activeCount === 0 && queuedCount === 0 && (
           <button
             type="button"
             className="btn btn-ghost btn-xs btn-circle shrink-0"
@@ -217,21 +241,35 @@ export default function JobConsole() {
               <div className="flex items-center gap-2 px-3 py-1.5 border-b border-base-300 text-xs text-base-content/60">
                 <StatusIcon status={selected.status} />
                 <span>
-                  {selected.status === 'running'
-                    ? t('jobConsole.runningStatus')
-                    : selected.status === 'success'
-                      ? t('jobConsole.finishedIn', {
-                          // endedAt is always set alongside status:'success' by jobTracker's
-                          // handleDone -- the fallback to startedAt (0 duration) only matters
-                          // for TS's benefit, since endedAt is typed optional independently of
-                          // status. Falls back to startedAt rather than Date.now() to keep this
-                          // pure: an impure call here would make render output nondeterministic.
-                          duration: duration(selected.startedAt, selected.endedAt ?? selected.startedAt),
-                        })
-                      : t('jobConsole.failedExitCode', { code: selected.exitCode ?? '?' })}
+                  {selected.status === 'queued'
+                    ? t('jobConsole.waitingFor', { title: selected.waitingFor ?? '' })
+                    : selected.status === 'running'
+                      ? t('jobConsole.runningStatus')
+                      : selected.status === 'success'
+                        ? t('jobConsole.finishedIn', {
+                            // endedAt is always set alongside status:'success' by jobTracker's
+                            // handleDone -- the fallback to startedAt (0 duration) only matters
+                            // for TS's benefit, since endedAt is typed optional independently of
+                            // status. Falls back to startedAt rather than Date.now() to keep this
+                            // pure: an impure call here would make render output nondeterministic.
+                            duration: duration(selected.startedAt, selected.endedAt ?? selected.startedAt),
+                          })
+                        : t('jobConsole.failedExitCode', { code: selected.exitCode ?? '?' })}
                 </span>
                 <span className="flex-1" />
-                {selected.status === 'running' && (
+                {selected.status === 'queued' && (
+                  <span data-queue-position={selected.position}>
+                    {selected.position === 1
+                      ? t('jobConsole.queueNext')
+                      : t('jobConsole.jobsAhead', { count: selected.position ?? 0 })}
+                  </span>
+                )}
+                {selected.status === 'queued' && (selected.position ?? 0) > 1 && (
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => runJobNext(selected.id)}>
+                    {t('jobConsole.runNext')}
+                  </button>
+                )}
+                {(selected.status === 'running' || selected.status === 'queued') && (
                   <button type="button" className="btn btn-ghost btn-xs" onClick={() => cancelJob(selected.id)}>
                     {t('jobConsole.cancel')}
                   </button>
@@ -281,7 +319,9 @@ export default function JobConsole() {
                   </div>
                 ))
               ) : (
-                <div className="opacity-50">{t('jobConsole.waitingForOutput')}</div>
+                <div className="opacity-50">
+                  {selected?.status === 'queued' ? t('jobConsole.queuedOutput') : t('jobConsole.waitingForOutput')}
+                </div>
               )}
               {selected?.error && (
                 <div className="console-warning mt-1 whitespace-pre-wrap break-words">{selected.error}</div>

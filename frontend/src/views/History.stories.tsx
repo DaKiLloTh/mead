@@ -100,3 +100,28 @@ export const LongVersionAtNarrowWidth: Story = {
     await expect(await canvas.findByRole('button', { name: /Install previous version/ })).toBeVisible()
   },
 }
+
+/** A job that was still waiting in the queue when mead quit is noted, so nobody wonders whether it ran. */
+export const DroppedWhenMeadQuit: Story = {
+  parameters: {
+    backend: {
+      'app.App.GetUserData': () => ({
+        history: [
+          { time: '2026-12-21T10:00:00Z', action: 'install', name: 'jq', isCask: false, success: true },
+          {
+            time: '2026-12-21T10:01:00Z',
+            action: 'skipped',
+            name: 'Install wget',
+            isCask: false,
+            success: false,
+            note: 'quit',
+          },
+        ],
+      }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Didn't run: mead quit while it was waiting")).toBeVisible()
+    await expect(canvas.getByText('Install wget')).toBeVisible()
+  },
+}

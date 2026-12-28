@@ -243,6 +243,7 @@ export const api = {
   serviceRestart: (name: string) => App.ServiceRestart(name),
   servicesCleanup: () => App.ServicesCleanup(),
   cancelJob: (id: string) => App.CancelJob(id),
+  runJobNext: (id: string) => App.RunJobNext(id),
   sendJobInput: (id: string, text: string) => App.SendJobInput(id, text),
   touchIDSudoStatus: () => App.TouchIDSudoStatus(),
   startTouchIDSudoSetup: () => App.StartTouchIDSudoSetup(),

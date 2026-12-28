@@ -12,7 +12,9 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Env is the environment variable that turns dry run on.
@@ -28,6 +30,23 @@ func Enabled() bool {
 		return true
 	}
 	return false
+}
+
+// HoldEnv is the environment variable that makes a skipped job take this many
+// milliseconds, as a real one would. With it set, a test can see jobs queue up
+// behind each other, which instant jobs never do.
+const HoldEnv = "MEAD_DRY_RUN_HOLD_MS"
+
+// Hold is how long a skipped job should stay running, or zero.
+func Hold() time.Duration {
+	if !Enabled() {
+		return 0
+	}
+	ms, err := strconv.Atoi(os.Getenv(HoldEnv))
+	if err != nil || ms < 0 {
+		return 0
+	}
+	return time.Duration(ms) * time.Millisecond
 }
 
 // Message is the line shown in a job's output for a skipped command.
