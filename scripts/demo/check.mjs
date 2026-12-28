@@ -397,7 +397,7 @@ try {
     const hit = f.getByText('ripgrep', { exact: true }).first()
     await until(() => hit.isVisible(), 'the ripgrep result')
     await hit.click()
-    await f.getByRole('dialog', { name: 'ripgrep', exact: true }).getByRole('button', { name: 'Try it' }).click()
+    await f.getByRole('dialog', { name: 'ripgrep', exact: true }).getByRole('button', { name: 'Try it', exact: true }).click()
     const dialog = f.getByRole('dialog', { name: 'Try ripgrep' })
     await until(() => dialog.isVisible(), 'the Try it dialog')
     const command = dialog.getByRole('combobox', { name: 'Command' })
