@@ -937,3 +937,16 @@ body {
   outline-offset: -4px;
   background: var(--surface-hi);
 }
+
+/* A toast slides in from the right, unless motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .toast-card {
+    animation: toast-in 0.18s ease-out;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}

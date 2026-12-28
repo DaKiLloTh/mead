@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, waitFor } from 'storybook/test'
+import { expectNoA11yViolations } from '../test/axe'
+import { chatEnabledSignal, panelOpenSignal } from '../context/AssistantChatSignal'
 import Toasts from './Toasts'
 import JobConsole from './JobConsole'
 import {
@@ -64,6 +66,80 @@ export const Multiple: Story = {
   ],
 }
 
+export const MultipleChecked: Story = {
+  ...Multiple,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('status')).toHaveLength(2)
+    await expect(canvas.getAllByRole('alert')).toHaveLength(1)
+    await expect(canvas.getByRole('group', { name: 'Notifications' })).toBeInTheDocument()
+    // Newest on top.
+    const texts = [...canvasElement.querySelectorAll('.alert')].map((el) => el.textContent)
+    await expect(texts[0]).toContain('broken-formula')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** More than three: the newest three show, with a count for the rest. */
+export const TooMany: Story = {
+  decorators: [
+    (Story) => {
+      mockToastsSignal.value = ['one', 'two', 'three', 'four', 'five'].map((m, i) => ({
+        id: String(i),
+        type: i === 0 ? 'error' : 'info',
+        message: `Message ${m}`,
+      }))
+      return <Story />
+    },
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('.alert')).toHaveLength(3)
+    await expect(canvas.getByText('Message five')).toBeInTheDocument()
+    await expect(canvas.queryByText('Message one')).toBeNull()
+    await expect(canvas.getByText('+2 more')).toBeInTheDocument()
+    await expectNoA11yViolations(canvasElement)
+    // Dismissing one lets the next waiting toast in.
+    canvas.getAllByRole('button', { name: 'Dismiss' })[0].click()
+    await waitFor(() => expect(canvas.getByText('Message two')).toBeInTheDocument())
+    await expect(canvas.getByText('+1 more')).toBeInTheDocument()
+  },
+}
+
+/** Issue #441: with the Meadow panel open the stack sits to its left and never covers it. */
+export const BesideMeadowPanel: Story = {
+  render: () => (
+    <div style={{ height: '100vh', position: 'relative' }}>
+      <div
+        id="assistant-panel"
+        className="bg-base-200 border-l border-base-300"
+        style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '24rem' }}
+      >
+        Meadow
+      </div>
+      <Toasts />
+    </div>
+  ),
+  decorators: [
+    (Story) => {
+      chatEnabledSignal.value = true
+      panelOpenSignal.value = true
+      mockToastsSignal.value = [
+        { id: '1', type: 'success', message: 'wget installed successfully' },
+        { id: '2', type: 'error', message: 'Failed to uninstall broken-formula' },
+        { id: '3', type: 'info', message: 'Checking for updates…' },
+        { id: '4', type: 'info', message: 'Updated the Meadow panel' },
+      ]
+      return <Story />
+    },
+  ],
+  play: async ({ canvasElement }) => {
+    const rect = (sel: string) => (canvasElement.querySelector(sel) as HTMLElement).getBoundingClientRect()
+    await waitFor(() => expect(rect('.toast').right).toBeLessThanOrEqual(rect('#assistant-panel').left + 1))
+    // Cleanup so other stories start with the panel closed.
+    panelOpenSignal.value = false
+    chatEnabledSignal.value = false
+  },
+}
+
 /** Each toast has a dismiss button a keyboard can reach. */
 export const DismissWithKeyboard: Story = {
   decorators: [
@@ -78,7 +154,11 @@ export const DismissWithKeyboard: Story = {
   play: async ({ canvas, userEvent }) => {
     const buttons = await canvas.findAllByRole('button', { name: 'Dismiss' })
     await expect(buttons).toHaveLength(2)
-    buttons[0].focus()
+    // Newest first, so the error is the second one.
+    const errorToast = canvas.getByText('Failed to uninstall: permission denied').closest('.alert') as HTMLElement
+    const button = errorToast.querySelector('button') as HTMLButtonElement
+    await expect(buttons[1]).toBe(button)
+    button.focus()
     await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(canvas.queryByText('Failed to uninstall: permission denied')).toBeNull())
     await expect(canvas.getByText('wget installed successfully')).toBeInTheDocument()

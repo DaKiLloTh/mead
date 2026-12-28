@@ -1600,5 +1600,9 @@
     "bundleList": "Brewfile 내용",
     "config": "Homebrew 설정",
     "installCommand": "Homebrew 설치 명령"
+  },
+  "toasts": {
+    "label": "알림",
+    "more": "{{count}}개 더"
   }
 }

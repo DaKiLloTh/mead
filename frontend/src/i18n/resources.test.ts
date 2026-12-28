@@ -174,6 +174,7 @@ describe('en translation resource file', () => {
       'installPreview',
       'tryTool',
       'projectSetup',
+      'toasts',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

@@ -374,7 +374,11 @@ Shared pieces that carry the semantics, so a new view gets them by using them:
   and status icons. No bee in confirm dialogs or the job console.
 - **Alerts**: `ErrorAlert` and hand-written errors use `role="alert"`; success and
   warning callouts use `role="status"`.
-- **Toasts**: each has a dismiss button. Errors stay until dismissed; success and
+- **Toasts**: one named group (`role="group"`, "Notifications") holds them, each with its
+  own role (`status`, or `alert` for errors). The newest is on top, at most three show
+  with a "+N more" count under them, and the stack sits above the job console and to
+  the left of the Meadow panel when it is open. They slide in only when motion is not
+  reduced. Each has a dismiss button. Errors stay until dismissed; success and
   info toasts go after 5 seconds, and hovering or focusing one holds it.
 - **Icons**: every icon in `Icons.tsx` is `aria-hidden` and not focusable. Give it an
   `aria-label` to make it a named image.
