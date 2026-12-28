@@ -17,6 +17,7 @@ import (
 	"strings"
 
 	"mead/internal/brew"
+	"mead/internal/dryrun"
 	"mead/internal/intelbrew"
 	"mead/internal/move"
 	"mead/internal/platform"
@@ -50,7 +51,18 @@ func shellQuote(s string) string {
 // PrefixEnv names the folder to look for an Intel Homebrew in, instead of
 // /usr/local. Tests and demos set it to a fake one; it only changes where
 // mead reads.
+//
+// Like MEAD_DRY_RUN, only the server build and go test honour it. The shipped
+// app ignores it, because the prefix ends up in a command the user copies.
 const PrefixEnv = "MEAD_INTEL_PREFIX"
+
+// DefaultPrefix is where to look for an Intel Homebrew.
+func DefaultPrefix() string {
+	if p := os.Getenv(PrefixEnv); dryrun.Honoured() && filepath.IsAbs(p) {
+		return filepath.Clean(p)
+	}
+	return intelbrew.Prefix
+}
 
 // Command is something to copy and run by hand.
 type Command struct {
@@ -158,10 +170,7 @@ func (s *Source) fill() {
 		s.Mac = platform.Mac{Arch: s.Arch, Major: s.Mac.Major}
 	}
 	if s.Prefix == "" {
-		s.Prefix = intelbrew.Prefix
-		if p := os.Getenv(PrefixEnv); filepath.IsAbs(p) {
-			s.Prefix = filepath.Clean(p)
-		}
+		s.Prefix = DefaultPrefix()
 	}
 	if s.NativePrefix == "" {
 		s.NativePrefix = intelbrew.ArmPrefix

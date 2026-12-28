@@ -45,3 +45,40 @@ func TestOnlyTheServerBuildHonoursTheVariable(t *testing.T) {
 		})
 	}
 }
+
+// MEAD_INTEL_PREFIX ends up in a command the user copies, so a release build
+// ignores it and only the server build honours it.
+func TestOnlyTheServerBuildHonoursTheIntelPrefix(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds two programs")
+	}
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		name string
+		tags []string
+		want string
+	}{
+		{"release", nil, "/usr/local"},
+		{"server", []string{"-tags", "server"}, "/tmp/fake-intel"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bin := filepath.Join(dir, tc.name)
+			args := append([]string{"build"}, tc.tags...)
+			args = append(args, "-o", bin, "./internal/dryrun/testdata/probearm")
+			build := exec.Command("go", args...)
+			build.Dir = "../.."
+			if out, err := build.CombinedOutput(); err != nil {
+				t.Fatalf("build: %v\n%s", err, out)
+			}
+			run := exec.Command(bin)
+			run.Env = append(os.Environ(), "MEAD_INTEL_PREFIX=/tmp/fake-intel")
+			out, err := run.Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(out) != tc.want {
+				t.Errorf("DefaultPrefix() = %s, want %s", out, tc.want)
+			}
+		})
+	}
+}

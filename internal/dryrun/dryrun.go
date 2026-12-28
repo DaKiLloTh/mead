@@ -20,6 +20,10 @@ import (
 // Env is the environment variable that turns dry run on.
 const Env = "MEAD_DRY_RUN"
 
+// Honoured reports whether this build reads test-only environment variables
+// such as MEAD_DRY_RUN: the server build and go test do, the shipped app does not.
+func Honoured() bool { return honoured() }
+
 // Enabled reports whether changing commands should be skipped.
 func Enabled() bool {
 	if !honoured() {
