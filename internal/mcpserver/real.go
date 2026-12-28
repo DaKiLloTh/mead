@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"mead/internal/brew"
+	"mead/internal/cleanup"
 	"mead/internal/cooloff"
 	"mead/internal/move"
 	"mead/internal/platform"
@@ -389,6 +390,24 @@ func (r *Real) Leftovers(ctx context.Context) ([]Leftover, error) {
 		return nil, err
 	}
 	return leftovers(items), nil
+}
+
+// CleanupSuggestions looks at what is installed and what's been used. Favorites
+// are only protected, and so only named, when the user shares them.
+func (r *Real) CleanupSuggestions(ctx context.Context) (*cleanup.Report, error) {
+	data := r.data()
+	path := data.Settings.BrewfilePath
+	if path == "" {
+		home, _ := os.UserHomeDir()
+		path = brew.DefaultBrewfilePath(os.Getenv, home, func(p string) bool {
+			info, err := os.Stat(p)
+			return err == nil && !info.IsDir()
+		})
+	}
+	return cleanup.Scan(ctx, cleanup.RealSource(), cleanup.Options{
+		Kept:     cleanup.KeptInFile(path),
+		Favorite: func(name string, isCask bool) bool { return data.Favorites[store.PkgKey(name, isCask)] },
+	})
 }
 
 // Tools says whether this Mac has each command, without running any.

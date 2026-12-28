@@ -46,7 +46,7 @@ const EXTRA_VIEWS = [
     label: 'Maintenance',
     heading: 'Maintenance',
     file: 'maintenance',
-    // The Cleanup tab lists the largest installed packages.
+    // The Cleanup tab opens on the cleanup suggestions, then lists the largest installed packages.
     prepare: async (page) => {
       await page.getByRole('tab', { name: 'Cleanup' }).click()
       await page.waitForSelector('table tbody tr td', { timeout: 30_000 })

@@ -23,6 +23,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"mead/internal/brew"
+	"mead/internal/cleanup"
 	"mead/internal/cooloff"
 	"mead/internal/discover"
 	"mead/internal/dryrun"
@@ -48,6 +49,8 @@ type App struct {
 	ctx   context.Context
 	jobs  *jobs.Manager
 	store *store.Store
+	// cleanupSource is where CleanupSuggestions looks. Tests set it.
+	cleanupSource func() cleanup.Source
 	// discover downloads install analytics for Discover (see discover.go).
 	discover *discover.Client
 
@@ -1730,4 +1733,26 @@ func (a *App) BundleCleanupPreview(path string) ([]brew.BundleCleanupItem, error
 
 func (a *App) BundleCleanup(path string) string {
 	return a.jobs.Start("Brewfile cleanup", "bundle", "cleanup", "--force", "--file="+path)
+}
+
+// CleanupSuggestions looks for packages worth removing, from evidence of use:
+// when a program was last run, when an app was last opened, and whether
+// anything still needs the package. It only looks. Removing is up to the user,
+// who picks from the list and goes through the normal uninstall approval.
+// Pinned packages, ones something needs, ones in the kept Brewfile and
+// favorites are never suggested.
+func (a *App) CleanupSuggestions() (*cleanup.Report, error) {
+	src := cleanup.RealSource()
+	if a.cleanupSource != nil {
+		src = a.cleanupSource()
+	}
+	return cleanup.Scan(a.ctx, src, a.cleanupOptions())
+}
+
+func (a *App) cleanupOptions() cleanup.Options {
+	favorites := a.store.Snapshot().Favorites
+	return cleanup.Options{
+		Kept:     cleanup.KeptInFile(a.brewfilePath()),
+		Favorite: func(name string, isCask bool) bool { return favorites[store.PkgKey(name, isCask)] },
+	}
 }

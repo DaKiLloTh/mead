@@ -28,6 +28,7 @@ import {
   WrenchIcon,
 } from '../components/Icons'
 import RepairTab from '../components/RepairTab'
+import CleanupSuggestions from '../components/CleanupSuggestions'
 import KeptBrewfile from '../components/KeptBrewfile'
 import MoveToNewMac from '../components/MoveToNewMac'
 import { openMoveTabSignal } from '../context/MoveSignal'
@@ -475,6 +476,8 @@ export default function Maintenance() {
 
         {tab.value === 'cleanup' && (
           <div className="space-y-3">
+            <CleanupSuggestions />
+            <div className="divider my-1" />
             {cache.value && (
               <div className="stats border border-base-300 bg-base-200 shadow-card">
                 <div className="stat py-3">

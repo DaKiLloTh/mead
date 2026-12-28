@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"mead/internal/brew"
+	"mead/internal/cleanup"
 	"mead/internal/move"
 	"mead/internal/releasenotes"
 	"os"
@@ -64,6 +65,8 @@ type Backend interface {
 	WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error)
 	DiskUsage(ctx context.Context) (*DiskUsage, error)
 	Leftovers(ctx context.Context) ([]Leftover, error)
+	// CleanupSuggestions is what the evidence says could be removed. It only looks.
+	CleanupSuggestions(ctx context.Context) (*cleanup.Report, error)
 	// JobLog is the output of the app's most recent jobs, newest first.
 	JobLog(ctx context.Context, count int, failedOnly bool) (*JobLogAnswer, error)
 	// Change asks mead to install, upgrade or uninstall. mead asks the person
@@ -474,6 +477,14 @@ func New(b Backend, version string) *mcp.Server {
 		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Leftovers(ctx))
+		})
+	addTool(g, readOnly("cleanup_suggestions", "Packages that look safe to remove, from evidence of real use: formulae none of whose programs have run since they were installed or for six months, "+
+		"formulae installed only for something that was removed (what brew autoremove would remove), and apps not opened in a year. Each has the reason, when it was installed, when it was last used and how that was found, and its size on disk, with the total that removing them all would free. "+
+		"Pinned packages, ones something installed needs, ones in the user's kept Brewfile, favorites and running services are never suggested, and are listed in excluded with why. "+
+		"The evidence has limits: macOS records a file's last read about once a day, and a backup or virus scan reading a program makes it look used, so a package missing from the list may still be unused. A package can also be used in a way mead can't see, such as from another program. "+
+		"Treat the list as a suggestion to talk through with the user, never as a reason to uninstall. mead never removes anything for an assistant on its own: if the user agrees, uninstall asks them to approve, or they can select packages in mead, under Maintenance, Cleanup suggestions."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.CleanupSuggestions(ctx))
 		})
 	for action, description := range map[string]string{
 		"upgrade":   "Upgrade a formula or cask with Homebrew, or several at once with packages, such as the upgrades from plan_upgrade.",
