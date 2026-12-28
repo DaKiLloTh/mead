@@ -200,6 +200,22 @@ export const taps = [
   { name: 'hashicorp/tap', trust: 'trusted', formulaCount: 34, caskCount: 2 },
 ].map((tap) => ({ ...tap, remote: `https://github.com/${tap.name}`, lastCommit: '2 days ago' }))
 
+/** What the demo says Homebrew trusts: one tap, and one formula from a tap that is otherwise blocked. */
+export const trustList = {
+  supported: true,
+  entries: [
+    {
+      kind: 'tap',
+      name: 'hashicorp/tap',
+      tap: 'hashicorp/tap',
+      item: '',
+      byRemote: false,
+      trustedAt: '2026-12-10T09:30:00Z',
+    },
+    { kind: 'formula', name: 'acme/tools/deploy-helper', tap: 'acme/tools', item: 'deploy-helper', byRemote: false },
+  ],
+}
+
 export const collections = [
   {
     name: 'Web development',

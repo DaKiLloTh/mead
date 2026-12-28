@@ -34,6 +34,11 @@ vi.mock('../context/JobsContext', () => ({
   }),
 }))
 
+vi.mock('../context/RefreshSignal', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../context/RefreshSignal')>()),
+  bump: vi.fn(),
+}))
+
 const confirmInstallMock = vi.fn(async () => true)
 vi.mock('../context/InstallPreviewSignal', async (importActual) => ({
   ...(await importActual<typeof import('../context/InstallPreviewSignal')>()),
@@ -123,6 +128,10 @@ vi.mock('../lib/api', () => ({
     brewfileEntries,
     addToBrewfile,
     removeFromBrewfile,
+    trustAdd: vi.fn(async () => 'job-1'),
+    tapTrust: vi.fn(async () => 'job-1'),
+    listTrust: vi.fn(async () => ({ supported: true, entries: [] })),
+    taps: vi.fn(async () => []),
   },
 }))
 
@@ -652,6 +661,34 @@ describe('Try it', () => {
     cleanup()
     await open('gone', false, { installed: false, disabled: true })
     expect(screen.queryByText('tryTool.tryIt')).toBeNull()
+  })
+})
+
+describe('PackageDetailModal when the tap is not trusted', () => {
+  const refusal =
+    'Error: Refusing to load formula hashicorp/tap/terraform from untrusted tap hashicorp/tap.\n' +
+    'Run `brew trust --formula hashicorp/tap/terraform` or `brew trust hashicorp/tap` to trust it.'
+
+  beforeEach(() => {
+    vi.mocked(api.trustAdd).mockClear()
+  })
+
+  it('offers to trust just that formula, or its whole tap', async () => {
+    getInfo.mockRejectedValueOnce(new Error(refusal))
+    render(<PackageDetailModal target={{ name: 'hashicorp/tap/terraform', isCask: false }} onClose={vi.fn()} />)
+    expect(await screen.findByText('security.trust.refused')).toBeTruthy()
+    expect(screen.getByText('security.trust.trustWholeTap')).toBeTruthy()
+    expect(screen.getByText('security.trust.trustNamed')).toBeTruthy()
+  })
+
+  it('trusts the formula after asking, then loads it again', async () => {
+    getInfo.mockRejectedValueOnce(new Error(refusal))
+    getInfo.mockResolvedValue(fakePackage('terraform', false))
+    render(<PackageDetailModal target={{ name: 'hashicorp/tap/terraform', isCask: false }} onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByText('security.trust.trustNamed'))
+    await waitFor(() => expect(api.trustAdd).toHaveBeenCalledWith('formula', 'hashicorp/tap/terraform'))
+    expect(confirmMock).toHaveBeenCalled()
+    await waitFor(() => expect(getInfo).toHaveBeenCalledTimes(2))
   })
 })
 

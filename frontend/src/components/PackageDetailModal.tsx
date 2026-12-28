@@ -42,6 +42,7 @@ import { useSwitchToReplacement } from '../lib/useSwitchToReplacement'
 import { deriveChangelogUrl } from '../lib/changelog'
 import { useUninstall } from '../lib/useUninstall'
 import { untrustedTapIn } from '../lib/tapTrust'
+import { untrustedRefusal } from '../lib/trust'
 import { refreshSignal } from '../context/RefreshSignal'
 import { brewfileEntries, isInBrewfile, loadBrewfileEntries, toggleInBrewfile } from '../context/BrewfileSignal'
 import { HoldToolbar } from '../context/ToolbarSignal'
@@ -128,6 +129,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const loading = loaded.value?.key !== viewKey
   const pkg = !loading && loaded.value ? loaded.value.pkg : null
   const untrustedTap = !loading && !pkg ? untrustedTapIn(loaded.value?.error) : null
+  const refusal = untrustedTap ? untrustedRefusal(loaded.value?.error) : null
 
   // Re-runs whenever viewTarget changes (a dependency graph click). Only
   // viewTarget is tracked; the resets and fetches run untracked.
@@ -483,7 +485,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           {t('packageDetail.notLoaded')}
           {untrustedTap && (
             <div className="mt-4">
-              <UntrustedTapNotice taps={[untrustedTap]} onTrusted={refresh} />
+              <UntrustedTapNotice taps={[untrustedTap]} refusal={refusal} onTrusted={refresh} />
             </div>
           )}
         </div>

@@ -481,7 +481,60 @@
     "statUnchecked": "未檢查",
     "focusShowing": "僅顯示 {{name}}。",
     "focusShowAll": "顯示全部",
-    "focusNoneOpen": "{{name}} 在上次掃描中沒有未解決的公告。"
+    "focusNoneOpen": "{{name}} 在上次掃描中沒有未解決的公告。",
+    "tabTrust": "信任",
+    "trust": {
+      "errorTitle": "無法讀取 Homebrew 信任的內容",
+      "unsupported": "此版本的 Homebrew 沒有信任清單。Homebrew 6 以上版本只有在你信任其他人的 tap 後,才會載入其中的套件。",
+      "bannerWaiting": "Homebrew 正在忽略的 tap:{{count}} 個",
+      "bannerOk": "沒有等待你信任的內容",
+      "description": "Homebrew 只有在你信任其他人的 tap 後,才會載入其中的 formula、cask 和指令。信任後,tap 擁有者撰寫的程式碼就能在這台 Mac 上執行。Homebrew 官方的 tap 一律受信任。",
+      "waitingHeading": "等待你決定",
+      "waitingHint": "這些 tap 已安裝,但在你信任之前,Homebrew 會隱藏它們的套件。",
+      "waitingCounts": "{{formulaCount}} 個 formula,{{caskCount}} 個 cask",
+      "trustTap": "信任",
+      "trustNamed": "信任 {{name}}",
+      "trustWholeTap": "信任 {{name}} 的全部內容",
+      "trustButton": "信任",
+      "listHeading": "已信任 ({{count}})",
+      "empty": "你還沒有信任任何內容。Homebrew 官方的 tap 一律受信任,不會列出。",
+      "colName": "名稱",
+      "colKind": "類型",
+      "colAllows": "允許 Homebrew 載入的內容",
+      "colWhen": "時間",
+      "colActions": "操作",
+      "notRecorded": "無紀錄",
+      "notRecordedHint": "Homebrew 不會在信任清單標註日期。mead 只知道它自己信任的時間。",
+      "byRemote": "以網址信任",
+      "revoke": "取消信任",
+      "revokeNamed": "取消信任 {{name}}",
+      "footnote": "取消信任不會解除安裝任何內容。已安裝的會保留,但在你再次信任之前,Homebrew 不會安裝、更新或重新安裝它。",
+      "confirmTrustTitle": "信任 {{name}}?",
+      "confirmTrustRisk": "當 Homebrew 安裝或更新它時,{{tap}} 的維護者可以在你的電腦上執行程式碼。只有在你知道他們是誰時才信任。",
+      "confirmUntrustTitle": "取消信任 {{name}}?",
+      "confirmUntrustBody": "Homebrew 將不再從 {{tap}} 載入它,因此你無法安裝、更新或重新安裝它。已安裝的內容會留在你的 Mac 上。",
+      "confirmUntrustTapBody": "Homebrew 將不再載入此 tap 中的任何套件,包括你逐一信任的內容,因此你無法安裝或更新它們。已安裝的內容會留在你的 Mac 上。",
+      "refused": "Homebrew 不會載入 {{kind}} {{name}},因為它的 tap {{tap}} 不受信任。",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formula",
+        "cask": "Cask",
+        "command": "指令"
+      },
+      "kindName": {
+        "tap": "tap",
+        "formula": "formula",
+        "cask": "cask",
+        "command": "指令"
+      },
+      "allows": {
+        "tap": "{{tap}} 中的全部內容:每個 formula、cask 和指令,包括之後新增的。",
+        "formula": "只有 formula {{item}}。{{tap}} 中的其餘內容仍被封鎖。",
+        "cask": "只有 cask {{item}}。{{tap}} 中的其餘內容仍被封鎖。",
+        "command": "只有外部指令 {{item}}。{{tap}} 中的其餘內容仍被封鎖。"
+      },
+      "bannerChecking": "正在檢查你的 tap"
+    }
   },
   "maintenance": {
     "title": "維護",

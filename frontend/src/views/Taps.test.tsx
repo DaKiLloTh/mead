@@ -23,6 +23,8 @@ const mocks = vi.hoisted(() => ({
   tapRemoveForce: vi.fn(),
   tapTrust: vi.fn(),
   tapUntrust: vi.fn(),
+  trustAdd: vi.fn(),
+  listTrust: vi.fn(),
 }))
 
 vi.mock('../context/JobsContext', async () => {
@@ -52,6 +54,7 @@ vi.mock('../lib/api', () => ({ api: mocks }))
 import JobConsole from '../components/JobConsole'
 import { jobsSignal } from '../context/JobsContext'
 import { tapsSignal } from '../context/TapsSignal'
+import { trustSignal } from '../context/TrustSignal'
 import Taps from './Taps'
 
 function tap(name: string, trust: string): Tap {
@@ -77,6 +80,8 @@ beforeEach(() => {
   mocks.taps.mockResolvedValue([official, trusted, untrusted])
   tapsSignal.value = { taps: [], loading: true, error: null }
   jobsSignal.value = []
+  trustSignal.value = { list: null, loading: true, error: null }
+  mocks.listTrust.mockResolvedValue({ supported: true, entries: [] })
 })
 afterEach(() => {
   cleanup()
@@ -251,16 +256,59 @@ describe('JobConsole', () => {
     title: 'Install x',
     status: 'error',
     startedAt: 0,
-    lines: [{ stream: 'stderr', text: 'Error: Refusing to load cask x from untrusted tap hashicorp/tap.' }],
+    lines: [
+      {
+        stream: 'stderr',
+        text: 'Error: Refusing to load cask hashicorp/tap/x from untrusted tap hashicorp/tap.',
+      },
+    ],
   }
 
-  it('offers to trust the tap that blocked a job, then stops offering', async () => {
+  it('says which item Homebrew refused, and offers to trust the whole tap', async () => {
     jobsSignal.value = [refused] as never
     render(<JobConsole />)
+    expect(screen.getByText('security.trust.refused:hashicorp/tap/x')).toBeTruthy()
     mocks.taps.mockResolvedValue([tap('hashicorp/tap', 'trusted')])
+    fireEvent.click(screen.getByText('security.trust.trustWholeTap:hashicorp/tap'))
+    await waitFor(() => expect(mocks.tapTrust).toHaveBeenCalledWith('hashicorp/tap'))
+    await waitFor(() => expect(screen.queryByText('security.trust.trustWholeTap:hashicorp/tap')).toBeNull())
+  })
+
+  it('offers to trust only the refused item, after asking what that lets in', async () => {
+    jobsSignal.value = [refused] as never
+    tapsSignal.value = { taps: [untrusted], loading: false, error: null }
+    render(<JobConsole />)
+    mocks.listTrust.mockResolvedValue({
+      supported: true,
+      entries: [{ kind: 'cask', name: 'hashicorp/tap/x', tap: 'hashicorp/tap', item: 'x', byRemote: false }],
+    })
+    fireEvent.click(screen.getByText('security.trust.trustNamed:hashicorp/tap/x'))
+    await waitFor(() => expect(mocks.trustAdd).toHaveBeenCalledWith('cask', 'hashicorp/tap/x'))
+    const asked = mocks.confirm.mock.calls[0][0]
+    expect(asked.title).toBe('security.trust.confirmTrustTitle:hashicorp/tap/x')
+    expect(asked.body).toContain('security.trust.allows.cask')
+    expect(asked.body).toContain('https://github.com/hashicorp/tap')
+    expect(mocks.tapTrust).not.toHaveBeenCalled()
+    // Trusting the item is enough for the refusal to go, though the tap is still untrusted.
+    await waitFor(() => expect(screen.queryByText('security.trust.trustNamed:hashicorp/tap/x')).toBeNull())
+  })
+
+  it('does not trust the item when the user says not now', async () => {
+    mocks.confirm.mockResolvedValue({ ok: false, checked: [] })
+    jobsSignal.value = [refused] as never
+    render(<JobConsole />)
+    fireEvent.click(screen.getByText('security.trust.trustNamed:hashicorp/tap/x'))
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalled())
+    expect(mocks.trustAdd).not.toHaveBeenCalled()
+  })
+
+  it('offers only the tap for a refusal that names no item', async () => {
+    jobsSignal.value = [
+      { ...refused, lines: [{ stream: 'stderr', text: 'Skipping x because from untrusted tap hashicorp/tap.' }] },
+    ] as never
+    render(<JobConsole />)
     fireEvent.click(screen.getByText('taps.trustNamed:hashicorp/tap'))
     await waitFor(() => expect(mocks.tapTrust).toHaveBeenCalledWith('hashicorp/tap'))
-    await waitFor(() => expect(screen.queryByText('taps.trustNamed:hashicorp/tap')).toBeNull())
   })
 
   it('says nothing about trust for other failures', () => {

@@ -489,7 +489,60 @@
     "statUnchecked": "검사 안 됨",
     "focusShowing": "{{name}}만 표시 중입니다.",
     "focusShowAll": "모두 표시",
-    "focusNoneOpen": "{{name}}은(는) 마지막 검사에서 미해결 권고가 없습니다."
+    "focusNoneOpen": "{{name}}은(는) 마지막 검사에서 미해결 권고가 없습니다.",
+    "tabTrust": "신뢰",
+    "trust": {
+      "errorTitle": "Homebrew가 신뢰하는 항목을 읽지 못했습니다",
+      "unsupported": "이 Homebrew 버전에는 신뢰 목록이 없습니다. Homebrew 6부터는 다른 사람의 탭에 있는 패키지를 신뢰하기 전에는 불러오지 않습니다.",
+      "bannerWaiting": "Homebrew가 무시하는 탭: {{count}}개",
+      "bannerOk": "신뢰를 기다리는 항목이 없습니다",
+      "description": "Homebrew는 다른 사람의 탭에 있는 포뮬러, 캐스크, 명령을 신뢰하기 전에는 불러오지 않습니다. 신뢰하면 탭 소유자가 작성한 코드가 이 Mac에서 실행될 수 있습니다. Homebrew 공식 탭은 항상 신뢰됩니다.",
+      "waitingHeading": "결정을 기다리는 중",
+      "waitingHint": "이 탭들은 설치되어 있지만, 신뢰하기 전에는 Homebrew가 패키지를 숨깁니다.",
+      "waitingCounts": "포뮬러 {{formulaCount}}개, 캐스크 {{caskCount}}개",
+      "trustTap": "신뢰",
+      "trustNamed": "{{name}} 신뢰",
+      "trustWholeTap": "{{name}} 전체 신뢰",
+      "trustButton": "신뢰",
+      "listHeading": "신뢰함 ({{count}})",
+      "empty": "아직 신뢰한 것이 없습니다. Homebrew 공식 탭은 항상 신뢰되며 목록에 나오지 않습니다.",
+      "colName": "이름",
+      "colKind": "종류",
+      "colAllows": "Homebrew가 불러올 수 있는 것",
+      "colWhen": "시점",
+      "colActions": "동작",
+      "notRecorded": "기록 없음",
+      "notRecordedHint": "Homebrew는 신뢰 목록에 날짜를 남기지 않습니다. mead는 자신이 신뢰한 시점만 압니다.",
+      "byRemote": "웹 주소로 신뢰함",
+      "revoke": "신뢰 해제",
+      "revokeNamed": "{{name}} 신뢰 해제",
+      "footnote": "신뢰를 해제해도 아무것도 제거되지 않습니다. 설치된 것은 그대로 남지만, 다시 신뢰하기 전에는 Homebrew가 설치, 업데이트, 재설치를 하지 않습니다.",
+      "confirmTrustTitle": "{{name}}을(를) 신뢰할까요?",
+      "confirmTrustRisk": "{{tap}}을(를) 운영하는 사람은 Homebrew가 이것을 설치하거나 업데이트할 때 컴퓨터에서 코드를 실행할 수 있습니다. 누구인지 아는 경우에만 신뢰하세요.",
+      "confirmUntrustTitle": "{{name}} 신뢰를 해제할까요?",
+      "confirmUntrustBody": "Homebrew가 더 이상 {{tap}}에서 이것을 불러오지 않으므로 설치, 업데이트, 재설치를 할 수 없습니다. 이미 설치된 것은 Mac에 남습니다.",
+      "confirmUntrustTapBody": "Homebrew가 이 탭의 모든 패키지와 하나씩 신뢰한 항목을 더 이상 불러오지 않으므로 설치나 업데이트를 할 수 없습니다. 이미 설치된 것은 Mac에 남습니다.",
+      "refused": "탭 {{tap}}을(를) 신뢰하지 않아서 Homebrew가 {{kind}} {{name}}을(를) 불러오지 않습니다.",
+      "kind": {
+        "tap": "탭",
+        "formula": "포뮬러",
+        "cask": "캐스크",
+        "command": "명령"
+      },
+      "kindName": {
+        "tap": "탭",
+        "formula": "포뮬러",
+        "cask": "캐스크",
+        "command": "명령"
+      },
+      "allows": {
+        "tap": "{{tap}}의 모든 것: 모든 포뮬러, 캐스크, 명령(나중에 추가되는 것 포함).",
+        "formula": "포뮬러 {{item}}만. {{tap}}의 나머지는 계속 차단됩니다.",
+        "cask": "캐스크 {{item}}만. {{tap}}의 나머지는 계속 차단됩니다.",
+        "command": "외부 명령 {{item}}만. {{tap}}의 나머지는 계속 차단됩니다."
+      },
+      "bannerChecking": "탭을 확인하는 중"
+    }
   },
   "maintenance": {
     "title": "유지 관리",

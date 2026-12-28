@@ -489,7 +489,60 @@
     "statUnchecked": "Denetlenmeyen",
     "focusShowing": "Yalnızca {{name}} gösteriliyor.",
     "focusShowAll": "Tümünü göster",
-    "focusNoneOpen": "{{name}} için son taramada açık bildirim yok."
+    "focusNoneOpen": "{{name}} için son taramada açık bildirim yok.",
+    "tabTrust": "Güven",
+    "trust": {
+      "errorTitle": "Homebrew'un güvendiği öğeler okunamadı",
+      "unsupported": "Bu Homebrew sürümünde güven listesi yok. Homebrew 6'dan itibaren başkalarının tap'lerindeki paketler, onlara güvenene kadar yüklenmez.",
+      "bannerWaiting": "Homebrew'un yok saydığı tap sayısı: {{count}}",
+      "bannerOk": "Güveninizi bekleyen bir şey yok",
+      "description": "Homebrew, başkalarının tap'lerindeki formülleri, cask'leri ve komutları ancak onlara güvendiğinizde yükler. Güvenmek, tap sahibinin yazdığı kodun bu Mac'te çalışmasına izin verir. Homebrew'un kendi tap'leri her zaman güvenilirdir.",
+      "waitingHeading": "Kararınızı bekliyor",
+      "waitingHint": "Bu tap'ler kurulu, ama siz güvenene kadar Homebrew paketlerini gizler.",
+      "waitingCounts": "{{formulaCount}} formül, {{caskCount}} cask",
+      "trustTap": "Güven",
+      "trustNamed": "{{name}} öğesine güven",
+      "trustWholeTap": "{{name}} içindeki her şeye güven",
+      "trustButton": "Güven",
+      "listHeading": "Güvenilenler ({{count}})",
+      "empty": "Henüz hiçbir şeye güvenmediniz. Homebrew'un kendi tap'leri her zaman güvenilirdir ve listede görünmez.",
+      "colName": "Ad",
+      "colKind": "Tür",
+      "colAllows": "Homebrew neyi yükleyebilir",
+      "colWhen": "Ne zaman",
+      "colActions": "İşlemler",
+      "notRecorded": "Kayıtlı değil",
+      "notRecordedHint": "Homebrew güven listesine tarih koymaz. mead yalnızca kendi güvendiği zamanı bilir.",
+      "byRemote": "Web adresiyle güvenilir",
+      "revoke": "Güvenme",
+      "revokeNamed": "{{name}} öğesine güvenme",
+      "footnote": "Güveni geri çekmek hiçbir şeyi kaldırmaz. Kurulu olanlar kalır, ama yeniden güvenene kadar Homebrew bunları kurmaz, güncellemez ve yeniden kurmaz.",
+      "confirmTrustTitle": "{{name}} öğesine güvenilsin mi?",
+      "confirmTrustRisk": "{{tap}} sahibi, Homebrew bunu kurarken ya da güncellerken bilgisayarınızda kod çalıştırabilir. Yalnızca kim olduklarını biliyorsanız güvenin.",
+      "confirmUntrustTitle": "{{name}} öğesine güvenilmesin mi?",
+      "confirmUntrustBody": "Homebrew bunu artık {{tap}} içinden yüklemeyecek, bu yüzden kuramaz, güncelleyemez veya yeniden kuramazsınız. Zaten kurulu olanlar Mac'inizde kalır.",
+      "confirmUntrustTapBody": "Homebrew bu tap'teki hiçbir paketi ve tek tek güvendiklerinizi yüklemeyecek, bu yüzden bunları kuramaz veya güncelleyemezsiniz. Zaten kurulu olanlar Mac'inizde kalır.",
+      "refused": "Homebrew {{kind}} {{name}} öğesini yüklemiyor, çünkü tap'i {{tap}} güvenilir değil.",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formül",
+        "cask": "Cask",
+        "command": "Komut"
+      },
+      "kindName": {
+        "tap": "tap",
+        "formula": "formül",
+        "cask": "cask",
+        "command": "komut"
+      },
+      "allows": {
+        "tap": "{{tap}} içindeki her şey: her formül, cask ve komut, sonradan eklenenler dahil.",
+        "formula": "Yalnızca {{item}} formülü. {{tap}} içindeki geri kalan engelli kalır.",
+        "cask": "Yalnızca {{item}} cask'i. {{tap}} içindeki geri kalan engelli kalır.",
+        "command": "Yalnızca {{item}} harici komutu. {{tap}} içindeki geri kalan engelli kalır."
+      },
+      "bannerChecking": "Tap'leriniz denetleniyor"
+    }
   },
   "maintenance": {
     "title": "Bakım",

@@ -81,7 +81,7 @@
     "view": "shell",
     "labelKey": "nav.items.security",
     "label": "Security",
-    "does": "Sidebar item that opens Security. Known vulnerabilities, duplicate versions and missing dependencies."
+    "does": "Sidebar item that opens Security. Known vulnerabilities, signed build checks, duplicate versions, missing dependencies and what Homebrew trusts."
   },
   {
     "id": "nav-maintenance",
@@ -550,7 +550,23 @@
     "id": "security-tabs",
     "view": "security",
     "label": "Security tabs",
-    "does": "Tabs for vulnerabilities, duplicate versions and missing dependencies."
+    "does": "Tabs for vulnerabilities, verify, duplicate versions, missing dependencies and Trust (what Homebrew is allowed to load from other taps)."
+  },
+  {
+    "id": "security-trust-grant",
+    "view": "security",
+    "labelKey": "security.trust.trustTap",
+    "label": "Trust",
+    "does": "On the Trust tab: lets Homebrew load a tap that is installed but not trusted yet, after a confirm that says what that allows. Only the user can press it.",
+    "needs": "the Trust tab open and an untrusted tap"
+  },
+  {
+    "id": "security-trust-revoke",
+    "view": "security",
+    "labelKey": "security.trust.revoke",
+    "label": "Stop trusting",
+    "does": "On the Trust tab: Homebrew stops loading that tap, formula, cask or command, after a confirm. Nothing already installed is removed.",
+    "needs": "the Trust tab open and a trusted entry"
   },
   {
     "id": "security-scan",

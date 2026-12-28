@@ -80,6 +80,9 @@ func (f *fake) Broken(context.Context) ([]Broken, error) {
 func (f *fake) Casks(context.Context) (*brew.CaskCheck, error) {
 	return &brew.CaskCheck{Checked: 3, Issues: []brew.CaskIssue{{Name: "firefox", Kind: brew.CaskMissingApp, Missing: []string{"/Applications/Firefox.app"}}}}, f.err
 }
+func (f *fake) Trust(context.Context) (*TrustAnswer, error) {
+	return &TrustAnswer{Supported: true, Trusted: []brew.TrustEntry{{Kind: brew.TrustFormula, Name: "hashicorp/tap/terraform", Tap: "hashicorp/tap", Item: "terraform"}}, UntrustedTaps: []string{"acme/tools"}}, f.err
+}
 func (f *fake) Outlook(context.Context) (*brew.Outlook, error) {
 	return &brew.Outlook{Arch: "x86_64", Relevant: true, Status: brew.OutlookIntel, NoBottle: []brew.OutlookPackage{{Name: "terraform"}}}, f.err
 }
@@ -230,7 +233,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -249,6 +252,7 @@ func TestTools(t *testing.T) {
 		{"verify_packages", nil, `"verified": 9`},
 		{"find_broken_packages", nil, "libx265.so"},
 		{"check_casks", nil, `"kind": "missing-app"`},
+		{"trust_list", nil, `"untrustedTaps"`},
 		{"package_info", map[string]any{"name": "jq"}, `"line": "jq"`},
 		{"check_mac_outlook", nil, `"noBottle"`},
 		{"check_setup", nil, `"shellLine"`},
@@ -581,5 +585,28 @@ func TestReleaseNotesTool(t *testing.T) {
 	f.perms.Tools["release_notes"] = false
 	if names := toolNames(t, connect(t, f)); strings.Contains(" "+names+" ", " release_notes ") {
 		t.Error("release_notes offered after it was turned off")
+	}
+}
+
+// Trusting lets Homebrew run a tap owner's code, so only the user can do it.
+// trust_list reads, and no tool of any kind (even with every switch on) can
+// trust or untrust.
+func TestNoToolChangesTrust(t *testing.T) {
+	all := DefaultPermissions()
+	for _, tool := range ChangeTools {
+		all.Tools[tool] = true
+	}
+	names := toolNames(t, connect(t, &fake{perms: all}))
+	for _, name := range strings.Fields(names) {
+		if strings.Contains(name, "trust") && name != "trust_list" {
+			t.Errorf("tool %s could change what Homebrew trusts", name)
+		}
+	}
+	if !slices.Contains(ReadTools, "trust_list") || slices.Contains(ChangeTools, "trust_list") || slices.Contains(PrivateTools, "trust_list") {
+		t.Error("trust_list is a read tool that is on by default")
+	}
+	got, isErr := call(t, connect(t, &fake{perms: all}), "trust_list", nil)
+	if isErr || !strings.Contains(got, "hashicorp/tap/terraform") || !strings.Contains(got, "acme/tools") {
+		t.Errorf("trust_list = %s, %v", got, isErr)
 	}
 }

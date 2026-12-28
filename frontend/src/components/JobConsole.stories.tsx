@@ -245,7 +245,20 @@ export const WaitingNoteIsReadable: Story = {
 export const UntrustedTap: Story = {
   args: { scenario: 'untrustedTap' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: 'Trust hashicorp/tap' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Trust all of hashicorp/tap' })).toBeVisible()
+  },
+}
+
+/** The refusal names the one cask, so the console offers to trust only that, as well as its tap. */
+export const UntrustedTapOffersTheItem: Story = {
+  args: { scenario: 'untrustedTap' },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(
+        "Homebrew won't load the cask hashicorp/tap/hashicorp-vagrant because its tap hashicorp/tap isn't trusted."
+      )
+    ).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Trust hashicorp/tap/hashicorp-vagrant' })).toBeVisible()
   },
 }
 

@@ -109,6 +109,9 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if c, err := r.Casks(ctx); err != nil || c == nil || c.Issues == nil {
 		t.Errorf("Casks = %+v, %v", c, err)
 	}
+	if tr, err := r.Trust(ctx); err != nil || tr == nil || tr.Trusted == nil || tr.UntrustedTaps == nil {
+		t.Errorf("Trust = %+v, %v", tr, err)
+	}
 	if v, err := r.Verify(ctx); err != nil || v == nil {
 		t.Errorf("Verify = %+v, %v", v, err)
 	}

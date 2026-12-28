@@ -24,6 +24,7 @@ vi.mock('../context/JobsContext', () => ({
 }))
 vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => confirm }))
 vi.mock('../context/RefreshSignal', () => ({ bump }))
+vi.mock('../components/TrustTab', () => ({ default: () => <p>the trust tab</p> }))
 vi.mock('../context/UserDataContext', () => ({
   snoozedUntil: (name: string) => (snoozed.has(name) ? new Date() : null),
 }))
@@ -335,5 +336,23 @@ describe('Ask Meadow', () => {
     )
     expect(chatDraftSignal.value).toContain('assistant.askVuln')
     resetChatForTests()
+  })
+})
+
+describe('Security tabs', () => {
+  it('opens Trust last, and moves to it with the End key', () => {
+    const view = render(<Security />)
+    const tabs = view.getAllByRole('tab')
+    expect(tabs.map((t) => t.textContent?.trim())).toEqual([
+      'security.tabVulnerabilities',
+      'security.tabVerify',
+      'security.tabDuplicates',
+      'security.tabMissingDeps',
+      'security.tabTrust',
+    ])
+    expect(view.queryByText('the trust tab')).toBeNull()
+    fireEvent.keyDown(tabs[0], { key: 'End' })
+    expect(view.getByText('the trust tab')).toBeTruthy()
+    expect(view.getByRole('tab', { name: /security.tabTrust/ }).getAttribute('aria-selected')).toBe('true')
   })
 })
