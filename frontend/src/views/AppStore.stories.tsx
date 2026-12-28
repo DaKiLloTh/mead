@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import AppStore from './AppStore'
+import { expectTablesReadable } from '../test/tableWidth'
 
 const meta: Meta<typeof AppStore> = {
   title: 'Views/AppStore',
@@ -64,5 +65,20 @@ export const RemoveButtonOnInstalledApps: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('button', { name: 'Remove Keynote' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Remove Xcode' })).toBeVisible()
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('Keynote')
+    await expectTablesReadable(canvasElement)
   },
 }

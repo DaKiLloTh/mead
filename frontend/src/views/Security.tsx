@@ -375,7 +375,7 @@ export default function Security() {
                         colgroup={[
                           <col />,
                           <col className="w-28" />,
-                          <col className="w-80" />,
+                          <col className="hidden @4xl:table-column w-80" />,
                           <col className="w-32" />,
                         ]}
                       >
@@ -383,7 +383,6 @@ export default function Security() {
                           <tr>
                             <th>{t('security.colPackage')}</th>
                             <th>{t('security.colVersion')}</th>
-                            <th>{t('security.colAdvisories')}</th>
                             <th>{t('security.colUpdate')}</th>
                           </tr>
                         </thead>
@@ -392,7 +391,7 @@ export default function Security() {
                             <tr key={v.name}>
                               <td className="font-medium">
                                 <span className="flex items-center gap-1">
-                                  <span className="truncate">{v.name}</span>
+                                  <span className="wrap-anywhere min-w-0">{v.name}</span>
                                   <AskMeadowButton
                                     compact
                                     item={{
@@ -402,18 +401,20 @@ export default function Security() {
                                     question={t('assistant.askVuln', { name: v.name })}
                                   />
                                 </span>
+                                <div className="mt-1.5 font-normal">
+                                  <Advisories open={v.open} />
+                                  {v.patched.length > 0 && (
+                                    <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60">
+                                      <PatchedBadge size="xs" />{' '}
+                                      {t('security.patchedCount', { count: v.patched.length })}
+                                    </div>
+                                  )}
+                                </div>
                               </td>
                               <td className="font-mono text-xs truncate" title={v.version}>
                                 {v.version}
                               </td>
-                              <td>
-                                <Advisories open={v.open} />
-                                {v.patched.length > 0 && (
-                                  <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60">
-                                    <PatchedBadge size="xs" /> {t('security.patchedCount', { count: v.patched.length })}
-                                  </div>
-                                )}
-                              </td>
+
                               <td>
                                 <UpgradeCell
                                   upgrade={v.upgrade}
@@ -491,7 +492,9 @@ export default function Security() {
                     {t('security.noDuplicates')}
                   </div>
                 ) : (
-                  <TableShell colgroup={[<col />, <col className="w-36" />, <col className="w-36" />]}>
+                  <TableShell
+                    colgroup={[<col />, <col className="w-28 @2xl:w-36" />, <col className="w-28 @2xl:w-36" />]}
+                  >
                     <thead>
                       <tr>
                         <th>{t('security.colName')}</th>
@@ -504,7 +507,7 @@ export default function Security() {
                         <tr key={d.name}>
                           <td className="font-medium flex items-center gap-1.5 min-w-0">
                             <AlertIcon className="size-4 text-warning shrink-0" />{' '}
-                            <span className="truncate">{d.name}</span>
+                            <span className="wrap-anywhere min-w-0">{d.name}</span>
                           </td>
                           <td className="font-mono text-xs truncate" title={d.formulaVersion}>
                             {d.formulaVersion}
