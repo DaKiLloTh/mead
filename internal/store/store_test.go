@@ -578,3 +578,61 @@ func TestSnapshotSettingsDefaultOnAndSurviveARestart(t *testing.T) {
 		t.Error("an in-memory store has a folder")
 	}
 }
+
+func TestStoreInstallOptions(t *testing.T) {
+	s := &Store{data: newUserData()}
+	key := InstallOptionsKey("install", "wget", false)
+	if key != "install:formula:wget" {
+		t.Fatalf("key = %q", key)
+	}
+	if got := s.InstallOptions(key); len(got) != 0 {
+		t.Fatalf("nothing saved yet, got %v", got)
+	}
+	if err := s.SetInstallOptions(key, []string{"build-from-source", "verbose"}); err != nil {
+		t.Fatal(err)
+	}
+	got := s.InstallOptions(key)
+	if !slices.Equal(got, []string{"build-from-source", "verbose"}) {
+		t.Fatalf("got %v", got)
+	}
+	// What's returned is a copy.
+	got[0] = "changed"
+	if s.InstallOptions(key)[0] != "build-from-source" {
+		t.Fatal("the stored options were changed through the returned slice")
+	}
+	// Reinstall and install are kept apart, so are formula and cask.
+	if len(s.InstallOptions(InstallOptionsKey("reinstall", "wget", false))) != 0 || len(s.InstallOptions(InstallOptionsKey("install", "wget", true))) != 0 {
+		t.Fatal("options leaked to another command or kind")
+	}
+	// An export leaves them out, an import keeps them, and none forgets them.
+	if len(s.Snapshot().InstallOptions) != 0 {
+		t.Fatal("the export carries install options")
+	}
+	if err := s.Import(*newUserData()); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.InstallOptions(key)) != 2 {
+		t.Fatal("an import dropped this Mac's install options")
+	}
+	if err := s.SetInstallOptions(key, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.InstallOptions(key)) != 0 || len(s.data.InstallOptions) != 0 {
+		t.Fatal("none didn't forget them")
+	}
+	if err := s.SetInstallOptions(key, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStoreInstallOptionsSurviveARestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "data.json")
+	s := &Store{path: path, data: newUserData()}
+	if err := s.SetInstallOptions("install:formula:jq", []string{"head"}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil || !strings.Contains(string(raw), `"installOptions"`) {
+		t.Fatalf("not written: %v %s", err, raw)
+	}
+}

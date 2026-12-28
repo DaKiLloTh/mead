@@ -1788,5 +1788,48 @@
     "confirmRemoveBody": "Bu anlık görüntüden sonra eklenen {{names}} kaldırılır.",
     "confirmRemoveLabel": "Kaldır",
     "failedTitle": "Tamamlanamadı"
+  },
+  "installOptions": {
+    "title": "Seçenekler",
+    "chosen": "{{count}} seçili",
+    "willRun": "Şu çalışacak:",
+    "reset": "Seçenekleri sıfırla",
+    "remembered": "Son seferden hatırlandı.",
+    "conflict": "<flag>{{flag}}</flag> ile birlikte kullanılamaz.",
+    "headWithheld": "En yeni geliştirme sürümü sunulmuyor, çünkü Homebrew bu tap'e güvenmiyor.",
+    "buildWarning": "Derleme, formülün derleme betiğini bu Mac'te çalıştırır. Apple'ın komut satırı araçlarını gerektirir, uzun dakikalar sürebilir ve diğer brew işleri bitene kadar sırada bekler.",
+    "ignoreWarning": "Homebrew bunu desteklenmeyen bir geliştirme seçeneği olarak adlandırır. Bağımlılıklar zaten kurulu değilse formül bozuk olur.",
+    "ignoreAcknowledge": "Çalışmayabileceğini anlıyorum",
+    "noBottleSize": "{{name}} kaynaktan derlendiği için gösterilecek bir bottle boyutu yok. Bağımlılıkları, Homebrew'da varsa yine bottle olarak gelir.",
+    "reinstallTitle": "{{name}} yeniden kurulsun mu?",
+    "reinstallBody": "Homebrew {{name}} paketini kaldırır ve sahip olduğu seçeneklerle, ayrıca aşağıda seçtiklerinizle yeniden kurar.",
+    "labels": {
+      "build-from-source": "Kaynaktan derle",
+      "head": "En yeni geliştirme sürümü",
+      "force-bottle": "Bottle kullan",
+      "skip-link": "Bağlama",
+      "only-dependencies": "Yalnızca bağımlılıkları",
+      "ignore-dependencies": "Bağımlılıkları yok say",
+      "keep-tmp": "Derleme dosyalarını sakla",
+      "overwrite": "Var olan dosyaların üzerine yaz",
+      "force": "Zorla",
+      "adopt": "Var olan uygulamayı devral",
+      "skip-cask-deps": "Uygulamanın bağımlılıklarını atla",
+      "verbose": "Daha fazla çıktı göster"
+    },
+    "hints": {
+      "build-from-source": "Bottle kullanmak yerine bu Mac'te derle. Apple'ın komut satırı araçlarını gerektirir ve uzun dakikalar sürebilir.",
+      "head": "Projenin son sürümü yerine en yeni kodunu derle. Kararsız olabilir.",
+      "force-bottle": "Homebrew kaynaktan derleyecek olsa bile bottle kullan.",
+      "skip-link": "Homebrew'ın klasörlerine bağlamadan kur. Başka bir sürümün yanında işe yarar.",
+      "only-dependencies": "İhtiyaç duyduklarını kurar, formülün kendisini kurmaz.",
+      "ignore-dependencies": "İhtiyaç duyduklarını kurma. Homebrew bunun kendi geliştirmesi için olduğunu söylüyor ve formül çalışmayabilir.",
+      "keep-tmp": "Başarısız bir derlemeyi incelemek için kurulumdan sonra geçici derleme dosyalarını sakla.",
+      "overwrite": "Bağlarken zaten var olan dosyaları sil.",
+      "force": "Var olan bir kurulum için Homebrew'ın denetimlerini atla. Uygulamada zaten var olan dosyaların üzerine yaz.",
+      "adopt": "Başarısız olmak yerine Uygulamalar'da zaten bulunan özdeş bir uygulamayı devral.",
+      "skip-cask-deps": "Bağlı olduğu diğer cask ve formülleri kurma.",
+      "verbose": "Doğrulama ve kurulum sonrası adımlarını iş çıktısında göster."
+    }
   }
 }

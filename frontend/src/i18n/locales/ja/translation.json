@@ -1772,5 +1772,48 @@
     "confirmRemoveBody": "このスナップショットのあとに追加された {{names}} をアンインストールします。",
     "confirmRemoveLabel": "削除",
     "failedTitle": "完了できませんでした"
+  },
+  "installOptions": {
+    "title": "オプション",
+    "chosen": "{{count}} 件を選択",
+    "willRun": "実行されるコマンド:",
+    "reset": "オプションをリセット",
+    "remembered": "前回の設定を引き継いでいます。",
+    "conflict": "<flag>{{flag}}</flag> とは併用できません。",
+    "headWithheld": "Homebrew がこの tap を信頼していないため、最新の開発版は選べません。",
+    "buildWarning": "ビルドでは、この Mac で formula のビルドスクリプトが実行されます。Apple のコマンドラインツールが必要で、数分から数十分かかることがあり、終わるまで他の brew の作業は待ち行列で待ちます。",
+    "ignoreWarning": "Homebrew はこれをサポート対象外の開発用オプションとしています。依存関係が入っていないと、formula は動きません。",
+    "ignoreAcknowledge": "動かない可能性があることを理解しました",
+    "noBottleSize": "{{name}} はソースからビルドするため、表示できる bottle のサイズがありません。依存関係は、Homebrew に bottle があればそれを使います。",
+    "reinstallTitle": "{{name}} を再インストールしますか?",
+    "reinstallBody": "Homebrew は {{name}} を削除し、以前のオプションと下で選んだオプションで入れ直します。",
+    "labels": {
+      "build-from-source": "ソースからビルド",
+      "head": "最新の開発版",
+      "force-bottle": "bottle を使う",
+      "skip-link": "リンクしない",
+      "only-dependencies": "依存関係のみ",
+      "ignore-dependencies": "依存関係を無視",
+      "keep-tmp": "ビルドファイルを残す",
+      "overwrite": "既存のファイルを上書き",
+      "force": "強制",
+      "adopt": "既存のアプリを引き継ぐ",
+      "skip-cask-deps": "アプリの依存関係を省く",
+      "verbose": "詳しく出力"
+    },
+    "hints": {
+      "build-from-source": "bottle を使わず、この Mac でコンパイルします。Apple のコマンドラインツールが必要で、時間がかかることがあります。",
+      "head": "最新リリースではなく、プロジェクトの最新コードをビルドします。不安定なことがあります。",
+      "force-bottle": "Homebrew がソースからビルドする場合でも bottle を使います。",
+      "skip-link": "Homebrew のフォルダーにリンクせずにインストールします。別のバージョンと並べるときに便利です。",
+      "only-dependencies": "必要なものだけを入れ、formula 本体は入れません。",
+      "ignore-dependencies": "必要なものを入れません。Homebrew は自身の開発用としており、formula が動かないことがあります。",
+      "keep-tmp": "ビルドが失敗したときに調べられるよう、インストール後も一時ビルドファイルを残します。",
+      "overwrite": "リンク時に、すでにあるファイルを削除します。",
+      "force": "既存のインストールに対する Homebrew のチェックを省きます。アプリでは、すでにあるファイルを上書きします。",
+      "adopt": "「アプリケーション」にある同一のアプリを、失敗せずに引き継ぎます。",
+      "skip-cask-deps": "依存する他の cask と formula を入れません。",
+      "verbose": "検証と後処理の手順をジョブの出力に表示します。"
+    }
   }
 }

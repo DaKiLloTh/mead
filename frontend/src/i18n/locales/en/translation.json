@@ -1788,5 +1788,48 @@
     "confirmRemoveBody": "Uninstalls {{names}}, which were added after this snapshot.",
     "confirmRemoveLabel": "Remove",
     "failedTitle": "Couldn't finish"
+  },
+  "installOptions": {
+    "title": "Options",
+    "chosen": "{{count}} chosen",
+    "willRun": "This will run:",
+    "reset": "Reset options",
+    "remembered": "Remembered from the last time.",
+    "conflict": "Can't be used with <flag>{{flag}}</flag>.",
+    "headWithheld": "The latest development version isn't offered because this tap isn't one Homebrew trusts.",
+    "buildWarning": "Building runs the formula's build script on this Mac. It needs Apple's command line tools and can take many minutes, and other brew jobs wait in the queue until it finishes.",
+    "ignoreWarning": "Homebrew calls this an unsupported development option. If the dependencies aren't already installed, the formula will be broken.",
+    "ignoreAcknowledge": "I understand it may not work",
+    "noBottleSize": "{{name}} is built from source, so there is no bottle size to show. Its dependencies still come as bottles where Homebrew has one.",
+    "reinstallTitle": "Reinstall {{name}}?",
+    "reinstallBody": "Homebrew removes {{name}} and installs it again with the options it had, plus any you choose below.",
+    "labels": {
+      "build-from-source": "Build from source",
+      "head": "Latest development version",
+      "force-bottle": "Use the bottle",
+      "skip-link": "Don't link it",
+      "only-dependencies": "Only its dependencies",
+      "ignore-dependencies": "Ignore dependencies",
+      "keep-tmp": "Keep the build files",
+      "overwrite": "Overwrite existing files",
+      "force": "Force it",
+      "adopt": "Adopt the existing app",
+      "skip-cask-deps": "Skip the app's dependencies",
+      "verbose": "Show more output"
+    },
+    "hints": {
+      "build-from-source": "Compile it on this Mac instead of using a bottle. Needs Apple's command line tools and can take many minutes.",
+      "head": "Build the project's newest code instead of its last release. It can be unstable.",
+      "force-bottle": "Use the bottle even if Homebrew would build it from source.",
+      "skip-link": "Install it without linking it into Homebrew's folders. Useful next to another version.",
+      "only-dependencies": "Install what it needs but not the formula itself.",
+      "ignore-dependencies": "Don't install what it needs. Homebrew says this is for its own development, and the formula may not work.",
+      "keep-tmp": "Keep the temporary build files after the install, to look into a failed build.",
+      "overwrite": "Delete files that are already there when linking.",
+      "force": "Skip Homebrew's checks for an existing install. For an app, overwrite files that are already there.",
+      "adopt": "Take over an app that is already in Applications and identical, instead of failing.",
+      "skip-cask-deps": "Don't install the other casks and formulae it depends on.",
+      "verbose": "Print the verification and post-install steps in the job output."
+    }
   }
 }

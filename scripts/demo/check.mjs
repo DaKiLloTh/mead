@@ -434,6 +434,49 @@ try {
     check(seen.outside.length === 0, 'no request outside its own origin')
     await context.close()
   }
+
+  // 6. Interactive: the install confirm shows its options, and the command follows them.
+  {
+    console.log('\nInteractive: install options')
+    const { page, seen, context } = await open(origin + '/index.html?interactive=1')
+    const f = await until(() => demoFrame(page).url().includes('app.html') && demoFrame(page), 'the app frame')
+    await until(() => f.evaluate(() => document.body.innerText.includes('packages can be upgraded')), 'the dashboard')
+    await f.locator('[data-guide="nav-search"]').click()
+    const search = f.locator('[data-guide="search-input"]')
+    await search.fill('zoxide')
+    await search.press('Enter')
+    const card = f.getByText('zoxide', { exact: true }).first()
+    await until(() => card.isVisible(), 'the zoxide result')
+    await card
+      .locator('xpath=ancestor::*[.//button[normalize-space()="Install"]][1]')
+      .getByRole('button', { name: 'Install', exact: true })
+      .first()
+      .click()
+    const confirm = f.getByRole('dialog', { name: /Install zoxide/ })
+    await until(() => confirm.isVisible(), 'the install confirm')
+    const line = () => confirm.getByTestId('install-command').innerText()
+    await until(async () => (await line()).includes('brew install zoxide'), 'the plain command')
+    await confirm.getByText('Options', { exact: true }).click()
+    await confirm.getByRole('checkbox', { name: /--build-from-source$/ }).check()
+    await until(
+      async () => (await line()).includes('brew install --build-from-source zoxide'),
+      'the command to follow the option'
+    )
+    check(true, 'the install confirm lists the options and the command follows them')
+    await shot(page, 'interactive-install-options')
+    await confirm.getByRole('button', { name: 'Cancel' }).click()
+    const calls = await f.evaluate(() => window.__demo.calls)
+    check(
+      calls.every((c) => c.kind !== 'changing'),
+      'choosing options changed nothing'
+    )
+    check(
+      seen.errors.length === 0,
+      `no console errors or warnings${seen.errors.length ? ': ' + seen.errors.join(' | ') : ''}`
+    )
+    check(seen.outside.length === 0, 'no request outside its own origin')
+    await context.close()
+  }
 } catch (e) {
   console.error(e)
   failed++

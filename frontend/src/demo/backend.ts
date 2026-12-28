@@ -7,6 +7,7 @@
 import { emitEvent } from './runtime'
 import * as fakeChat from './fakeChat'
 import * as fakeTry from './fakeTry'
+import { fakeInstallCommandLine, fakeInstallOptionChoices } from './installOptions'
 import { collections, outdated, packages, services, snapshots, taps, trustList, vulnerabilities } from './data'
 
 type Fake = (...args: never[]) => unknown
@@ -383,6 +384,15 @@ const reads: Record<string, Fake> = {
     lookupsOff: true,
   }),
   PreviewInstallVulns: () => ({}),
+  InstallOptionChoices: (...a: unknown[]) => fakeInstallOptionChoices(String(a[0]), a[1] === true),
+  InstallCommandLine: (...a: unknown[]) =>
+    fakeInstallCommandLine(
+      a[0] as 'install',
+      String(a[1]),
+      a[2] === true,
+      Array.isArray(a[3]) ? (a[3] as string[]) : []
+    ),
+  SavedInstallOptions: () => [],
   // The demo has no folders to read, so a project is a made-up web app.
   ScanProject: () => ({
     name: 'web-app',
@@ -444,6 +454,7 @@ const silent = [
   'RevealServiceLog',
   'RevealSnapshots',
   'SetUpdates',
+  'ForgetInstallOptions',
   'ClearVulnAlerts',
   'SetMenuBar',
   'SetMenuBarLabels',
@@ -485,6 +496,7 @@ const changing = [
   'InstallCollection',
   'InstallProject',
   'InstallVersion',
+  'InstallWith',
   'Link',
   'MasInstall',
   'MasUninstall',
@@ -494,6 +506,7 @@ const changing = [
   'MigrateRenamed',
   'Pin',
   'Reinstall',
+  'ReinstallWith',
   'RemoveAssistant',
   'RemoveEntryFromBrewfile',
   'RemoveFromBrewfile',

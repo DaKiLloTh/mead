@@ -322,6 +322,7 @@ func (p *Previewer) baseItem(it Item, pl brew.PlannedInstall, formulae map[strin
 	it.Name, it.FullName, it.Tap = f.Name, f.FullName, f.Tap
 	it.Version = f.pkgVersion()
 	it.Deprecated, it.Disabled = f.Deprecated, f.Disabled
+	it.HasHead = f.Versions.Head != nil
 	return it
 }
 

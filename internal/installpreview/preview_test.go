@@ -762,3 +762,18 @@ func TestNewPreviewerHasRealParts(t *testing.T) {
 		t.Error("lookups default to on")
 	}
 }
+
+func TestPreviewSaysWhichFormulaHasAHeadVersion(t *testing.T) {
+	fx, pv := newFixture(t)
+	fx.formulae["zbar"]["versions"] = map[string]any{"stable": "0.23.95", "head": "HEAD"}
+	fx.formulae["liblqr"]["versions"] = map[string]any{"stable": "0.4.3", "head": nil}
+	for name, want := range map[string]bool{"zbar": true, "liblqr": false} {
+		got, err := pv.Preview(t.Context(), []Target{{Name: name}}, Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if it := item(t, got, name); it.HasHead != want {
+			t.Errorf("%s HasHead = %v, want %v", name, it.HasHead, want)
+		}
+	}
+}

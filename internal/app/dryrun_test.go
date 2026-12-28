@@ -16,12 +16,16 @@ type jobEvents struct {
 	mu   sync.Mutex
 	out  []string
 	done []jobs.DoneEvent
+	// titles are the titles of the jobs that started, in order.
+	titles []string
 }
 
 func (e *jobEvents) emit(_ string, data ...any) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	switch v := data[0].(type) {
+	case jobs.StartEvent:
+		e.titles = append(e.titles, v.Title)
 	case jobs.OutputEvent:
 		e.out = append(e.out, v.Line)
 	case jobs.DoneEvent:

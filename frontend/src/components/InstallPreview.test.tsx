@@ -2,15 +2,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact'
 import { fakeCaskPreview, fakeInstallPreview, previewItem } from '../test/installPreviewFixtures'
+import { fakeInstallCommandLine, fakeInstallOptionChoices } from '../demo/installOptions'
 
 vi.mock('react-i18next', () => ({
+  Trans: ({ i18nKey, values }: { i18nKey: string; values?: Record<string, unknown> }) =>
+    `${i18nKey}:${Object.values(values ?? {}).join('|')}`,
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
       opts && Object.keys(opts).length ? `${key}:${Object.values(opts).join('|')}` : key,
   }),
 }))
 const { api } = vi.hoisted(() => ({
-  api: { previewInstall: vi.fn(), previewInstallVulns: vi.fn(), cancelInstallPreview: vi.fn() },
+  api: {
+    previewInstall: vi.fn(),
+    previewInstallVulns: vi.fn(),
+    cancelInstallPreview: vi.fn(),
+    installOptionChoices: vi.fn(),
+    installCommandLine: vi.fn(),
+    savedInstallOptions: vi.fn(),
+    forgetInstallOptions: vi.fn(),
+  },
 }))
 vi.mock('../lib/api', () => ({ api }))
 
@@ -19,13 +30,21 @@ import { confirmInstall, forgetInstallPreviews, pendingInstall } from '../contex
 
 const onCancel = vi.fn()
 const onInstall = vi.fn()
-const show = (name = 'zbar', isCask = false) =>
-  render(<InstallPreviewDialog name={name} isCask={isCask} onCancel={onCancel} onInstall={onInstall} />)
+const show = (name = 'zbar', isCask = false, command: 'install' | 'reinstall' = 'install') =>
+  render(
+    <InstallPreviewDialog name={name} isCask={isCask} command={command} onCancel={onCancel} onInstall={onInstall} />
+  )
 const installButton = () => screen.getByText('common.install') as HTMLButtonElement
 
 beforeEach(() => {
   cleanup()
   vi.resetAllMocks()
+  api.installOptionChoices.mockImplementation(async (c: 'install', cask: boolean) => fakeInstallOptionChoices(c, cask))
+  api.installCommandLine.mockImplementation(async (c: 'install', n: string, cask: boolean, o: string[]) =>
+    fakeInstallCommandLine(c, n, cask, o)
+  )
+  api.savedInstallOptions.mockResolvedValue([])
+  api.forgetInstallOptions.mockResolvedValue(undefined)
   forgetInstallPreviews()
   pendingInstall.value = null
 })
@@ -48,6 +67,7 @@ describe('InstallPreviewDialog', () => {
     expect(installButton().disabled).toBe(false)
     fireEvent.click(installButton())
     expect(onInstall).toHaveBeenCalledOnce()
+    expect(onInstall).toHaveBeenCalledWith([])
     unmount()
     expect(api.cancelInstallPreview).not.toHaveBeenCalled()
   })
@@ -164,31 +184,211 @@ describe('InstallPreviewDialog', () => {
   })
 })
 
+const command = () => screen.getByTestId('install-command').textContent ?? ''
+const option = (id: string, kind = 'install') =>
+  document.getElementById(`install-option-${kind}-${id}`) as HTMLInputElement
+
+describe('install options in the confirm', () => {
+  it('start closed, show the plain command, and offer the options brew has for a formula', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    show()
+    await screen.findByText('liblqr')
+    await waitFor(() => expect(command()).toContain('brew install zbar'))
+    expect(command()).toContain('installOptions.willRun')
+    expect(document.querySelector('details')?.open).toBe(false)
+    expect(option('build-from-source')).not.toBeNull()
+    expect(option('verbose')).not.toBeNull()
+    // The preview says nothing about a HEAD version, so HEAD is not offered.
+    expect(option('head')).toBeNull()
+    // Nor an option that is only for casks.
+    expect(option('adopt')).toBeNull()
+  })
+
+  it('passes what was ticked to onInstall and shows the command that will run', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    show()
+    await screen.findByText('liblqr')
+    await screen.findByTestId('install-command')
+    fireEvent.click(option('verbose'))
+    fireEvent.click(option('keep-tmp'))
+    await waitFor(() => expect(command()).toContain('brew install --keep-tmp --verbose zbar'))
+    fireEvent.click(installButton())
+    expect(onInstall).toHaveBeenCalledWith(['keep-tmp', 'verbose'])
+    expect(api.installCommandLine).toHaveBeenLastCalledWith('install', 'zbar', false, ['keep-tmp', 'verbose'])
+  })
+
+  it('says the build has no bottle size, and warns about compiling', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    const { container } = show()
+    await screen.findByText('liblqr')
+    expect(container.textContent).toContain('391.3 KB')
+    expect(screen.queryByText('installOptions.noBottleSize:zbar')).toBeNull()
+    fireEvent.click(option('build-from-source'))
+    await screen.findByText('installOptions.noBottleSize:zbar')
+    screen.getByText('installOptions.buildWarning')
+    screen.getByText('installPreview.badgeSource')
+    // Only the dependency is sized now, so the total is at least that.
+    expect(container.textContent).toContain('installPreview.atLeast:66.6 KB')
+    await waitFor(() => expect(command()).toContain('brew install --build-from-source zbar'))
+  })
+
+  it('turns off what brew refuses with a new choice, and says why it is off', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    show()
+    await screen.findByText('liblqr')
+    fireEvent.click(option('force-bottle'))
+    await waitFor(() => expect(option('build-from-source').disabled).toBe(true))
+    screen.getByText(/installOptions.conflict:--force-bottle/)
+    fireEvent.click(option('force-bottle'))
+    await waitFor(() => expect(option('build-from-source').disabled).toBe(false))
+  })
+
+  it('offers HEAD only for a formula that has one, from a tap Homebrew trusts', async () => {
+    api.previewInstall.mockResolvedValue(
+      fakeInstallPreview({
+        items: [previewItem('zbar', { hasHead: true })],
+        download: { bytes: 1, known: 1, unknown: 0 },
+      })
+    )
+    show()
+    await waitFor(() => expect(option('head')).not.toBeNull())
+    fireEvent.click(option('head'))
+    await waitFor(() => expect(command()).toContain('brew install --HEAD zbar'))
+    screen.getByText('installOptions.buildWarning')
+    cleanup()
+    forgetInstallPreviews()
+    api.previewInstall.mockResolvedValue(
+      fakeInstallPreview({
+        items: [previewItem('tool', { hasHead: true, tap: 'a/b', trust: { state: 'untrusted' } })],
+      })
+    )
+    show('tool')
+    await screen.findByText('installPreview.badgeUntrustedTap')
+    expect(option('head')).toBeNull()
+    screen.getByText('installOptions.headWithheld')
+  })
+
+  it('asks twice for ignore-dependencies and keeps Install off until it is confirmed', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    show()
+    await screen.findByText('liblqr')
+    fireEvent.click(option('ignore-dependencies'))
+    screen.getByText('installOptions.ignoreWarning')
+    expect(installButton().disabled).toBe(true)
+    fireEvent.click(screen.getByLabelText('installOptions.ignoreAcknowledge'))
+    expect(installButton().disabled).toBe(false)
+    fireEvent.click(installButton())
+    expect(onInstall).toHaveBeenCalledWith(['ignore-dependencies'])
+  })
+
+  it('opens with what was used last time, and Reset clears it and forgets it', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    api.savedInstallOptions.mockResolvedValue(['build-from-source', 'verbose'])
+    show()
+    await screen.findByText('liblqr')
+    await waitFor(() => expect(document.querySelector('details')?.open).toBe(true))
+    expect(option('build-from-source').checked).toBe(true)
+    screen.getByText('installOptions.remembered')
+    await waitFor(() => expect(command()).toContain('brew install --build-from-source --verbose zbar'))
+    expect(api.savedInstallOptions).toHaveBeenCalledWith('install', 'zbar', false)
+    fireEvent.click(screen.getByText('installOptions.reset'))
+    await waitFor(() => expect(command()).not.toContain('--build-from-source'))
+    expect(api.forgetInstallOptions).toHaveBeenCalledWith('install', 'zbar', false)
+    expect(option('build-from-source').checked).toBe(false)
+    expect(document.querySelector('details')?.open).toBe(true)
+    fireEvent.click(installButton())
+    expect(onInstall).toHaveBeenCalledWith([])
+  })
+
+  it('drops a remembered HEAD when the formula has none', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    api.savedInstallOptions.mockResolvedValue(['head', 'verbose'])
+    show()
+    await screen.findByText('liblqr')
+    await waitFor(() => expect(command()).toContain('brew install --verbose zbar'))
+    fireEvent.click(installButton())
+    expect(onInstall).toHaveBeenCalledWith(['verbose'])
+  })
+
+  it('shows a cask its own options', async () => {
+    api.previewInstall.mockResolvedValue(fakeCaskPreview())
+    show('zoom', true)
+    await screen.findByText('installPreview.badgeAdmin')
+    expect(option('adopt')).not.toBeNull()
+    expect(option('skip-cask-deps')).not.toBeNull()
+    expect(option('build-from-source')).toBeNull()
+    fireEvent.click(option('adopt'))
+    await waitFor(() => expect(command()).toContain('brew install --cask --adopt zoom'))
+    expect(option('force').disabled).toBe(true)
+  })
+
+  it('shows the error if the command cannot be made, and holds Install', async () => {
+    api.previewInstall.mockResolvedValue(fakeInstallPreview())
+    api.installCommandLine.mockRejectedValue('invalid package name')
+    show()
+    await screen.findByText('liblqr')
+    await screen.findByText('invalid package name')
+    expect(installButton().disabled).toBe(true)
+  })
+})
+
+describe('the reinstall confirm', () => {
+  it('has no preview, names the action and passes the options on', async () => {
+    show('wget', false, 'reinstall')
+    screen.getByText('installOptions.reinstallTitle:wget')
+    screen.getByText('installOptions.reinstallBody:wget')
+    expect(api.previewInstall).not.toHaveBeenCalled()
+    await screen.findByTestId('install-command')
+    expect(command()).toContain('brew reinstall wget')
+    // Options for a reinstall: no HEAD, no skip-link.
+    expect(option('build-from-source', 'reinstall')).not.toBeNull()
+    expect(option('head', 'reinstall')).toBeNull()
+    expect(option('skip-link', 'reinstall')).toBeNull()
+    fireEvent.click(option('build-from-source', 'reinstall'))
+    await waitFor(() => expect(command()).toContain('brew reinstall --build-from-source wget'))
+    fireEvent.click(screen.getByText('common.reinstall'))
+    expect(onInstall).toHaveBeenCalledWith(['build-from-source'])
+    expect(api.cancelInstallPreview).not.toHaveBeenCalled()
+  })
+
+  it('opens from the host as a reinstall', async () => {
+    render(<InstallPreviewHost />)
+    let asked: Promise<unknown> = Promise.resolve(undefined)
+    act(() => {
+      asked = confirmInstall('wget', false, 'reinstall')
+    })
+    await screen.findByText('installOptions.reinstallTitle:wget')
+    await screen.findByTestId('install-command')
+    fireEvent.click(screen.getByText('common.reinstall'))
+    await expect(asked).resolves.toEqual({ options: [] })
+  })
+})
+
 describe('InstallPreviewHost', () => {
   it('draws nothing until an install waits, then answers it', async () => {
     api.previewInstall.mockResolvedValue(fakeInstallPreview())
     const { container } = render(<InstallPreviewHost />)
     expect(container.querySelector('dialog')).toBeNull()
-    let asked: Promise<boolean> = Promise.resolve(false)
+    let asked: Promise<unknown> = Promise.resolve(null)
     act(() => {
       asked = confirmInstall('zbar', false)
     })
     await screen.findByText('liblqr')
     fireEvent.click(installButton())
-    await expect(asked).resolves.toBe(true)
+    await expect(asked).resolves.toEqual({ options: [] })
     await waitFor(() => expect(container.querySelector('dialog')).toBeNull())
   })
 
   it('answers no on cancel', async () => {
     api.previewInstall.mockResolvedValue(fakeInstallPreview())
     render(<InstallPreviewHost />)
-    let asked: Promise<boolean> = Promise.resolve(true)
+    let asked: Promise<unknown> = Promise.resolve(undefined)
     act(() => {
       asked = confirmInstall('zbar', false)
     })
     await screen.findByText('liblqr')
     fireEvent.click(screen.getByText('common.cancel'))
-    await expect(asked).resolves.toBe(false)
+    await expect(asked).resolves.toBeNull()
   })
 })
 

@@ -1787,5 +1787,48 @@
     "confirmRemoveBody": "이 스냅샷 이후에 추가된 {{names}}을(를) 제거합니다.",
     "confirmRemoveLabel": "제거",
     "failedTitle": "완료하지 못했습니다"
+  },
+  "installOptions": {
+    "title": "옵션",
+    "chosen": "{{count}}개 선택",
+    "willRun": "실행될 명령:",
+    "reset": "옵션 초기화",
+    "remembered": "지난번 설정을 불러왔습니다.",
+    "conflict": "<flag>{{flag}}</flag>와(과) 함께 쓸 수 없습니다.",
+    "headWithheld": "Homebrew가 이 탭을 신뢰하지 않아 최신 개발 버전은 제공하지 않습니다.",
+    "buildWarning": "빌드하면 이 Mac에서 formula의 빌드 스크립트가 실행됩니다. Apple 명령줄 도구가 필요하고 몇 분 이상 걸릴 수 있으며, 끝날 때까지 다른 brew 작업은 대기열에서 기다립니다.",
+    "ignoreWarning": "Homebrew는 이것을 지원되지 않는 개발용 옵션이라고 합니다. 의존성이 이미 설치되어 있지 않으면 formula가 동작하지 않습니다.",
+    "ignoreAcknowledge": "동작하지 않을 수 있음을 이해합니다",
+    "noBottleSize": "{{name}}은(는) 소스에서 빌드하므로 표시할 bottle 크기가 없습니다. 의존성은 Homebrew에 bottle이 있으면 여전히 bottle로 받습니다.",
+    "reinstallTitle": "{{name}}을(를) 다시 설치할까요?",
+    "reinstallBody": "Homebrew가 {{name}}을(를) 제거한 뒤, 기존 옵션과 아래에서 고른 옵션으로 다시 설치합니다.",
+    "labels": {
+      "build-from-source": "소스에서 빌드",
+      "head": "최신 개발 버전",
+      "force-bottle": "bottle 사용",
+      "skip-link": "링크하지 않기",
+      "only-dependencies": "의존성만",
+      "ignore-dependencies": "의존성 무시",
+      "keep-tmp": "빌드 파일 보관",
+      "overwrite": "기존 파일 덮어쓰기",
+      "force": "강제",
+      "adopt": "기존 앱 가져오기",
+      "skip-cask-deps": "앱의 의존성 건너뛰기",
+      "verbose": "출력 자세히 보기"
+    },
+    "hints": {
+      "build-from-source": "bottle 대신 이 Mac에서 컴파일합니다. Apple 명령줄 도구가 필요하고 몇 분 이상 걸릴 수 있습니다.",
+      "head": "마지막 릴리스 대신 프로젝트의 최신 코드를 빌드합니다. 불안정할 수 있습니다.",
+      "force-bottle": "Homebrew가 소스에서 빌드하려는 경우에도 bottle을 사용합니다.",
+      "skip-link": "Homebrew 폴더에 링크하지 않고 설치합니다. 다른 버전과 나란히 둘 때 유용합니다.",
+      "only-dependencies": "필요한 것만 설치하고 formula 자체는 설치하지 않습니다.",
+      "ignore-dependencies": "필요한 것을 설치하지 않습니다. Homebrew는 자체 개발용이라고 하며, formula가 동작하지 않을 수 있습니다.",
+      "keep-tmp": "실패한 빌드를 살펴볼 수 있도록 설치 후에도 임시 빌드 파일을 보관합니다.",
+      "overwrite": "링크할 때 이미 있는 파일을 삭제합니다.",
+      "force": "기존 설치에 대한 Homebrew의 확인을 건너뜁니다. 앱은 이미 있는 파일을 덮어씁니다.",
+      "adopt": "실패하는 대신 응용 프로그램 폴더에 이미 있는 동일한 앱을 가져옵니다.",
+      "skip-cask-deps": "의존하는 다른 cask와 formula를 설치하지 않습니다.",
+      "verbose": "검증 및 설치 후 단계를 작업 출력에 표시합니다."
+    }
   }
 }

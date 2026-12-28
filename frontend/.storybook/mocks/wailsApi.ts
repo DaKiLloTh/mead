@@ -2,6 +2,7 @@
 // wails.ts). Deterministic, no network: CaskIcon/MasAppIcon resolve empty so
 // PackageIcon always falls back to its monogram tile.
 import type { BrewPackage } from '../../src/lib/api'
+import { fakeInstallCommandLine, fakeInstallOptionChoices } from '../../src/demo/installOptions'
 import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
 import { fakeProjectPlan, fakeProjectPreview } from '../../src/test/projectFixtures'
 import { setupFine } from '../../src/test/setupFixtures'
@@ -303,6 +304,11 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.PreviewProject': () => fakeProjectPreview(),
   'app.App.InstallProject': () => 'job-project',
   'app.App.PreviewInstall': () => fakeInstallPreview(),
+  'app.App.InstallOptionChoices': (...args: unknown[]) => fakeInstallOptionChoices(String(args[0]), args[1] === true),
+  'app.App.InstallCommandLine': (...args: unknown[]) =>
+    fakeInstallCommandLine(args[0] as 'install', String(args[1]), args[2] === true, (args[3] as string[] | null) ?? []),
+  'app.App.SavedInstallOptions': () => [],
+  'app.App.ForgetInstallOptions': () => undefined,
   'app.App.PreviewInstallVulns': (names: unknown) =>
     Object.fromEntries((names as string[]).map((n) => [n, { state: 'checked', open: 0, patched: 0 }])),
   'app.App.CancelInstallPreview': () => undefined,

@@ -255,6 +255,50 @@ func TestChatInstallAsksForApprovalAndRunsNothingInDryRun(t *testing.T) {
 	}
 }
 
+func TestChatInstallWithOptionsNamesThemInThePromptAndTheJob(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart("claude"); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "installsource wget")
+	e.mu.Lock()
+	asked := slices.Clone(e.asked)
+	e.mu.Unlock()
+	if len(asked) != 1 || !strings.HasPrefix(asked[0], "install the formula wget using --build-from-source, because ") {
+		t.Errorf("approval prompts = %q", asked)
+	}
+	if tool := lastTool(c); tool.Status != "completed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	e.jobs.wait(t, 1)
+	if out := e.jobs.joined(); !strings.Contains(out, "dry run: would run brew install --build-from-source wget") {
+		t.Errorf("job output = %q", out)
+	}
+	if _, err := os.Stat(e.marker); err == nil {
+		t.Error("brew was run in dry run")
+	}
+}
+
+func TestChatInstallWithAnOptionOutsideTheListIsNeverAsked(t *testing.T) {
+	e := newChatEnv(t, allowInstall())
+	if err := e.app.AssistantStart("claude"); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "installbad wget")
+	e.mu.Lock()
+	asked := slices.Clone(e.asked)
+	e.mu.Unlock()
+	if len(asked) != 0 {
+		t.Errorf("the user was asked about an option that is not allowed: %q", asked)
+	}
+	if tool := lastTool(c); tool.Status != "failed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	if out := e.jobs.joined(); out != "" {
+		t.Errorf("a job ran: %q", out)
+	}
+}
+
 func TestChatInstallDeclinedByTheUserChangesNothing(t *testing.T) {
 	e := newChatEnv(t, allowInstall())
 	approve.Ask = func(reason string) (bool, error) {

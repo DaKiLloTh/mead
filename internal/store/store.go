@@ -128,6 +128,10 @@ type UserData struct {
 	// SeenAdvisories are the open advisories mead has already told the user
 	// about or noted as already there, as "<package>|<advisory ID>" -> when.
 	SeenAdvisories map[string]string `json:"seenAdvisories,omitempty"`
+	// InstallOptions are the brew options last used to install or reinstall a
+	// package, as "install:formula:wget" -> ["build-from-source"]. Like
+	// FirstSeen they describe this Mac: exports leave them out and imports keep them.
+	InstallOptions map[string][]string `json:"installOptions,omitempty"`
 }
 
 func newUserData() *UserData {
@@ -343,6 +347,38 @@ func (s *Store) SetNote(key string, note string) error {
 		delete(s.data.Notes, key)
 	} else {
 		s.data.Notes[key] = note
+	}
+	return s.saveLocked()
+}
+
+// InstallOptionsKey is what the options of one command on one package are
+// kept under.
+func InstallOptionsKey(command, name string, isCask bool) string {
+	return command + ":" + PkgKey(name, isCask)
+}
+
+// InstallOptions returns the options last used for a command on a package.
+func (s *Store) InstallOptions(key string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string{}, s.data.InstallOptions[key]...)
+}
+
+// SetInstallOptions remembers the options used, or forgets them when there
+// are none.
+func (s *Store) SetInstallOptions(key string, ids []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(ids) == 0 {
+		if _, ok := s.data.InstallOptions[key]; !ok {
+			return nil
+		}
+		delete(s.data.InstallOptions, key)
+	} else {
+		if s.data.InstallOptions == nil {
+			s.data.InstallOptions = map[string][]string{}
+		}
+		s.data.InstallOptions[key] = append([]string{}, ids...)
 	}
 	return s.saveLocked()
 }
@@ -768,6 +804,7 @@ func (s *Store) Import(data UserData) error {
 	nd.Settings = s.data.Settings   // keep current Settings, not the imported ones
 	nd.FirstSeen = s.data.FirstSeen // and what mead has seen on this Mac
 	nd.SeenAdvisories = s.data.SeenAdvisories
+	nd.InstallOptions = s.data.InstallOptions
 
 	s.data = &nd
 	return s.saveLocked()

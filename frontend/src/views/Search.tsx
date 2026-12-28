@@ -163,9 +163,10 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
   async function quickInstall(r: SearchResult) {
     const key = `${r.isCask ? 'c' : 'f'}:${r.name}`
-    if (!(await confirmInstall(r.name, r.isCask))) return
+    const choice = await confirmInstall(r.name, r.isCask)
+    if (!choice) return
     rowBusy.value = key
-    const job = await runAction(() => api.install(r.name, r.isCask))
+    const job = await runAction(() => api.installWith(r.name, r.isCask, choice.options))
     rowBusy.value = null
     if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()

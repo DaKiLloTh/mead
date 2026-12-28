@@ -9,11 +9,12 @@ import { expectNoA11yViolations } from '../test/axe'
 interface Args {
   name: string
   isCask: boolean
+  command?: 'install' | 'reinstall'
   onCancel: () => void
-  onInstall: () => void
+  onInstall: (options: string[]) => void
 }
 
-function Host({ name, isCask, onCancel, onInstall }: Args) {
+function Host({ name, isCask, command, onCancel, onInstall }: Args) {
   const open = useSignal(true)
   return (
     <>
@@ -24,13 +25,14 @@ function Host({ name, isCask, onCancel, onInstall }: Args) {
         <InstallPreviewDialog
           name={name}
           isCask={isCask}
+          command={command}
           onCancel={() => {
             open.value = false
             onCancel()
           }}
-          onInstall={() => {
+          onInstall={(options) => {
             open.value = false
-            onInstall()
+            onInstall(options)
           }}
         />
       )}
@@ -291,6 +293,180 @@ export const EscapeCancels: Story = {
     dialog(canvasElement).dispatchEvent(new Event('cancel', { cancelable: true }))
     await waitFor(() => expect(args.onCancel).toHaveBeenCalledOnce())
     await expect(args.onInstall).not.toHaveBeenCalled()
+  },
+}
+
+/** The Options disclosure's checkbox for a flag. */
+const optionBox = (d: ReturnType<typeof within>, flag: string) =>
+  d.getByRole('checkbox', { name: new RegExp(`${flag}$`) })
+const commandLine = (d: ReturnType<typeof within>) => d.getByTestId('install-command')
+
+/** Closed at first. Opening it lists what brew allows, and the exact command is always shown. */
+export const OptionsClosedUntilOpened: Story = {
+  args: { name: 'zbar' },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('liblqr'))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('This will run: brew install zbar'))
+    const details = dialog(canvasElement).querySelector('details') as HTMLDetailsElement
+    await expect(details.open).toBe(false)
+    await userEvent.click(d.getByText('Options'))
+    await expect(details.open).toBe(true)
+    // A formula without a HEAD version doesn't offer HEAD, and an app-only flag isn't here.
+    await expect(d.getByRole('checkbox', { name: /Build from source/ })).toBeInTheDocument()
+    await expect(d.queryByRole('checkbox', { name: /Latest development version/ })).toBeNull()
+    await expect(d.queryByRole('checkbox', { name: /Adopt the existing app/ })).toBeNull()
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith([])
+  },
+}
+
+/** Building from source: the command changes, the size is unknown with the reason, and a warning says what it costs. */
+export const BuildFromSource: Story = {
+  args: { name: 'zbar' },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('liblqr'))
+    await userEvent.click(d.getByText('Options'))
+    await userEvent.click(optionBox(d, '--build-from-source'))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew install --build-from-source zbar'))
+    await seen(d.findByText(/Building runs the formula's build script on this Mac/))
+    await seen(d.findByText(/zbar is built from source, so there is no bottle size to show/))
+    await expect(d.getAllByText('Builds from source').length).toBeGreaterThan(0)
+    // Only the dependency has a size now.
+    await seen(d.findByText('At least 66.6 KB'))
+    // brew refuses --force-bottle with it, so that one is off and says so.
+    await expect(optionBox(d, '--force-bottle')).toBeDisabled()
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith(['build-from-source'])
+  },
+}
+
+/** HEAD is offered when brew info says the formula has one, and the tap is one Homebrew trusts. */
+export const HeadOffered: Story = {
+  args: { name: 'jq' },
+  parameters: {
+    backend: {
+      'app.App.PreviewInstall': () => fakeInstallPreview({ items: [previewItem('jq', { hasHead: true })] }),
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await userEvent.click(await d.findByText('Options'))
+    await userEvent.click(await d.findByRole('checkbox', { name: /Latest development version/ }))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew install --HEAD jq'))
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith(['head'])
+  },
+}
+
+/** A HEAD version from a tap Homebrew doesn't trust is held back, and the dialog says why. */
+export const HeadWithheldForUntrustedTap: Story = {
+  args: { name: 'tool' },
+  parameters: {
+    backend: {
+      'app.App.PreviewInstall': () =>
+        fakeInstallPreview({
+          items: [previewItem('tool', { hasHead: true, tap: 'a/b', trust: { state: 'untrusted' } })],
+        }),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const d = await opened(canvasElement)
+    await userEvent.click(await d.findByText('Options'))
+    await seen(d.findByText(/isn't offered because this tap isn't one Homebrew trusts/))
+    await expect(d.queryByRole('checkbox', { name: /Latest development version/ })).toBeNull()
+    await expectNoA11yViolations(dialog(canvasElement))
+  },
+}
+
+/** Ignoring dependencies is unsupported, so Install waits for a second yes. */
+export const IgnoreDependenciesNeedsAnExtraConfirm: Story = {
+  args: { name: 'zbar' },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('liblqr'))
+    await userEvent.click(d.getByText('Options'))
+    await userEvent.click(optionBox(d, '--ignore-dependencies'))
+    await seen(d.findByText(/Homebrew calls this an unsupported development option/))
+    await expect(d.getByRole('button', { name: 'Install' })).toBeDisabled()
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('checkbox', { name: 'I understand it may not work' }))
+    await expect(d.getByRole('button', { name: 'Install' })).toBeEnabled()
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith(['ignore-dependencies'])
+  },
+}
+
+/** What was used last time is ticked and open, and Reset clears it. */
+export const RememberedOptionsAndReset: Story = {
+  args: { name: 'zbar' },
+  parameters: { backend: { 'app.App.SavedInstallOptions': () => ['keep-tmp', 'verbose'] } },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('Remembered from the last time.'))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew install --keep-tmp --verbose zbar'))
+    await expect(optionBox(d, '--keep-tmp')).toBeChecked()
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Reset options' }))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('This will run: brew install zbar'))
+    await expect(optionBox(d, '--keep-tmp')).not.toBeChecked()
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith([])
+  },
+}
+
+/** An app has its own few options. */
+export const CaskOptions: Story = {
+  args: { name: 'zoom', isCask: true },
+  parameters: { backend: { 'app.App.PreviewInstall': () => fakeCaskPreview() } },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('Asks for your password'))
+    await userEvent.click(d.getByText('Options'))
+    await expect(d.queryByRole('checkbox', { name: /Build from source/ })).toBeNull()
+    await userEvent.click(optionBox(d, '--adopt'))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew install --cask --adopt zoom'))
+    await expect(optionBox(d, '--force')).toBeDisabled()
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Install' }))
+    await expect(args.onInstall).toHaveBeenCalledWith(['adopt'])
+  },
+}
+
+/** Reinstall has no preview. It names the action, offers the options that apply and shows the command. */
+export const Reinstall: Story = {
+  args: { name: 'wget', command: 'reinstall' },
+  play: async ({ canvasElement, args }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByRole('heading', { name: 'Reinstall wget?' }))
+    await seen(d.findByText(/Homebrew removes wget and installs it again/))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew reinstall wget'))
+    await userEvent.click(d.getByText('Options'))
+    await expect(d.queryByRole('checkbox', { name: /Skip linking|Don't link it/ })).toBeNull()
+    await userEvent.click(optionBox(d, '--build-from-source'))
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew reinstall --build-from-source wget'))
+    await expectNoA11yViolations(dialog(canvasElement))
+    await userEvent.click(d.getByRole('button', { name: 'Reinstall' }))
+    await expect(args.onInstall).toHaveBeenCalledWith(['build-from-source'])
+  },
+}
+
+/** The options are usable from the keyboard alone: focus a box, press Space. */
+export const OptionsByKeyboard: Story = {
+  args: { name: 'zbar' },
+  play: async ({ canvasElement }) => {
+    const d = await opened(canvasElement)
+    await seen(d.findByText('liblqr'))
+    await userEvent.click(d.getByText('Options'))
+    const box = optionBox(d, '--verbose')
+    box.focus()
+    await userEvent.keyboard(' ')
+    await expect(box).toBeChecked()
+    await waitFor(() => expect(commandLine(d)).toHaveTextContent('brew install --verbose zbar'))
   },
 }
 
