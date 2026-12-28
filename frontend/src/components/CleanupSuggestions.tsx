@@ -126,7 +126,12 @@ export default function CleanupSuggestions() {
 
       {loading.value && !r && <LoadingRow bee={false}>{t('cleanupSuggestions.checking')}</LoadingRow>}
       {error.value && (
-        <ErrorAlert title={t('cleanupSuggestions.error')} message={error.value} bee={false} onRetry={() => void load()} />
+        <ErrorAlert
+          title={t('cleanupSuggestions.error')}
+          message={error.value}
+          bee={false}
+          onRetry={() => void load()}
+        />
       )}
 
       {r && r.suggestions.length === 0 && (
