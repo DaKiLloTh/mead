@@ -351,7 +351,14 @@ export default function Snapshots() {
       )}
 
       {snaps && snaps.length > 0 && (
-        <TableShell>
+        <TableShell
+          colgroup={[
+            <col key="when" className="w-40" />,
+            <col key="contents" className="hidden @xl:table-column" />,
+            <col key="changes" className="w-44" />,
+            <col key="actions" className="w-36 @3xl:w-[17.5rem]" />,
+          ]}
+        >
           <thead>
             <tr>
               <th scope="col">{t('snapshots.colWhen')}</th>
@@ -384,7 +391,7 @@ export default function Snapshots() {
                   <Changes change={x.change} />
                 </td>
                 <td className="align-top">
-                  <div className="flex flex-wrap justify-end gap-1">
+                  <div className="flex flex-wrap @3xl:flex-nowrap justify-end gap-1 whitespace-nowrap">
                     <button
                       type="button"
                       className="btn btn-xs"
@@ -414,6 +421,7 @@ export default function Snapshots() {
                       type="button"
                       className="btn btn-xs btn-ghost"
                       aria-label={t('snapshots.deleteAria', { when: when(x.taken) })}
+                      title={t('snapshots.deleteAria', { when: when(x.taken) })}
                       disabled={busy.value === x.id}
                       onClick={() => void remove(x)}
                     >
