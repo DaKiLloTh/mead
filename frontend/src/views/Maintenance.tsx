@@ -569,7 +569,7 @@ export default function Maintenance() {
                   <tbody>
                     {largest.value.map((p) => (
                       <tr key={`${p.isCask ? 'c' : 'f'}:${p.name}`}>
-                        <td className="font-medium truncate">{p.name}</td>
+                        <td className="font-medium wrap-anywhere">{p.name}</td>
                         <td>
                           <TypeBadge isCask={p.isCask} />
                         </td>
@@ -683,13 +683,18 @@ export default function Maintenance() {
             {leftovers.value && leftovers.value.length > 0 && (
               <div className="space-y-2">
                 <TableShell
-                  colgroup={[<col className="w-8" />, <col />, <col className="w-40" />, <col className="w-24" />]}
+                  colgroup={[
+                    <col className="w-8" />,
+                    <col />,
+                    <col className="hidden @xl:table-column w-40" />,
+                    <col className="w-24" />,
+                  ]}
                 >
                   <thead>
                     <tr>
                       <th />
                       <th>{t('maintenance.colName')}</th>
-                      <th>{t('maintenance.colLocation')}</th>
+                      <th className="hidden @xl:table-cell">{t('maintenance.colLocation')}</th>
                       <th className="text-right">{t('maintenance.colSize')}</th>
                     </tr>
                   </thead>
@@ -705,12 +710,12 @@ export default function Maintenance() {
                           />
                         </td>
                         <td className="min-w-0">
-                          <div className="font-medium truncate">{item.name}</div>
+                          <div className="font-medium wrap-anywhere">{item.name}</div>
                           <div className="font-mono text-xs text-base-content/50 truncate" title={item.path}>
                             {item.path}
                           </div>
                         </td>
-                        <td>
+                        <td className="hidden @xl:table-cell">
                           <span className="badge badge-sm badge-outline">
                             {t(leftoverKindLabelKeys[item.kind as LeftoverKind] ?? item.kind)}
                           </span>

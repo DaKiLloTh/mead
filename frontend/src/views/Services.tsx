@@ -145,7 +145,7 @@ export default function Services() {
                         <ChevronDownIcon
                           className={`size-3.5 shrink-0 transition-transform ${open.value?.name === s.name ? '' : '-rotate-90'}`}
                         />
-                        <span className="truncate" title={s.name}>
+                        <span className="wrap-anywhere min-w-0 text-left" title={s.name}>
                           {s.name}
                         </span>
                       </button>

@@ -46,25 +46,31 @@ export interface Placement {
  * The bee sits at the target's corner on the side with room, and the tip bubble beside it. Below the target
  * unless that runs off the window, then above. Both are kept inside the window.
  */
-export function place(target: Box, bee: Size, tip: Size, viewport: Size): Placement {
+export function place(target: Box, bee: Size, tip: Size, area: Size & { left?: number; top?: number }): Placement {
+  // The area is the window, or the part of it the target lives in (the page, or the chat panel), so the bee and tip
+  // stay beside what they point at instead of covering the other side.
+  const x0 = area.left ?? 0
+  const y0 = area.top ?? 0
+  const viewport = { width: x0 + area.width, height: y0 + area.height }
   const ring = ringBox(target)
-  const room = (side: 'below' | 'above') => (side === 'below' ? viewport.height - (ring.top + ring.height) : ring.top)
+  const room = (side: 'below' | 'above') =>
+    side === 'below' ? viewport.height - (ring.top + ring.height) : ring.top - y0
   const need = Math.max(bee.height, tip.height) + GAP + EDGE
   const side = room('below') >= need || room('below') >= room('above') ? 'below' : 'above'
   const y = side === 'below' ? ring.top + ring.height + GAP : ring.top - GAP - Math.max(bee.height, tip.height)
-  const beeLeft = clamp(ring.left + ring.width / 2 - bee.width / 2, EDGE, viewport.width - bee.width - EDGE)
+  const beeLeft = clamp(ring.left + ring.width / 2 - bee.width / 2, x0 + EDGE, viewport.width - bee.width - EDGE)
   const besideBee = beeLeft + bee.width + GAP / 2
   const tipFits = besideBee + tip.width <= viewport.width - EDGE
   const tipLeft = besideBee
   // A tip too wide to sit beside the bee goes under it instead.
   return {
     ring,
-    bee: { x: beeLeft, y: clamp(y, EDGE, viewport.height - bee.height - EDGE) },
+    bee: { x: beeLeft, y: clamp(y, y0 + EDGE, viewport.height - bee.height - EDGE) },
     tip: tipFits
-      ? { x: tipLeft, y: clamp(y, EDGE, viewport.height - tip.height - EDGE) }
+      ? { x: tipLeft, y: clamp(y, y0 + EDGE, viewport.height - tip.height - EDGE) }
       : {
-          x: clamp(beeLeft, EDGE, viewport.width - tip.width - EDGE),
-          y: clamp(y + bee.height + 4, EDGE, viewport.height - tip.height - EDGE),
+          x: clamp(beeLeft, x0 + EDGE, viewport.width - tip.width - EDGE),
+          y: clamp(y + bee.height + 4, y0 + EDGE, viewport.height - tip.height - EDGE),
         },
     side,
   }

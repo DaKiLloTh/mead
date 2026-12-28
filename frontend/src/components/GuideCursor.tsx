@@ -5,6 +5,16 @@ import { findGuideElement, ringTarget } from '../lib/guide'
 import { place, type Placement } from '../lib/guidePlace'
 import PixelBee from './PixelBee'
 
+/** The part of the window the target is in: the page or the chat panel, else the whole window. */
+function pointerArea(el: Element) {
+  const part = el.closest('main, #assistant-panel')
+  if (part) {
+    const r = part.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0) return { left: r.left, top: r.top, width: r.width, height: r.height }
+  }
+  return { width: window.innerWidth, height: window.innerHeight }
+}
+
 const BEE = 48 // PixelBee at scale 3
 const TIP_MAX_WIDTH = 256
 
@@ -81,7 +91,7 @@ export default function GuideCursor() {
           { left: r.left, top: r.top, width: r.width, height: r.height },
           { width: BEE, height: BEE },
           { width: Math.min(tip?.width || TIP_MAX_WIDTH, TIP_MAX_WIDTH), height: tip?.height || 56 },
-          { width: window.innerWidth, height: window.innerHeight }
+          pointerArea(el)
         )
         placement.value = next
         return next
