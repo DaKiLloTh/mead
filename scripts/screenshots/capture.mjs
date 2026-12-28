@@ -177,24 +177,28 @@ async function captureTheme(browser, theme, outDir) {
     await clickNavItem(page, 'Dashboard')
     await page.getByRole('button', { name: 'Chat with Meadow' }).click()
     const box = page.getByLabel('Message to Meadow')
+    // Send stays off until the assistant has started, and Enter before that does nothing.
+    const ask = async (text) => {
+      await box.fill(text)
+      await page.waitForSelector('[data-guide=assistant-send]:not([disabled])', { timeout: 30_000 })
+      await box.press('Enter')
+    }
     // The second theme finds the conversation the first one started: the server keeps it.
     await page.waitForSelector('[data-testid=chat-empty], [data-testid=chat-tool]', { timeout: 30_000 })
+    await page.waitForTimeout(2_000) // the empty state shows until the saved conversation has loaded
     if (await page.getByTestId('chat-empty').count()) {
-      for (const [word, done] of [
-        ['plan', () => page.getByRole('region', { name: 'Plan' }).waitFor()],
-        ['search wget', () => page.getByTestId('chat-tool').first().waitFor()],
-      ]) {
-        await box.fill(word)
-        await box.press('Enter')
-        await done()
-        await page.waitForFunction(() => !document.querySelector('[data-testid=chat-busy]'), null, { timeout: 30_000 })
-      }
+      // The test agent runs in screenshot mode (FAKEAGENT_SCREENSHOT, see screenshots.yml). It answers this question in
+      // sentences with a short list, after one real search that shows as a tool row.
+      await ask('What do I need to work with PDFs?')
+      await page.getByTestId('chat-tool').first().waitFor({ timeout: 30_000 })
+      await page.waitForFunction(() => !document.querySelector('[data-testid=chat-busy]'), null, { timeout: 30_000 })
+      await page.getByText('start with qpdf', { exact: false }).first().waitFor({ timeout: 30_000 })
     }
     await shoot(page, `${outDir}/assistant${suffix}.png`)
     // Meadow pointing at a control: the cursor flies from the panel to the Maintenance item and rings it.
-    // The test agent calls ui_point, which only shows the cursor; nothing is clicked.
-    await box.fill('uipoint nav-maintenance Maintenance is here')
-    await box.press('Enter')
+    // The test agent calls ui_point, which only shows the cursor; nothing is clicked. The second theme finds the first
+    // theme's conversation, so it asks a different question rather than repeating one.
+    await ask(theme === 'dark' ? 'How do I clean up old versions?' : 'Where do I clean up cached downloads?')
     await page.getByTestId('guide-ring').waitFor({ timeout: 30_000 })
     await page.waitForTimeout(1_200)
     await shoot(page, `${outDir}/assistant-pointing${suffix}.png`)

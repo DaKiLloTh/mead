@@ -99,14 +99,16 @@ jobs:
       # build failure apart from a start failure.
       # The assistant chat panel needs an assistant. This is the test agent from
       # internal/assistant/testdata/fakeagent, named so mead finds it. MEAD_ASSISTANT_DIRS makes it the only place mead looks, so a real agent is never started. It answers from a
-      # script and never calls a model.
+      # script and never calls a model. FAKEAGENT_SCREENSHOT makes it
+      # answer like a real assistant: it calls itself Claude and answers the questions capture.mjs asks in sentences, with
+      # a friendly tool row and the tool's raw output kept out of the chat.
       - name: Build the test assistant
         run: go build -o "$RUNNER_TEMP/fakeagent/claude-agent-acp" ./internal/assistant/testdata/fakeagent
 
       - name: Start mead
         run: |
           wails3 task build:server
-          MEAD_ASSISTANT_DIRS="$RUNNER_TEMP/fakeagent" MEAD_DRY_RUN=1 nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
+          FAKEAGENT_SCREENSHOT=1 MEAD_ASSISTANT_DIRS="$RUNNER_TEMP/fakeagent" MEAD_DRY_RUN=1 nohup build/bin/mead-server > "$RUNNER_TEMP/mead.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/mead.pid"
           for i in $(seq 1 30); do
             curl -sf http://localhost:8080 >/dev/null && exit 0
