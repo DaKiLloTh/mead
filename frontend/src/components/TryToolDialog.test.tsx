@@ -73,6 +73,14 @@ describe('before running', () => {
     expect((screen.getByLabelText('tryTool.args') as HTMLInputElement).value).toBe('--help')
   })
 
+  it("starts with the command it was opened for, not the formula's default", async () => {
+    m.api.tryCommands.mockResolvedValue({ commands: ['jq', 'jqx'], default: 'jq', guessed: false })
+    render(<TryToolDialog name="jq" installed command="jqx" onClose={onClose} />)
+    await planShown('brew exec jq jqx|--help|false')
+    await waitFor(() => expect(m.api.tryCommands).toHaveBeenCalled())
+    expect((screen.getByLabelText('tryTool.command') as HTMLInputElement).value).toBe('jqx')
+  })
+
   it('updates the command as fields change, and the newest answer wins', async () => {
     show()
     await planShown('brew exec jq |--help|false')

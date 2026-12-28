@@ -126,7 +126,9 @@
     "servicesRunning": "実行中のサービス",
     "servicesFailed": "エラーのあるサービス",
     "review": "確認",
-    "noActivityHint": "インストール、アップグレード、削除がここに表示されます。"
+    "noActivityHint": "インストール、アップグレード、削除がここに表示されます。",
+    "brokenCasks": "壊れたCask",
+    "brokenCasksTooltip": "アプリがない、または更新が途中で止まったCask"
   },
   "installed": {
     "title": "インストール済み",
@@ -576,7 +578,28 @@
     "brokenMissing": "見つからないもの:",
     "brokenReinstallAll": "すべて再インストール",
     "brokenError": "壊れたパッケージを確認できませんでした",
-    "doctorIdleTitle": "Homebrew の環境を確認"
+    "doctorIdleTitle": "Homebrew の環境を確認",
+    "casksTitle": "アプリがない、または更新が途中のCaskを探す",
+    "casksBody": "アプリをゴミ箱に入れた後も、または更新が途中で止まった後も、Homebrewが一覧に残しているCask向けです。Homebrewの記録とディスク上のアプリを比べます。選ぶまでは何も変わりません。",
+    "casksCheck": "Caskをもう一度確認",
+    "casksNone": "すべてのCaskがディスク上の状態と一致しています。",
+    "casksError": "Caskを確認できませんでした",
+    "casksMissingApp": "{{folder}}にアプリが見つかりません",
+    "casksMissingPkg": "インストーラパッケージのレシートがありません",
+    "casksIncomplete": "Homebrewのフォルダにインストール済みのバージョンがありません",
+    "casksVersion": "アプリはバージョン{{onDisk}}ですが、Homebrewは{{expected}}をインストールしました",
+    "casksRemove": "項目を削除",
+    "casksSkip": "スキップ",
+    "casksSkipHint": "これを無視します。接続していないドライブや別の場所にあるアプリ向けです",
+    "casksSkipped": "スキップ済み({{count}})",
+    "casksStopSkipping": "スキップをやめる",
+    "casksConfirmReinstallTitle": "{{name}}を再インストールしますか？",
+    "casksConfirmReinstallBody": "Homebrewが再度ダウンロードし、アプリを元に戻します:\n{{names}}\n設定とデータには触れません。",
+    "casksConfirmRemoveTitle": "{{name}}をHomebrewから削除しますか？",
+    "casksConfirmRemoveBody": "アプリはすでにありません。Homebrewの記録を削除します(brew uninstall --cask)。あなたのファイルは削除されません。",
+    "casksConfirmRemoveSteps": "Cask自身のアンインストール手順を実行します:\n{{steps}}",
+    "casksForce": "強制する(--force)。通常の削除に失敗した場合のみ。Homebrewはその手順のエラーを無視し、Caskのフォルダを削除します。",
+    "casksRenamed": "アプリ自身が更新され、名前が変わりました: {{app}}{{version}}。Homebrewの記録は古いままですが、問題ありません。再インストールかアップグレードで追いつくか、そのままにできます。"
   },
   "history": {
     "title": "履歴",
@@ -905,7 +928,17 @@
     "olderConfirmHistory": "探すために、Homebrew はまずフォーミュラの全履歴(約 1 GB)をダウンロードします。終わったら mead が削除します。",
     "olderInstalled": "{{name}} をインストールしました。",
     "pinCaskNote": "自動で更新されるアプリは、Homebrew の外で更新されることがあります。",
-    "dialogLabel": "パッケージの詳細"
+    "dialogLabel": "パッケージの詳細",
+    "commandsTitle": "コマンド",
+    "commandsNotOnPath": "PATHにないため、フルパスで入力します",
+    "commandsKegOnly": "このFormulaはkeg-onlyです。HomebrewがコマンドをPATHにリンクしていないため、それぞれフルパスで入力します。",
+    "commandsService": "このFormulaはサービスとして動きます。コマンドを入力せず、サービスから開始してください。",
+    "commandsTyped": "「ターミナルに入力」は、コマンドを入力した状態でターミナルを開きます。実行はしません。Returnキーで実行します。",
+    "commandsCopyLabel": "{{name}}をコピー",
+    "commandsTerminal": "ターミナルに入力",
+    "commandsTerminalError": "ターミナルを開けませんでした: {{error}}",
+    "commandsShowAll": "{{count}}個のコマンドをすべて表示",
+    "commandsShowFewer": "表示を減らす"
   },
   "jobConsole": {
     "activity": "アクティビティ",

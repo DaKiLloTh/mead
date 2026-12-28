@@ -129,7 +129,9 @@
     "servicesRunning": "Laufende Dienste",
     "servicesFailed": "Dienste mit Fehlern",
     "review": "Prüfen",
-    "noActivityHint": "Installationen, Upgrades und Entfernungen erscheinen hier."
+    "noActivityHint": "Installationen, Upgrades und Entfernungen erscheinen hier.",
+    "brokenCasks": "Defekte Casks",
+    "brokenCasksTooltip": "Casks, deren App fehlt oder die ein Update halb fertig zurückließ"
   },
   "installed": {
     "title": "Installiert",
@@ -590,7 +592,28 @@
     "brokenMissing": "Nicht gefunden:",
     "brokenReinstallAll": "Alle neu installieren",
     "brokenError": "Defekte Pakete konnten nicht gesucht werden",
-    "doctorIdleTitle": "Prüfe deine Homebrew-Installation"
+    "doctorIdleTitle": "Prüfe deine Homebrew-Installation",
+    "casksTitle": "Casks mit fehlender oder halb aktualisierter App finden",
+    "casksBody": "Für einen Cask, den Homebrew noch aufführt, obwohl die App in den Papierkorb gezogen wurde oder ein Update mittendrin abgebrochen ist. Vergleicht die Einträge von Homebrew mit den Apps auf dem Mac. Nichts ändert sich, bevor Sie es wählen.",
+    "casksCheck": "Casks erneut prüfen",
+    "casksNone": "Jeder Cask passt zu dem, was auf dem Mac liegt.",
+    "casksError": "Die Casks konnten nicht geprüft werden",
+    "casksMissingApp": "App nicht gefunden in {{folder}}",
+    "casksMissingPkg": "Kein Beleg für sein Installationspaket",
+    "casksIncomplete": "Der Ordner von Homebrew enthält keine installierte Version",
+    "casksVersion": "Die App hat Version {{onDisk}}, Homebrew hat {{expected}} installiert",
+    "casksRemove": "Eintrag entfernen",
+    "casksSkip": "Überspringen",
+    "casksSkipHint": "Diesen ignorieren, etwa für eine App auf einem nicht angeschlossenen Laufwerk oder an anderem Ort",
+    "casksSkipped": "Übersprungen ({{count}})",
+    "casksStopSkipping": "Nicht mehr überspringen",
+    "casksConfirmReinstallTitle": "{{name}} neu installieren?",
+    "casksConfirmReinstallBody": "Homebrew lädt es erneut herunter und legt die App wieder ab:\n{{names}}\nEinstellungen und Daten bleiben unberührt.",
+    "casksConfirmRemoveTitle": "{{name}} aus Homebrew entfernen?",
+    "casksConfirmRemoveBody": "Die App ist schon weg. Das entfernt Homebrews Eintrag dazu (brew uninstall --cask). Keine Ihrer Dateien wird gelöscht.",
+    "casksConfirmRemoveSteps": "Die eigenen Deinstallationsschritte des Casks laufen:\n{{steps}}",
+    "casksForce": "Erzwingen (--force). Nur wenn das normale Entfernen scheiterte: Homebrew ignoriert dann Fehler dieser Schritte und entfernt die Ordner des Casks trotzdem.",
+    "casksRenamed": "Hat sich selbst unter neuem Namen aktualisiert: {{app}}{{version}}. Homebrews Eintrag hinkt hinterher, das schadet nicht. Neu installieren oder aktualisieren holt ihn nach, oder einfach so lassen."
   },
   "history": {
     "title": "Verlauf",
@@ -919,7 +942,17 @@
     "olderConfirmHistory": "Dafür lädt Homebrew zuerst seine komplette Formel-Historie, etwa 1 GB. mead entfernt sie danach wieder.",
     "olderInstalled": "{{name}} installiert.",
     "pinCaskNote": "Apps, die sich selbst aktualisieren, können sich trotzdem außerhalb von Homebrew aktualisieren.",
-    "dialogLabel": "Paketdetails"
+    "dialogLabel": "Paketdetails",
+    "commandsTitle": "Befehle",
+    "commandsNotOnPath": "Nicht im PATH, daher mit vollem Pfad getippt",
+    "commandsKegOnly": "Diese Formel ist keg-only: Homebrew hat ihre Befehle nicht in Ihren PATH gelinkt, daher wird jeder mit vollem Pfad getippt.",
+    "commandsService": "Diese Formel läuft als Dienst. Starten Sie sie unter Dienste, statt einen Befehl zu tippen.",
+    "commandsTyped": "In Terminal tippen öffnet Terminal mit dem getippten, aber nicht ausgeführten Befehl. Mit der Eingabetaste führen Sie ihn aus.",
+    "commandsCopyLabel": "{{name}} kopieren",
+    "commandsTerminal": "In Terminal tippen",
+    "commandsTerminalError": "Terminal konnte nicht geöffnet werden: {{error}}",
+    "commandsShowAll": "Alle {{count}} Befehle zeigen",
+    "commandsShowFewer": "Weniger zeigen"
   },
   "jobConsole": {
     "activity": "Aktivität",

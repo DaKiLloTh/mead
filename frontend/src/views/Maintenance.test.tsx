@@ -56,6 +56,7 @@ import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
 import { setupFine, setupTroubled } from '../test/setupFixtures'
 import Maintenance from './Maintenance'
 import { openMoveTabSignal } from '../context/MoveSignal'
+import { openRepairTabSignal } from '../context/RepairSignal'
 
 // A promise the test resolves by hand, so the view stays in its loading state.
 function pending<T>() {
@@ -644,5 +645,12 @@ describe('Maintenance move to a new Mac tab', () => {
     render(<Maintenance />)
     await waitFor(() => expect(screen.getByText('move to a new mac')).toBeTruthy())
     expect(openMoveTabSignal.value).toBe(false)
+  })
+
+  it('opens Repair when the Dashboard asks for it, once', async () => {
+    openRepairTabSignal.value = true
+    render(<Maintenance />)
+    await waitFor(() => expect(screen.getByText('repairs')).toBeTruthy())
+    expect(openRepairTabSignal.value).toBe(false)
   })
 })

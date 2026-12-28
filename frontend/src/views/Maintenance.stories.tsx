@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, within } from 'storybook/test'
 import Maintenance from './Maintenance'
 import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
 import { setupTroubled } from '../test/setupFixtures'
@@ -76,6 +76,69 @@ export const BrokenPackages: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Check for broken packages' }))
     await expect(await canvas.findByText('ffmpeg')).toBeVisible()
     await expect(canvas.getByText('/opt/homebrew/opt/x265/lib/libx265.215.dylib')).toBeVisible()
+  },
+}
+
+/** A cask whose app was deleted by hand, one that updated itself to a new name, and one at another version. */
+export const BrokenCasks: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    const list = await canvas.findByRole('list', { name: 'Find casks with a missing or half-updated app' })
+    await expect(within(list).getByText('App not found in /Applications')).toBeVisible()
+    await expect(within(list).getByText('/Applications/Firefox.app')).toBeVisible()
+    await expect(within(list).getByText(/Updated itself to a new name: Alfred 6.app \(6.0\)/)).toBeVisible()
+    await expect(within(list).getByText(/The app is version 6.1, Homebrew installed 6.0/)).toBeVisible()
+    // A renamed app or a different version is only shown: there's nothing to remove.
+    await expect(within(list).getAllByRole('button', { name: /^Remove entry / })).toHaveLength(1)
+    await expect(within(list).getAllByRole('button', { name: /^Reinstall / })).toHaveLength(3)
+    await expect(within(list).getAllByRole('button', { name: /^Skip / })).toHaveLength(3)
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** Removing the entry asks first, says what runs, and offers force as a box that starts off. */
+export const RemoveACaskEntry: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Remove entry firefox' }))
+    // Storybook's confirm agrees by itself, and the check runs again afterwards.
+    await expect(await canvas.findByRole('button', { name: 'Remove entry firefox' })).toBeEnabled()
+  },
+}
+
+/** Nothing is wrong. */
+export const NoBrokenCasks: Story = {
+  parameters: { backend: { 'app.App.CheckCasks': () => ({ checked: 14, issues: [] }) } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await expect(await canvas.findByText('Every cask matches what is on disk.')).toBeVisible()
+  },
+}
+
+/** A skipped cask is out of the list, and can be looked at again. */
+export const SkippedCask: Story = {
+  parameters: {
+    backend: {
+      'app.App.CheckCasks': () => ({
+        checked: 14,
+        issues: [
+          {
+            name: 'zoom',
+            kind: 'missing-app',
+            version: '6.0',
+            missing: ['/Volumes/Work/Applications/zoom.us.app'],
+            folder: '/Volumes/Work/Applications',
+            uninstallSteps: [],
+            skipped: true,
+          },
+        ],
+      }),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await expect(await canvas.findByText('Skipped (1)')).toBeVisible()
+    await expect(canvas.getByText('Every cask matches what is on disk.')).toBeVisible()
   },
 }
 

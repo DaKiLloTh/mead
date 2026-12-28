@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import PackageDetailModal from './PackageDetailModal'
 import { installBackend } from '../../.storybook/mocks/wails'
 import { fakePackage, defaultGoMocks } from '../../.storybook/mocks/wailsApi'
+import { expectNoA11yViolations } from '../test/axe'
 
 interface StoryArgs {
   name: string
@@ -26,7 +27,11 @@ interface StoryArgs {
   kegOnly: boolean
   autoUpdates: boolean
   upgradedFrom: string
+  commands: 'on the PATH' | 'keg-only' | 'a service' | 'none' | 'very many'
 }
+
+/** What Type in Terminal was asked to type, for the stories to check. */
+const typed: unknown[][] = []
 
 const csv = (s: string) =>
   s
@@ -66,6 +71,23 @@ function Modal(args: StoryArgs) {
           ]
         : [],
     }),
+    'app.App.FormulaCommands': () => {
+      const path = (c: string) => `/opt/homebrew/opt/${args.name}/bin/${c}`
+      const onPath = args.commands !== 'keg-only'
+      const names =
+        args.commands === 'none'
+          ? []
+          : args.commands === 'very many'
+            ? [args.name, ...Array.from({ length: 30 }, (_, i) => `${args.name}-helper-${i}`)]
+            : [args.name, `${args.name}-config`]
+      return {
+        installed: true,
+        commands: names.map((c) => ({ name: c, path: path(c), onPath, line: onPath ? c : path(c) })),
+        kegOnly: args.commands === 'keg-only',
+        isService: args.commands === 'a service',
+      }
+    },
+    'app.App.OpenCommandInTerminal': (...a: unknown[]) => void typed.push(a),
     'app.App.GetInfo': () =>
       fakePackage(args.name, args.isCask, {
         installed: args.installed,
@@ -136,6 +158,7 @@ const meta: Meta<StoryArgs> = {
     linked: { control: 'boolean' },
     kegOnly: { control: 'boolean' },
     autoUpdates: { control: 'boolean' },
+    commands: { control: 'select', options: ['on the PATH', 'keg-only', 'a service', 'none', 'very many'] },
     upgradedFrom: {
       control: 'text',
       description: 'Records an upgrade from this version in History, which offers its previous version',
@@ -162,6 +185,7 @@ const meta: Meta<StoryArgs> = {
     kegOnly: false,
     autoUpdates: false,
     upgradedFrom: '',
+    commands: 'on the PATH',
   },
   // Keyed by every arg that changes the mocked package, not just name/isCask
   // -- a plain re-render (no remount) would leave PackageDetailModal's
@@ -209,6 +233,82 @@ export const TryIt: Story = {
     await waitFor(() => expect(canvas.getByText(/--deny-network -- /)).toBeVisible())
     await userEvent.click(within(dialog).getAllByRole('button', { name: 'Close' })[0])
     await waitFor(() => expect(canvas.queryByRole('dialog', { name: /^Try / })).toBeNull())
+  },
+}
+
+/** An installed formula lists its commands, each with Copy, Type in Terminal and Try it. */
+export const Commands: Story = {
+  play: async ({ canvas }) => {
+    const list = await canvas.findByTestId('formula-commands')
+    await waitFor(() => expect(within(list).getByText('wget-config')).toBeVisible())
+    await expect(within(list).getAllByRole('button', { name: /^Type in Terminal: / })).toHaveLength(2)
+    await expect(within(list).getAllByRole('button', { name: /^Copy wget/ })).toHaveLength(2)
+    await expect(within(list).getAllByRole('button', { name: /^Try it: wget/ })).toHaveLength(2)
+    await expect(within(list).getByText(/typed and not run/)).toBeVisible()
+    await expectNoA11yViolations(list)
+  },
+}
+
+/** Type in Terminal sends the command's name, and the app decides the line. Nothing is run. */
+export const TypeInTerminal: Story = {
+  play: async ({ canvas, userEvent }) => {
+    typed.length = 0
+    await userEvent.click(await canvas.findByRole('button', { name: 'Type in Terminal: wget-config' }))
+    await waitFor(() => expect(typed).toEqual([['wget', 'wget-config']]))
+  },
+}
+
+/** Try it from a command opens the panel with that program filled in. */
+export const TryItFromACommand: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Try it: wget-config' }))
+    const dialog = await canvas.findByRole('dialog', { name: /^Try / })
+    await waitFor(() => expect(within(dialog).getByLabelText('Command')).toHaveValue('wget-config'))
+  },
+}
+
+/** Keg-only: not on the PATH, so each command shows its full path and says why. */
+export const CommandsKegOnly: Story = {
+  args: { commands: 'keg-only', kegOnly: true },
+  play: async ({ canvas }) => {
+    const list = await canvas.findByTestId('formula-commands')
+    await waitFor(() => expect(within(list).getByText('/opt/homebrew/opt/wget/bin/wget')).toBeVisible())
+    await expect(within(list).getByText(/keg-only/)).toBeVisible()
+    await expectNoA11yViolations(list)
+  },
+}
+
+/** A service is started from Services, so there's no Terminal or Try it, only Copy. */
+export const CommandsOfAService: Story = {
+  args: { commands: 'a service' },
+  play: async ({ canvas }) => {
+    const list = await canvas.findByTestId('formula-commands')
+    await waitFor(() => expect(within(list).getByText(/Start it from Services/)).toBeVisible())
+    await expect(within(list).queryByRole('button', { name: /Type in Terminal/ })).toBeNull()
+    await expect(within(list).queryByRole('button', { name: /^Try it: / })).toBeNull()
+    await expect(within(list).getAllByRole('button', { name: /^Copy / })).toHaveLength(2)
+  },
+}
+
+/** Dozens of helper scripts: a few show, the rest on request, and the formula's own command comes first. */
+export const ManyCommands: Story = {
+  args: { commands: 'very many' },
+  play: async ({ canvas, userEvent }) => {
+    const list = await canvas.findByTestId('formula-commands')
+    await waitFor(() => expect(within(list).getAllByRole('button', { name: /^Copy / })).toHaveLength(6))
+    await waitFor(() => expect(within(list).getByText('wget')).toBeVisible())
+    await userEvent.click(within(list).getByRole('button', { name: 'Show all 31 commands' }))
+    await expect(within(list).getAllByRole('button', { name: /^Copy / })).toHaveLength(31)
+    await expectNoA11yViolations(list)
+  },
+}
+
+/** A library has no commands, so the section isn't there. */
+export const NoCommands: Story = {
+  args: { commands: 'none' },
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: /Uninstall/ })
+    await expect(canvas.queryByTestId('formula-commands')).toBeNull()
   },
 }
 

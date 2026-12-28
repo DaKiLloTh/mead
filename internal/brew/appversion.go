@@ -57,3 +57,18 @@ func ReadInstalledAppVersion(ctx context.Context, appPath string) string {
 	}
 	return parseInstalledAppVersion(out)
 }
+
+var cfBundleIdentifierRe = regexp.MustCompile(`(?s)<key>CFBundleIdentifier</key>\s*<string>([^<]*)</string>`)
+
+// ReadInstalledBundleID reads an app's CFBundleIdentifier from its
+// Info.plist, or "" when it can't. It never runs the app.
+func ReadInstalledBundleID(ctx context.Context, appPath string) string {
+	out, err := system.RunCmd(ctx, "plutil", "-convert", "xml1", "-o", "-", filepath.Join(appPath, "Contents", "Info.plist"))
+	if err != nil {
+		return ""
+	}
+	if m := cfBundleIdentifierRe.FindStringSubmatch(out); m != nil {
+		return strings.TrimSpace(m[1])
+	}
+	return ""
+}

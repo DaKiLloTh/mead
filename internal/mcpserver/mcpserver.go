@@ -52,6 +52,9 @@ type Backend interface {
 	Vulnerable(ctx context.Context) ([]Vulnerable, error)
 	Verify(ctx context.Context) (*Verification, error)
 	Broken(ctx context.Context) ([]Broken, error)
+	// Casks is each installed cask's Caskroom record against what is on disk.
+	// It only reads.
+	Casks(ctx context.Context) (*brew.CaskCheck, error)
 	// Outlook is what Homebrew's plans for Intel Macs and older macOS mean for
 	// this Mac's packages.
 	Outlook(ctx context.Context) (*brew.Outlook, error)
@@ -139,6 +142,24 @@ type Details struct {
 	InstallPreview *installpreview.Preview `json:"installPreview,omitempty"`
 	// Deprecation is set when Homebrew has deprecated or disabled the package.
 	Deprecation *Deprecation `json:"deprecation,omitempty"`
+	// Commands are the programs an installed formula put in its bin, with
+	// the line to type for each. Read from its folder, never run.
+	Commands []Command `json:"commands,omitempty"`
+	// KegOnly says none of Commands are on the PATH, so each has to be typed
+	// with its full path.
+	KegOnly bool `json:"kegOnly,omitempty"`
+	// IsService says Homebrew runs it as a service, which is started from
+	// Services in mead and not by typing a command.
+	IsService bool `json:"isService,omitempty"`
+}
+
+// Command is a program an installed formula provides.
+type Command struct {
+	Name string `json:"name"`
+	// Line is what to type in Terminal: the name, or its full path when it
+	// isn't on the PATH.
+	Line   string `json:"line"`
+	OnPath bool   `json:"onPath"`
 }
 
 // Deprecation is why a package is deprecated or disabled, and what replaces it.
@@ -356,7 +377,7 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return answer(b.Search(ctx, q))
 		})
-	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, whether Homebrew deprecated or disabled it (with the reason, the dates and the replacement), and the user's note, tags and favorite if they share them. "+
+	addTool(g, readOnly("package_info", "One package's details: description, version (and latestVersion when it's outdated), homepage, license, dependencies, caveats, for an installed formula the commands it installed (with the line to type for each, and whether it's on the PATH), whether Homebrew deprecated or disabled it (with the reason, the dates and the replacement), and the user's note, tags and favorite if they share them. "+
 		"For a package that isn't installed it adds installPreview: what installing it would do, with the download and installed sizes of it and the dependencies it's missing, where it's from, and its known vulnerabilities. See plan_install."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, p Permissions, a nameArgs) (*mcp.CallToolResult, any, error) {
 			if err := checkName(p, a.Name); err != nil {
@@ -384,6 +405,11 @@ func New(b Backend, version string) *mcp.Server {
 	addTool(g, readOnly("find_broken_packages", `Formulae missing a library they need, the usual cause of "Library not loaded" after an upgrade. Reinstalling fixes them.`),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Broken(ctx))
+		})
+	addTool(g, readOnly("check_casks", "Installed casks that don't match what is on disk: the app was deleted by hand (missing-app), an installer package left no receipt (missing-pkg), Homebrew's folder for it is empty after an update stopped part way (incomplete), or the app is at another version than Homebrew installed (version-differs, which is normal for an app that updates itself). "+
+		"Each has the paths or package IDs that are missing and the cask's own uninstall steps. skipped ones are casks the user chose to ignore. It only reads files and never opens an app. Reinstalling fixes missing-app and incomplete casks. Removing the entry is the user's choice in mead, because it runs the cask's uninstall steps."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Casks(ctx))
 		})
 	addTool(g, readOnly("check_mac_outlook", "What Homebrew's support plans mean for this Mac over the next year, from Homebrew 7's announcement and support tiers page. "+
 		"For an Intel Mac or an older macOS it says which installed formulae were built from source, which have no bottle for this Mac (so upgrading builds them from source) and which have one now but may stop getting new ones, and what changes on which date (Homebrew stops running on Intel Macs on 2027-09-01). "+

@@ -126,7 +126,9 @@
     "servicesRunning": "執行中的服務",
     "servicesFailed": "發生錯誤的服務",
     "review": "檢視",
-    "noActivityHint": "安裝、升級和移除記錄會顯示在這裡。"
+    "noActivityHint": "安裝、升級和移除記錄會顯示在這裡。",
+    "brokenCasks": "損壞的 Cask",
+    "brokenCasksTooltip": "App 遺失或更新到一半的 Cask"
   },
   "installed": {
     "title": "已安裝",
@@ -576,7 +578,28 @@
     "brokenMissing": "找不到:",
     "brokenReinstallAll": "全部重新安裝",
     "brokenError": "無法檢查損壞的套件",
-    "doctorIdleTitle": "檢查你的 Homebrew 環境"
+    "doctorIdleTitle": "檢查你的 Homebrew 環境",
+    "casksTitle": "尋找 App 遺失或更新到一半的 Cask",
+    "casksBody": "適用於 App 被拖進垃圾桶後，或更新中途中斷後，Homebrew 仍列出的 Cask。會把 Homebrew 的記錄與磁碟上的 App 比對。在你選擇之前不會更動任何內容。",
+    "casksCheck": "重新檢查 Cask",
+    "casksNone": "所有 Cask 都與磁碟上的內容一致。",
+    "casksError": "無法檢查 Cask",
+    "casksMissingApp": "在 {{folder}} 中找不到該 App",
+    "casksMissingPkg": "沒有它的安裝套件收據",
+    "casksIncomplete": "Homebrew 的資料夾裡沒有已安裝的版本",
+    "casksVersion": "App 是 {{onDisk}} 版，Homebrew 安裝的是 {{expected}}",
+    "casksRemove": "移除項目",
+    "casksSkip": "略過",
+    "casksSkipHint": "忽略這一項，適用於在未連接的磁碟上或放在別處的 App",
+    "casksSkipped": "已略過（{{count}}）",
+    "casksStopSkipping": "不再略過",
+    "casksConfirmReinstallTitle": "重新安裝 {{name}}？",
+    "casksConfirmReinstallBody": "Homebrew 會重新下載並把 App 放回去：\n{{names}}\n不會動到你的設定和資料。",
+    "casksConfirmRemoveTitle": "從 Homebrew 移除 {{name}}？",
+    "casksConfirmRemoveBody": "App 已經不在了。這會移除 Homebrew 對它的記錄（brew uninstall --cask）。不會刪除你的任何檔案。",
+    "casksConfirmRemoveSteps": "將執行該 Cask 自帶的解除安裝步驟：\n{{steps}}",
+    "casksForce": "強制（--force）。僅在正常移除失敗時使用：Homebrew 會忽略這些步驟的錯誤，並仍然移除該 Cask 的資料夾。",
+    "casksRenamed": "App 自行更新並改了名稱：{{app}}{{version}}。Homebrew 的記錄落後了，但沒有影響。可以重新安裝或升級來跟上，也可以不管。"
   },
   "history": {
     "title": "記錄",
@@ -905,7 +928,17 @@
     "olderConfirmHistory": "為了找到它,Homebrew 會先下載完整的公式歷史,約 1 GB。完成後 mead 會將其刪除。",
     "olderInstalled": "已安裝 {{name}}。",
     "pinCaskNote": "會自動更新的應用程式仍可能在 Homebrew 之外更新。",
-    "dialogLabel": "套件詳細資訊"
+    "dialogLabel": "套件詳細資訊",
+    "commandsTitle": "指令",
+    "commandsNotOnPath": "不在你的 PATH 中，所以用完整路徑輸入",
+    "commandsKegOnly": "此 formula 是 keg-only：Homebrew 沒有把它的指令連結到你的 PATH，所以每個指令都用完整路徑輸入。",
+    "commandsService": "此 formula 以服務執行。請在「服務」中啟動，而不是輸入指令。",
+    "commandsTyped": "「在終端機中輸入」會開啟終端機並輸入好指令，但不會執行。按下 Return 鍵執行。",
+    "commandsCopyLabel": "拷貝 {{name}}",
+    "commandsTerminal": "在終端機中輸入",
+    "commandsTerminalError": "無法開啟終端機：{{error}}",
+    "commandsShowAll": "顯示全部 {{count}} 個指令",
+    "commandsShowFewer": "顯示較少"
   },
   "jobConsole": {
     "activity": "活動",

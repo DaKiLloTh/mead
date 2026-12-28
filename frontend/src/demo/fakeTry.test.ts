@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cancel, commands, defaultCommand, plan, run, splitArgs } from './fakeTry'
+import { cancel, commands, defaultCommand, formulaCommands, plan, run, splitArgs } from './fakeTry'
 import { emitEvent } from './runtime'
 
 vi.mock('./runtime', () => ({ emitEvent: vi.fn() }))
@@ -86,5 +86,20 @@ describe('a pretend try', () => {
     const done = vi.mocked(emitEvent).mock.calls.filter((c) => c[0] === 'try:done')
     expect(done).toHaveLength(1)
     expect(done[0][1]).toMatchObject({ stopped: true, success: false })
+  })
+})
+
+describe('the commands an installed formula has', () => {
+  it('lists the one program, on the PATH', () => {
+    expect(formulaCommands('ripgrep', true)).toEqual({
+      installed: true,
+      commands: [{ name: 'rg', path: '/opt/homebrew/opt/ripgrep/bin/rg', onPath: true, line: 'rg' }],
+      kegOnly: false,
+      isService: false,
+    })
+  })
+
+  it('lists none for one that is not installed', () => {
+    expect(formulaCommands('ripgrep', false).commands).toEqual([])
   })
 })

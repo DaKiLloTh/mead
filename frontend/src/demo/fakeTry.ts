@@ -101,6 +101,20 @@ export function commands(name: string, installed: boolean) {
   return { commands: installed ? [def] : [], default: def, guessed }
 }
 
+/**
+ * The commands an installed formula put in its bin, as the demo shows them. It has one, linked into the
+ * PATH. Typing it in Terminal can't be done from a web page, so that button does nothing here.
+ */
+export function formulaCommands(name: string, installed: boolean) {
+  const def = defaultCommand(name)
+  return {
+    installed,
+    commands: installed ? [{ name: def, path: `/opt/homebrew/opt/${name}/bin/${def}`, onPath: true, line: def }] : [],
+    kegOnly: false,
+    isService: false,
+  }
+}
+
 function outputFor(command: string, args: string[], version: string): string[] {
   if (args.includes('--version') || args.includes('-V') || args.includes('-v')) return [`${command} ${version}`]
   if (args.length === 0 || args.includes('--help') || args.includes('-h'))

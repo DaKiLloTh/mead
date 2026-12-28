@@ -51,6 +51,7 @@ vi.mock('./api', () => ({
   api: {
     getInfo: m.getInfo,
     uses: async () => [],
+    formulaCommands: async () => ({ installed: true, commands: [], kegOnly: false, isService: false }),
     createSnapshot: m.createSnapshot,
     uninstall: async () => 'job-1',
     analyticsEnabled: async () => false,

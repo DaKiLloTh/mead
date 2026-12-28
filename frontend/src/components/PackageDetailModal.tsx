@@ -31,6 +31,7 @@ import {
 } from './Icons'
 import Tabs, { TabPanel } from './Tabs'
 import TryToolDialog from './TryToolDialog'
+import FormulaCommandsPanel from './FormulaCommandsPanel'
 import ExternalLink from './ExternalLink'
 import PackageIcon from './PackageIcon'
 import TypeBadge from './TypeBadge'
@@ -105,6 +106,8 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const treeLoading = useSignal(false)
   const busy = useSignal(false)
   const tryOpen = useSignal(false)
+  /** The program Try it starts with, when it was opened from the Commands list. */
+  const tryCommand = useSignal('')
   const tagInput = useSignal('')
   // What's been typed and not saved yet. Until then the box shows the saved
   // note, which can load after this does or change in another window.
@@ -663,6 +666,16 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                     {pkg.caveats}
                   </div>
                 )}
+                {!pkg.isCask && pkg.installed && (
+                  <FormulaCommandsPanel
+                    key={pkg.name}
+                    name={pkg.name}
+                    onTry={(command) => {
+                      tryCommand.value = command
+                      tryOpen.value = true
+                    }}
+                  />
+                )}
                 {pkg.isCask && !pkg.installed && (pkg.artifacts?.length ?? 0) > 0 && (
                   <div>
                     <div className="font-medium text-xs uppercase text-base-content/50 mb-1">
@@ -939,7 +952,10 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
                 className="btn"
                 disabled={busy.value}
                 title={t('tryTool.tryItTitle', { name: pkg.name })}
-                onClick={() => (tryOpen.value = true)}
+                onClick={() => {
+                  tryCommand.value = ''
+                  tryOpen.value = true
+                }}
               >
                 <BeakerIcon className="size-4" /> {t('tryTool.tryIt')}
               </button>
@@ -1029,6 +1045,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           key={pkg.name}
           name={pkg.name}
           installed={pkg.installed}
+          command={tryCommand.value}
           onClose={() => {
             tryOpen.value = false
             refresh()

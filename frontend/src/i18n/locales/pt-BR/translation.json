@@ -132,7 +132,9 @@
     "servicesRunning": "Serviços em execução",
     "servicesFailed": "Serviços com erros",
     "review": "Revisar",
-    "noActivityHint": "Instalações, atualizações e remoções aparecerão aqui."
+    "noActivityHint": "Instalações, atualizações e remoções aparecerão aqui.",
+    "brokenCasks": "Casks quebrados",
+    "brokenCasksTooltip": "Casks cujo app está ausente ou que uma atualização deixou pela metade"
   },
   "installed": {
     "title": "Instalados",
@@ -604,7 +606,28 @@
     "brokenMissing": "Não encontrado:",
     "brokenReinstallAll": "Reinstalar todos",
     "brokenError": "Não foi possível procurar pacotes quebrados",
-    "doctorIdleTitle": "Verifique sua instalação do Homebrew"
+    "doctorIdleTitle": "Verifique sua instalação do Homebrew",
+    "casksTitle": "Encontrar casks com app ausente ou meio atualizado",
+    "casksBody": "Para um cask que o Homebrew ainda lista depois que o app foi arrastado para o Lixo, ou depois de uma atualização interrompida. Compara os registros do Homebrew com os apps no disco. Nada muda até você escolher.",
+    "casksCheck": "Verificar os casks de novo",
+    "casksNone": "Todos os casks batem com o que está no disco.",
+    "casksError": "Não foi possível verificar os casks",
+    "casksMissingApp": "App não encontrado em {{folder}}",
+    "casksMissingPkg": "Sem recibo do pacote instalador",
+    "casksIncomplete": "A pasta do Homebrew não tem nenhuma versão instalada",
+    "casksVersion": "O app está na versão {{onDisk}}, o Homebrew instalou a {{expected}}",
+    "casksRemove": "Remover entrada",
+    "casksSkip": "Pular",
+    "casksSkipHint": "Ignorar este, para um app em um disco desconectado ou guardado em outro lugar",
+    "casksSkipped": "Pulados ({{count}})",
+    "casksStopSkipping": "Parar de pular",
+    "casksConfirmReinstallTitle": "Reinstalar {{name}}?",
+    "casksConfirmReinstallBody": "O Homebrew baixa de novo e coloca o app de volta:\n{{names}}\nSuas configurações e dados não são tocados.",
+    "casksConfirmRemoveTitle": "Remover {{name}} do Homebrew?",
+    "casksConfirmRemoveBody": "O app já não existe. Isto remove o registro do Homebrew (brew uninstall --cask). Nenhum arquivo seu é apagado.",
+    "casksConfirmRemoveSteps": "Os passos de desinstalação do próprio cask vão rodar:\n{{steps}}",
+    "casksForce": "Forçar (--force). Só se a remoção normal falhou: o Homebrew ignora os erros desses passos e remove as pastas do cask mesmo assim.",
+    "casksRenamed": "Atualizou-se sozinho com outro nome: {{app}}{{version}}. O registro do Homebrew está atrasado, sem problema. Reinstale ou atualize para alinhar, ou deixe como está."
   },
   "history": {
     "title": "Histórico",
@@ -933,7 +956,17 @@
     "olderConfirmHistory": "Para encontrá-la, o Homebrew primeiro baixa todo o histórico de fórmulas, cerca de 1 GB. O mead remove isso depois.",
     "olderInstalled": "{{name}} instalado.",
     "pinCaskNote": "Apps que se atualizam sozinhos ainda podem se atualizar fora do Homebrew.",
-    "dialogLabel": "Detalhes do pacote"
+    "dialogLabel": "Detalhes do pacote",
+    "commandsTitle": "Comandos",
+    "commandsNotOnPath": "Não está no seu PATH, então é digitado com o caminho completo",
+    "commandsKegOnly": "Esta fórmula é keg-only: o Homebrew não ligou os comandos dela ao seu PATH, então cada um é digitado com o caminho completo.",
+    "commandsService": "Esta fórmula roda como serviço. Inicie-a em Serviços em vez de digitar um comando.",
+    "commandsTyped": "Digitar no Terminal abre o Terminal com o comando digitado e sem executar. Pressione Return para executá-lo.",
+    "commandsCopyLabel": "Copiar {{name}}",
+    "commandsTerminal": "Digitar no Terminal",
+    "commandsTerminalError": "Não foi possível abrir o Terminal: {{error}}",
+    "commandsShowAll": "Mostrar todos os {{count}} comandos",
+    "commandsShowFewer": "Mostrar menos"
   },
   "jobConsole": {
     "activity": "Atividade",
