@@ -12,6 +12,21 @@ import (
 	"time"
 )
 
+// TestMain lets the test binary stand in for the processes a job waits on:
+// started through a link named hdiutil, sudo or curl it just sleeps.
+func TestMain(m *testing.M) {
+	switch filepath.Base(os.Args[0]) {
+	case "hdiutil", "sudo", "curl":
+		secs := 120
+		if len(os.Args) > 1 {
+			secs, _ = strconv.Atoi(os.Args[1])
+		}
+		time.Sleep(time.Duration(secs) * time.Second)
+		return
+	}
+	os.Exit(m.Run())
+}
+
 func TestParseProcs(t *testing.T) {
 	out := "    1     0 /sbin/launchd\n  412     1 /Applications/Some App/Contents/MacOS/Some App\n  500   412 /usr/bin/hdiutil\n 1001   100 hdiutil\nbad line\n"
 	got := parseProcs(out)
@@ -101,7 +116,7 @@ func (r *waitRecorder) reasons() []string {
 }
 
 // fakeBrewDir makes a brew that prints the lines a cask upgrade stops at, then
-// starts a child named childName (a link to sleep) and goes quiet. Giving it a
+// starts a child named childName (a link to the test binary) and goes quiet. Giving it a
 // file named childName means nothing real is called: diskutil and hdiutil hang
 // when macOS's disk service does, so mead only reads the process list.
 func fakeBrewDir(t *testing.T, childName, then string) string {
@@ -121,8 +136,14 @@ func fakeBrewDir(t *testing.T, childName, then string) string {
 		}
 	})
 	child := filepath.Join(dir, childName)
-	// A symlink: macOS kills a copied system binary, and ps shows the link's name.
-	if err := os.Symlink("/bin/sleep", child); err != nil {
+	// A link to this test binary, which sleeps when started under a fake name
+	// (see TestMain). Linking sleep would not do: macOS kills a copy of a system
+	// binary, and Ubuntu's sleep refuses to run under another name.
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(self, child); err != nil {
 		t.Fatal(err)
 	}
 	script := `#!/bin/sh
