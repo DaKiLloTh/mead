@@ -1399,7 +1399,7 @@
     "noteNotInstalled": "{{name}} kurulu değil. Çalıştır, brew exec kullanır: önce onu, eksik bağımlılıklarıyla birlikte kurar ve kurulu bırakır. Sonra kaldırabilirsiniz.",
     "noteSandbox": "Komut Homebrew'un korumalı alanında çalışır. Yalnızca sonradan silinen geçici bir klasöre yazabilir. 60 saniye sonra, 256 KB çıktıdan sonra veya bu pencereyi kapattığınızda durur.",
     "command": "Komut",
-    "commandHint": "Formülün içindeki program. Formülden farklı adlı olabilir, örneğin ripgrep için rg. Formülün adını kullanmak için boş bırakın.",
+    "commandHint": "Formülün içindeki program. mead, formülün sağladığını doldurur, örneğin ripgrep için rg.",
     "args": "Argümanlar",
     "argsHint": "Boşlukla ayrılır. Tırnaklar sözcükleri bir arada tutar. Başka hiçbir şey yorumlanmaz: değişken, boru veya joker karakter yok.",
     "allowNetwork": "Komutun ağı kullanmasına izin ver",

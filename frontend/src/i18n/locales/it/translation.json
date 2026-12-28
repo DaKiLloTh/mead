@@ -1414,7 +1414,7 @@
     "noteNotInstalled": "{{name}} non è installato. Esegui usa brew exec, che lo installa prima, insieme alle dipendenze mancanti, e li lascia installati. Puoi rimuoverlo dopo.",
     "noteSandbox": "Il comando viene eseguito nella sandbox di Homebrew. Può scrivere solo in una cartella temporanea che viene eliminata dopo. Si ferma dopo 60 secondi, dopo 256 KB di output o quando chiudi questa finestra.",
     "command": "Comando",
-    "commandHint": "Il programma dentro la formula. Può avere un nome diverso dalla formula, come rg per ripgrep. Lascia vuoto per usare il nome della formula.",
+    "commandHint": "Il programma dentro la formula. mead inserisce quello che fornisce, come rg per ripgrep.",
     "args": "Argomenti",
     "argsHint": "Separati da spazi. Le virgolette tengono insieme le parole. Nient'altro viene interpretato: niente variabili, pipe o caratteri jolly.",
     "allowNetwork": "Consenti al comando di usare la rete",

@@ -1383,7 +1383,7 @@
     "noteNotInstalled": "{{name}} 尚未安裝。「執行」使用 brew exec，它會先安裝 {{name}} 和缺少的相依項目，並保持已安裝狀態。之後你可以將它移除。",
     "noteSandbox": "指令在 Homebrew 的沙盒中執行，只能寫入之後會被刪除的暫存資料夾。60 秒後、輸出達到 256 KB 時，或關閉此視窗時會停止。",
     "command": "指令",
-    "commandHint": "公式中的程式。它的名稱可能與公式不同，例如 ripgrep 對應 rg。留空則使用公式名稱。",
+    "commandHint": "公式中的程式。mead 會填入它提供的程式，例如 ripgrep 對應 rg。",
     "args": "引數",
     "argsHint": "以空格分隔。引號可把詞語放在一起。其他內容都不會被解讀：沒有變數、管線或萬用字元。",
     "allowNetwork": "允許該指令使用網路",

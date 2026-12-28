@@ -1414,7 +1414,7 @@
     "noteNotInstalled": "{{name}} n'est pas installé. Exécuter utilise brew exec, qui l'installe d'abord, avec les dépendances manquantes, et les laisse installés. Vous pourrez le retirer ensuite.",
     "noteSandbox": "La commande s'exécute dans le bac à sable de Homebrew. Elle ne peut écrire que dans un dossier temporaire, supprimé ensuite. Elle s'arrête après 60 secondes, après 256 Ko de sortie ou à la fermeture de cette fenêtre.",
     "command": "Commande",
-    "commandHint": "Le programme dans la formule. Il peut porter un autre nom que la formule, comme rg pour ripgrep. Laissez vide pour utiliser le nom de la formule.",
+    "commandHint": "Le programme dans la formule. mead renseigne celui qu'elle fournit, comme rg pour ripgrep.",
     "args": "Arguments",
     "argsHint": "Séparés par des espaces. Les guillemets regroupent les mots. Rien d'autre n'est interprété : ni variables, ni tubes, ni jokers.",
     "allowNetwork": "Autoriser la commande à utiliser le réseau",

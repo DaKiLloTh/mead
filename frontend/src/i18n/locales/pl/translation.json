@@ -1439,7 +1439,7 @@
     "noteNotInstalled": "{{name}} nie jest zainstalowany. Uruchom używa brew exec, które najpierw instaluje go razem z brakującymi zależnościami i zostawia je zainstalowane. Później możesz go usunąć.",
     "noteSandbox": "Polecenie działa w piaskownicy Homebrew. Może zapisywać tylko w folderze tymczasowym, który potem jest usuwany. Zatrzyma się po 60 sekundach, po 256 KB danych lub po zamknięciu tego okna.",
     "command": "Polecenie",
-    "commandHint": "Program wewnątrz formuły. Może nazywać się inaczej niż formuła, np. rg dla ripgrep. Zostaw puste, by użyć nazwy formuły.",
+    "commandHint": "Program wewnątrz formuły. mead wpisuje ten, który formuła udostępnia, np. rg dla ripgrep.",
     "args": "Argumenty",
     "argsHint": "Oddzielone spacjami. Cudzysłowy łączą słowa. Nic więcej nie jest interpretowane: ani zmienne, ani potoki, ani znaki wieloznaczne.",
     "allowNetwork": "Pozwól poleceniu używać sieci",
