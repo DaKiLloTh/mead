@@ -1964,6 +1964,7 @@
     "openPrivacy": "개인정보 보호 및 보안 열기",
     "openMaintenance": "유지 관리 열기",
     "openTrust": "보안 열기",
+    "openGitHubToken": "설정에서 토큰 추가",
     "commandLabel": "터미널에서 실행하세요. mead는 이것을 직접 실행하지 않습니다.",
     "freeSpace": "이 디스크의 여유 공간: {{size}}",
     "appDetail": "앱: {{app}}",

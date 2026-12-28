@@ -1965,6 +1965,7 @@
     "openPrivacy": "Gizlilik ve Güvenlik’i aç",
     "openMaintenance": "Bakım’ı aç",
     "openTrust": "Güvenlik’i aç",
+    "openGitHubToken": "Ayarlar'dan belirteç ekle",
     "commandLabel": "Bunu Terminal’de çalıştırın. mead bunu asla kendisi çalıştırmaz.",
     "freeSpace": "Bu diskte {{size}} boş",
     "appDetail": "Uygulama: {{app}}",

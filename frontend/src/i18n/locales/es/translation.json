@@ -1965,6 +1965,7 @@
     "openPrivacy": "Abrir Privacidad y seguridad",
     "openMaintenance": "Abrir Mantenimiento",
     "openTrust": "Abrir Seguridad",
+    "openGitHubToken": "Añadir un token en Ajustes",
     "commandLabel": "Ejecuta esto en Terminal. mead nunca lo ejecuta.",
     "freeSpace": "{{size}} libres en este disco",
     "appDetail": "App: {{app}}",

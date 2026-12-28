@@ -1949,6 +1949,7 @@
     "openPrivacy": "プライバシーとセキュリティを開く",
     "openMaintenance": "メンテナンスを開く",
     "openTrust": "セキュリティを開く",
+    "openGitHubToken": "設定でトークンを追加",
     "commandLabel": "ターミナルで実行してください。mead が自分で実行することはありません。",
     "freeSpace": "このディスクの空き容量: {{size}}",
     "appDetail": "App: {{app}}",

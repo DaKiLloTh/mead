@@ -35,7 +35,7 @@ func TestExplainTable(t *testing.T) {
 		{"sandbox_issue_24124.txt", Sandbox, ActionNone, "brew update", false, nil},
 		{"disk_full_unpack.txt", DiskFull, ActionOpenMaintenance, "", true, nil},
 		{"disk_full_write.txt", DiskFull, ActionOpenMaintenance, "", true, nil},
-		{"rate_limit.txt", RateLimit, ActionNone, "", true, map[string]string{"wait": "43 minutes 12 seconds"}},
+		{"rate_limit.txt", RateLimit, ActionOpenGitHubToken, "", true, map[string]string{"wait": "43 minutes 12 seconds"}},
 		{"checksum.txt", Checksum, ActionNone, "rm '/Users/me/Library/Caches/Homebrew/downloads/abc--foo-1.0.tar.gz'", true, nil},
 		{"locked.txt", Locked, ActionNone, "ps aux | grep '[b]rew'", true, map[string]string{"path": "/opt/homebrew/Cellar/wget"}},
 		{"conflict.txt", Conflict, ActionNone, "brew unlink tar", false, nil},

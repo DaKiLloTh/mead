@@ -1980,6 +1980,7 @@
     "openPrivacy": "Abrir Privacidade e segurança",
     "openMaintenance": "Abrir Manutenção",
     "openTrust": "Abrir Segurança",
+    "openGitHubToken": "Adicionar um token em Ajustes",
     "commandLabel": "Execute isto no Terminal. O mead nunca executa por conta própria.",
     "freeSpace": "{{size}} livres neste disco",
     "appDetail": "App: {{app}}",

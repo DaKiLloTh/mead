@@ -23,7 +23,7 @@ export const failKinds = [
 export type FailKind = (typeof failKinds)[number]
 
 /** What the card offers besides copying a command. */
-export type FailAction = '' | 'openPrivacy' | 'openMaintenance' | 'openTrust'
+export type FailAction = '' | 'openPrivacy' | 'openMaintenance' | 'openTrust' | 'openGitHubToken'
 
 /** Go's reading of a failed job (internal/failexplain), with a kind the UI knows. */
 export interface FailExplanation {

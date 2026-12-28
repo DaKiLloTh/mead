@@ -45,6 +45,11 @@ export default function FailExplainCard({ explanation: x, onRetry }: Props) {
                   {t('failExplain.openMaintenance')}
                 </button>
               )}
+              {x.action === 'openGitHubToken' && (
+                <button type="button" className="btn btn-xs btn-primary" onClick={() => requestView('settings')}>
+                  {t('failExplain.openGitHubToken')}
+                </button>
+              )}
               {x.action === 'openTrust' && (
                 <button type="button" className="btn btn-xs btn-primary" onClick={() => requestView('security')}>
                   {t('failExplain.openTrust')}

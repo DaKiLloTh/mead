@@ -46,6 +46,8 @@ const (
 	ActionOpenPrivacy Action = "openPrivacy"
 	// ActionOpenMaintenance goes to Maintenance, to free space.
 	ActionOpenMaintenance Action = "openMaintenance"
+	// ActionOpenGitHubToken goes to Settings, where the optional GitHub token is.
+	ActionOpenGitHubToken Action = "openGitHubToken"
 	// ActionOpenTrust goes to Security > Trust.
 	ActionOpenTrust Action = "openTrust"
 )
@@ -222,8 +224,8 @@ var rules = []rule{
 			Kind:     RateLimit,
 			Summary:  "GitHub says Homebrew has asked for too much too quickly.",
 			Cause:    "GitHub limits requests that don't carry a login, per address, per hour.",
-			NextStep: "Wait a little, then try again. A GitHub token in HOMEBREW_GITHUB_API_TOKEN raises the limit.",
-			Retry:    true, Params: p,
+			NextStep: "Wait a little, then try again. Adding a GitHub token in Settings raises the limit.",
+			Action:   ActionOpenGitHubToken, Retry: true, Params: p,
 		}
 	}},
 	{Checksum, func(t string) *Explanation {

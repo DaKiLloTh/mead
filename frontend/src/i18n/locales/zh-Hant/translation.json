@@ -1949,6 +1949,7 @@
     "openPrivacy": "打開「隱私權與安全性」",
     "openMaintenance": "打開「維護」",
     "openTrust": "打開「安全性」",
+    "openGitHubToken": "在設定中加入權杖",
     "commandLabel": "請在「終端機」中執行。mead 不會自己執行它。",
     "freeSpace": "此磁碟可用空間:{{size}}",
     "appDetail": "App:{{app}}",

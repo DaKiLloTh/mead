@@ -50,7 +50,7 @@ const samples: Record<FailKind, { x: FailExplanation; summary: string }> = {
     summary: 'The disk is full.',
   },
   rateLimit: {
-    x: sample('rateLimit', { retry: true, params: { wait: '43 minutes 12 seconds' } }),
+    x: sample('rateLimit', { action: 'openGitHubToken', retry: true, params: { wait: '43 minutes 12 seconds' } }),
     summary: 'GitHub says Homebrew has asked for too much too quickly.',
   },
   checksum: {
@@ -143,6 +143,9 @@ export const RateLimit: Story = {
   ...kindStory('rateLimit'),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Homebrew says to try again in 43 minutes 12 seconds.')).toBeVisible()
+    viewRequestSignal.value = null
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a token in Settings' }))
+    await expect((viewRequestSignal.value as { view: string } | null)?.view).toBe('settings')
   },
 }
 export const Checksum = kindStory('checksum')

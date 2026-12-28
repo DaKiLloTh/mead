@@ -1949,6 +1949,7 @@
     "openPrivacy": "打开“隐私与安全性”",
     "openMaintenance": "打开“维护”",
     "openTrust": "打开“安全”",
+    "openGitHubToken": "在设置中添加令牌",
     "commandLabel": "请在“终端”中运行。mead 不会自己运行它。",
     "freeSpace": "此磁盘可用空间:{{size}}",
     "appDetail": "App:{{app}}",

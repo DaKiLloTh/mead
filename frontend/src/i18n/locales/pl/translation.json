@@ -2009,6 +2009,7 @@
     "openPrivacy": "Otwórz Prywatność i ochrona",
     "openMaintenance": "Otwórz Konserwację",
     "openTrust": "Otwórz Bezpieczeństwo",
+    "openGitHubToken": "Dodaj token w Ustawieniach",
     "commandLabel": "Uruchom to w Terminalu. mead nigdy tego sam nie uruchamia.",
     "freeSpace": "{{size}} wolne na tym dysku",
     "appDetail": "Aplikacja: {{app}}",

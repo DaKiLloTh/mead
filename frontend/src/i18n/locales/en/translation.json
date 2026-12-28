@@ -1965,6 +1965,7 @@
     "openPrivacy": "Open Privacy & Security",
     "openMaintenance": "Open Maintenance",
     "openTrust": "Open Security",
+    "openGitHubToken": "Add a token in Settings",
     "commandLabel": "Run this in Terminal. mead never runs it.",
     "freeSpace": "{{size}} free on this disk",
     "appDetail": "App: {{app}}",
@@ -1997,7 +1998,7 @@
     "rateLimit": {
       "summary": "GitHub says Homebrew has asked for too much too quickly.",
       "cause": "GitHub limits requests that carry no login, per address, per hour.",
-      "step": "Wait a little, then try again. A GitHub token in HOMEBREW_GITHUB_API_TOKEN raises the limit."
+      "step": "Wait a little, then try again. Adding a GitHub token in Settings raises the limit."
     },
     "checksum": {
       "summary": "The downloaded file is not the one Homebrew expected.",

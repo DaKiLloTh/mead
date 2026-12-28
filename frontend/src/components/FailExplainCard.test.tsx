@@ -68,6 +68,13 @@ describe('FailExplainCard', () => {
     expect((viewRequestSignal.value as { view: string } | null)?.view).toBe('maintenance')
   })
 
+  it('goes to Settings for a rate limit, where the GitHub token is', () => {
+    viewRequestSignal.value = null
+    render(<FailExplainCard explanation={{ ...base, kind: 'rateLimit', action: 'openGitHubToken' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'failExplain.openGitHubToken' }))
+    expect((viewRequestSignal.value as { view: string } | null)?.view).toBe('settings')
+  })
+
   it('goes to Security for an untrusted tap', () => {
     viewRequestSignal.value = null
     render(
