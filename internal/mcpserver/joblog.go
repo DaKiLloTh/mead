@@ -17,12 +17,14 @@ const (
 
 // JobRecord is one job the app ran.
 type JobRecord struct {
-	Title    string   `json:"title"`
-	Started  string   `json:"started"`
-	Status   string   `json:"status"`
-	ExitCode int      `json:"exitCode,omitempty"`
-	Error    string   `json:"error,omitempty"`
-	Output   []string `json:"output"`
+	Title    string `json:"title"`
+	Started  string `json:"started"`
+	Status   string `json:"status"`
+	ExitCode int    `json:"exitCode,omitempty"`
+	Error    string `json:"error,omitempty"`
+	// Waiting says what a running job is waiting on, when it printed nothing for a while.
+	Waiting string   `json:"waiting,omitempty"`
+	Output  []string `json:"output"`
 	// Trimmed says earlier lines were left out.
 	Trimmed bool `json:"trimmed,omitempty"`
 }

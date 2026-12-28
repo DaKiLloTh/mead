@@ -937,7 +937,11 @@
     "notifyFailed": "Ha fallado. Haz clic para ver qué ha ocurrido.",
     "statusSuccess": "Correcto",
     "statusFailed": "Fallido",
-    "outputLabel": "Salida de la tarea"
+    "outputLabel": "Salida de la tarea",
+    "waitingLabel": "Por qué tarda tanto",
+    "waitDiskImage": "La descarga ha terminado y macOS está abriendo la imagen de disco. Puede tardar en una app grande, o puede que una ventana de macOS te esté esperando: busca un diálogo sobre la imagen de disco, como un acuerdo de licencia o un aviso de seguridad.",
+    "waitDiskImageStuck": "macOS lleva más de un minuto abriendo la imagen de disco y puede que no esté respondiendo sobre sus discos. La descarga está bien. Cancela esta tarea, reinicia el Mac e inténtalo de nuevo. Se reutiliza la descarga terminada.",
+    "waitPassword": "Puede que una solicitud de contraseña te esté esperando, quizá detrás de otra ventana. Busca una ventana de macOS que pida tu contraseña."
   },
   "confirmDialog": {
     "cancel": "Cancelar",

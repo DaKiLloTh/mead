@@ -952,7 +952,11 @@
     "notifyFailed": "Échec. Cliquez pour voir ce qui n’a pas fonctionné.",
     "statusSuccess": "Réussi",
     "statusFailed": "Échec",
-    "outputLabel": "Sortie de la tâche"
+    "outputLabel": "Sortie de la tâche",
+    "waitingLabel": "Pourquoi c'est long",
+    "waitDiskImage": "Le téléchargement est terminé et macOS ouvre l'image disque. Cela peut prendre du temps pour une grosse app, ou une fenêtre macOS vous attend : cherchez une boîte de dialogue sur l'image disque, comme un contrat de licence ou une demande de sécurité.",
+    "waitDiskImageStuck": "macOS ouvre l'image disque depuis plus d'une minute et ne répond peut-être plus au sujet de ses disques. Le téléchargement est bon. Annulez cette tâche, redémarrez le Mac et réessayez. Le téléchargement terminé est réutilisé.",
+    "waitPassword": "Une demande de mot de passe vous attend peut-être, sans doute derrière une autre fenêtre. Cherchez une fenêtre macOS qui demande votre mot de passe."
   },
   "confirmDialog": {
     "cancel": "Annuler",

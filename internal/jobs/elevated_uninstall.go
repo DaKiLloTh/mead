@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"syscall"
 
 	"mead/internal/brew"
 	"mead/internal/dryrun"
@@ -121,6 +122,7 @@ func (jm *Manager) runPhase(id, path string, env []string, args ...string) (stri
 		cmd.Env = env
 	}
 	cmd.Stdin = nil
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
 	stdout, err1 := cmd.StdoutPipe()
 	stderr, err2 := cmd.StderrPipe()
@@ -136,12 +138,14 @@ func (jm *Manager) runPhase(id, path string, env []string, args ...string) (stri
 	jm.mu.Unlock()
 
 	capture := &lineCapture{}
+	stopWatch := jm.watchWaiting(id, cmd.Process.Pid)
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go jm.pipeCapturing(&wg, id, "stdout", stdout, capture)
 	go jm.pipeCapturing(&wg, id, "stderr", stderr, capture)
 	wg.Wait()
 	err := cmd.Wait()
+	stopWatch()
 
 	jm.mu.Lock()
 	delete(jm.cmd, id)

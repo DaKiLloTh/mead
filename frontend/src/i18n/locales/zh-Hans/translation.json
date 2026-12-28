@@ -922,7 +922,11 @@
     "notifyFailed": "失败。点按以查看出了什么问题。",
     "statusSuccess": "成功",
     "statusFailed": "失败",
-    "outputLabel": "任务输出"
+    "outputLabel": "任务输出",
+    "waitingLabel": "为什么这么久",
+    "waitDiskImage": "下载已完成，macOS 正在打开磁盘映像。大型应用可能需要一些时间，也可能有 macOS 窗口在等你：请查找与磁盘映像有关的对话框，例如许可协议或安全提示。",
+    "waitDiskImageStuck": "macOS 打开磁盘映像已超过一分钟，可能没有响应其磁盘。下载本身没有问题。请取消此任务，重启 Mac 后再试。已完成的下载会被复用。",
+    "waitPassword": "可能有密码提示在等你，也许在其他窗口后面。请查找要求输入密码的 macOS 窗口。"
   },
   "confirmDialog": {
     "cancel": "取消",

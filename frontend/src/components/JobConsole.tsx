@@ -41,6 +41,13 @@ function StatusIcon({ status }: { status: 'running' | 'success' | 'error' }) {
   )
 }
 
+// Spelled out so the unused-string check still sees each key.
+const waitingKey = {
+  diskImage: 'jobConsole.waitDiskImage',
+  diskImageStuck: 'jobConsole.waitDiskImageStuck',
+  password: 'jobConsole.waitPassword',
+} as const
+
 const gistableTitleRe = /^(?:Install|Upgrade|Reinstall) (\S+)/
 
 function GistLogsButton({ title }: { title: string }) {
@@ -240,6 +247,16 @@ export default function JobConsole() {
                 )}
                 {selected.status === 'error' && <GistLogsButton title={selected.title} />}
               </div>
+            )}
+            {selected?.status === 'running' && selected.waiting && (
+              <p
+                role="status"
+                data-waiting={selected.waiting}
+                className="px-3 py-2 border-b border-base-300 bg-base-300/40 text-sm"
+              >
+                <span className="sr-only">{t('jobConsole.waitingLabel')}: </span>
+                {t(waitingKey[selected.waiting])}
+              </p>
             )}
             {blockingTap.value && (
               <div className="p-2 border-b border-base-300">

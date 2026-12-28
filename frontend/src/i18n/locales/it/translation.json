@@ -952,7 +952,11 @@
     "notifyFailed": "Non riuscito. Fai clic per vedere cosa è andato storto.",
     "statusSuccess": "Riuscito",
     "statusFailed": "Non riuscito",
-    "outputLabel": "Output dell'attività"
+    "outputLabel": "Output dell'attività",
+    "waitingLabel": "Perché ci vuole tempo",
+    "waitDiskImage": "Il download è finito e macOS sta aprendo l'immagine disco. Con un'app grande può richiedere tempo, oppure una finestra di macOS potrebbe aspettarti: cerca una finestra sull'immagine disco, come un contratto di licenza o una richiesta di sicurezza.",
+    "waitDiskImageStuck": "macOS apre l'immagine disco da più di un minuto e forse non risponde sui suoi dischi. Il download è a posto. Annulla questa attività, riavvia il Mac e riprova. Il download completato viene riutilizzato.",
+    "waitPassword": "Una richiesta di password potrebbe essere in attesa, magari dietro un'altra finestra. Cerca una finestra di macOS che chiede la tua password."
   },
   "confirmDialog": {
     "cancel": "Annulla",

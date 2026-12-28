@@ -131,6 +131,11 @@ Job console: the output pane is a dark terminal surface in both themes (`.consol
 `--console-bg` `#120D08`, text `#F6ECD8`). Error lines use `--console-error` `#FF8F78`
 and the job error message uses `--console-warning` `#F2BE5A`. The pane has `role="log"`,
 and the job list shows a check, an X or a spinner with a text label, never colour alone.
+A running job that has printed nothing for 15 seconds can show a plain note between the
+status row and the output (`role="status"`, `bg-base-300/40`, body text, no bee, no icon):
+the backend reads the job's process tree and names a disk image wait (`hdiutil`, `diskutil`
+or a DiskImages helper under brew), the same wait after a minute, or a `sudo` asking for a
+password. It goes away when the job prints or finishes.
 
 Disabled buttons keep a quiet look (8% text-colour fill) with the muted text tone for the label.
 
