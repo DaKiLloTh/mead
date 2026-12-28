@@ -71,7 +71,8 @@ export default function Collections() {
                   ))}
                 </div>
                 <div className="card-actions mt-2">
-                  <button data-guide="collections-install"
+                  <button
+                    data-guide="collections-install"
                     type="button"
                     className="btn btn-sm btn-primary"
                     disabled={installing.value === c.name}

@@ -706,7 +706,10 @@
       "release_notes": "릴리스 노트",
       "describe_move_bundle": "새 Mac으로 옮기기 번들 읽기 (비공개: 켜기 전까지 꺼짐)",
       "cleanup_suggestions": "정리 제안",
-      "plan_install": "설치 계획"
+      "plan_install": "설치 계획",
+      "ui_map": "mead에서 항목 위치",
+      "ui_open_view": "mead에서 보기 열기",
+      "ui_point": "mead의 컨트롤 가리키기"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",

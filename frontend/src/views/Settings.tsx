@@ -195,7 +195,12 @@ export default function Settings() {
                   value={appDir.value}
                   onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
                 />
-                <button type="button" className="btn btn-sm btn-primary" onClick={saveAppDir}>
+                <button
+                  data-guide="settings-casks-save"
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={saveAppDir}
+                >
                   {appDirSaved.value ? t('common.saved') : t('common.save')}
                 </button>
               </div>
@@ -248,7 +253,12 @@ export default function Settings() {
                 )}
                 {t('settings.importData')}
               </button>
-              <button type="button" className="btn btn-sm btn-error" onClick={clearAllData}>
+              <button
+                data-guide="settings-data-clear"
+                type="button"
+                className="btn btn-sm btn-error"
+                onClick={clearAllData}
+              >
                 {t('settings.clearAllData')}
               </button>
             </div>

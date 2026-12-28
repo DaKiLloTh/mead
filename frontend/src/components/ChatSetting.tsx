@@ -14,6 +14,7 @@ import {
   removeCustomAssistant,
   saveChatSettings,
 } from '../context/AssistantChatSignal'
+import { screenSharingSignal, setScreenSharing } from '../context/ScreenContextSignal'
 import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
 import { api, type AssistantInstall, type ChatAgent, type CustomAgent } from '../lib/api'
@@ -111,6 +112,25 @@ export default function ChatSetting() {
           />
           <span className="text-sm">{t('settings.chatEnabled', { name: ASSISTANT_NAME })}</span>
         </label>
+        {enabled && (
+          <div>
+            <label
+              data-guide="settings-screen-context"
+              className="grid grid-cols-[auto_1fr] items-center gap-x-3 py-1 cursor-pointer w-fit max-w-full"
+            >
+              <input
+                type="checkbox"
+                className="toggle toggle-primary toggle-sm"
+                checked={screenSharingSignal.value}
+                onChange={(e) => setScreenSharing(e.currentTarget.checked)}
+              />
+              <span className="text-sm">{t('settings.screenContextTitle', { name: ASSISTANT_NAME })}</span>
+            </label>
+            <p className="text-sm text-base-content/70" data-testid="screen-context-body">
+              {t('settings.screenContextBody', { name: ASSISTANT_NAME })}
+            </p>
+          </div>
+        )}
         {none ? (
           <div
             className="rounded-box border border-base-300 p-3 text-sm space-y-2"

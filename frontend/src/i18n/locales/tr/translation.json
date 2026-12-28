@@ -706,7 +706,10 @@
       "release_notes": "Sürüm notları",
       "describe_move_bundle": "Yeni Mac'e geçiş paketini okuma (özel: siz açana kadar kapalı)",
       "cleanup_suggestions": "Temizlik önerileri",
-      "plan_install": "Kurulum planı"
+      "plan_install": "Kurulum planı",
+      "ui_map": "mead’de neyin nerede olduğu",
+      "ui_open_view": "mead’de bir görünümü aç",
+      "ui_point": "mead’de bir denetimi göster"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",

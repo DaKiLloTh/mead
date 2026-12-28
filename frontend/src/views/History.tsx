@@ -94,7 +94,8 @@ export default function History() {
                   <span className="badge badge-xs badge-secondary badge-outline ml-2">{t('history.caskBadge')}</span>
                 )}
                 {previous.has(index) && (
-                  <button data-guide="history-previous"
+                  <button
+                    data-guide="history-previous"
                     type="button"
                     className="btn btn-xs btn-ghost ml-2"
                     disabled={busy.value}

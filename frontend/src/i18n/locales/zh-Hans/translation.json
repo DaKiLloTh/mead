@@ -692,7 +692,10 @@
       "release_notes": "发行说明",
       "describe_move_bundle": "读取迁移到新 Mac 的数据包(隐私:需手动开启,默认关闭)",
       "cleanup_suggestions": "清理建议",
-      "plan_install": "安装计划"
+      "plan_install": "安装计划",
+      "ui_map": "mead 中各项的位置",
+      "ui_open_view": "在 mead 中打开视图",
+      "ui_point": "指向 mead 中的控件"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",

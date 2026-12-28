@@ -1,4 +1,5 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useScreenReport } from '../context/ScreenContextSignal'
 import { useTranslation } from 'react-i18next'
 import { api, SearchResult } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
@@ -25,6 +26,7 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
   const loading = useSignal(false)
   const providers = useSignal<{ command: string; results: SearchResult[] } | null>(null)
   const filter = useSignal<Filter>('all')
+  useScreenReport('search', () => [query.value.trim() ? `search: “${query.value.trim()}”` : '', `tab: ${filter.value}`])
   const detail = useSignal<DetailTarget | null>(null)
   const installedKeys = useSignal<Set<string>>(new Set())
   const rowBusy = useSignal<string | null>(null)
@@ -189,7 +191,8 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
         <label className="input w-full max-w-lg">
           <SearchIcon className="size-4 opacity-50" />
-          <input data-guide="search-input"
+          <input
+            data-guide="search-input"
             type="text"
             placeholder={t('search.placeholder')}
             value={query.value}
@@ -200,7 +203,8 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
         </label>
 
         <label className="label cursor-pointer gap-2 text-sm w-fit">
-          <input data-guide="search-desc"
+          <input
+            data-guide="search-desc"
             type="checkbox"
             className="checkbox checkbox-sm"
             checked={searchDesc.value}
@@ -211,7 +215,8 @@ export default function Search({ initialQuery = '' }: { initialQuery?: string })
 
         <label className="label gap-2 text-sm w-fit">
           <span className="text-base-content">{t('search.sortLabel')}</span>
-          <select data-guide="search-sort"
+          <select
+            data-guide="search-sort"
             className="select select-sm w-auto"
             value={sort.value}
             onChange={(e) => void chooseSort(e.currentTarget.value as Sort)}

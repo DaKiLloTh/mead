@@ -141,7 +141,8 @@
     "view": "shell",
     "labelKey": "jobConsole.activity",
     "label": "Activity",
-    "does": "The Activity bar at the bottom: shows running and finished jobs and their output."
+    "does": "The Activity bar at the bottom: shows running and finished jobs and their output.",
+    "needs": "a job has run since mead opened"
   },
   {
     "id": "dashboard-upgrade-all",
@@ -227,7 +228,8 @@
     "view": "installed",
     "labelKey": "installed.selectAllRows",
     "label": "Select all",
-    "does": "Checkbox that selects every row, for bulk upgrade, pin or uninstall."
+    "does": "Checkbox that selects every row, for bulk upgrade, pin or uninstall.",
+    "needs": "installed packages listed"
   },
   {
     "id": "installed-row-upgrade",
@@ -570,14 +572,16 @@
     "view": "security",
     "labelKey": "security.scanDuplicates",
     "label": "Scan for duplicates",
-    "does": "Finds packages installed in more than one version."
+    "does": "Finds packages installed in more than one version.",
+    "needs": "the Duplicates tab open"
   },
   {
     "id": "security-scan-missing",
     "view": "security",
     "labelKey": "security.checkMissing",
     "label": "Check for missing dependencies",
-    "does": "Finds packages missing a dependency."
+    "does": "Finds packages missing a dependency.",
+    "needs": "the Missing deps tab open"
   },
   {
     "id": "maintenance-tabs",
@@ -597,42 +601,48 @@
     "view": "maintenance",
     "labelKey": "maintenance.clearCacheButton",
     "label": "Clear cache",
-    "does": "Deletes downloaded installers from the cache."
+    "does": "Deletes downloaded installers from the cache.",
+    "needs": "the Cleanup tab open"
   },
   {
     "id": "maintenance-cleanup-preview",
     "view": "maintenance",
     "labelKey": "maintenance.previewDryRun",
     "label": "Preview (dry run)",
-    "does": "Shows what cleanup would remove, without removing it."
+    "does": "Shows what cleanup would remove, without removing it.",
+    "needs": "the Cleanup tab open"
   },
   {
     "id": "maintenance-cleanup",
     "view": "maintenance",
     "labelKey": "maintenance.cleanUpNow",
     "label": "Clean up now",
-    "does": "Removes old versions and caches (brew cleanup)."
+    "does": "Removes old versions and caches (brew cleanup).",
+    "needs": "the Cleanup tab open"
   },
   {
     "id": "maintenance-orphans-preview",
     "view": "maintenance",
     "labelKey": "maintenance.previewOrphans",
     "label": "Preview orphans",
-    "does": "Lists packages nothing needs any more, without removing them."
+    "does": "Lists packages nothing needs any more, without removing them.",
+    "needs": "the Cleanup tab open"
   },
   {
     "id": "maintenance-leftovers-scan",
     "view": "maintenance",
     "labelKey": "maintenance.scanLeftovers",
     "label": "Scan for leftovers",
-    "does": "Looks for files left behind by apps you removed."
+    "does": "Looks for files left behind by apps you removed.",
+    "needs": "the Leftovers tab open"
   },
   {
     "id": "maintenance-brewfile-export",
     "view": "maintenance",
     "labelKey": "maintenance.exportButton",
     "label": "Export Brewfile…",
-    "does": "Saves a Brewfile of what you installed."
+    "does": "Saves a Brewfile of what you installed.",
+    "needs": "the Brewfile tab open"
   },
   {
     "id": "maintenance-brewfile-import",
@@ -860,5 +870,82 @@
     "label": "Close Meadow",
     "does": "Closes the chat panel.",
     "needs": "the chat panel open"
+  },
+  {
+    "id": "dashboard-first-search",
+    "view": "dashboard",
+    "labelKey": "dashboard.searchPlaceholder",
+    "label": "Find a package to install",
+    "does": "Button shown when there is no activity yet: opens Search.",
+    "needs": "no activity yet"
+  },
+  {
+    "id": "installed-bulk-upgrade",
+    "view": "installed",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades every selected package.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "installed-bulk-pin",
+    "view": "installed",
+    "labelKey": "common.pin",
+    "label": "Pin",
+    "does": "Pins every selected package.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "installed-bulk-uninstall",
+    "view": "installed",
+    "labelKey": "common.uninstall",
+    "label": "Uninstall",
+    "does": "Uninstalls every selected package, after a confirmation.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "maintenance-orphans-remove",
+    "view": "maintenance",
+    "labelKey": "maintenance.removeOrphanedDeps",
+    "label": "Remove orphaned dependencies",
+    "does": "Removes packages that were only installed as dependencies and are no longer needed.",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-leftovers-delete",
+    "view": "maintenance",
+    "label": "Remove selected leftovers",
+    "does": "Moves the selected leftover files to the Trash.",
+    "needs": "leftovers found and selected"
+  },
+  {
+    "id": "maintenance-brewfile-cleanup-remove",
+    "view": "maintenance",
+    "label": "Remove packages not in the Brewfile",
+    "does": "Uninstalls the packages that are not in your Brewfile, after you saw the list.",
+    "needs": "a Brewfile cleanup preview"
+  },
+  {
+    "id": "security-row-upgrade",
+    "view": "security",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades one vulnerable package to the fixed version.",
+    "needs": "a vulnerable package with a fix"
+  },
+  {
+    "id": "settings-casks-save",
+    "view": "settings",
+    "labelKey": "common.save",
+    "label": "Save",
+    "does": "Saves the app folder for casks.",
+    "needs": "casks supported"
+  },
+  {
+    "id": "settings-data-clear",
+    "view": "settings",
+    "labelKey": "settings.clearAllData",
+    "label": "Clear all local data",
+    "does": "Clears all of mead's own data, after a confirmation."
   }
 ]

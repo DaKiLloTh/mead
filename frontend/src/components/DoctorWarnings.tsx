@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { DoctorWarning } from '../lib/api'
 import { AlertIcon } from './Icons'
+import AskMeadowButton from './AskMeadowButton'
 
 /** brew doctor's warnings as cards: what each means, a fix button where one is safe, and Homebrew's own text. */
 export default function DoctorWarnings({
@@ -37,6 +38,10 @@ export default function DoctorWarnings({
                   {w.text}
                 </pre>
               </details>
+              <AskMeadowButton
+                item={{ label: t('assistant.attachDoctor'), detail: `brew doctor warning:\n${w.text.slice(0, 1200)}` }}
+                question={t('assistant.askDoctor')}
+              />
               {w.fix && (
                 <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => onFix(w)}>
                   {t('doctor.fix')}

@@ -102,7 +102,12 @@ export default function Discover() {
       {enabled.value === false ? (
         <EmptyState icon={TrendingIcon}>
           <p className="mb-3">{t('discover.disabled')}</p>
-          <button data-guide="discover-turn-on" type="button" className="btn btn-sm btn-primary" onClick={() => void turnOn()}>
+          <button
+            data-guide="discover-turn-on"
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => void turnOn()}
+          >
             {t('discover.turnOn')}
           </button>
           {turnOnError.value && (

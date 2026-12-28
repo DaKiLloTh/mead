@@ -56,7 +56,13 @@ export default function Tabs<T extends string>({
   }
 
   return (
-    <div role="tablist" data-guide={guide} aria-label={label} className={className ?? 'tabs tabs-box tabs-sm w-fit'} onKeyDown={onKeyDown}>
+    <div
+      role="tablist"
+      data-guide={guide}
+      aria-label={label}
+      className={className ?? 'tabs tabs-box tabs-sm w-fit'}
+      onKeyDown={onKeyDown}
+    >
       {items.map((it) => {
         const selected = it.id === value
         return (

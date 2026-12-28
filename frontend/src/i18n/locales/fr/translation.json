@@ -720,7 +720,10 @@
       "release_notes": "Notes de version",
       "describe_move_bundle": "Lire un lot pour passer à un nouveau Mac (privé : désactivé tant que vous ne l'activez pas)",
       "cleanup_suggestions": "Suggestions de nettoyage",
-      "plan_install": "Plan d'installation"
+      "plan_install": "Plan d'installation",
+      "ui_map": "Où se trouvent les choses dans mead",
+      "ui_open_view": "Ouvrir une vue dans mead",
+      "ui_point": "Pointer une commande dans mead"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",

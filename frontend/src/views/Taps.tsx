@@ -141,7 +141,8 @@ export default function Taps() {
         <div className="flex gap-2">
           <label className="input input-sm flex-1">
             <TapIcon className="size-4 opacity-50" />
-            <input data-guide="taps-add-input"
+            <input
+              data-guide="taps-add-input"
               type="text"
               aria-label={t('taps.addPlaceholder')}
               placeholder={t('taps.addPlaceholder')}
@@ -149,7 +150,8 @@ export default function Taps() {
               onInput={(e) => (newTap.value = e.currentTarget.value)}
             />
           </label>
-          <button data-guide="taps-add-button"
+          <button
+            data-guide="taps-add-button"
             className="btn btn-sm btn-primary"
             type="submit"
             disabled={adding.value || !newTap.value.trim() || (withAddress.value && !address.value.trim())}
@@ -158,7 +160,8 @@ export default function Taps() {
           </button>
         </div>
         <label className="label cursor-pointer gap-2 text-sm">
-          <input data-guide="taps-address"
+          <input
+            data-guide="taps-address"
             type="checkbox"
             className="checkbox checkbox-sm"
             checked={withAddress.value}
@@ -222,6 +225,7 @@ export default function Taps() {
                   <span className="flex-1" />
                   {(tap.trust === 'trusted' || tap.trust === 'untrusted') && (
                     <button
+                      data-guide="taps-trust"
                       type="button"
                       className={`btn btn-xs ${tap.trust === 'untrusted' ? 'btn-primary' : 'btn-ghost'}`}
                       disabled={rowBusy.value === tap.name}
@@ -230,7 +234,8 @@ export default function Taps() {
                       {tap.trust === 'untrusted' ? t('taps.trustButton') : t('taps.untrustButton')}
                     </button>
                   )}
-                  <button data-guide="taps-untap"
+                  <button
+                    data-guide="taps-untap"
                     type="button"
                     className="btn btn-xs btn-ghost text-error"
                     disabled={rowBusy.value === tap.name}

@@ -163,6 +163,14 @@ async function captureTheme(browser, theme, outDir) {
       }
     }
     await shoot(page, `${outDir}/assistant${suffix}.png`)
+    // Meadow pointing at a control: the cursor flies from the panel to the Maintenance item and rings it.
+    // The test agent calls ui_point, which only shows the cursor; nothing is clicked.
+    await box.fill('uipoint nav-maintenance Maintenance is here')
+    await box.press('Enter')
+    await page.getByTestId('guide-ring').waitFor({ timeout: 30_000 })
+    await page.waitForTimeout(1_200)
+    await shoot(page, `${outDir}/assistant-pointing${suffix}.png`)
+    await page.keyboard.press('Escape')
   } catch (err) {
     console.warn(`skipping the assistant panel (${theme}): ${err.message}`)
   }

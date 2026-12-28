@@ -706,7 +706,10 @@
       "release_notes": "Release notes",
       "describe_move_bundle": "Read a Move to a new Mac bundle (private: off until you turn it on)",
       "cleanup_suggestions": "Cleanup suggestions",
-      "plan_install": "Install plan"
+      "plan_install": "Install plan",
+      "ui_map": "Where things are in mead",
+      "ui_open_view": "Open a view in mead",
+      "ui_point": "Point at a control in mead"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",

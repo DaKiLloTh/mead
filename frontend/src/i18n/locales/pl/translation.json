@@ -738,7 +738,10 @@
       "release_notes": "Informacje o wydaniu",
       "describe_move_bundle": "Odczyt pakietu do przejścia na nowego Maca (prywatne: wyłączone, dopóki tego nie włączysz)",
       "cleanup_suggestions": "Propozycje porządków",
-      "plan_install": "Plan instalacji"
+      "plan_install": "Plan instalacji",
+      "ui_map": "Gdzie co jest w mead",
+      "ui_open_view": "Otwórz widok w mead",
+      "ui_point": "Wskaż element w mead"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",

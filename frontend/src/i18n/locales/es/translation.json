@@ -706,7 +706,10 @@
       "release_notes": "Notas de la versión",
       "describe_move_bundle": "Leer un paquete para pasar a un Mac nuevo (privado: desactivado hasta que lo actives)",
       "cleanup_suggestions": "Sugerencias de limpieza",
-      "plan_install": "Plan de instalación"
+      "plan_install": "Plan de instalación",
+      "ui_map": "Dónde está cada cosa en mead",
+      "ui_open_view": "Abrir una vista en mead",
+      "ui_point": "Señalar un control en mead"
     },
     "assistantsApproveHint": "Cada cambio te espera: mead te pide aprobarlo con Touch ID o tu contraseña, y dice qué asistente lo pidió.",
     "assistantsActivityTitle": "Lo que han pedido los asistentes",

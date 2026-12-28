@@ -76,7 +76,13 @@ export default function Adopt() {
         <Trans i18nKey="adopt.subtitle" components={{ path: <span className="font-mono" /> } as any} />
       </p>
 
-      <button type="button" className="btn btn-sm btn-primary mb-4" disabled={scanning} onClick={scanAdoptable}>
+      <button
+        data-guide="adopt-scan"
+        type="button"
+        className="btn btn-sm btn-primary mb-4"
+        disabled={scanning}
+        onClick={scanAdoptable}
+      >
         {scanning ? <span className="loading loading-spinner loading-xs" /> : <SearchIcon className="size-4" />}
         {candidates ? t('adopt.rescanButton') : t('adopt.scanButton')}
       </button>
@@ -142,7 +148,8 @@ export default function Adopt() {
                       </div>
                     }
                     footerRight={
-                      <button data-guide="adopt-row-adopt"
+                      <button
+                        data-guide="adopt-row-adopt"
                         type="button"
                         className="btn btn-xs btn-primary shrink-0"
                         disabled={adopting.value === c.caskToken}

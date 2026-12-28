@@ -1,4 +1,6 @@
 import { useComputed, useSignal } from '@preact/signals'
+import AskMeadowButton from '../components/AskMeadowButton'
+import { useScreenReport } from '../context/ScreenContextSignal'
 import { useTranslation } from 'react-i18next'
 import { api, BrewPackage } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
@@ -53,6 +55,7 @@ export default function Installed({ initialFilter }: Props) {
   const filter = useSignal<Filter>(initialFilter ?? 'all')
 
   const query = useSignal('')
+  useScreenReport('installed', () => [`tab: ${filter.value}`, query.value ? `search: “${query.value}”` : ''])
   const detail = useSignal<DetailTarget | null>(null)
   const rowBusy = useSignal<string | null>(null)
   const selected = useSignal<Set<string>>(new Set())
@@ -266,7 +269,8 @@ export default function Installed({ initialFilter }: Props) {
         </div>
         <label className="input input-sm w-64">
           <SearchIcon className="size-4 opacity-50" />
-          <input data-guide="installed-filter"
+          <input
+            data-guide="installed-filter"
             type="text"
             placeholder={t('installed.filterPlaceholder')}
             value={query.value}
@@ -297,13 +301,31 @@ export default function Installed({ initialFilter }: Props) {
         {selected.value.size > 0 && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-(--text-muted)">{t('installed.selectedCount', { count: selected.value.size })}</span>
-            <button type="button" className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkUpgrade}>
+            <button
+              data-guide="installed-bulk-upgrade"
+              type="button"
+              className="btn btn-xs"
+              disabled={bulkBusy.value}
+              onClick={bulkUpgrade}
+            >
               {t('common.upgrade')}
             </button>
-            <button type="button" className="btn btn-xs" disabled={bulkBusy.value} onClick={bulkPin}>
+            <button
+              data-guide="installed-bulk-pin"
+              type="button"
+              className="btn btn-xs"
+              disabled={bulkBusy.value}
+              onClick={bulkPin}
+            >
               {t('common.pin')}
             </button>
-            <button type="button" className="btn btn-xs btn-error" disabled={bulkBusy.value} onClick={bulkUninstall}>
+            <button
+              data-guide="installed-bulk-uninstall"
+              type="button"
+              className="btn btn-xs btn-error"
+              disabled={bulkBusy.value}
+              onClick={bulkUninstall}
+            >
               {t('common.uninstall')}
             </button>
           </div>
@@ -334,7 +356,8 @@ export default function Installed({ initialFilter }: Props) {
               <thead>
                 <tr>
                   <th>
-                    <input data-guide="installed-select-all"
+                    <input
+                      data-guide="installed-select-all"
                       type="checkbox"
                       className="checkbox checkbox-xs"
                       aria-label={t('installed.selectAllRows')}
@@ -399,7 +422,22 @@ export default function Installed({ initialFilter }: Props) {
                       <td>
                         <div className="flex justify-end gap-1">
                           {p.outdated && (
-                            <button data-guide="installed-row-upgrade"
+                            <AskMeadowButton
+                              compact
+                              item={{
+                                label: t('assistant.attachOutdated', { name: p.name }),
+                                detail: `outdated ${p.isCask ? 'cask' : 'formula'}: ${p.name}, installed ${p.installedVersion}${p.pinned ? ' (pinned)' : ''}`,
+                              }}
+                              question={t('assistant.askOutdated', {
+                                name: p.name,
+                                from: p.installedVersion,
+                                to: t('installed.tabOutdated'),
+                              })}
+                            />
+                          )}
+                          {p.outdated && (
+                            <button
+                              data-guide="installed-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-ghost text-warning"
                               disabled={rowBusy.value === p.name}
@@ -409,7 +447,8 @@ export default function Installed({ initialFilter }: Props) {
                               <ArrowUpCircleIcon className="size-4" />
                             </button>
                           )}
-                          <button data-guide="installed-row-brewfile"
+                          <button
+                            data-guide="installed-row-brewfile"
                             type="button"
                             className="btn btn-xs btn-ghost"
                             onClick={() => void toggleBrewfile(p)}
@@ -429,7 +468,8 @@ export default function Installed({ initialFilter }: Props) {
                               className="size-4"
                             />
                           </button>
-                          <button data-guide="installed-row-pin"
+                          <button
+                            data-guide="installed-row-pin"
                             type="button"
                             className="btn btn-xs btn-ghost"
                             disabled={rowBusy.value === p.name}
@@ -444,7 +484,8 @@ export default function Installed({ initialFilter }: Props) {
                           >
                             <PinIcon className="size-4" />
                           </button>
-                          <button data-guide="installed-row-uninstall"
+                          <button
+                            data-guide="installed-row-uninstall"
                             type="button"
                             className="btn btn-xs btn-ghost text-error"
                             disabled={rowBusy.value === p.name}

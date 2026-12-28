@@ -692,7 +692,10 @@
       "release_notes": "リリースノート",
       "describe_move_bundle": "新しいMacへの移行バンドルを読む(非公開: オンにするまでオフ)",
       "cleanup_suggestions": "クリーンアップの提案",
-      "plan_install": "インストール計画"
+      "plan_install": "インストール計画",
+      "ui_map": "meadのどこに何があるか",
+      "ui_open_view": "meadでビューを開く",
+      "ui_point": "meadのコントロールを指し示す"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",

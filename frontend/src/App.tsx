@@ -16,7 +16,7 @@ import { useUpdateAvailable, startUpdateAvailablePolling } from './context/Updat
 import { capabilitiesSignal, startCapabilitiesLoad, useCapabilities } from './context/CapabilitiesSignal'
 import { ensureServicesLoaded } from './context/ServicesSignal'
 import { ensureAppStoreLoaded } from './context/AppStoreSignal'
-import Sidebar, { type ViewKey } from './components/Sidebar'
+import Sidebar, { navItems, type ViewKey } from './components/Sidebar'
 import AppMenu from './components/AppMenu'
 import Toolbar from './components/Toolbar'
 import AssistantPanel from './components/AssistantPanel'
@@ -27,6 +27,10 @@ import RestartBanner from './components/RestartBanner'
 import IntelNotice from './components/IntelNotice'
 import { dismissIntelNotice, intelNoticeSignal, startIntelNoticeLoad } from './context/IntelNoticeSignal'
 import CommandPalette from './components/CommandPalette'
+import GuideCursor from './components/GuideCursor'
+import { startGuideEvents } from './context/GuideCursorSignal'
+import { viewRequestSignal } from './context/NavigationSignal'
+import { screenViewSignal } from './context/ScreenContextSignal'
 import Dashboard from './views/Dashboard'
 import Installed, { type Filter as InstalledFilter } from './views/Installed'
 import Search from './views/Search'
@@ -115,6 +119,7 @@ function AppShell() {
         .then((path) => path && notify('error', t('app.storeDamaged', { path })))
         .catch((e) => console.error('Failed to check the settings file:', e))
       startAssistantEvents()
+      startGuideEvents()
       void startWindowSync()
     })
   )
@@ -142,6 +147,17 @@ function AppShell() {
     searchInitialQuery.value = ''
     view.value = v
   }
+
+  // Meadow's ui_open_view and the guide tour ask for a view here. Only the sidebar's views can be asked for.
+  useSignalEffect(() => {
+    const req = viewRequestSignal.value
+    if (req && navItems.some((n) => n.key === req.view)) untracked(() => changeView(req.view as ViewKey))
+  })
+
+  // What view is on screen, for Meadow (context/ScreenContextSignal.ts).
+  useSignalEffect(() => {
+    screenViewSignal.value = view.value
+  })
 
   const navigateToInstalled = (filter?: InstalledFilter) => {
     installedInitialFilter.value = filter
@@ -331,6 +347,7 @@ function AppShell() {
         </div>
       </div>
       <Toasts />
+      <GuideCursor />
       <CommandPalette onNavigate={changeView} />
       <AppMenu
         updating={updating}

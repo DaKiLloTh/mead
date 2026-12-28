@@ -1,4 +1,5 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
+import { useScreenReport } from '../context/ScreenContextSignal'
 import { useTranslation } from 'react-i18next'
 import {
   api,
@@ -59,6 +60,7 @@ export default function Maintenance() {
   const confirm = useConfirm()
   const capabilities = useCapabilities()
   const tab = useSignal<Tab>('doctor')
+  useScreenReport('maintenance', () => [`tab: ${tab.value}`])
 
   // The command palette can ask for the Move to a new Mac tab.
   useSignalEffect(() => {
@@ -442,7 +444,8 @@ export default function Maintenance() {
                     : t('doctor.warnings', { count: doctorOutput.value.length })
               }
               actions={
-                <button data-guide="maintenance-doctor"
+                <button
+                  data-guide="maintenance-doctor"
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={doctorRunning.value}
@@ -490,7 +493,8 @@ export default function Maintenance() {
                     {cache.value.path}
                   </div>
                   <div className="stat-actions">
-                    <button data-guide="maintenance-clear-cache"
+                    <button
+                      data-guide="maintenance-clear-cache"
                       type="button"
                       className="btn btn-xs"
                       disabled={clearingCache.value || cleanupRunning.value !== null}
@@ -511,7 +515,8 @@ export default function Maintenance() {
 
             <p className="text-sm text-base-content/70">{t('maintenance.cleanupDescription')}</p>
             <div className="flex gap-2">
-              <button data-guide="maintenance-cleanup-preview"
+              <button
+                data-guide="maintenance-cleanup-preview"
                 type="button"
                 className="btn btn-sm"
                 disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
@@ -520,7 +525,8 @@ export default function Maintenance() {
                 {cleanupRunning.value === 'preview' ? <span className="loading loading-spinner loading-xs" /> : null}
                 {t('maintenance.previewDryRun')}
               </button>
-              <button data-guide="maintenance-cleanup"
+              <button
+                data-guide="maintenance-cleanup"
                 type="button"
                 className="btn btn-sm btn-error"
                 disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
@@ -580,7 +586,8 @@ export default function Maintenance() {
 
             <p className="text-sm text-base-content/70">{t('maintenance.autoremoveDescription')}</p>
             <div className="flex gap-2">
-              <button data-guide="maintenance-orphans-preview"
+              <button
+                data-guide="maintenance-orphans-preview"
                 type="button"
                 className="btn btn-sm"
                 disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
@@ -592,6 +599,7 @@ export default function Maintenance() {
                 {t('maintenance.previewOrphans')}
               </button>
               <button
+                data-guide="maintenance-orphans-remove"
                 type="button"
                 className="btn btn-sm btn-error"
                 disabled={cleanupRunning.value !== null || clearingCache.value || keeping.value !== null}
@@ -641,7 +649,8 @@ export default function Maintenance() {
           <div className="space-y-3">
             <p className="text-sm text-base-content/70">{t('maintenance.leftoversDescription')}</p>
             <div className="flex items-center gap-2">
-              <button data-guide="maintenance-leftovers-scan"
+              <button
+                data-guide="maintenance-leftovers-scan"
                 type="button"
                 className="btn btn-sm btn-primary"
                 disabled={leftoversLoading.value}
@@ -716,6 +725,7 @@ export default function Maintenance() {
                       : ''}
                   </span>
                   <button
+                    data-guide="maintenance-leftovers-delete"
                     type="button"
                     className="btn btn-sm btn-error"
                     disabled={selectedLeftovers.value.size === 0 || deletingLeftovers.value}
@@ -756,7 +766,8 @@ export default function Maintenance() {
                   </label>
                 ))}
               </div>
-              <button data-guide="maintenance-brewfile-export"
+              <button
+                data-guide="maintenance-brewfile-export"
                 type="button"
                 className="btn btn-sm btn-primary"
                 disabled={exporting.value || exportSkippedSignal.value.length === EXPORT_GROUPS.length}
@@ -786,7 +797,13 @@ export default function Maintenance() {
                 />
                 {t('maintenance.importUpgrades')}
               </label>
-              <button data-guide="maintenance-brewfile-import" type="button" className="btn btn-sm flex" disabled={importing.value} onClick={doImport}>
+              <button
+                data-guide="maintenance-brewfile-import"
+                type="button"
+                className="btn btn-sm flex"
+                disabled={importing.value}
+                onClick={doImport}
+              >
                 {importing.value ? (
                   <span className="loading loading-spinner loading-xs" />
                 ) : (
@@ -875,6 +892,7 @@ export default function Maintenance() {
                             ))}
                           </div>
                           <button
+                            data-guide="maintenance-brewfile-cleanup-remove"
                             type="button"
                             className="btn btn-xs btn-error"
                             disabled={cleanupRunningReal.value}

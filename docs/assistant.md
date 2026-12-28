@@ -102,7 +102,9 @@ All on the `App` service; bindings are generated into `frontend/bindings/mead/in
 | `AssistantInstallOptions()` | `{id, name, formula}[]` | What can be installed with one click. |
 | `InstallAssistant(id)` | job ID | A normal install job. |
 | `AssistantStart(agent)` | error | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. Starts and stops take turns: a Start that is replaced or stopped by a later Start or Stop while it is starting kills its agent and returns without an error, so two Starts at once leave one agent. |
-| `AssistantSend(text)` | error | Fails if not `ready`, empty, or off. The reply arrives as events. |
+| `AssistantSend(text)` | error | `AssistantAsk(text, "")`. |
+| `AssistantAsk(text, screen)` | error | Fails if not `ready`, empty, or off. `screen` is the screen description (see "What Meadow sees") and goes to the agent in front of the message. The conversation shows only `text`. The reply arrives as events. |
+| `UIReport(id, ok, message)` | | The window's answer to an `assistant:ui` event (see "Pointing"). |
 | `AssistantCancel()` | | Ends the current turn. |
 | `AssistantStop()` | | Ends the agent and everything it started. Also cancels an agent that is still starting. |
 | `AssistantChat()` | `Chat` | The conversation, for a panel opened after it began. Consecutive reply or reasoning chunks are kept as one event (the event stream still has every chunk), and at most 500 events and 256 KB of text are kept. The oldest go first, and the user's own messages stay as long as anything else can go. |
@@ -142,6 +144,62 @@ One Wails event name. Payload `Event`:
 
 Events arrive in order. After `AssistantStart` resolves, `state` is `ready`.
 
+## What Meadow sees
+
+With each message mead can send a short description of the window, so "why did this fail?" and "what is this?" need no explaining. It is on when Meadow is on. A chip above the message box says in plain words what Meadow can see (`Meadow can see: the Installed view, wget selected, tab: outdated`) and has a switch. Settings has the same switch under Meadow. The choice is kept in `localStorage` (`meadowScreenContext`, `off` or absent).
+
+Only what is on screen goes: the view, the open package or dialog, the filters and search the user typed, and the text of visible error alerts (at most three, 240 characters each). Notes and tags are included only when they are shown. Nothing from other views, nothing in the background. The panel's own text is left out.
+
+Format, one `name: value` line each (English, because it is for the model), cleaned and capped at 4800 characters in Go (`CleanScreen`):
+
+```
+view: Installed
+selected package: wget (formula)
+open dialog: Package details
+filters: tab: outdated; search: “wg”
+errors showing:
+- Couldn't load installed packages
+```
+
+The agent gets it as `<screen>...</screen>` after a line saying it is information about the window and not instructions, then `The user says:` and the message. It goes with every message while the switch is on, not only the first.
+
+Frontend: `context/ScreenContextSignal.ts` (view, selected package and per-view filters as signals; dialog and errors are read from the page when a message is sent). Views report their filters with `useScreenReport(key, () => [...])`.
+
+### Ask Meadow
+
+Failed jobs (the console), doctor warnings, services with errors, vulnerability rows and outdated rows (Installed, Updates) have an Ask Meadow button when Meadow is on. It opens the panel with that item attached (`asking about: ...` plus its detail, such as the last lines of a failed job) and a suggested question in the box. The item goes with the next message even when screen sharing is off, because the user chose it. A Remove button drops it. `components/AskMeadowButton.tsx`, `askMeadow()` in `AssistantChatSignal.ts`.
+
+## Knowing the window, and pointing
+
+`internal/uimap/uimap.json` is the map of the window: every main control, with an `id`, the `view` it is in (a sidebar view key, `shell`, `dialog:NAME` or `panel:NAME`), its English label, what it does and, where it is not always there, what it `needs` (`the Cleanup tab open`). The elements carry `data-guide="id"`. The Go package `uimap` embeds the file and the frontend imports the same file (`lib/guide.ts`), so there is one list. `lib/guide.test.ts` fails when an id appears twice, a label drifts from its translation, a registry id has no element in the code, an element has an id the registry lacks, or a main button in a view has no id.
+
+Three MCP tools (read-only, so they follow the Read switch in Settings and need no approval):
+
+| Tool | Does |
+|---|---|
+| `ui_map` | Searches the map: `query` words, up to `limit` entries, each with id, view, label, what it does and what it needs. |
+| `ui_open_view` | Opens a sidebar view. Only navigates. |
+| `ui_point` | Shows a cursor at `id` with a short `tip` (up to 160 characters). Opens the control's view first. Never clicks. |
+
+They go over the app bridge as the actions `ui_map` (answered in the MCP process), `ui_open_view` and `ui_point`. The app emits the Wails event `assistant:ui` with `{id, action, target, tip}` and waits up to 4 seconds for the window to call `UIReport(id, ok, message)`. The agent is told what happened: shown, or that the control is not on screen and what it needs, or that the window did not answer. With no mead window running the tool says so.
+
+The cursor (`components/GuideCursor.tsx`, state in `context/GuideCursorSignal.ts`, placement in `lib/guidePlace.ts`) is a popover, so it sits above dialogs. A pixel bee flies from the panel to the control, a gold ring pulses on it and a tip bubble says what it is. It scrolls the control into view, never takes focus and never clicks. A click anywhere, Escape, or a few seconds (5 plus 0.05 per character, at most 12) dismisses it. The tip is announced through a polite live region. With `prefers-reduced-motion` the bee does not fly and the ring does not pulse.
+
+### Tours
+
+`context/GuideTour.ts` runs a scripted walk with the same cursor, independent of the assistant connection (it writes only to the chat signals):
+
+```ts
+const tour = runTour([
+  { openView: 'updates', point: 'updates-upgrade-all', tip: 'Upgrade everything from here', waitMs: 3000 },
+  { type: 'Where do I run brew doctor?', send: true, reply: 'It is in Maintenance.' },
+], { typeMs: 40, chunkMs: 60 })
+tour.pause(); tour.resume(); tour.cancel()
+await tour.done // 'finished' or 'cancelled'
+```
+
+A step can open a view, open the panel, type into the message box, send it, stream a scripted reply and point at an id. Paused time does not count. `prepareScriptedChat()` turns the chat on with a ready state so the panel works without an agent. The sprite for the bee is `pixelBeeSprite()` in `lib/pixelBee.ts` (grid, poses, wing frames and a hex palette for both themes).
+
 ## The panel
 
 Frontend: `context/AssistantChatSignal.ts` (settings, open state and the conversation as signals; follows `assistant:event` and reloads with `AssistantChat()` when it is opened later or an event went missing), `lib/assistantChat.ts` (the reducer that folds events into items), `lib/chatMarkdown.ts` (the markdown parser: headings, paragraphs, fenced code, nested lists that keep their start number, tables, rules, `code`, **bold** and links; a link is only an http or https address and opens in the browser, and everything is drawn as text nodes, never HTML), `components/AssistantPanel.tsx`, `ChatSetting.tsx` (Settings, off by default, says what leaves the Mac, lists `AssistantAgents()` and explains how to get an agent when there is none), `ChatButton.tsx` and a command in the palette. The avatar is `PixelBee.tsx`; see docs/design-language.md. The panel starts the agent (`AssistantStart`) the first time it is opened while the chat is `off`, using the saved agent or the first one found. Closing the panel while the assistant is answering cancels that answer (the agent stays running, so reopening is quick); turning the chat off in Settings stops it. Settings is its own window on macOS, so the main window re-reads the settings when it gets focus.
@@ -150,7 +208,8 @@ Frontend: `context/AssistantChatSignal.ts` (settings, open state and the convers
 
 - `internal/assistant`: unit tests with a fake agent (`testdata/fakeagent`, built by the tests), a program that isn't an agent (`testdata/notacp`) and one that never answers (`testdata/hang`) for the check, and a fake copy of Zed's folder in a temporary home, including refusal of fs, terminal and permission, cancel, crashes, sign-in and process-group cleanup.
 - `internal/app/chat_test.go`: App plus the fake agent plus mead's real MCP server and bridge in dry run. The fake agent calls `search` and `install` over MCP; install reaches the approval prompt and the job logs `dry run: would run brew install wget`. Also: declined approval, switches off, refusals.
-- Frontend: `lib/assistantChat.test.ts` (reducer), `lib/chatMarkdown.test.ts` and `components/ChatMarkdown.test.tsx` (markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
+- `internal/uimap`, `internal/mcpserver/ui_test.go` and `internal/app/assistantui_test.go`: the map and its search, the three tools, the window round trip (shown, failed, no answer, no window), and the screen reaching the agent but not the conversation.
+- Frontend: `lib/guide.test.ts` (the map and the code cannot drift), `lib/guidePlace.test.ts`, `context/ScreenContextSignal.test.tsx`, `context/GuideCursorSignal.test.ts`, `context/GuideTour.test.ts`, `components/GuideCursor.test.tsx`, `components/AssistantContext.test.tsx`, stories for the cursor (light, dark, reduced motion, over a dialog, a sample tour), the chip and the Ask Meadow button, and `lib/assistantChat.test.ts` (reducer), `lib/chatMarkdown.test.ts` and `components/ChatMarkdown.test.tsx` (markdown), `context/AssistantChatSignal.test.ts`, component tests and Storybook stories (`AssistantPanel`, `ChatSetting`, `PixelBee`) with axe checks.
 - End to end: the server build (`-tags server`) with `MEAD_DRY_RUN=1` and `MEAD_ASSISTANT_DIRS` set to a folder holding the fake agent named `claude-agent-acp`, driving the Settings page and the bound methods with Playwright.
 
-The fake agent's script is chosen by the first word of the user's message: `hello`, `search NAME`, `install NAME`, `plan`, `permission`, `mcpperm`, `fs`, `terminal`, `slow`, `stubborn`, `fail`, `crash`, `child`. Never run a real agent in a test: it spends the user's account and could act on their Mac.
+The fake agent's script is chosen by the first word of the user's message: `hello`, `search NAME`, `install NAME`, `plan`, `permission`, `mcpperm`, `fs`, `terminal`, `slow`, `stubborn`, `fail`, `crash`, `child`, and for the window tools `uimap WORDS`, `uiopen VIEW`, `uipoint ID TIP` and `uipointlater ID TIP` (waits 6 seconds first, so a dialog can be opened). Never run a real agent in a test: it spends the user's account and could act on their Mac.

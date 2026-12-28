@@ -1,5 +1,6 @@
 import { Fragment } from 'preact'
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useScreenReport } from '../context/ScreenContextSignal'
 import { useTranslation } from 'react-i18next'
 import { api, type Deprecation, type Greedy, OutdatedPackage } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
@@ -15,6 +16,7 @@ import LoadingRow from '../components/LoadingRow'
 import EmptyState from '../components/EmptyState'
 import { ArrowUpCircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from '../components/Icons'
 import SnoozeMenu from '../components/SnoozeMenu'
+import AskMeadowButton from '../components/AskMeadowButton'
 import ErrorAlert from '../components/ErrorAlert'
 import PageTitle from '../components/PageTitle'
 import { DeprecationNotice } from '../components/DeprecationCard'
@@ -41,6 +43,7 @@ export default function Updates() {
   const upgradingAll = useSignal(false)
   const previewing = useSignal(false)
   const showSnoozed = useSignal(false)
+  useScreenReport('updates', () => [showSnoozed.value ? 'showing: snoozed updates' : ''])
   // The two switches are saved, so they come back as they were left.
   const autoUpdating = useSignal(false)
   const latest = useSignal(false)
@@ -164,7 +167,8 @@ export default function Updates() {
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <label className="label cursor-pointer gap-2 text-sm">
-            <input data-guide="updates-auto-casks"
+            <input
+              data-guide="updates-auto-casks"
               type="checkbox"
               className="checkbox checkbox-sm"
               checked={autoUpdating.value}
@@ -173,7 +177,8 @@ export default function Updates() {
             <span className="text-base-content">{t('updates.includeAutoUpdatingCasks')}</span>
           </label>
           <label className="label cursor-pointer gap-2 text-sm">
-            <input data-guide="updates-latest-casks"
+            <input
+              data-guide="updates-latest-casks"
               type="checkbox"
               className="checkbox checkbox-sm"
               checked={latest.value}
@@ -182,7 +187,8 @@ export default function Updates() {
             <span className="text-base-content">{t('updates.includeLatestCasks')}</span>
           </label>
           {snoozed.length > 0 && (
-            <button data-guide="updates-snoozed"
+            <button
+              data-guide="updates-snoozed"
               type="button"
               className="btn btn-sm btn-ghost"
               onClick={() => (showSnoozed.value = !showSnoozed.value)}
@@ -192,7 +198,8 @@ export default function Updates() {
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button data-guide="updates-preview"
+            <button
+              data-guide="updates-preview"
               type="button"
               className="btn btn-sm"
               disabled={upgradingAll.value}
@@ -202,7 +209,13 @@ export default function Updates() {
             </button>
           )}
           {!showSnoozed.value && visible.length > 0 && (
-            <button data-guide="updates-upgrade-all" type="button" className="btn btn-sm btn-primary" disabled={upgradingAll.value} onClick={upgradeAll}>
+            <button
+              data-guide="updates-upgrade-all"
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={upgradingAll.value}
+              onClick={upgradeAll}
+            >
               {upgradingAll.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -291,7 +304,8 @@ export default function Updates() {
                     <td className="text-right">
                       <div className="flex justify-end gap-1">
                         {!showSnoozed.value && (
-                          <button data-guide="updates-row-notes"
+                          <button
+                            data-guide="updates-row-notes"
                             type="button"
                             className="btn btn-xs btn-ghost btn-square"
                             aria-expanded={open}
@@ -305,6 +319,18 @@ export default function Updates() {
                             {open ? <ChevronUpIcon className="size-4" /> : <ChevronDownIcon className="size-4" />}
                           </button>
                         )}
+                        <AskMeadowButton
+                          compact
+                          item={{
+                            label: t('assistant.attachOutdated', { name: p.name }),
+                            detail: `outdated ${p.isCask ? 'cask' : 'formula'}: ${p.name}, installed ${(p.installedVersions ?? []).join(', ') || 'unknown'}, latest ${p.currentVersion}${p.pinned ? ' (pinned)' : ''}`,
+                          }}
+                          question={t('assistant.askOutdated', {
+                            name: p.name,
+                            from: (p.installedVersions ?? [])[0] ?? '',
+                            to: p.currentVersion,
+                          })}
+                        />
                         {showSnoozed.value ? (
                           <button
                             type="button"
@@ -320,8 +346,12 @@ export default function Updates() {
                           <span className="badge badge-ghost badge-sm">{t('common.badgePinned')}</span>
                         ) : (
                           <>
-                            <SnoozeMenu guide="updates-row-snooze" onSnooze={(days) => userData.snooze(p.name, p.isCask, days)} />
-                            <button data-guide="updates-row-upgrade"
+                            <SnoozeMenu
+                              guide="updates-row-snooze"
+                              onSnooze={(days) => userData.snooze(p.name, p.isCask, days)}
+                            />
+                            <button
+                              data-guide="updates-row-upgrade"
                               type="button"
                               className="btn btn-xs btn-primary"
                               disabled={rowBusy.value === p.name}

@@ -252,10 +252,16 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             </div>
             {canUpgrade && (
               <div className="flex items-center gap-2">
-                <button data-guide="dashboard-review" type="button" className="btn btn-sm btn-outline" onClick={() => onNavigate('updates')}>
+                <button
+                  data-guide="dashboard-review"
+                  type="button"
+                  className="btn btn-sm btn-outline"
+                  onClick={() => onNavigate('updates')}
+                >
                   {t('dashboard.review')}
                 </button>
-                <button data-guide="dashboard-upgrade-all"
+                <button
+                  data-guide="dashboard-upgrade-all"
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={busy.value !== null}
@@ -270,7 +276,8 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
           <form className="relative mt-5" role="search" onSubmit={submitSearch}>
             <label className="input w-full">
               <SearchIcon className="size-4 opacity-50" />
-              <input data-guide="dashboard-search"
+              <input
+                data-guide="dashboard-search"
                 type="search"
                 placeholder={t('dashboard.searchPlaceholder')}
                 aria-label={t('dashboard.searchPlaceholder')}
@@ -370,7 +377,8 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             ) : (
               <div className="flex items-center justify-between gap-3 py-1 text-sm">
                 {t('dashboard.vulnerable')}
-                <button data-guide="dashboard-scan"
+                <button
+                  data-guide="dashboard-scan"
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={scan.busy !== null}
@@ -411,7 +419,8 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
               onClick={() => onNavigateInstalled('pinned')}
             />
             <div className="mt-auto pt-3">
-              <button data-guide="dashboard-doctor"
+              <button
+                data-guide="dashboard-doctor"
                 type="button"
                 className="btn btn-sm btn-primary"
                 disabled={busy.value !== null}
@@ -436,7 +445,12 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                 <p className="font-medium">{t('history.noActivity')}</p>
                 <p className="text-sm text-(--text-muted) max-w-xs">{t('dashboard.noActivityHint')}</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-1">
-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => onNavigate('search')}>
+                  <button
+                    data-guide="dashboard-first-search"
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => onNavigate('search')}
+                  >
                     {t('dashboard.searchPlaceholder')}
                   </button>
                   <button type="button" className="btn btn-sm btn-ghost" onClick={() => onNavigate('history')}>

@@ -245,6 +245,9 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	if req.Action == mcpserver.JobLog {
 		return a.assistantJobLog(req)
 	}
+	if req.Action == mcpserver.UIOpenView || req.Action == mcpserver.UIPoint {
+		return a.assistantUI(ctx, req)
+	}
 	approving.Lock()
 	since := time.Since(lastRefusal)
 	approving.Unlock()

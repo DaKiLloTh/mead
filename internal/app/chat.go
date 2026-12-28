@@ -169,11 +169,27 @@ func (a *App) AssistantStart(agent string) error {
 }
 
 // AssistantSend sends the user's message. The reply arrives as assistant:event events.
-func (a *App) AssistantSend(text string) error {
+func (a *App) AssistantSend(text string) error { return a.AssistantAsk(text, "") }
+
+// AssistantAsk is AssistantSend with a short description of what is on the
+// user's screen (see docs/assistant.md, "What Meadow sees"). The agent gets
+// it in front of the message. The conversation shows only the message.
+func (a *App) AssistantAsk(text, screen string) error {
 	if on, _ := a.store.Assistant(); !on {
 		return errors.New("the assistant is off. Turn it on in Settings first")
 	}
-	return a.chatManager().Send(text)
+	return a.chatManager().SendWithScreen(text, cleanScreenLines(screen))
+}
+
+// cleanScreenLines hides credentials and control characters in the screen
+// description, the way job output is cleaned before an assistant reads it: it
+// can include a failed job's log or an error message.
+func cleanScreenLines(screen string) string {
+	lines := strings.Split(screen, "\n")
+	for i, l := range lines {
+		lines[i] = mcpserver.CleanJobText(l)
+	}
+	return strings.Join(lines, "\n")
 }
 
 // AssistantCancel stops the assistant's current answer.

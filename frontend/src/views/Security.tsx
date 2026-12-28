@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
+=======
+import { useSignal } from '@preact/signals'
+import AskMeadowButton from '../components/AskMeadowButton'
+import { useScreenReport } from '../context/ScreenContextSignal'
+>>>>>>> 6493d39 (feat: Meadow sees the screen and points the way)
 import { Trans, useTranslation } from 'react-i18next'
 import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
 import { bySeverity, compareAffected, vulnUpgrade, type VulnUpgrade } from '../lib/vulnUpgrades'
@@ -82,6 +88,7 @@ function UpgradeCell({
         <span className="badge badge-sm badge-outline">{t('common.badgePinned')}</span>
       ) : (
         <button
+          data-guide="security-row-upgrade"
           type="button"
           className="btn btn-xs btn-primary"
           disabled={disabled}
@@ -100,6 +107,7 @@ function UpgradeCell({
 export default function Security() {
   const { t } = useTranslation()
   const tab = useSignal<Tab>('vulns')
+  useScreenReport('security', () => [`tab: ${tab.value}`])
 
   const { runAction } = useJobs()
   const confirm = useConfirm()
@@ -262,7 +270,8 @@ export default function Security() {
               }
               actions={
                 <>
-                  <button data-guide="security-scan"
+                  <button
+                    data-guide="security-scan"
                     type="button"
                     className="btn btn-sm btn-primary"
                     disabled={busy !== null}
@@ -276,7 +285,8 @@ export default function Security() {
                     {t('security.scanFormulae')}
                   </button>
                   {affected.some((v) => v.upgrade.state === 'available' || v.upgrade.state === 'snoozed') && (
-                    <button data-guide="security-upgrade-vulnerable"
+                    <button
+                      data-guide="security-upgrade-vulnerable"
                       type="button"
                       className="btn btn-sm"
                       disabled={busy !== null}
@@ -384,7 +394,19 @@ export default function Security() {
                         <tbody>
                           {shown.map((v) => (
                             <tr key={v.name}>
-                              <td className="font-medium truncate">{v.name}</td>
+                              <td className="font-medium">
+                                <span className="flex items-center gap-1">
+                                  <span className="truncate">{v.name}</span>
+                                  <AskMeadowButton
+                                    compact
+                                    item={{
+                                      label: t('assistant.attachVuln', { name: v.name }),
+                                      detail: `vulnerable formula: ${v.name} ${v.version}. Advisories: ${v.open.map((a) => `${a.id} (${a.severity})${a.summary ? ': ' + a.summary : ''}`).join('; ')}`,
+                                    }}
+                                    question={t('assistant.askVuln', { name: v.name })}
+                                  />
+                                </span>
+                              </td>
                               <td className="font-mono text-xs truncate" title={v.version}>
                                 {v.version}
                               </td>
@@ -451,7 +473,13 @@ export default function Security() {
         {tab.value === 'duplicates' && (
           <div className="space-y-3">
             <p className="text-sm text-base-content/70">{t('security.duplicatesDescription')}</p>
-            <button data-guide="security-scan-duplicates" type="button" className="btn btn-sm btn-primary" disabled={dupesLoading.value} onClick={scanDupes}>
+            <button
+              data-guide="security-scan-duplicates"
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={dupesLoading.value}
+              onClick={scanDupes}
+            >
               {dupesLoading.value ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
@@ -501,7 +529,8 @@ export default function Security() {
         {tab.value === 'missing' && (
           <div className="space-y-3">
             <p className="text-sm text-base-content/70">{t('security.missingDescription')}</p>
-            <button data-guide="security-scan-missing"
+            <button
+              data-guide="security-scan-missing"
               type="button"
               className="btn btn-sm btn-primary"
               disabled={missingLoading.value}

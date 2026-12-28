@@ -75,6 +75,9 @@ type Backend interface {
 	// Change asks mead to install, upgrade or uninstall. mead asks the person
 	// to approve first.
 	Change(ctx context.Context, req ChangeRequest) (ChangeResult, error)
+	// UI asks the running app to open a view (UIOpenView) or point at a
+	// control (UIPoint). It never clicks.
+	UI(ctx context.Context, action, target, tip string) (*UIAnswer, error)
 	// Permissions is what the user allows now.
 	Permissions() Permissions
 	// Record logs a tool call, so the user can see what assistants asked.
@@ -477,6 +480,7 @@ func New(b Backend, version string) *mcp.Server {
 			}
 			return asJSON(answer)
 		})
+	addUITools(g, b)
 	addTool(g, readOnly("list_collections", "mead's ready-made sets of packages, such as web development or video, with what's in each. To install one, pass its packages to install."),
 		func(context.Context, *mcp.CallToolRequest, Permissions, none) (*mcp.CallToolResult, any, error) {
 			return asJSON(b.Collections())
