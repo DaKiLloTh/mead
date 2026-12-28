@@ -1,30 +1,8 @@
 import { signal, useComputed } from '@preact/signals'
 import DialogBackdrop from '../components/DialogBackdrop'
-import { useTranslation } from 'react-i18next'
 import { useModalDialog } from '../lib/useModalDialog'
 import { HoldToolbar } from './ToolbarSignal'
-import CommandText from '../components/CommandText'
-
-interface ConfirmCheckbox {
-  label: string
-  defaultChecked?: boolean
-  /** Confirming is only possible once this is ticked. */
-  required?: boolean
-}
-
-interface ConfirmOptions {
-  title: string
-  body?: string
-  confirmLabel?: string
-  cancelLabel?: string
-  danger?: boolean
-  checkboxes?: ConfirmCheckbox[]
-}
-
-interface ConfirmResult {
-  ok: boolean
-  checked: boolean[]
-}
+import ConfirmBox, { type ConfirmOptions, type ConfirmResult } from '../components/ConfirmBox'
 
 interface PendingConfirm extends ConfirmOptions {
   resolve: (result: ConfirmResult) => void
@@ -44,8 +22,10 @@ export function confirm(opts: ConfirmOptions): Promise<ConfirmResult> {
   })
 }
 
-function close(ok: boolean) {
-  pending.value?.resolve({ ok, checked: checked.value })
+function close(ok: boolean, quit?: boolean) {
+  const result: ConfirmResult = { ok, checked: checked.value }
+  if (quit !== undefined) result.quit = quit
+  pending.value?.resolve(result)
   pending.value = null
 }
 
@@ -54,50 +34,23 @@ export function useConfirm() {
 }
 
 export function ConfirmDialog() {
-  const { t } = useTranslation()
   const isOpen = useComputed(() => pending.value !== null)
   const { ref: dialogRef, onCancel } = useModalDialog(() => close(false), isOpen)
   return (
     <dialog className="modal" ref={dialogRef} onCancel={onCancel} aria-labelledby="confirm-dialog-title">
       {pending.value && <HoldToolbar />}
-      <div className="modal-box">
-        <h3 id="confirm-dialog-title" className="font-bold text-lg">
-          {pending.value && <CommandText text={pending.value.title} />}
-        </h3>
-        {pending.value?.body && (
-          <p className="py-3 text-sm text-base-content/70 whitespace-pre-line wrap-anywhere max-h-80 overflow-y-auto">
-            <CommandText text={pending.value.body} />
-          </p>
-        )}
-        {pending.value?.checkboxes?.map((cb, i) => (
-          <label key={i} className="label cursor-pointer justify-start gap-2 mt-1">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-sm"
-              checked={checked.value[i] ?? false}
-              onChange={(e) => {
-                const next = [...checked.value]
-                next[i] = e.currentTarget.checked
-                checked.value = next
-              }}
-            />
-            <span className="text-base-content text-sm whitespace-normal">{cb.label}</span>
-          </label>
-        ))}
-        <div className="modal-action">
-          <button type="button" className="btn" onClick={() => close(false)}>
-            {pending.value?.cancelLabel ?? t('confirmDialog.cancel')}
-          </button>
-          <button
-            type="button"
-            className={`btn ${pending.value?.danger ? 'btn-error' : 'btn-primary'}`}
-            disabled={pending.value?.checkboxes?.some((cb, i) => cb.required && !checked.value[i])}
-            onClick={() => close(true)}
-          >
-            {pending.value?.confirmLabel ?? t('confirmDialog.confirm')}
-          </button>
-        </div>
-      </div>
+      {pending.value && (
+        <ConfirmBox
+          options={pending.value}
+          checked={checked.value}
+          onToggle={(i, on) => {
+            const next = [...checked.value]
+            next[i] = on
+            checked.value = next
+          }}
+          onClose={close}
+        />
+      )}
       <DialogBackdrop onClose={() => close(false)} />
     </dialog>
   )

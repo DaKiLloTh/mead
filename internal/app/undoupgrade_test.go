@@ -92,6 +92,9 @@ type fakeJobs struct {
 	cmds     [][][]string
 	onDone   func(bool)
 	failures []string
+	// notes are the notes the jobs were given, which a test calls to see what
+	// the job would print first (nil for a job with none).
+	notes []func() []string
 }
 
 func (f *fakeJobs) Fail(title, msg string) string {
@@ -110,6 +113,16 @@ func (f *fakeJobs) StartSequence(title string, onDone func(bool), cmds ...[]stri
 }
 
 func (f *fakeJobs) StartUpgradeAll(title string, onDone func(bool), cmds ...[]string) string {
+	return f.StartSequence(title, onDone, cmds...)
+}
+
+func (f *fakeJobs) StartTrackedNoted(title string, note func() []string, onDone func(bool), args ...string) string {
+	f.notes = append(f.notes, note)
+	return f.StartTracked(title, onDone, args...)
+}
+
+func (f *fakeJobs) StartUpgradeAllNoted(title string, note func() []string, onDone func(bool), cmds ...[]string) string {
+	f.notes = append(f.notes, note)
 	return f.StartSequence(title, onDone, cmds...)
 }
 

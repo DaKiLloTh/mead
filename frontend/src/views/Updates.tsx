@@ -22,6 +22,10 @@ import PageTitle from '../components/PageTitle'
 import { DeprecationNotice } from '../components/DeprecationCard'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { useRowBusy } from '../lib/useRowBusy'
+import { useRunningApps } from '../lib/useRunningApps'
+
+/** How often the rows look again for open apps. */
+const OPEN_CHECK_MS = 20_000
 
 export default function Updates() {
   const { t } = useTranslation()
@@ -41,6 +45,9 @@ export default function Updates() {
   const greedyLoading = useSignal(false)
   const greedyError = useSignal<string | null>(null)
   const rowBusy = useRowBusy()
+  const running = useRunningApps()
+  // The casks whose app is open right now.
+  const openCasks = useSignal<Set<string>>(new Set())
   const upgradingAll = useSignal(false)
   const previewing = useSignal(false)
   const showSnoozed = useSignal(false)
@@ -134,18 +141,42 @@ export default function Updates() {
   // refresh(); only the greedy-specific fetch needs an explicit call here,
   // to avoid firing two outdated fetches back to back in the common case.
   async function upgradeOne(p: OutdatedPackage) {
-    await rowBusy.track(p.name, () => runAction(() => api.upgrade(p.name, p.isCask)))
+    await rowBusy.track(p.name, async () => {
+      if (p.isCask && !(await running.beforeUpgrade([p.name], p.name))) return
+      await runAction(() => api.upgrade(p.name, p.isCask))
+    })
     if (anyGreedy.value) loadGreedy()
     bump()
   }
 
   async function upgradeAll() {
     upgradingAll.value = true
-    await runAction(() => api.upgradeAll(greedy.value))
+    if (await running.beforeUpgradeAll(greedy.value)) await runAction(() => api.upgradeAll(greedy.value))
     upgradingAll.value = false
     if (anyGreedy.value) loadGreedy()
     bump()
   }
+
+  // Marks the rows whose app is open, looking again now and then, so a good
+  // moment to upgrade shows up without reloading.
+  useSignalEffect(() => {
+    void refreshSignal.value
+    const casks = items.value.filter((p) => p.isCask).map((p) => p.name)
+    let live = true
+    const look = () => {
+      if (casks.length === 0) return void (openCasks.value = new Set())
+      void running
+        .open(casks)
+        .then((apps) => live && (openCasks.value = new Set(apps.map((a) => a.cask))))
+        .catch(() => {})
+    }
+    untracked(look)
+    const timer = setInterval(() => untracked(look), OPEN_CHECK_MS)
+    return () => {
+      live = false
+      clearInterval(timer)
+    }
+  })
 
   const list = showSnoozed.value ? snoozed : [...visible, ...held]
 
@@ -274,6 +305,16 @@ export default function Updates() {
                             title={t('updates.securityFixTooltip')}
                           >
                             {t('updates.securityFix')}
+                          </span>
+                        )}
+                        {p.isCask && openCasks.value.has(p.name) && (
+                          <span
+                            data-guide="updates-row-open"
+                            className="badge badge-success badge-soft badge-sm shrink-0 whitespace-nowrap"
+                            title={t('runningApps.openTooltip', { name: p.name })}
+                          >
+                            <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+                            {t('runningApps.open')}
                           </span>
                         )}
                         {p.heldDays > 0 && (

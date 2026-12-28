@@ -22,6 +22,7 @@ import {
   BeakerIcon,
   CheckIcon,
   ClockIcon,
+  CopyIcon,
   DownloadIcon,
   ImportIcon,
   GearIcon,
@@ -30,6 +31,7 @@ import {
   WrenchIcon,
 } from '../components/Icons'
 import RepairTab from '../components/RepairTab'
+import DuplicatesTab from '../components/DuplicatesTab'
 import CodeBox from '../components/CodeBox'
 import CleanupSuggestions from '../components/CleanupSuggestions'
 import KeptBrewfile from '../components/KeptBrewfile'
@@ -37,6 +39,7 @@ import MoveToNewMac from '../components/MoveToNewMac'
 import Snapshots from '../components/Snapshots'
 import { openMoveTabSignal } from '../context/MoveSignal'
 import { openRepairTabSignal } from '../context/RepairSignal'
+import { openDuplicatesTabSignal } from '../context/DuplicatesSignal'
 import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
@@ -52,7 +55,7 @@ import VersionManagersCard from '../components/VersionManagersCard'
 import SetupChecks from '../components/SetupChecks'
 import ErrorAlert from '../components/ErrorAlert'
 
-type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'snapshots' | 'move' | 'config'
+type Tab = 'doctor' | 'repair' | 'duplicates' | 'cleanup' | 'leftovers' | 'brewfile' | 'snapshots' | 'move' | 'config'
 
 const leftoverKindLabelKeys: Record<LeftoverKind, string> = {
   applicationSupport: 'maintenance.kindApplicationSupport',
@@ -83,6 +86,10 @@ export default function Maintenance() {
     if (openRepairTabSignal.value) {
       tab.value = 'repair'
       openRepairTabSignal.value = false
+    }
+    if (openDuplicatesTabSignal.value) {
+      tab.value = 'duplicates'
+      openDuplicatesTabSignal.value = false
     }
   })
 
@@ -399,6 +406,14 @@ export default function Maintenance() {
             ),
           },
           {
+            id: 'duplicates',
+            label: (
+              <>
+                <CopyIcon className="size-3.5 mr-1" /> {t('maintenance.tabDuplicates')}
+              </>
+            ),
+          },
+          {
             id: 'cleanup',
             label: (
               <>
@@ -507,6 +522,8 @@ export default function Maintenance() {
         )}
 
         {tab.value === 'repair' && <RepairTab />}
+
+        {tab.value === 'duplicates' && <DuplicatesTab />}
 
         {tab.value === 'cleanup' && (
           <div className="space-y-3">

@@ -128,7 +128,9 @@
     "review": "檢視",
     "noActivityHint": "安裝、升級和移除記錄會顯示在這裡。",
     "brokenCasks": "損壞的 Cask",
-    "brokenCasksTooltip": "App 遺失或更新到一半的 Cask"
+    "brokenCasksTooltip": "App 遺失或更新到一半的 Cask",
+    "duplicates": "重複安裝",
+    "duplicatesTooltip": "安裝了兩次的套件和 App"
   },
   "installed": {
     "title": "已安裝",
@@ -419,9 +421,8 @@
   },
   "security": {
     "title": "安全性",
-    "subtitle": "檢查已安裝的項目是否有弱點、遭竄改、重複安裝或缺少相依項目。",
+    "subtitle": "檢查已安裝的項目是否有弱點、遭竄改或缺少相依項目。",
     "tabVulnerabilities": "弱點",
-    "tabDuplicates": "重複項目",
     "tabMissingDeps": "缺少的相依項目",
     "vulnsDescription": "會對照 <a1>OSV.dev</a1> 的公告資料庫檢查已安裝的 formulae；若 Homebrew 內建的 \"brew vulns\" 指令可用，則透過它進行。僅供盡力而為：不包含 casks，且掃描結果乾淨並不保證沒有問題，只代表沒有已知問題。",
     "scanFormulae": "掃描已安裝的 formulae",
@@ -451,12 +452,7 @@
     "severityMedium": "中",
     "severityLow": "低",
     "severityUnknown": "嚴重程度未知",
-    "duplicatesDescription": "標示同時以 formula 和 cask 安裝的同名項目，通常是同一個工具被安裝了兩次。",
-    "scanDuplicates": "掃描重複項目",
-    "noDuplicates": "未發現重複項目。",
     "colName": "名稱",
-    "colFormulaVersion": "Formula 版本",
-    "colCaskVersion": "Cask 版本",
     "missingDescription": "檢查已安裝的 formulae 是否缺少應該安裝卻沒有安裝的相依項目，通常表示安裝曾被中斷，或相依項目被手動移除。",
     "checkMissing": "檢查缺少的相依項目",
     "nothingMissing": "沒有缺少的項目。",
@@ -660,7 +656,8 @@
     "casksCaughtUp": "Homebrew 的 cask 現在是 {{version}}，與磁碟上的 App 一致。",
     "casksEntryBlocked": "不提供移除項目：Homebrew 的資料夾裡有 {{file}}，不只是記錄。",
     "casksEntryConfirmTitle": "移除 Homebrew 中 {{name}} 的項目？",
-    "casksEntryConfirmBody": "Homebrew 不再列出 {{name}}。{{app}} 保持原樣，繼續自行更新。其他都不變。\n\n要找回這個 cask，請在搜尋中使用重新安裝。"
+    "casksEntryConfirmBody": "Homebrew 不再列出 {{name}}。{{app}} 保持原樣，繼續自行更新。其他都不變。\n\n要找回這個 cask，請在搜尋中使用重新安裝。",
+    "tabDuplicates": "重複項目"
   },
   "history": {
     "title": "記錄",
@@ -784,7 +781,8 @@
       "scan_project": "讀取專案資料夾（私密：開啟前為關閉）",
       "list_snapshots": "列出已安裝內容的快照",
       "diff_snapshot": "將快照與現在比較",
-      "house_rules": "讀取你的使用規則"
+      "house_rules": "讀取你的使用規則",
+      "find_duplicates": "重複安裝"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -952,7 +950,8 @@
     "houseRulesHelp": "{{name}} 在新對話中遵循的偏好。",
     "dataHelp": "我的最愛、標籤、備註、延後項目和記錄儲存在這台 Mac 上。",
     "mirrorHelp": "透過鏡像或代理伺服器下載。",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead 會列出已開啟的 App,並在升級或移除前提供結束選項。"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -2104,5 +2103,49 @@
       "cleaning": "正在清理",
       "uninstalling": "正在解除安裝"
     }
+  },
+  "runningApps": {
+    "listLabel": "目前已開啟",
+    "open": "已開啟",
+    "quitFirst": "先結束",
+    "quitMyself": "我自己結束",
+    "upgradeTitle": "升級 {{name}}?",
+    "upgradeAllTitle": "全部升級?",
+    "note": "這些 App 目前已開啟。選擇先結束後,mead 會請每個 App 結束,就像在其選單中選擇「結束」一樣。有未儲存內容的 App 會詢問是否儲存,不會強制關閉。如果你自己結束,工作會在記錄中註明仍開啟的 App。",
+    "stillOpenTitle": "仍然開啟",
+    "stillOpenBody": "{{names}} 沒有結束。可能有 App 正在詢問是否儲存。仍要繼續嗎?",
+    "continueAnyway": "仍然繼續",
+    "openTooltip": "{{name}} 目前已開啟。升級會取代它,請挑個適當的時機。"
+  },
+  "duplicates": {
+    "title": "重複安裝",
+    "intro": "安裝了兩次的項目,以及每個副本佔用的磁碟空間。選擇要保留的副本,確認後 mead 會移除其餘的。套件走一般的解除安裝流程,App 副本會移到垃圾桶。",
+    "scan": "重新掃描",
+    "scanning": "正在尋找重複項目…",
+    "none": "沒有安裝兩次的項目。",
+    "found": "找到的重複項目:{{count}}",
+    "reasonTwoTaps": "{{name}} 從多個 tap 安裝:{{taps}}。",
+    "reasonSameName": "一個 formula 和一個 cask 都叫 {{name}}。",
+    "reasonCommand": "一個 formula 和一個 cask 都提供指令 {{commands}}。",
+    "reasonManualCopy": "{{name}} 來自一個 cask,{{folders}} 中還有另一個副本。",
+    "reasonVersioned": "{{names}} 同時處於連結狀態,所以會爭用相同的指令。",
+    "kind_formula": "Formula",
+    "kind_cask": "Cask",
+    "kind_app": "App",
+    "appStore": "App Store",
+    "linked": "已連結",
+    "colCopy": "副本",
+    "colType": "類型",
+    "colVersion": "版本",
+    "colSize": "大小",
+    "colAction": "保留",
+    "neededBy": "{{names}} 需要它",
+    "keep": "保留這個",
+    "keepBlocked": "另一個套件需要其他副本之一,所以無法移除。",
+    "cantJudge": "其他套件需要這些副本,mead 無法判斷該移除哪一個。這裡暫時沒有可做的事。",
+    "confirmTitle": "保留 {{name}}?",
+    "confirmBody": "將移除這些副本:",
+    "confirmTrash": "App 副本會移到垃圾桶,可以從那裡放回。",
+    "confirmLabel": "移除其他"
   }
 }

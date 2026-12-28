@@ -22,6 +22,19 @@ type Plan struct {
 	BrewSaid string `json:"brewSaid,omitempty"`
 	// VulnerabilitiesUnknown says the vulnerability check couldn't run.
 	VulnerabilitiesUnknown string `json:"vulnerabilitiesUnknown,omitempty"`
+	// RunningApps are apps of casks in the upgrade that are open now.
+	RunningApps []RunningApp `json:"runningApps,omitempty"`
+}
+
+// RunningApp is an open app that an upgrade would replace.
+type RunningApp struct {
+	Name string `json:"name"`
+	Cask string `json:"cask"`
+}
+
+// DuplicatesAnswer is what is installed twice.
+type DuplicatesAnswer struct {
+	Groups []brew.DuplicateGroup `json:"groups"`
 }
 
 type PlanItem struct {

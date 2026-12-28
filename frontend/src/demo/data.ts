@@ -372,3 +372,109 @@ export const versionManagers = [
     needsSync: false,
   },
 ]
+
+// Apps of installed casks that are open right now, so Updates shows its marker and a cask upgrade asks first.
+export const openApps = [
+  { cask: 'firefox', name: 'Firefox', path: '/Applications/Firefox.app', bundleId: 'org.mozilla.firefox' },
+  {
+    cask: 'visual-studio-code',
+    name: 'Visual Studio Code',
+    path: '/Applications/Visual Studio Code.app',
+    bundleId: 'com.microsoft.VSCode',
+  },
+]
+
+const dupItem = (over: Record<string, unknown>) => ({
+  kind: 'formula',
+  name: '',
+  fullName: '',
+  tap: 'homebrew/core',
+  version: '',
+  path: '',
+  sizeBytes: 0,
+  size: '',
+  linked: false,
+  neededBy: [] as string[],
+  appStore: false,
+  removable: true,
+  ...over,
+})
+
+// Things installed twice, as the Duplicates tab lists them.
+export const duplicates = [
+  {
+    id: 'manual-copy:firefox:Firefox.app',
+    kind: 'manual-copy',
+    name: 'Firefox',
+    commands: [] as string[],
+    judged: true,
+    sizeBytes: 640_000_000,
+    items: [
+      dupItem({
+        kind: 'cask',
+        name: 'firefox',
+        fullName: 'Firefox',
+        tap: 'homebrew/cask',
+        version: '140.0',
+        path: '/Applications/Firefox.app',
+        sizeBytes: 320_000_000,
+      }),
+      dupItem({
+        kind: 'app',
+        name: 'Firefox.app',
+        fullName: 'Firefox.app',
+        tap: '',
+        version: '',
+        path: '/Users/demo/Applications/Firefox.app',
+        sizeBytes: 320_000_000,
+      }),
+    ],
+  },
+  {
+    id: 'formula-and-cask:docker',
+    kind: 'formula-and-cask',
+    name: 'docker',
+    commands: ['docker'],
+    judged: true,
+    sizeBytes: 1_760_000_000,
+    items: [
+      dupItem({ name: 'docker', fullName: 'docker', version: '28.2.2', linked: true, sizeBytes: 60_000_000 }),
+      dupItem({
+        kind: 'cask',
+        name: 'docker',
+        fullName: 'Docker',
+        tap: 'homebrew/cask',
+        version: '4.42.0',
+        sizeBytes: 1_700_000_000,
+      }),
+    ],
+  },
+  {
+    id: 'versioned-linked:node',
+    kind: 'versioned-linked',
+    name: 'node',
+    commands: [] as string[],
+    judged: false,
+    sizeBytes: 150_000_000,
+    items: [
+      dupItem({
+        name: 'node',
+        fullName: 'node',
+        version: '24.1.0',
+        linked: true,
+        sizeBytes: 80_000_000,
+        neededBy: ['gh'],
+        removable: false,
+      }),
+      dupItem({
+        name: 'node@22',
+        fullName: 'node@22',
+        version: '22.16.0',
+        linked: true,
+        sizeBytes: 70_000_000,
+        neededBy: ['neovim'],
+        removable: false,
+      }),
+    ],
+  },
+]

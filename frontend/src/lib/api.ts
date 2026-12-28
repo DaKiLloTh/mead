@@ -14,6 +14,7 @@ import type * as projectscan from '../../bindings/mead/internal/projectscan/mode
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
+import type * as runningapps from '../../bindings/mead/internal/runningapps/models'
 import type * as releasenotes from '../../bindings/mead/internal/releasenotes/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
 import type * as snapshots from '../../bindings/mead/internal/snapshots/models'
@@ -94,7 +95,10 @@ export type Vulnerability = Plain<security.Vulnerability>
 export type VulnSeverity = 'critical' | 'high' | 'medium' | 'low' | 'unknown'
 export type SecurityInfo = Plain<security.SecurityInfo>
 export type AdoptCandidate = Plain<brew.AdoptCandidate>
-export type DuplicateApp = Plain<brew.DuplicateApp>
+export type DuplicateGroup = Plain<brew.DuplicateGroup>
+export type DuplicateItem = Plain<brew.DuplicateItem>
+export type RunningApp = Plain<runningapps.App>
+export type QuitResult = Plain<runningapps.QuitResult>
 export type VerifyResult = Plain<brew.VerifyResult>
 export type MasApp = Plain<brew.MasApp>
 export type MasSearchResult = Plain<brew.MasSearchResult>
@@ -330,7 +334,13 @@ export const api = {
   // adopt & duplicates
   scanAdoptableApps: () => App.ScanAdoptableApps(),
   adoptCask: (name: string, force: boolean) => App.AdoptCask(name, force),
-  findDuplicateApps: () => App.FindDuplicateApps(),
+  findDuplicates: () => App.FindDuplicates(),
+  trashDuplicateApp: (path: string) => App.TrashDuplicateApp(path),
+
+  // apps that are open while a cask changes
+  runningApps: (casks: string[]) => App.RunningApps(casks),
+  runningAppsForUpgradeAll: (greedy: Greedy) => App.RunningAppsForUpgradeAll(greedy),
+  quitApps: (casks: string[]) => App.QuitApps(casks),
   verifyPackages: () => App.VerifyPackages(),
 
   // leftover files scanner

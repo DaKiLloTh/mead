@@ -1,3 +1,4 @@
+import { useRunningApps } from './lib/useRunningApps'
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { startJobEvents, useJobs } from './context/JobsContext'
@@ -88,6 +89,7 @@ const viewTitleKeys: Record<ViewKey, string> = {
 function AppShell() {
   const { t } = useTranslation()
   const { runAction, notify } = useJobs()
+  const running = useRunningApps()
   const { version: updateAvailableVersion } = useUpdateAvailable()
   const capabilities = useCapabilities()
   const view = useSignal<ViewKey>('dashboard')
@@ -217,7 +219,9 @@ function AppShell() {
   // Upgrade all from the menu bar item, shown on the Updates page.
   const runUpgradeAll = () => {
     changeView('updates')
-    runAction(() => api.upgradeAll())
+    running
+      .beforeUpgradeAll({ autoUpdates: false, latest: false })
+      .then((go) => (go ? runAction(() => api.upgradeAll()) : undefined))
       .catch((e) => {
         console.error('Upgrade all failed:', e)
       })

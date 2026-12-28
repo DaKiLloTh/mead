@@ -1,3 +1,6 @@
+import { duplicatesSignal, openDuplicatesTab, scanDuplicates } from '../context/DuplicatesSignal'
+import { duplicateCount } from '../lib/duplicates'
+import { useRunningApps } from '../lib/useRunningApps'
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
@@ -125,6 +128,7 @@ function HealthRow({ label, value, tone = '', title, onClick, guide }: HealthRow
 export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }: Props) {
   const { t } = useTranslation()
   const { runAction } = useJobs()
+  const openApps = useRunningApps()
   const { info, loading, error, refresh } = useSystemInfo()
   /** What's running: 'all', 'doctor', or the key of one package. */
   const busy = useSignal<string | null>(null)
@@ -170,12 +174,15 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
         .checkCasks()
         .then((v) => (brokenCasks.value = v.issues.filter(isBroken).length))
         .catch(() => {})
+      void scanDuplicates()
     })
   })
 
-  async function run(key: string, action: () => Promise<string>) {
+  /** Runs a job, after `ask` says to go ahead (it asks about open apps, which can take a while). */
+  async function run(key: string, action: () => Promise<string>, ask?: () => Promise<boolean>) {
     busy.value = key
     try {
+      if (ask && !(await ask())) return
       await runAction(action)
     } finally {
       busy.value = null
@@ -276,7 +283,13 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={busy.value !== null}
-                  onClick={() => run('all', () => api.upgradeAll())}
+                  onClick={() =>
+                    run(
+                      'all',
+                      () => api.upgradeAll(),
+                      () => openApps.beforeUpgradeAll({ autoUpdates: false, latest: false })
+                    )
+                  }
                 >
                   {busy.value === 'all' ? spinner : <ArrowUpCircleIcon className="size-4" />}
                   {t('common.upgradeAll')}
@@ -365,7 +378,13 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                           className="btn btn-sm"
                           aria-label={`${t('common.upgrade')} ${p.name}`}
                           disabled={busy.value !== null}
-                          onClick={() => run(keyOf(p), () => api.upgrade(p.name, p.isCask))}
+                          onClick={() =>
+                            run(
+                              keyOf(p),
+                              () => api.upgrade(p.name, p.isCask),
+                              () => (p.isCask ? openApps.beforeUpgrade([p.name], p.name) : Promise.resolve(true))
+                            )
+                          }
                         >
                           {busy.value === keyOf(p) ? spinner : t('common.upgrade')}
                         </button>
@@ -430,6 +449,17 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
               title={t('dashboard.brokenCasksTooltip')}
               onClick={() => {
                 openRepairTab()
+                onNavigate('maintenance')
+              }}
+            />
+            <HealthRow
+              guide="dashboard-duplicates"
+              label={t('dashboard.duplicates')}
+              value={duplicateCount(duplicatesSignal.value.groups)}
+              tone="text-warning"
+              title={t('dashboard.duplicatesTooltip')}
+              onClick={() => {
+                openDuplicatesTab()
                 onNavigate('maintenance')
               }}
             />

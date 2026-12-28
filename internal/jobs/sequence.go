@@ -12,16 +12,21 @@ import (
 // `brew upgrade` with several packages, a failure doesn't stop the rest, but
 // the job is reported as failed. Cancelling does stop the rest.
 func (jm *Manager) StartSequence(title string, onDone func(success bool), cmds ...[]string) string {
-	return jm.startSequence(title, false, onDone, cmds)
+	return jm.startSequence(title, false, nil, onDone, cmds)
 }
 
 // StartUpgradeAll is StartSequence for the job that upgrades everything
 // outdated. mead saves a snapshot before it more often than before other jobs.
 func (jm *Manager) StartUpgradeAll(title string, onDone func(success bool), cmds ...[]string) string {
-	return jm.startSequence(title, true, onDone, cmds)
+	return jm.startSequence(title, true, nil, onDone, cmds)
 }
 
-func (jm *Manager) startSequence(title string, upgradeAll bool, onDone func(success bool), cmds [][]string) string {
+// StartUpgradeAllNoted is StartUpgradeAll with a note, as StartTrackedNoted has.
+func (jm *Manager) StartUpgradeAllNoted(title string, note func() []string, onDone func(success bool), cmds ...[]string) string {
+	return jm.startSequence(title, true, note, onDone, cmds)
+}
+
+func (jm *Manager) startSequence(title string, upgradeAll bool, note func() []string, onDone func(success bool), cmds [][]string) string {
 	id := newJobID()
 	lane := ""
 	for _, args := range cmds {
@@ -30,6 +35,7 @@ func (jm *Manager) startSequence(title string, upgradeAll bool, onDone func(succ
 		}
 	}
 	run := func() {
+		jm.printNote(id, note)
 		brewPath, err := jm.brewPath()
 		if err != nil {
 			jm.failDone(id, onDone, err.Error())

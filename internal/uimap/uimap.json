@@ -81,7 +81,7 @@
     "view": "shell",
     "labelKey": "nav.items.security",
     "label": "Security",
-    "does": "Sidebar item that opens Security. Known vulnerabilities, signed build checks, duplicate versions, missing dependencies and what Homebrew trusts."
+    "does": "Sidebar item that opens Security. Known vulnerabilities, signed build checks, missing dependencies and what Homebrew trusts."
   },
   {
     "id": "nav-maintenance",
@@ -209,6 +209,13 @@
     "labelKey": "dashboard.runDoctor",
     "label": "Run doctor",
     "does": "Runs brew doctor and shows its warnings."
+  },
+  {
+    "id": "dashboard-duplicates",
+    "view": "dashboard",
+    "labelKey": "dashboard.duplicates",
+    "label": "Duplicate installs",
+    "does": "Health row with how many things are installed twice. Opens Maintenance, Duplicates."
   },
   {
     "id": "installed-filter",
@@ -382,8 +389,16 @@
     "view": "updates",
     "labelKey": "common.upgrade",
     "label": "Upgrade",
-    "does": "Upgrades this one package.",
+    "does": "Upgrades this one package. If an app of the cask is open, asks first: quit it first, or carry on and quit it yourself.",
     "needs": "an update row"
+  },
+  {
+    "id": "updates-row-open",
+    "view": "updates",
+    "labelKey": "runningApps.open",
+    "label": "Open",
+    "does": "A marker on a cask's row when its app is open right now, so you can pick a good moment to upgrade.",
+    "needs": "an update row whose app is open"
   },
   {
     "id": "applications-filter",
@@ -550,7 +565,7 @@
     "id": "security-tabs",
     "view": "security",
     "label": "Security tabs",
-    "does": "Tabs for vulnerabilities, verify, duplicate versions, missing dependencies and Trust (what Homebrew is allowed to load from other taps)."
+    "does": "Tabs for vulnerabilities, verify, missing dependencies and Trust (what Homebrew is allowed to load from other taps)."
   },
   {
     "id": "security-trust-grant",
@@ -584,14 +599,6 @@
     "needs": "a scan with vulnerabilities"
   },
   {
-    "id": "security-scan-duplicates",
-    "view": "security",
-    "labelKey": "security.scanDuplicates",
-    "label": "Scan for duplicates",
-    "does": "Finds packages installed in more than one version.",
-    "needs": "the Duplicates tab open"
-  },
-  {
     "id": "security-scan-missing",
     "view": "security",
     "labelKey": "security.checkMissing",
@@ -603,7 +610,7 @@
     "id": "maintenance-tabs",
     "view": "maintenance",
     "label": "Maintenance tabs",
-    "does": "Tabs for Doctor, Repair, Cleanup, Leftovers, Brewfile, Snapshots, Move to a new Mac and Config."
+    "does": "Tabs for Doctor, Repair, Duplicates, Cleanup, Leftovers, Brewfile, Snapshots, Move to a new Mac and Config."
   },
   {
     "id": "maintenance-doctor",
@@ -611,6 +618,22 @@
     "labelKey": "dashboard.runDoctor",
     "label": "Run doctor",
     "does": "Runs brew doctor and lists its warnings."
+  },
+  {
+    "id": "duplicates-scan",
+    "view": "maintenance",
+    "labelKey": "duplicates.scan",
+    "label": "Scan again",
+    "does": "Looks again for things installed twice. Only reads.",
+    "needs": "the Duplicates tab open"
+  },
+  {
+    "id": "duplicates-keep",
+    "view": "maintenance",
+    "labelKey": "duplicates.keep",
+    "label": "Keep this one",
+    "does": "Keeps this copy and removes the others, after a confirm that names what goes. Packages are uninstalled through the queue and an app copy goes to the Trash.",
+    "needs": "the Duplicates tab open and a group mead can judge"
   },
   {
     "id": "maintenance-setup-checks",
@@ -1220,5 +1243,29 @@
     "labelKey": "settings.clearAllData",
     "label": "Clear all local data",
     "does": "Clears all of mead's own data, after a confirmation."
+  },
+  {
+    "id": "running-apps-list",
+    "view": "dialog:confirm",
+    "labelKey": "runningApps.listLabel",
+    "label": "Open right now",
+    "does": "In the confirm before upgrading, upgrading all or removing casks: the apps that are open now, each with its icon and an Open status.",
+    "needs": "a confirm that lists open apps"
+  },
+  {
+    "id": "running-apps-quit",
+    "view": "dialog:confirm",
+    "labelKey": "runningApps.quitFirst",
+    "label": "Quit them first",
+    "does": "Asks the listed apps to quit, the way choosing Quit from their menu does (an app with unsaved work shows its own save dialog and nothing is forced), then carries on.",
+    "needs": "a confirm that lists open apps"
+  },
+  {
+    "id": "running-apps-keep",
+    "view": "dialog:confirm",
+    "labelKey": "runningApps.quitMyself",
+    "label": "I'll quit them myself",
+    "does": "Carries on without quitting anything. The job notes in its log any app that is still open.",
+    "needs": "a confirm that lists open apps"
   }
 ]

@@ -8,10 +8,21 @@ vi.mock('react-i18next', () => ({
 vi.mock('../components/ReleaseNotes', () => ({
   default: (p: { name: string; isCask: boolean }) => <div>notes for {p.name}</div>,
 }))
-const { api } = vi.hoisted(() => ({
-  api: { outdated: vi.fn(), upgrade: vi.fn(), upgradeAll: vi.fn(), includeCasks: vi.fn(), setIncludeCasks: vi.fn() },
+const { api, confirm } = vi.hoisted(() => ({
+  api: {
+    outdated: vi.fn(),
+    upgrade: vi.fn(),
+    upgradeAll: vi.fn(),
+    includeCasks: vi.fn(),
+    setIncludeCasks: vi.fn(),
+    runningApps: vi.fn(),
+    runningAppsForUpgradeAll: vi.fn(),
+    quitApps: vi.fn(),
+  },
+  confirm: vi.fn(),
 }))
 vi.mock('../lib/api', () => ({ api }))
+vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => confirm }))
 vi.mock('../components/PackageDetailModal', () => ({ default: () => null }))
 vi.mock('../components/UpgradePreview', () => ({
   default: (p: { greedy: { autoUpdates: boolean; latest: boolean }; onClose: () => void; onUpgrade: () => void }) => (
@@ -52,6 +63,10 @@ beforeEach(() => {
   api.outdated.mockResolvedValue([])
   api.includeCasks.mockResolvedValue({ autoUpdates: false, latest: false })
   api.setIncludeCasks.mockResolvedValue(undefined)
+  api.runningApps.mockResolvedValue([])
+  api.runningAppsForUpgradeAll.mockResolvedValue([])
+  api.quitApps.mockResolvedValue({ asked: [], stillOpen: [] })
+  confirm.mockResolvedValue({ ok: true, checked: [] })
 })
 
 it('previews before upgrading, and can be closed', async () => {
@@ -249,4 +264,111 @@ it('keeps the Upgrade of each row off while its own job is queued or running', a
   } finally {
     jobs.runAction = defaultRun
   }
+})
+
+const slack = { cask: 'slack', name: 'Slack', path: '/Applications/Slack.app', bundleId: 'com.tinyspeck.slackmacgap' }
+const caskRow = () => {
+  outdatedSignal.value = { items: [item('slack', { isCask: true })], loading: false, error: null }
+}
+
+it('marks the row of a cask whose app is open, and only that one', async () => {
+  outdatedSignal.value = {
+    items: [item('slack', { isCask: true }), item('zoom', { isCask: true })],
+    loading: false,
+    error: null,
+  }
+  api.runningApps.mockResolvedValue([slack])
+  render(<Updates />)
+  await waitFor(() => expect(screen.getAllByText('runningApps.open')).toHaveLength(1))
+  expect(api.runningApps).toHaveBeenCalledWith(['slack', 'zoom'])
+  const marked = screen.getByText('runningApps.open').closest('tr')!
+  expect(marked.textContent).toContain('slack')
+  expect(screen.getByText('runningApps.open').closest('[title]')!.getAttribute('title')).toBe('runningApps.openTooltip')
+})
+
+it('marks nothing when finding open apps fails, and asks nothing about formulae', async () => {
+  outdatedSignal.value = { items: [item('node')], loading: false, error: null }
+  api.runningApps.mockRejectedValue(new Error('no ps'))
+  render(<Updates />)
+  fireEvent.click(screen.getByText('common.upgrade'))
+  await waitFor(() => expect(api.upgrade).toHaveBeenCalledWith('node', false))
+  expect(api.runningApps).not.toHaveBeenCalled()
+  expect(screen.queryByText('runningApps.open')).toBeNull()
+})
+
+it('upgrades a cask at once when its app is not open', async () => {
+  caskRow()
+  render(<Updates />)
+  fireEvent.click(screen.getByText('common.upgrade'))
+  await waitFor(() => expect(api.upgrade).toHaveBeenCalledWith('slack', true))
+  expect(confirm).not.toHaveBeenCalled()
+})
+
+it('lists the open app before upgrading its cask, and does nothing on cancel', async () => {
+  caskRow()
+  api.runningApps.mockResolvedValue([slack])
+  confirm.mockResolvedValue({ ok: false, checked: [], quit: undefined })
+  render(<Updates />)
+  fireEvent.click(await screen.findByText('common.upgrade'))
+  await waitFor(() => expect(confirm).toHaveBeenCalledOnce())
+  expect(confirm.mock.calls[0][0]).toMatchObject({ title: 'runningApps.upgradeTitle', apps: [slack] })
+  expect(api.upgrade).not.toHaveBeenCalled()
+  expect(api.quitApps).not.toHaveBeenCalled()
+})
+
+it('asks the app to quit first when told to, then upgrades', async () => {
+  caskRow()
+  api.runningApps.mockResolvedValue([slack])
+  confirm.mockResolvedValue({ ok: true, checked: [], quit: true })
+  render(<Updates />)
+  fireEvent.click(await screen.findByText('common.upgrade'))
+  await waitFor(() => expect(api.upgrade).toHaveBeenCalledWith('slack', true))
+  expect(api.quitApps).toHaveBeenCalledWith(['slack'])
+})
+
+it('carries on without quitting when the person will do it themselves', async () => {
+  caskRow()
+  api.runningApps.mockResolvedValue([slack])
+  confirm.mockResolvedValue({ ok: true, checked: [], quit: false })
+  render(<Updates />)
+  fireEvent.click(await screen.findByText('common.upgrade'))
+  await waitFor(() => expect(api.upgrade).toHaveBeenCalledWith('slack', true))
+  expect(api.quitApps).not.toHaveBeenCalled()
+})
+
+it('asks again when an app is still open after being asked to quit', async () => {
+  caskRow()
+  api.runningApps.mockResolvedValue([slack])
+  api.quitApps.mockResolvedValue({ asked: [slack], stillOpen: [slack] })
+  confirm.mockResolvedValueOnce({ ok: true, checked: [], quit: true }).mockResolvedValueOnce({ ok: false, checked: [] })
+  render(<Updates />)
+  fireEvent.click(await screen.findByText('common.upgrade'))
+  await waitFor(() => expect(confirm).toHaveBeenCalledTimes(2))
+  expect(confirm.mock.calls[1][0]).toMatchObject({
+    title: 'runningApps.stillOpenTitle',
+    body: 'runningApps.stillOpenBody',
+  })
+  expect(api.upgrade).not.toHaveBeenCalled()
+})
+
+it('lists the open apps of every cask Upgrade all would upgrade', async () => {
+  caskRow()
+  api.runningAppsForUpgradeAll.mockResolvedValue([slack])
+  confirm.mockResolvedValue({ ok: true, checked: [], quit: false })
+  render(<Updates />)
+  fireEvent.click(screen.getByText('common.upgradeAll'))
+  await waitFor(() => expect(api.upgradeAll).toHaveBeenCalledWith({ autoUpdates: false, latest: false }))
+  expect(api.runningAppsForUpgradeAll).toHaveBeenCalledWith({ autoUpdates: false, latest: false })
+  expect(confirm.mock.calls[0][0]).toMatchObject({ title: 'runningApps.upgradeAllTitle', apps: [slack] })
+})
+
+it('does not upgrade everything when the question is cancelled', async () => {
+  caskRow()
+  api.runningAppsForUpgradeAll.mockResolvedValue([slack])
+  confirm.mockResolvedValue({ ok: false, checked: [] })
+  render(<Updates />)
+  fireEvent.click(screen.getByText('common.upgradeAll'))
+  await waitFor(() => expect(confirm).toHaveBeenCalled())
+  expect(api.upgradeAll).not.toHaveBeenCalled()
+  await waitFor(() => expect((screen.getByText('common.upgradeAll') as HTMLButtonElement).disabled).toBe(false))
 })

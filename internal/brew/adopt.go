@@ -479,30 +479,3 @@ func ScanAdoptableApps(ctx context.Context) ([]AdoptCandidate, error) {
 
 	return results, nil
 }
-
-// FindDuplicateApps flags names that appear as both an installed formula
-// and an installed cask -- usually a sign the same tool got installed
-// twice through different Homebrew paths.
-func FindDuplicateApps(ctx context.Context) ([]DuplicateApp, error) {
-	installed, err := ListInstalled(ctx)
-	if err != nil {
-		return nil, err
-	}
-	formulaVersions := map[string]string{}
-	caskVersions := map[string]string{}
-	for _, p := range installed {
-		if p.IsCask {
-			caskVersions[strings.ToLower(p.Name)] = p.InstalledVersion
-		} else {
-			formulaVersions[strings.ToLower(p.Name)] = p.InstalledVersion
-		}
-	}
-
-	dupes := []DuplicateApp{}
-	for name, fv := range formulaVersions {
-		if cv, ok := caskVersions[name]; ok {
-			dupes = append(dupes, DuplicateApp{Name: name, FormulaVer: fv, CaskVer: cv})
-		}
-	}
-	return dupes, nil
-}

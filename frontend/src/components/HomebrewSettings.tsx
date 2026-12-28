@@ -114,6 +114,9 @@ export default function HomebrewSettings() {
     >
       {toggle(KEEP_OLD_VERSIONS, t('settings.homebrewKeepOldVersions'))}
       {capabilities.hasAppBundles && toggle(DONT_QUIT_APPS, t('settings.homebrewDontQuitApps'))}
+      {capabilities.hasAppBundles && find(DONT_QUIT_APPS) && (
+        <p className="text-xs text-base-content/60 -mt-1">{t('settings.homebrewDontQuitNote')}</p>
+      )}
       {days && (
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -3,7 +3,7 @@
 // Always resolves "confirmed" so a story's destructive-looking actions
 // don't hang waiting for a real dialog that isn't rendered.
 export function useConfirm() {
-  return async () => ({ ok: true, checked: [] as boolean[] })
+  return async () => ({ ok: true, checked: [] as boolean[], quit: false })
 }
 
 export function ConfirmDialog() {

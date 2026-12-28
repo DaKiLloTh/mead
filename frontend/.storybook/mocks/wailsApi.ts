@@ -694,7 +694,11 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   ],
   'app.App.RescanVulnerabilities': () => [],
   'app.App.UpgradeFormulae': () => 'story-job',
-  'app.App.FindDuplicateApps': () => [],
+  'app.App.FindDuplicates': () => [],
+  'app.App.RunningApps': () => [],
+  'app.App.RunningAppsForUpgradeAll': () => [],
+  'app.App.QuitApps': () => ({ asked: [], stillOpen: [] }),
+  'app.App.TrashDuplicateApp': () => undefined,
   'app.App.FindAppFiles': () => [
     {
       path: '/Users/you/Library/Application Support/Code',
