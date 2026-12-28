@@ -6,7 +6,7 @@ import globals from 'globals'
 import eslintConfigPrettier from 'eslint-config-prettier'
 
 export default defineConfig(
-  { ignores: ['dist', 'coverage', 'storybook-static', 'node_modules', 'bindings'] },
+  { ignores: ['dist', 'dist-demo', 'coverage', 'storybook-static', 'node_modules', 'bindings'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -2,7 +2,10 @@ name: Screenshots
 
 # Regenerates mead-site's app screenshots (assets/screenshots/*.webp) from a
 # real, running build of the app, and opens a review PR against mead-site
-# with the result -- see issue #109. Screenshots were previously captured by
+# with the result -- see issue #109. The same PR carries the live demo
+# (assets/demo/, issue #464): the real UI on made-up data, built from this
+# repo with `npm run build:demo` (docs/demo.md). Nothing in it is captured
+# from a Mac. Screenshots were previously captured by
 # hand and went stale as the UI evolved (the Search page's screenshot on the
 # live site today still shows its pre-redesign grid-card layout).
 #
@@ -135,6 +138,25 @@ jobs:
           path: ${{ runner.temp }}/screenshots-webp/*.webp
           retention-days: 14
 
+      # The live demo for the website: the real frontend with fake bindings and a scripted tour, built from
+      # the source (not captured from this runner, whose Homebrew state it never reads). The check drives it in
+      # Chromium, in a sandboxed iframe like the site's, and fails the run if it logs an error, asks for
+      # anything outside its own files or does not point at the right controls.
+      - name: Build the website demo
+        working-directory: frontend
+        run: npm run build:demo
+
+      - name: Check the website demo
+        working-directory: frontend
+        run: npm run test:demo
+
+      - name: Upload the demo as a workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo
+          path: frontend/dist-demo
+          retention-days: 14
+
       # Same pattern as release.yml's update-tap job: skip cleanly (rather
       # than failing the run) if the write-access token for mead-site hasn't
       # been set up yet. The screenshots are still on the run as an artifact
@@ -162,21 +184,27 @@ jobs:
           BRANCH="screenshots/${LABEL}-${{ github.run_id }}"
           git checkout -q -b "$BRANCH"
           cp "$RUNNER_TEMP"/screenshots-webp/*.webp assets/screenshots/
+          # The demo replaces the old one whole: its files carry a content hash, so a copy on top would pile up.
+          rm -rf assets/demo
+          mkdir -p assets/demo
+          cp -R "$GITHUB_WORKSPACE"/frontend/dist-demo/. assets/demo/
 
-          if git diff --quiet; then
-            echo "Screenshots are unchanged from what mead-site already has, nothing to open a PR for."
+          # git diff alone would miss a new, untracked file.
+          git add -A assets/screenshots assets/demo
+          if git diff --cached --quiet; then
+            echo "Screenshots and demo are unchanged from what mead-site already has, nothing to open a PR for."
             exit 0
           fi
 
           git config user.name "mead-screenshot-bot"
           git config user.email "actions@github.com"
-          git add assets/screenshots
-          git commit -q -m "chore: refresh app screenshots for $LABEL"
+          git commit -q -m "chore: refresh app screenshots and live demo for $LABEL"
           git push -q origin "$BRANCH"
           BODY="Automated screenshot refresh from [DaKiLloTh/mead@${LABEL}](https://github.com/DaKiLloTh/mead/tree/${LABEL}) (mead's \`.github/workflows/screenshots.yml\`, [issue #109](https://github.com/DaKiLloTh/mead/issues/109))."
           BODY="$BODY"$'\n\n'"Captured against a real, running build of the app served over HTTP, in both light and dark. Please look at the diff before merging -- this opens a PR for review, it does not merge itself."
+          BODY="$BODY"$'\n\n'"\`assets/demo/\` is the live Meadow demo (\`npm run build:demo\`): the real UI on made-up data, not captured from any machine. It is checked in Chromium in a sandboxed iframe before this PR opens. The homepage and chat page load it when \`assets/demo/index.html\` exists."
           gh pr create \
             --repo DaKiLloTh/mead-site \
-            --title "chore: refresh app screenshots for $LABEL" \
+            --title "chore: refresh app screenshots and live demo for $LABEL" \
             --body "$BODY" \
             --base main --head "$BRANCH"
