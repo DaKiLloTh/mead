@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.0](https://github.com/DaKiLloTh/mead/compare/v3.5.0...v3.6.0) (2026-12-28)
+
+
+### Features
+
+* Meadow and a mug of mead as mead's icons ([#548](https://github.com/DaKiLloTh/mead/issues/548)) ([7def545](https://github.com/DaKiLloTh/mead/commit/7def5455fe1646ffa4027cfc365f014d1da571fc))
+
 ## [3.5.0](https://github.com/DaKiLloTh/mead/compare/v3.4.0...v3.5.0) (2026-12-28)
 
 
