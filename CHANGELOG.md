@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.4.0](https://github.com/DaKiLloTh/mead/compare/v3.3.0...v3.4.0) (2026-12-28)
+
+
+### Features
+
+* move an Intel Homebrew to Apple Silicon, and version-manager sync ([#514](https://github.com/DaKiLloTh/mead/issues/514)) ([646b37b](https://github.com/DaKiLloTh/mead/commit/646b37bb7361ffc23134a58b73e42494dd60c237))
+
+
+### Bug Fixes
+
+* snapshots never run other package managers, and queue cancel fixes ([#529](https://github.com/DaKiLloTh/mead/issues/529)) ([3027e3b](https://github.com/DaKiLloTh/mead/commit/3027e3bbeb0946f1fc2fc531ab49b85bf5508946))
+* tap URL trust, flag dashes, Meadow's map of new controls, toast landmark ([#527](https://github.com/DaKiLloTh/mead/issues/527)) ([34e160b](https://github.com/DaKiLloTh/mead/commit/34e160b70407099bfe33536299f9eb9c8f0d1fd6))
+
 ## [3.3.0](https://github.com/DaKiLloTh/mead/compare/v3.2.2...v3.3.0) (2026-12-28)
 
 
