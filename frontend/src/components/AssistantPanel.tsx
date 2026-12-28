@@ -28,11 +28,13 @@ import {
 } from '../context/ScreenContextSignal'
 import { lastIsBad, type ChatItem, type ChatTool, type PlanEntry } from '../lib/assistantChat'
 import { ASSISTANT_NAME } from '../lib/assistantName'
+import { chooseProjectFolder, projectSetupSignal } from '../context/ProjectSetupSignal'
 import ChatMarkdown from './ChatMarkdown'
 import ErrorAlert from './ErrorAlert'
 import ExternalLink from './ExternalLink'
-import { CheckIcon, ChatIcon, ClockIcon, SquareIcon, XIcon } from './Icons'
+import { BrewfileIcon, CheckIcon, ChatIcon, ClockIcon, SquareIcon, XIcon } from './Icons'
 import PixelBee from './PixelBee'
+import ProjectSetupCard from './ProjectSetupCard'
 
 export const ACP_AGENTS_URL = 'https://agentclientprotocol.com/overview/agents'
 export const CLAUDE_ACP_URL = 'https://github.com/zed-industries/claude-agent-acp'
@@ -385,6 +387,8 @@ export default function AssistantPanel() {
     <aside
       ref={panelEl}
       tabIndex={-1}
+      // A folder dropped here sets up a project (Go sends project:dropped).
+      data-file-drop-target
       aria-label={t('assistant.panelLabel', { name: ASSISTANT_NAME })}
       onKeyDown={onKeyDown}
       className="assistant-panel flex flex-col w-full min-w-0 min-h-0 bg-base-200 border-l border-base-300 shadow-card focus-visible:outline-hidden"
@@ -414,6 +418,11 @@ export default function AssistantPanel() {
         role="region"
         aria-label={t('assistant.conversation')}
       >
+        {projectSetupSignal.value && (
+          <div className="px-4 pt-3">
+            <ProjectSetupCard />
+          </div>
+        )}
         {body}
         {startError && enabled && items[items.length - 1]?.kind !== 'error' && (
           <div className="px-4 pb-3">
@@ -468,7 +477,17 @@ export default function AssistantPanel() {
             </button>
           )}
         </div>
-        <p className="text-xs text-base-content/60">{t('assistant.privacy', { provider })}</p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-guide="assistant-project"
+            className="btn btn-ghost btn-xs shrink-0"
+            onClick={() => void chooseProjectFolder()}
+          >
+            <BrewfileIcon className="size-3.5" /> {t('projectSetup.panelButton')}
+          </button>
+          <p className="min-w-0 text-xs text-base-content/60">{t('assistant.privacy', { provider })}</p>
+        </div>
       </form>
     </aside>
   )

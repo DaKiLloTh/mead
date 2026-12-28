@@ -3,6 +3,7 @@
 // PackageIcon always falls back to its monogram tile.
 import type { BrewPackage } from '../../src/lib/api'
 import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
+import { fakeProjectPlan, fakeProjectPreview } from '../../src/test/projectFixtures'
 import { setupFine } from '../../src/test/setupFixtures'
 
 export function fakePackage(name: string, isCask: boolean, overrides: Partial<BrewPackage> = {}): BrewPackage {
@@ -248,6 +249,10 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   },
   'app.App.TryRun': () => undefined,
   'app.App.TryCancel': () => true,
+  'app.App.ScanProject': () => fakeProjectPlan(),
+  'app.App.PickProjectFolder': () => '/Users/sam/Code/web-app',
+  'app.App.PreviewProject': () => fakeProjectPreview(),
+  'app.App.InstallProject': () => 'job-project',
   'app.App.PreviewInstall': () => fakeInstallPreview(),
   'app.App.PreviewInstallVulns': (names: unknown) =>
     Object.fromEntries((names as string[]).map((n) => [n, { state: 'checked', open: 0, patched: 0 }])),

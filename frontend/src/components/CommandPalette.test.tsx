@@ -14,6 +14,8 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 vi.mock('./PackageDetailModal', () => ({ default: () => null }))
+const chooseProjectFolder = vi.hoisted(() => vi.fn())
+vi.mock('../context/ProjectSetupSignal', () => ({ chooseProjectFolder }))
 
 const handlers = new Map<string, () => void>()
 vi.mock('@wailsio/runtime', () => ({
@@ -222,5 +224,25 @@ describe('CommandPalette move to a new Mac command', () => {
     fireEvent.click(getByText('moveMac.title'))
     expect(onNavigate).toHaveBeenCalledWith('maintenance')
     expect(openMoveTabSignal.value).toBe(true)
+  })
+})
+
+describe('CommandPalette set up a project command', () => {
+  it('is there with Meadow off, is found by words people type, and starts the project card', async () => {
+    capabilitiesSignal.value = { caps: macCaps, loading: false, error: null }
+    chatEnabledSignal.value = false
+    const { getByText, container } = render(<CommandPalette defaultOpen onNavigate={vi.fn()} />)
+    expect(getByText('projectSetup.paletteLabel')).toBeTruthy()
+    for (const word of ['project', 'folder', 'repo']) {
+      fireEvent.input(container.querySelector('input')!, { target: { value: word } })
+      await vi.waitFor(() => expect(container.textContent).toContain('projectSetup.paletteLabel'))
+    }
+    fireEvent.input(container.querySelector('input')!, { target: { value: 'zzzz' } })
+    await vi.waitFor(() => expect(container.textContent).not.toContain('projectSetup.paletteLabel'))
+    fireEvent.input(container.querySelector('input')!, { target: { value: 'project' } })
+    await vi.waitFor(() => expect(container.textContent).toContain('projectSetup.paletteLabel'))
+    fireEvent.click(getByText('projectSetup.paletteLabel'))
+    await vi.waitFor(() => expect(chooseProjectFolder).toHaveBeenCalledTimes(1))
+    expect(container.querySelector('dialog')!.open).toBe(false)
   })
 })

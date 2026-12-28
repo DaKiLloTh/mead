@@ -8,6 +8,7 @@
 //	uiopen VIEW    calls ui_open_view over MCP
 //	uipoint ID TIP calls ui_point over MCP (the tip is the rest of the line)
 //	uipointlater ID TIP waits 6 seconds, then calls ui_point (time to open a dialog first)
+//	scanproject P  calls scan_project over MCP on the folder P
 //	plan           sends a plan
 //	permission     asks to run a command, and reports the answer
 //	mcpperm        asks to use a mead tool, and reports the answer
@@ -243,6 +244,8 @@ func prompt(m msg) {
 		id, tip, _ := strings.Cut(arg, " ")
 		time.Sleep(6 * time.Second)
 		toolWith(m, "ui_point", id, map[string]any{"id": id, "tip": tip})
+	case "scanproject":
+		toolWith(m, "scan_project", arg, map[string]any{"path": arg})
 	case "plan":
 		update(map[string]any{"sessionUpdate": "plan", "entries": []map[string]string{
 			{"content": "Look it up", "priority": "high", "status": "completed"},

@@ -30,6 +30,7 @@ import (
 	"mead/internal/installpreview"
 	"mead/internal/jobs"
 	"mead/internal/platform"
+	"mead/internal/projectscan"
 	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/setupcheck"
@@ -92,6 +93,8 @@ type App struct {
 	// Replaced in tests: where release notes come from and how a package is looked up.
 	releases *releasenotes.Client
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
+	// projectSrc replaces where project plans look at this Mac, in tests.
+	projectSrc *projectscan.Source
 	// chat is the chat with an AI assistant (see chat.go).
 	chat chatState
 	// ui is what assistants asked the window to show (see assistantui.go).

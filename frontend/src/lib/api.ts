@@ -5,6 +5,7 @@ import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as cleanup from '../../bindings/mead/internal/cleanup/models'
 import type * as mcpserver from '../../bindings/mead/internal/mcpserver/models'
 import type * as installpreview from '../../bindings/mead/internal/installpreview/models'
+import type * as projectscan from '../../bindings/mead/internal/projectscan/models'
 import type * as menubar from '../../bindings/mead/internal/menubar/models'
 import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
@@ -32,6 +33,8 @@ export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
 export type UpgradePlan = Plain<brew.UpgradePlan>
 export type TryPlan = Plain<trytool.Plan>
+export type ProjectPlan = Plain<projectscan.Plan>
+export type ProjectItem = Plain<projectscan.Item>
 export type InstallPreview = Plain<installpreview.Preview>
 export type InstallPreviewItem = Plain<installpreview.Item>
 export type InstallPreviewBytes = Plain<installpreview.Bytes>
@@ -153,6 +156,11 @@ export const api = {
   tryRun: (id: string, name: string, command: string, argLine: string, allowNetwork: boolean) =>
     App.TryRun(id, name, command, argLine, allowNetwork),
   tryCancel: (id: string) => App.TryCancel(id),
+  scanProject: (path: string) => App.ScanProject(path),
+  pickProjectFolder: () => App.PickProjectFolder(),
+  previewProject: (names: string[]) => App.PreviewProject(names),
+  installProject: (path: string, names: string[], writeBrewfile: boolean) =>
+    App.InstallProject(path, names, writeBrewfile),
   previewInstall: (name: string, isCask: boolean) => App.PreviewInstall(name, isCask),
   previewInstallVulns: (names: string[]) => App.PreviewInstallVulns(names),
   cancelInstallPreview: () => App.CancelInstallPreview(),

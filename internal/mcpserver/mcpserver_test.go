@@ -7,6 +7,7 @@ import (
 	"mead/internal/cleanup"
 	"mead/internal/installpreview"
 	"mead/internal/move"
+	"mead/internal/projectscan"
 	"mead/internal/releasenotes"
 	"mead/internal/setupcheck"
 	"os"
@@ -29,6 +30,7 @@ type fake struct {
 	last    ChangeRequest
 	planned []PackageRef
 	ui      []string
+	scanned []string
 	uiReply *UIAnswer
 	since   time.Time
 	until   time.Time
@@ -167,6 +169,19 @@ func (f *fake) DescribeMoveBundle(_ context.Context, path string) (*move.Summary
 	}
 	return &move.Summary{Formulae: []string{"wget"}, Casks: []string{}, Taps: []string{}, Other: []string{}, Notes: 2}, f.err
 }
+func (f *fake) ScanProject(_ context.Context, path string) (*ProjectAnswer, error) {
+	f.mu.Lock()
+	f.scanned = append(f.scanned, path)
+	f.mu.Unlock()
+	if f.err != nil {
+		return nil, f.err
+	}
+	return &ProjectAnswer{Plan: &projectscan.Plan{Name: "app", Path: path, Files: []projectscan.FileRead{{Path: "package.json", Bytes: 40}}, Skipped: []projectscan.Skipped{{Path: ".env", Reason: "secret"}},
+		Items: []projectscan.Item{
+			{Tool: "node", Formula: "node@22", Status: projectscan.StatusInstall, Selected: true},
+			{Tool: "python", Status: projectscan.StatusManaged, Alternative: &projectscan.Alternative{Manager: "asdf", Command: "asdf install"}},
+		}}}, nil
+}
 func (f *fake) Record(a Activity) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -208,7 +223,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

@@ -879,6 +879,22 @@
     "needs": "the chat panel open"
   },
   {
+    "id": "assistant-project",
+    "view": "panel:assistant",
+    "labelKey": "projectSetup.panelButton",
+    "label": "Set up a project…",
+    "does": "Opens a folder chooser. Meadow reads the project's own files (package.json, .tool-versions, go.mod and the like, never .env files) and shows a card with the tools it needs, what this Mac has, sizes and one Install button. Also reachable by dropping a folder on the panel or from the command palette.",
+    "needs": "the chat panel open"
+  },
+  {
+    "id": "project-install",
+    "view": "panel:assistant",
+    "labelKey": "projectSetup.install",
+    "label": "Install selected",
+    "does": "Installs the ticked tools of a project in one brew install job, which is the one approval.",
+    "needs": "a project card open with something to install"
+  },
+  {
     "id": "dashboard-first-search",
     "view": "dashboard",
     "labelKey": "dashboard.searchPlaceholder",

@@ -16,7 +16,16 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 
+vi.mock('@wailsio/runtime', () => ({ Events: { On: vi.fn() } }))
+const project = vi.hoisted(() => ({ chooseProjectFolder: vi.fn() }))
+vi.mock('../context/ProjectSetupSignal', async (orig) => ({
+  ...(await orig<typeof import('../context/ProjectSetupSignal')>()),
+  chooseProjectFolder: project.chooseProjectFolder,
+}))
+
 import AssistantPanel from './AssistantPanel'
+import { projectSetupSignal, resetProjectSetupForTests } from '../context/ProjectSetupSignal'
+import { fakeProjectPlan } from '../test/projectFixtures'
 import {
   chatAgentsSignal,
   chatEnabledSignal,
@@ -270,4 +279,41 @@ it('does not read out a conversation that was restored', () => {
     vi.advanceTimersByTime(5000)
   })
   expect(v.getByTestId('chat-live').textContent).toBe('')
+})
+
+it('has a Set up a project button that opens the folder chooser, also with Meadow off', () => {
+  chatEnabledSignal.value = false
+  const v = render(<AssistantPanel />)
+  fireEvent.click(v.getByRole('button', { name: /projectSetup.panelButton/ }))
+  expect(project.chooseProjectFolder).toHaveBeenCalledTimes(1)
+  expect(v.getByTestId('chat-off')).toBeTruthy()
+})
+
+it('is a place to drop a folder', () => {
+  const v = render(<AssistantPanel />)
+  expect(v.container.querySelector('aside')!.hasAttribute('data-file-drop-target')).toBe(true)
+})
+
+it('shows the project card above the conversation, and not when there is none', () => {
+  resetProjectSetupForTests()
+  const v = render(<AssistantPanel />)
+  expect(v.queryByTestId('project-card')).toBeNull()
+  act(() => {
+    projectSetupSignal.value = {
+      state: 'ready',
+      path: '/x',
+      plan: fakeProjectPlan(),
+      error: '',
+      selected: [],
+      preview: null,
+      previewLoading: false,
+      previewError: '',
+      writeBrewfile: false,
+      install: 'idle',
+    }
+  })
+  const card = v.getByTestId('project-card')
+  expect(card).toBeTruthy()
+  expect(card.compareDocumentPosition(v.getByTestId('chat-empty')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  act(() => resetProjectSetupForTests())
 })

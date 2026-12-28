@@ -179,6 +179,15 @@ export function openPanel() {
   })
 }
 
+/**
+ * Shows the panel for the project card. Meadow doesn't have to be turned on for that: the scan is local, so the
+ * panel opens with just the card. With Meadow on it starts as usual.
+ */
+export function openPanelForProject() {
+  if (chatEnabledSignal.peek()) openPanel()
+  else panelOpenSignal.value = true
+}
+
 /** Hides the panel. An answer still being written is stopped, so nothing goes on asking for approval unseen. */
 /** Shows the panel without starting an agent: for a scripted chat (context/GuideTour.ts) that has none. */
 export function openPanelWithoutAgent() {

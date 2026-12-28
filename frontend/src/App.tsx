@@ -21,6 +21,7 @@ import AppMenu from './components/AppMenu'
 import Toolbar from './components/Toolbar'
 import AssistantPanel from './components/AssistantPanel'
 import { panelOpenSignal, startAssistantEvents, chatEnabledSignal } from './context/AssistantChatSignal'
+import { projectSetupSignal, startProjectEvents } from './context/ProjectSetupSignal'
 import JobConsole from './components/JobConsole'
 import Toasts from './components/Toasts'
 import RestartBanner from './components/RestartBanner'
@@ -122,6 +123,7 @@ function AppShell() {
         .then((path) => path && notify('error', t('app.storeDamaged', { path })))
         .catch((e) => console.error('Failed to check the settings file:', e))
       startAssistantEvents()
+      startProjectEvents()
       startGuideEvents()
       void startWindowSync()
     })
@@ -337,7 +339,7 @@ function AppShell() {
                 {view.value === 'settings' && <Settings />}
               </div>
             </main>
-            {panelOpenSignal.value && chatEnabledSignal.value && (
+            {panelOpenSignal.value && (chatEnabledSignal.value || projectSetupSignal.value !== null) && (
               <div
                 id="assistant-panel"
                 className="flex min-h-0 w-[24rem] shrink-0 max-[1100px]:absolute max-[1100px]:inset-y-0 max-[1100px]:right-0 max-[1100px]:z-20 max-[1100px]:w-[min(24rem,100%)]"

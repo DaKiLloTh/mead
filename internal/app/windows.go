@@ -170,6 +170,8 @@ func (a *App) openMain(command string) {
 		Height:    800,
 		MinWidth:  820,
 		MinHeight: 520,
+		// A folder dropped on the Meadow panel (data-file-drop-target) sets up a project.
+		EnableFileDrop: true,
 		// Linux has no equivalent, so the window gets a normal title bar there.
 		Mac: application.MacWindow{
 			TitleBar: titleBar(),
@@ -177,6 +179,9 @@ func (a *App) openMain(command string) {
 		},
 	})
 	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) { a.mainClosing(window, event) })
+	window.OnWindowEvent(events.Common.WindowFilesDropped, func(event *application.WindowEvent) {
+		a.onFilesDropped(event.Context().DroppedFiles())
+	})
 	window.Focus()
 }
 
