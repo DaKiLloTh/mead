@@ -486,6 +486,8 @@ const reads: Record<string, Fake> = {
   }),
   CopyText: () => true,
   CancelJob: () => false,
+  // The demo's pretend jobs never fail, so there is nothing to explain.
+  ExplainJob: () => null,
   RunJobNext: () => false,
   SendJobInput: () => false,
 }

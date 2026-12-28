@@ -1,0 +1,7 @@
+==> Fetching downloads for: somelib
+✔︎ Formula somelib (2.4.1)           Downloaded   410.0KB/410.0KB
+==> Installing somelib
+==> ./configure --prefix=/opt/homebrew/Cellar/somelib/2.4.1
+==> make install
+==> Running post_install
+🍺  /opt/homebrew/Cellar/somelib/2.4.1: 90 files, 12.5MB, built in 3 minutes 12 seconds

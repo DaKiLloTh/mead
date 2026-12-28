@@ -1969,5 +1969,116 @@
     "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente.",
     "openIssue": "Abrir uma issue do Homebrew",
     "openIssueLabel": "Abrir uma issue do Homebrew no navegador"
+  },
+  "failExplain": {
+    "heading": "O que deu errado",
+    "causeLabel": "Causa provável",
+    "stepLabel": "Próximo passo",
+    "retry": "Tentar de novo",
+    "retryTitle": "Tentar “{{title}}” de novo?",
+    "retryBody": "O mead vai executar a mesma tarefa de novo, do mesmo jeito que antes.",
+    "openPrivacy": "Abrir Privacidade e segurança",
+    "openMaintenance": "Abrir Manutenção",
+    "openTrust": "Abrir Segurança",
+    "commandLabel": "Execute isto no Terminal. O mead nunca executa por conta própria.",
+    "freeSpace": "{{size}} livres neste disco",
+    "appDetail": "App: {{app}}",
+    "waitDetail": "O Homebrew diz para tentar de novo em {{wait}}.",
+    "appManagement": {
+      "summary": "O macOS impediu o Homebrew de alterar um app em /Applications.",
+      "cause": "“Gerenciamento de apps” em Privacidade e segurança bloqueia qualquer programa que altere outro app, a menos que você permita. Nem o sudo contorna isso.",
+      "step": "Ative o Gerenciamento de apps para o mead, e para o terminal se você também usa o brew nele. Depois tente de novo."
+    },
+    "groupLookup": {
+      "summary": "O Homebrew não conseguiu consultar o grupo da sua conta do Mac.",
+      "cause": "Acontece em contas ligadas ao Active Directory e em contas móveis, em algumas versões do Homebrew 7 (Homebrew/brew#24140).",
+      "step": "Atualize o Homebrew no Terminal, o que traz a correção, e tente a tarefa de novo."
+    },
+    "externalPrefix": {
+      "summary": "O Homebrew não consegue ler os próprios arquivos dentro do sandbox do macOS.",
+      "cause": "O Homebrew está em um disco externo ou de rede, ou em uma pasta protegida como Mesa ou Documentos, e o macOS bloqueia isso em instalações com sandbox (Homebrew/brew#24772).",
+      "step": "Veja onde o Homebrew está. Para instalar ele precisa ficar no disco interno, fora de Mesa, Documentos e Downloads."
+    },
+    "sandbox": {
+      "summary": "O sandbox de compilação impediu o Homebrew de concluir isto.",
+      "cause": "Algumas versões do Homebrew 7 no macOS 27 bloqueiam coisas de que uma compilação precisa, como a verificação de certificados do sistema (Homebrew/brew#24124, #24235).",
+      "step": "Atualize o Homebrew no Terminal, o que pode trazer a correção, e tente de novo."
+    },
+    "diskFull": {
+      "summary": "O disco está cheio.",
+      "cause": "O Homebrew ficou sem espaço para baixar ou descompactar este pacote.",
+      "step": "Libere espaço (a Manutenção pode limpar o cache do Homebrew e as versões antigas) e tente de novo."
+    },
+    "rateLimit": {
+      "summary": "O GitHub diz que o Homebrew pediu coisas demais rápido demais.",
+      "cause": "O GitHub limita por hora e por endereço as requisições sem login.",
+      "step": "Espere um pouco e tente de novo. Um token do GitHub em HOMEBREW_GITHUB_API_TOKEN aumenta o limite."
+    },
+    "checksum": {
+      "summary": "O arquivo baixado não é o que o Homebrew esperava.",
+      "cause": "O download foi interrompido ou corrompido, ou o servidor mandou uma página web em vez do arquivo.",
+      "step": "Apague o download com problema e tente de novo. Se continuar, o pacote pode ter mudado na origem e o tap precisa de atualização."
+    },
+    "locked": {
+      "summary": "Outro comando do Homebrew já está em execução.",
+      "cause": "O Homebrew deixa só um comando alterar um pacote por vez.",
+      "step": "Espere o outro comando terminar, ou pare-o no Terminal, e tente de novo."
+    },
+    "conflict": {
+      "summary": "Este pacote conflita com um já instalado.",
+      "cause": "Os dois querem fornecer os mesmos arquivos.",
+      "step": "Desfaça o link do outro e tente de novo. Depois você pode refazer o link."
+    },
+    "appExists": {
+      "summary": "Já existe um app com o mesmo nome em /Applications.",
+      "cause": "O Homebrew não a instalou, então não vai substituí-la.",
+      "step": "Mova o app existente para a Lixeira se quiser que o Homebrew o gerencie e tente de novo. Ou deixe o Homebrew sobrescrever com --force."
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} já está instalado.",
+      "cause": "Não havia nada para instalar.",
+      "step": "Para instalar do zero, reinstale. Para uma versão mais nova, atualize."
+    },
+    "notFound": {
+      "summary": "O Homebrew não tem nada chamado {{name}}.",
+      "cause": "O nome pode estar errado, ou o pacote está em um tap que você não adicionou.",
+      "step": "Pesquise e adicione o tap dele, se vier de um."
+    },
+    "untrustedTap": {
+      "summary": "O Homebrew não carregou este pacote porque o tap dele, {{tap}}, não é confiável.",
+      "cause": "O Homebrew 7 só executa código de taps em que você confia.",
+      "step": "Abra Segurança, depois Confiança, confira o tap e confie nele se quiser."
+    },
+    "offline": {
+      "summary": "O Homebrew não conseguiu alcançar o servidor.",
+      "cause": "O Mac está sem conexão, uma VPN ou proxy atrapalha, ou o servidor está fora do ar.",
+      "step": "Verifique a conexão e tente de novo."
+    },
+    "buildTools": {
+      "summary": "Este pacote precisa ser compilado do código-fonte, e o Mac não tem as ferramentas de compilação.",
+      "cause": "Não há versão pronta para este macOS, e as Ferramentas de Linha de Comando da Apple estão ausentes ou desatualizadas.",
+      "step": "Instale as Ferramentas de Linha de Comando no Terminal e tente de novo."
+    }
+  },
+  "jobProgress": {
+    "label": "Progresso da tarefa",
+    "counter": "{{index}} de {{total}}",
+    "percent": "{{percent}}%",
+    "speed": "{{speed}}/s",
+    "elapsed": "{{time}} decorridos",
+    "activeStep": "Passo atual",
+    "steps": {
+      "fetching": "Preparando downloads",
+      "downloading": "Baixando",
+      "pouring": "Despejando a garrafa",
+      "installing": "Instalando",
+      "upgrading": "Atualizando",
+      "moving": "Movendo o app para o lugar",
+      "linking": "Criando links",
+      "postinstall": "Executando a pós-instalação",
+      "building": "Compilando do código-fonte",
+      "cleaning": "Limpando",
+      "uninstalling": "Desinstalando"
+    }
   }
 }

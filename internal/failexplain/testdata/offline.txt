@@ -1,0 +1,5 @@
+==> Fetching downloads for: ripgrep
+==> Downloading https://ghcr.io/v2/homebrew/core/ripgrep/manifests/16.0.0
+curl: (6) Could not resolve host: ghcr.io
+Error: ripgrep: Failed to download resource "ripgrep_bottle_manifest"
+Download failed: https://ghcr.io/v2/homebrew/core/ripgrep/manifests/16.0.0

@@ -1,0 +1,3 @@
+==> Installing Cask visual-studio-code
+==> Moving App 'Visual Studio Code.app' to '/Applications/Visual Studio Code.app'
+Error: It seems there is already an App at '/Applications/Visual Studio Code.app'.

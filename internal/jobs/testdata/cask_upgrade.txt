@@ -1,0 +1,10 @@
+==> Upgrading 1 outdated package:
+firefox 130.0 -> 131.0
+==> Upgrading firefox
+==> Downloading https://download-installer.cdn.mozilla.net/pub/firefox/releases/131.0/mac/en-US/Firefox%20131.0.dmg
+######################################################################## 100.0%
+==> Backing up App 'Firefox.app' to '/opt/homebrew/Caskroom/firefox/130.0/Firefox.app'
+==> Removing App '/Applications/Firefox.app'
+==> Moving App 'Firefox.app' to '/Applications/Firefox.app'
+==> Purging files for version 131.0 of Cask firefox
+🍺  firefox was successfully upgraded!

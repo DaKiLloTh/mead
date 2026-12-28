@@ -1,0 +1,7 @@
+==> Pouring llvm--20.1.8.arm64_sequoia.bottle.tar.gz
+Error: Not enough disk space to extract:
+  /Users/me/Library/Caches/Homebrew/downloads/0f3a--llvm--20.1.8.arm64_sequoia.bottle.tar.gz
+Free up space on the filesystems containing these directories:
+  /opt/homebrew/Cellar/llvm/.brew
+  /private/tmp/d20261228-1234-abcd
+Then try again.

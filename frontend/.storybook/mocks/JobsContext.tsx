@@ -14,6 +14,8 @@ export interface Toast {
   id: string
   type: 'success' | 'error' | 'info'
   message: string
+  explanation?: import('../../src/lib/failExplain').FailExplanation
+  jobId?: string
 }
 
 // A signal (not a plain array) so a story can set mockJobsSignal.value in a

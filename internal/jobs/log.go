@@ -3,6 +3,8 @@ package jobs
 import (
 	"sync"
 	"time"
+
+	"mead/internal/failexplain"
 )
 
 const (
@@ -38,6 +40,11 @@ type LogEntry struct {
 	// Waiting says, in a sentence, what a running job is waiting on while it
 	// prints nothing. Empty when it isn't waiting.
 	Waiting string `json:"waiting,omitempty"`
+	// Progress is where a running job is, when its output said. Empty once it ends.
+	Progress *Progress `json:"progress,omitempty"`
+	// Explanation says in plain words what went wrong, for a failed job whose
+	// output matches a known failure.
+	Explanation *failexplain.Explanation `json:"explanation,omitempty"`
 	// Output is the last lines of what the job printed.
 	Output []string `json:"output"`
 	// Trimmed says earlier lines were dropped.
@@ -95,19 +102,28 @@ func (l *Log) Record(name string, data ...any) {
 				e.Status, e.Started = "running", l.now().Format(time.RFC3339)
 			}
 		}
+	case ProgressEvent:
+		if e := l.find(ev.ID); e != nil && name == eventJobProgress && e.Status == "running" {
+			p := ev.Progress
+			e.Progress = &p
+		}
 	case WaitingEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobWaiting {
 			e.Waiting = waitingText(ev.Reason)
 		}
 	case DoneEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobDone {
-			e.Waiting, e.Position, e.WaitingFor = "", 0, ""
+			e.Waiting, e.Position, e.WaitingFor, e.Progress = "", 0, "", nil
 			e.Status, e.ExitCode, e.Error = "failed", ev.ExitCode, ev.Error
 			if ev.Success {
 				e.Status = "succeeded"
 			}
 			if ev.Cancelled {
 				e.Status = "cancelled"
+			}
+			// A job that did not fail, or never started, has nothing to explain.
+			if e.Status == "failed" {
+				e.Explanation = failexplain.Explain(ev.ExitCode, ev.Error, e.Output)
 			}
 		}
 	}
@@ -160,7 +176,24 @@ func (l *Log) Recent(n int) []LogEntry {
 	for i := len(l.entries) - 1; i >= 0 && len(out) < n; i-- {
 		e := *l.entries[i]
 		e.Output = append([]string{}, e.Output...)
+		if e.Progress != nil {
+			p := *e.Progress
+			e.Progress = &p
+		}
 		out = append(out, e)
 	}
 	return out
+}
+
+// Entry is a copy of the log entry for job id.
+func (l *Log) Entry(id string) (LogEntry, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	e := l.find(id)
+	if e == nil {
+		return LogEntry{}, false
+	}
+	c := *e
+	c.Output = append([]string{}, e.Output...)
+	return c, true
 }

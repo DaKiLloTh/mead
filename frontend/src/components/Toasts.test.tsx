@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/preact'
 
 const state = vi.hoisted(() => ({
-  value: { toasts: [] as { id: string; type: string; message: string }[] },
+  value: { toasts: [] as { id: string; type: string; message: string; explanation?: unknown }[] },
 }))
 const fns = vi.hoisted(() => ({ dismissToast: vi.fn(), pauseToast: vi.fn(), resumeToast: vi.fn() }))
 vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ ...state.value, ...fns }) }))
@@ -27,6 +27,23 @@ const toast = { id: '1', type: 'success', message: 'wget installed' }
 const css = readFileSync('src/style.css', 'utf8')
 
 describe('Toasts', () => {
+  it('adds the plain reason under a failed job toast once it is known', () => {
+    state.value = {
+      toasts: [
+        {
+          id: 'e',
+          type: 'error',
+          message: 'Upgrade x failed',
+          explanation: { kind: 'diskFull', summary: '', cause: '', nextStep: '' },
+        },
+      ],
+    }
+    const { container } = render(<Toasts />)
+    expect(container.querySelector('[data-testid="toast-explanation"]')?.textContent).toBe(
+      'failExplain.diskFull.summary'
+    )
+  })
+
   it('is one named region landmark that stays mounted, with a role on each toast', () => {
     state.value = { toasts: [] }
     const empty = render(<Toasts />)

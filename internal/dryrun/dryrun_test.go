@@ -1,6 +1,8 @@
 package dryrun
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -135,5 +137,40 @@ func TestHold(t *testing.T) {
 	t.Setenv(HoldEnv, "250")
 	if Hold() != 0 {
 		t.Error("with dry run off there is no hold")
+	}
+}
+
+func TestScript(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "s.txt")
+	if err := os.WriteFile(file, []byte("==> Upgrading fd\nError: boom\n#exit 3\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(Env, "1")
+	t.Setenv(HoldEnv, "40")
+	t.Setenv(ScriptEnv, file)
+	s, ok := Script()
+	if !ok || len(s.Lines) != 2 || s.Lines[1] != "Error: boom" || s.ExitCode != 3 || s.Hold.Milliseconds() != 40 {
+		t.Errorf("got %+v, %v", s, ok)
+	}
+	// Without a #exit line the job works.
+	if err := os.WriteFile(file, []byte("a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s, _ := Script(); s.ExitCode != 0 || len(s.Lines) != 1 {
+		t.Errorf("got %+v", s)
+	}
+	// Nothing to play when dry run is off, no file is named, or it can't be read.
+	t.Setenv(Env, "")
+	if _, ok := Script(); ok {
+		t.Error("played a script with dry run off")
+	}
+	t.Setenv(Env, "1")
+	t.Setenv(ScriptEnv, "")
+	if _, ok := Script(); ok {
+		t.Error("played a script that wasn't named")
+	}
+	t.Setenv(ScriptEnv, filepath.Join(t.TempDir(), "missing"))
+	if _, ok := Script(); ok {
+		t.Error("played a script that isn't there")
 	}
 }

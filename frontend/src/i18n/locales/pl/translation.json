@@ -1998,5 +1998,116 @@
     "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.",
     "openIssue": "Otwórz zgłoszenie Homebrew",
     "openIssueLabel": "Otwórz zgłoszenie Homebrew w przeglądarce"
+  },
+  "failExplain": {
+    "heading": "Co poszło nie tak",
+    "causeLabel": "Prawdopodobna przyczyna",
+    "stepLabel": "Następny krok",
+    "retry": "Spróbuj ponownie",
+    "retryTitle": "Spróbować ponownie „{{title}}”?",
+    "retryBody": "mead uruchomi to samo zadanie jeszcze raz, tak jak poprzednio.",
+    "openPrivacy": "Otwórz Prywatność i ochrona",
+    "openMaintenance": "Otwórz Konserwację",
+    "openTrust": "Otwórz Bezpieczeństwo",
+    "commandLabel": "Uruchom to w Terminalu. mead nigdy tego sam nie uruchamia.",
+    "freeSpace": "{{size}} wolne na tym dysku",
+    "appDetail": "Aplikacja: {{app}}",
+    "waitDetail": "Homebrew radzi spróbować ponownie za {{wait}}.",
+    "appManagement": {
+      "summary": "macOS nie pozwolił Homebrew zmienić aplikacji w /Applications.",
+      "cause": "„Zarządzanie aplikacjami” w Prywatności i ochronie blokuje każdy program zmieniający inną aplikację, dopóki tego nie zezwolisz. Nawet sudo tego nie omija.",
+      "step": "Włącz Zarządzanie aplikacjami dla mead (i dla terminala, jeśli używasz tam też brew), a potem spróbuj ponownie."
+    },
+    "groupLookup": {
+      "summary": "Homebrew nie mógł sprawdzić grupy twojego konta na Macu.",
+      "cause": "Zdarza się na kontach powiązanych z Active Directory i kontach mobilnych w niektórych wersjach Homebrew 7 (Homebrew/brew#24140).",
+      "step": "Zaktualizuj Homebrew w Terminalu, co przyniesie poprawkę, i uruchom zadanie ponownie."
+    },
+    "externalPrefix": {
+      "summary": "Homebrew nie może odczytać własnych plików w piaskownicy macOS.",
+      "cause": "Homebrew znajduje się na dysku zewnętrznym lub sieciowym albo w chronionym folderze, takim jak Biurko czy Dokumenty, a macOS blokuje to przy instalacjach w piaskownicy (Homebrew/brew#24772).",
+      "step": "Sprawdź, gdzie jest Homebrew. Do instalacji musi być na dysku wewnętrznym, poza Biurkiem, Dokumentami i Pobranymi."
+    },
+    "sandbox": {
+      "summary": "Piaskownica kompilacji nie pozwoliła Homebrew tego dokończyć.",
+      "cause": "Niektóre wersje Homebrew 7 w macOS 27 blokują rzeczy potrzebne do kompilacji, np. systemową kontrolę certyfikatów (Homebrew/brew#24124, #24235).",
+      "step": "Zaktualizuj Homebrew w Terminalu, może to przynieść poprawkę, i spróbuj ponownie."
+    },
+    "diskFull": {
+      "summary": "Dysk jest pełny.",
+      "cause": "Homebrew zabrakło miejsca na pobranie lub rozpakowanie tego pakietu.",
+      "step": "Zwolnij miejsce (Konserwacja może wyczyścić pamięć podręczną Homebrew i stare wersje), potem spróbuj ponownie."
+    },
+    "rateLimit": {
+      "summary": "GitHub informuje, że Homebrew wysłał za dużo żądań zbyt szybko.",
+      "cause": "GitHub ogranicza liczbę żądań bez logowania na adres i godzinę.",
+      "step": "Poczekaj chwilę i spróbuj ponownie. Token GitHub w HOMEBREW_GITHUB_API_TOKEN podnosi limit."
+    },
+    "checksum": {
+      "summary": "Pobrany plik nie jest tym, którego oczekiwał Homebrew.",
+      "cause": "Pobieranie zostało przerwane lub uszkodzone albo serwer wysłał stronę WWW zamiast pliku.",
+      "step": "Usuń uszkodzone pobranie i spróbuj ponownie. Jeśli to się powtarza, pakiet mógł się zmienić u źródła i tap wymaga aktualizacji."
+    },
+    "locked": {
+      "summary": "Inne polecenie Homebrew już działa.",
+      "cause": "Homebrew pozwala zmieniać pakiet tylko jednemu poleceniu naraz.",
+      "step": "Poczekaj, aż drugie polecenie się skończy, lub zatrzymaj je w Terminalu, i spróbuj ponownie."
+    },
+    "conflict": {
+      "summary": "Ten pakiet koliduje z już zainstalowanym.",
+      "cause": "Oba chcą dostarczać te same pliki.",
+      "step": "Odłącz drugi pakiet (unlink) i spróbuj ponownie. Potem możesz go znów podłączyć."
+    },
+    "appExists": {
+      "summary": "Aplikacja o tej samej nazwie jest już w /Applications.",
+      "cause": "Nie zainstalował jej Homebrew, więc jej nie zastąpi.",
+      "step": "Jeśli chcesz, by zarządzał nią Homebrew, przenieś istniejącą aplikację do Kosza i spróbuj ponownie. Albo pozwól Homebrew ją nadpisać opcją --force."
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} jest już zainstalowany.",
+      "cause": "Nie było czego instalować.",
+      "step": "Aby zainstalować od nowa, zainstaluj ponownie. Aby uzyskać nowszą wersję, zaktualizuj."
+    },
+    "notFound": {
+      "summary": "Homebrew nie ma niczego o nazwie {{name}}.",
+      "cause": "Nazwa może być błędnie wpisana albo pakiet jest w tapie, którego nie dodano.",
+      "step": "Wyszukaj go i dodaj jego tap, jeśli pochodzi z tapa."
+    },
+    "untrustedTap": {
+      "summary": "Homebrew nie załadował tego pakietu, bo jego tap {{tap}} nie jest zaufany.",
+      "cause": "Homebrew 7 uruchamia kod tylko z tapów, którym zaufano.",
+      "step": "Otwórz Bezpieczeństwo, potem Zaufanie, sprawdź tap i zaufaj mu, jeśli go chcesz."
+    },
+    "offline": {
+      "summary": "Homebrew nie mógł połączyć się z serwerem.",
+      "cause": "Mac jest offline, przeszkadza VPN lub proxy albo serwer nie działa.",
+      "step": "Sprawdź połączenie i spróbuj ponownie."
+    },
+    "buildTools": {
+      "summary": "Ten pakiet trzeba zbudować ze źródeł, a Mac nie ma narzędzi do kompilacji.",
+      "cause": "Brak gotowej wersji dla tego macOS, a Narzędzia wiersza poleceń Apple są nieobecne lub nieaktualne.",
+      "step": "Zainstaluj Narzędzia wiersza poleceń w Terminalu i spróbuj ponownie."
+    }
+  },
+  "jobProgress": {
+    "label": "Postęp zadania",
+    "counter": "{{index}} z {{total}}",
+    "percent": "{{percent}}%",
+    "speed": "{{speed}}/s",
+    "elapsed": "Upłynęło: {{time}}",
+    "activeStep": "Bieżący krok",
+    "steps": {
+      "fetching": "Przygotowanie pobrań",
+      "downloading": "Pobieranie",
+      "pouring": "Rozpakowywanie butelki",
+      "installing": "Instalowanie",
+      "upgrading": "Aktualizowanie",
+      "moving": "Przenoszenie aplikacji na miejsce",
+      "linking": "Tworzenie dowiązań",
+      "postinstall": "Uruchamianie kroków poinstalacyjnych",
+      "building": "Budowanie ze źródeł",
+      "cleaning": "Sprzątanie",
+      "uninstalling": "Odinstalowywanie"
+    }
   }
 }

@@ -234,3 +234,27 @@ export const AboveConsole: Story = {
     canvasElement.ownerDocument.documentElement.style.fontSize = ''
   },
 }
+
+/** A failed job's toast says what went wrong in a plain sentence under the usual message. */
+export const FailedJobExplained: Story = {
+  decorators: [
+    (Story) => {
+      mockToastsSignal.value = [
+        {
+          id: '1',
+          type: 'error',
+          message: 'Upgrade netbird-ui failed: exit status 1',
+          jobId: 'j1',
+          explanation: { kind: 'appManagement', summary: '', cause: '', nextStep: '' },
+        },
+      ]
+      return <Story />
+    },
+  ],
+  play: async ({ canvas }) => {
+    const alert = await canvas.findByRole('alert')
+    await expect(alert).toHaveTextContent('Upgrade netbird-ui failed')
+    await expect(alert).toHaveTextContent('macOS stopped Homebrew from changing an app in /Applications.')
+    await expectNoA11yViolations(alert)
+  },
+}

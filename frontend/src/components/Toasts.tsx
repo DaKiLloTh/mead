@@ -3,6 +3,7 @@ import { useJobs } from '../context/JobsContext'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { chatEnabledSignal, panelOpenSignal } from '../context/AssistantChatSignal'
 import { projectSetupSignal } from '../context/ProjectSetupSignal'
+import { explainText } from '../lib/failExplain'
 import { XIcon } from './Icons'
 import CommandText from './CommandText'
 
@@ -48,8 +49,13 @@ export default function Toasts() {
           onFocusIn={() => pauseToast(toast.id)}
           onFocusOut={() => resumeToast(toast.id)}
         >
-          <span>
+          <span className="min-w-0">
             <CommandText text={toast.message} />
+            {toast.explanation && (
+              <span className="block text-xs text-base-content/80 mt-0.5" data-testid="toast-explanation">
+                {explainText(t, toast.explanation).summary}
+              </span>
+            )}
           </span>
           <button
             type="button"

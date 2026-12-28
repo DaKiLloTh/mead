@@ -18,6 +18,11 @@
 // the already-terminal job and resolve immediately instead of registering a
 // resolver that will never be invoked.
 
+import type { FailExplanation } from '../lib/failExplain'
+import type { JobProgress } from '../lib/jobProgress'
+
+export type { FailExplanation, JobProgress }
+
 export interface JobLine {
   stream: 'stdout' | 'stderr'
   text: string
@@ -57,6 +62,15 @@ export interface JobState {
    */
   position?: number
   waitingFor?: string
+  /** Where a running job is, from brew's own output (see internal/jobs/progress.go). Gone once it ends. */
+  progress?: JobProgress
+  /** What went wrong, in plain words, for a failed job brew's output let mead recognise. */
+  explanation?: FailExplanation
+  /**
+   * Starts the same job again. Set for a job started with runAction, so Retry
+   * goes through the usual queue, and the caller's confirm.
+   */
+  retry?: () => Promise<string>
 }
 
 export interface JobQueuePayload {
@@ -85,6 +99,10 @@ export interface JobStartPayload {
   waitingFor?: string
 }
 
+export interface JobProgressPayload extends JobProgress {
+  id: string
+}
+
 export interface JobOutputPayload {
   id: string
   line: string
@@ -103,7 +121,7 @@ export interface JobDonePayload {
 export interface JobTrackerCallbacks {
   /** Called synchronously whenever the tracked job list changes, so a host (the jobs signal store) can mirror it. */
   onJobsChange: (jobs: JobState[]) => void
-  onNotify: (type: ToastType, message: string) => void
+  onNotify: (type: ToastType, message: string, jobId: string) => void
   /** Words the finished-job toast. Defaults to English; the app passes the translated one. */
   describeResult?: (title: string, success: boolean, error?: string) => string
   /** Called when a job that isn't quiet finishes. */
@@ -127,6 +145,7 @@ function describeResultEnglish(title: string, success: boolean, error?: string):
 export class JobTracker {
   private jobs: JobState[] = []
   private readonly resolvers = new Map<string, (job: JobState) => void>()
+  private readonly actions = new Map<string, () => Promise<string>>()
   private readonly callbacks: JobTrackerCallbacks
   private readonly now: () => number
 
@@ -136,7 +155,9 @@ export class JobTracker {
   }
 
   clearFinished(): void {
-    this.setJobs(this.jobs.filter((j) => j.status === 'running' || j.status === 'queued'))
+    const keep = this.jobs.filter((j) => j.status === 'running' || j.status === 'queued')
+    for (const j of this.jobs) if (!keep.includes(j)) this.actions.delete(j.id)
+    this.setJobs(keep)
   }
 
   private setJobs(next: JobState[]) {
@@ -159,6 +180,7 @@ export class JobTracker {
         startedAt: this.now(),
         quiet,
         interactive,
+        retry: this.actions.get(payload.id),
         ...(queued ? { position, waitingFor: payload.waitingFor } : {}),
       },
     ])
@@ -193,6 +215,17 @@ export class JobTracker {
     )
   }
 
+  /** Where a running job is. Ignored once it has ended, so a late event can't bring a strip back. */
+  handleProgress = (payload: JobProgressPayload): void => {
+    const { id, ...progress } = payload
+    this.setJobs(this.jobs.map((j) => (j.id === id && j.status === 'running' ? { ...j, progress } : j)))
+  }
+
+  /** Attaches the backend's reading of a failed job. */
+  setExplanation = (id: string, explanation: FailExplanation): void => {
+    this.setJobs(this.jobs.map((j) => (j.id === id && j.status === 'error' ? { ...j, explanation } : j)))
+  }
+
   handleWaiting = (payload: JobWaitingPayload): void => {
     this.setJobs(
       this.jobs.map((j) =>
@@ -211,6 +244,7 @@ export class JobTracker {
             exitCode: payload.cancelled ? undefined : payload.exitCode,
             error: payload.error,
             endedAt: this.now(),
+            progress: undefined,
             waiting: undefined,
             position: undefined,
             waitingFor: undefined,
@@ -239,7 +273,11 @@ export class JobTracker {
     if (this.callbacks.ownJobsOnly && !resolve) return
 
     const describe = this.callbacks.describeResult ?? describeResultEnglish
-    this.callbacks.onNotify(payload.success ? 'success' : 'error', describe(job.title, payload.success, payload.error))
+    this.callbacks.onNotify(
+      payload.success ? 'success' : 'error',
+      describe(job.title, payload.success, payload.error),
+      job.id
+    )
   }
 
   /**
@@ -249,6 +287,10 @@ export class JobTracker {
    */
   runAction = async (action: () => Promise<string>): Promise<JobState> => {
     const id = await action()
+    this.actions.set(id, action)
+    if (this.jobs.some((j) => j.id === id)) {
+      this.setJobs(this.jobs.map((j) => (j.id === id ? { ...j, retry: action } : j)))
+    }
     // `this.jobs` is updated synchronously by handleStart/handleDone above,
     // independent of any Preact re-render, so this reliably reflects a
     // job:done that raced ahead of `action()` resolving.

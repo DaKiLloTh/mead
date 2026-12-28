@@ -1,0 +1,4 @@
+==> Downloading https://example.com/big.dmg
+Error: Could not write download to /Users/me/Library/Caches/Homebrew/downloads/abc--big.dmg
+Check that the destination has enough free disk space and is writable.
+curl: (23) Failure writing output to destination

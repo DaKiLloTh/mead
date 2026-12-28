@@ -1,0 +1,8 @@
+Error: Homebrew's files are not readable inside the macOS sandbox.
+Homebrew cannot install formulae or casks in this configuration.
+
+macOS privacy restrictions can block access to external or network drives
+and protected folders, even when your terminal can access them.
+Reinstall Homebrew on an internal disk outside protected folders such as
+Desktop, Documents and Downloads.
+Symlinking or mounting a blocked drive at /opt/homebrew does not help.

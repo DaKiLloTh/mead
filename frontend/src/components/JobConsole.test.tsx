@@ -3,10 +3,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, o?: Record<string, string>) => (key === 'failExplain.retryTitle' ? `${key} ${o?.title}` : key),
+  }),
 }))
 
-const mockJobs = vi.hoisted(() => ({ value: [] as unknown[], open: false, cancel: vi.fn(), runNext: vi.fn() }))
+const mockJobs = vi.hoisted(() => ({
+  value: [] as unknown[],
+  open: false,
+  cancel: vi.fn(),
+  runNext: vi.fn(),
+  runAction: vi.fn(),
+  confirm: vi.fn(async (..._args: unknown[]) => ({ ok: true, checked: [] as boolean[] })),
+}))
 
 vi.mock('../context/JobsContext', async () => {
   const { signal } = await import('@preact/signals')
@@ -28,11 +37,14 @@ vi.mock('../context/JobsContext', async () => {
       cancelJob: mockJobs.cancel,
       runJobNext: mockJobs.runNext,
       clearFinishedJobs: vi.fn(),
+      runAction: mockJobs.runAction,
     }),
   }
 })
 
 const diagnostics = vi.hoisted(() => vi.fn())
+vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => mockJobs.confirm }))
+
 vi.mock('../lib/api', () => ({ api: { sendJobInput: vi.fn(), gistLogs: vi.fn(), diagnostics } }))
 
 import JobConsole from './JobConsole'
@@ -296,5 +308,104 @@ describe('JobConsole', () => {
     await vi.waitFor(() => expect(consoleHeightSignal.value).toBe(0))
     rect.mockRestore()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('JobConsole progress and explanations', () => {
+  const failed = (extra: Record<string, unknown> = {}) => ({
+    id: 'f1',
+    title: 'Upgrade firefox',
+    status: 'error',
+    exitCode: 1,
+    startedAt: 0,
+    endedAt: 1000,
+    quiet: false,
+    interactive: false,
+    lines: [{ stream: 'stderr', text: 'Operation not permitted' }],
+    explanation: { kind: 'appManagement', summary: 's', cause: 'c', nextStep: 'n', action: 'openPrivacy', retry: true },
+    retry: async () => 'new-id',
+    ...extra,
+  })
+
+  afterEach(() => {
+    mockJobs.value = []
+    mockJobs.runAction.mockClear()
+    mockJobs.confirm.mockClear()
+  })
+
+  it('shows What went wrong on a failed job, and nothing on a cancelled or successful one', () => {
+    mockJobs.open = true
+    mockJobs.value = [failed()]
+    const { unmount } = render(<JobConsole />)
+    expect(screen.getByRole('region', { name: 'failExplain.heading' }).getAttribute('data-kind')).toBe('appManagement')
+    unmount()
+    for (const status of ['cancelled', 'success']) {
+      mockJobs.value = [failed({ status })]
+      const r = render(<JobConsole />)
+      expect(screen.queryByRole('region', { name: 'failExplain.heading' })).toBeNull()
+      r.unmount()
+    }
+    mockJobs.value = [failed({ explanation: undefined })]
+    render(<JobConsole />)
+    expect(screen.queryByRole('region', { name: 'failExplain.heading' })).toBeNull()
+  })
+
+  it('asks before it retries, then runs the same action through the queue', async () => {
+    const job = failed()
+    mockJobs.open = true
+    mockJobs.value = [job]
+    render(<JobConsole />)
+    fireEvent.click(screen.getByRole('button', { name: /failExplain.retry/ }))
+    await vi.waitFor(() => expect(mockJobs.runAction).toHaveBeenCalledWith(job.retry))
+    expect(mockJobs.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'failExplain.retryTitle Upgrade firefox', confirmLabel: 'failExplain.retry' })
+    )
+  })
+
+  it('does not retry when the confirm is declined, and offers no Retry for a job that cannot be re-run', async () => {
+    mockJobs.open = true
+    mockJobs.value = [failed()]
+    mockJobs.confirm.mockResolvedValueOnce({ ok: false, checked: [] })
+    const { unmount } = render(<JobConsole />)
+    fireEvent.click(screen.getByRole('button', { name: /failExplain.retry/ }))
+    await vi.waitFor(() => expect(mockJobs.confirm).toHaveBeenCalled())
+    await Promise.resolve()
+    expect(mockJobs.runAction).not.toHaveBeenCalled()
+    unmount()
+    mockJobs.value = [failed({ retry: undefined })]
+    render(<JobConsole />)
+    expect(screen.queryByRole('button', { name: /failExplain.retry/ })).toBeNull()
+  })
+
+  it('shows the progress strip on a running job and the step in the collapsed bar', () => {
+    const running = {
+      id: 'r1',
+      title: 'Upgrade all',
+      status: 'running',
+      startedAt: Date.now(),
+      quiet: false,
+      interactive: false,
+      lines: [],
+      progress: { step: 'downloading', package: 'ripgrep', percent: 30 },
+    }
+    mockJobs.open = true
+    mockJobs.value = [running]
+    const { unmount } = render(<JobConsole />)
+    expect(screen.getByRole('group', { name: 'jobProgress.label' })).toBeTruthy()
+    unmount()
+    mockJobs.open = false
+    render(<JobConsole />)
+    expect(screen.getByTestId('collapsed-step').textContent).toBe('jobProgress.steps.downloading')
+    expect(screen.queryByRole('group', { name: 'jobProgress.label' })).toBeNull()
+  })
+
+  it('shows no strip for a running job brew has said nothing about', () => {
+    mockJobs.open = true
+    mockJobs.value = [
+      { id: 'r2', title: 'Upgrade x', status: 'running', startedAt: 0, quiet: false, interactive: false, lines: [] },
+    ]
+    render(<JobConsole />)
+    expect(screen.queryByRole('group', { name: 'jobProgress.label' })).toBeNull()
+    expect(screen.queryByTestId('collapsed-step')).toBeNull()
   })
 })

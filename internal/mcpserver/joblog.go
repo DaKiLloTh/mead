@@ -30,10 +30,29 @@ type JobRecord struct {
 	// WaitingFor is the title of the running job a queued job waits for.
 	WaitingFor string `json:"waitingFor,omitempty"`
 	// Queued is when a job that had to wait was asked for.
-	Queued string   `json:"queued,omitempty"`
-	Output []string `json:"output"`
+	Queued string `json:"queued,omitempty"`
+	// Step and Progress say where a running job is, from what brew printed:
+	// "downloading", "pouring" and so on, with the package, the count in an
+	// upgrade of several and the download percent. Empty when brew said nothing mead understands.
+	Step     string `json:"step,omitempty"`
+	Progress string `json:"progress,omitempty"`
+	// Explanation says, for a failed job, what went wrong in plain words, the
+	// likely cause and a next step, when the failure is a known one. It is the
+	// same table the app's "What went wrong" card uses.
+	Explanation *JobExplanation `json:"explanation,omitempty"`
+	Output      []string        `json:"output"`
 	// Trimmed says earlier lines were left out.
 	Trimmed bool `json:"trimmed,omitempty"`
+}
+
+// JobExplanation is the plain-words reading of a failed job.
+type JobExplanation struct {
+	Kind     string `json:"kind"`
+	Summary  string `json:"summary"`
+	Cause    string `json:"cause"`
+	NextStep string `json:"nextStep"`
+	// Command is one the user can run in Terminal. mead never runs it.
+	Command string `json:"command,omitempty"`
 }
 
 // JobLogAnswer is what job_log returns.
@@ -124,6 +143,13 @@ func trimJobs(jobs []JobRecord) []JobRecord {
 	for i, j := range jobs {
 		lines := []string{}
 		j.Title, j.Error, j.WaitingFor = CleanJobText(j.Title), CleanJobText(j.Error), CleanJobText(j.WaitingFor)
+		j.Step, j.Progress = CleanJobText(j.Step), CleanJobText(j.Progress)
+		if x := j.Explanation; x != nil {
+			// The sentences quote names from the output, so they are cleaned like it.
+			c := JobExplanation{Kind: CleanJobText(x.Kind), Summary: CleanJobText(x.Summary), Cause: CleanJobText(x.Cause),
+				NextStep: CleanJobText(x.NextStep), Command: CleanJobText(x.Command)}
+			j.Explanation = &c
+		}
 		for _, l := range j.Output {
 			l = CleanJobText(l)
 			if strings.TrimSpace(l) != "" {

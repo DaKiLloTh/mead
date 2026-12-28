@@ -1,0 +1,5 @@
+brew 9.0: new output format
+[1/4] resolving packages ...
+{"event":"download","pct":0.37}
+▶ Doing something nobody planned for
+==> Frobnicating the widgets

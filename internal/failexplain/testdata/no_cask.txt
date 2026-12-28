@@ -1,0 +1,3 @@
+Warning: Cask 'nonexistentxyzzy' is unavailable: No Cask with this name exists.
+Error: No casks found for nonexistentxyzzy.
+==> Searching for similarly named casks...

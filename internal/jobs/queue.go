@@ -267,6 +267,7 @@ func (jm *Manager) finish(d DoneEvent) {
 		st.cancel()
 		delete(jm.pre, d.ID)
 	}
+	delete(jm.progress, d.ID)
 	jm.mu.Unlock()
 	jm.emit(eventJobDone, d)
 	jm.release(d.ID)

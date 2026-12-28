@@ -1,0 +1,3 @@
+Warning: ripgrep 16.0.0 is already installed and up-to-date.
+To reinstall 16.0.0, run:
+  brew reinstall ripgrep

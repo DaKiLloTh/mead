@@ -1,0 +1,5 @@
+==> Fetching downloads for: ripgrep
+⠋ Bottle Manifest ripgrep (16.0.0)  Downloading    0.0B/  7.8KB
+✔︎ Bottle Manifest ripgrep (16.0.0)  Downloaded    7.8KB/  7.8KB
+⠙ Bottle ripgrep (16.0.0)           Downloading  550.4KB/  2.2MB
+⠚ Bottle ripgrep (16.0.0)           Downloading    1.1MB/  2.2MB

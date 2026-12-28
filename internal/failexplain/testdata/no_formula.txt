@@ -1,0 +1,3 @@
+Warning: No available formula with the name "nonexistentxyzzy".
+Error: No formulae or casks found for nonexistentxyzzy.
+==> Searching for similarly named formulae and casks...
