@@ -95,6 +95,15 @@ jobs:
         working-directory: frontend
         run: npm run storybook:build
 
+      # The website demo (docs/demo.md): built, then driven in Chromium inside a sandboxed iframe. It checks
+      # the tour, pause and play, reduced motion and ?interactive=1, and fails on any console error or any
+      # request outside the demo's own files.
+      - name: Website demo build and end to end check
+        working-directory: frontend
+        run: |
+          npm run build:demo
+          npm run test:demo
+
       - name: Go vet
         run: go vet ./...
 

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>mead demo</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+      /* The app is laid out in a real 1280x800 window (its media queries and viewport units see that size) and
+         the window is scaled to fit this page. */
+      iframe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1280px;
+        height: 800px;
+        border: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="app" title="mead" tabindex="-1"></iframe>
+    <script>
+      ;(function () {
+        var W = 1280
+        var H = 800
+        var frame = document.getElementById('app')
+        // ?interactive=1 and any other query go on to the window.
+        frame.src = './app.html' + location.search
+        function fit() {
+          var s = Math.min(innerWidth / W, innerHeight / H)
+          var x = (innerWidth - W * s) / 2
+          var y = (innerHeight - H * s) / 2
+          frame.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'
+        }
+        fit()
+        addEventListener('resize', fit)
+        // "pause" and "play" from the page around this one go on to the window.
+        addEventListener('message', function (e) {
+          if (e.source === window.parent && frame.contentWindow) frame.contentWindow.postMessage(e.data, '*')
+        })
+      })()
+    </script>
+  </body>
+</html>

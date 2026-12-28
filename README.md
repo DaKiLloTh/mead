@@ -123,6 +123,11 @@ sets `MEAD_TEST_SAVE_PATH` and `MEAD_TEST_OPEN_PATH` to the files an export save
 to and an import opens. A Move to a new Mac export is the user's own file, so it
 is written even in dry run.
 
+The homepage demo is the real frontend on made-up data with a scripted Meadow
+tour. `cd frontend && npm run build:demo` writes it to `frontend/dist-demo/`
+(add `?interactive=1` to click around), and `npm run test:demo` drives the build
+in Chromium. See [docs/demo.md](docs/demo.md).
+
 mead also runs on Linux, but only from source for now. See
 [docker/linux-build](docker/linux-build/README.md) to build and try it from a
 Mac, and the [status](docs/cross-platform-architecture.md#status) for what's

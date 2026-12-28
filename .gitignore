@@ -2,6 +2,7 @@ build/bin
 .task
 node_modules
 frontend/dist
+frontend/dist-demo
 frontend/bindings
 frontend/coverage
 frontend/package.json.md5

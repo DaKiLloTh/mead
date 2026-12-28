@@ -198,7 +198,7 @@ tour.pause(); tour.resume(); tour.cancel()
 await tour.done // 'finished' or 'cancelled'
 ```
 
-A step can open a view, open the panel, type into the message box, send it, stream a scripted reply and point at an id. Paused time does not count. `prepareScriptedChat()` turns the chat on with a ready state so the panel works without an agent. The sprite for the bee is `pixelBeeSprite()` in `lib/pixelBee.ts` (grid, poses, wing frames and a hex palette for both themes).
+A step can open a view, open the panel, type into the message box, send it, stream a scripted reply and point at an id. Paused time does not count. `prepareScriptedChat()` turns the chat on with a ready state so the panel works without an agent. The website's live demo runs a tour on fake data ([demo.md](demo.md)). The sprite for the bee is `pixelBeeSprite()` in `lib/pixelBee.ts` (grid, poses, wing frames and a hex palette for both themes).
 
 ## The panel
 
