@@ -112,9 +112,9 @@
     "statCasksInstalled": "已安裝的 casks",
     "runDoctor": "執行 doctor",
     "healthTitle": "健康狀態",
-    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks",
+    "deprecatedTooltip": "上游已標示為棄用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
     "deprecated": "已棄用",
-    "disabledTooltip": "上游已停用的 formulae／casks",
+    "disabledTooltip": "上游已停用的 formulae／casks。開啟清單可查看每一項的原因和替代品。",
     "disabled": "已停用",
     "pinnedTooltip": "已固定的 formulae",
     "pinned": "已固定",
@@ -695,7 +695,8 @@
       "plan_install": "安裝計畫",
       "ui_map": "mead 中各項的位置",
       "ui_open_view": "在 mead 中開啟檢視",
-      "ui_point": "指向 mead 中的控制項"
+      "ui_point": "指向 mead 中的控制項",
+      "propose_try": "建議試用工具"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -1369,5 +1370,37 @@
     "sizeLine": "下載 {{download}} · 磁碟佔用 {{disk}}",
     "sizeLineDependencies": "包含相依項目：{{count}}",
     "sizeLineLoading": "正在查詢大小"
+  },
+  "tryTool": {
+    "title": "試用 {{name}}",
+    "intro": "執行 {{name}} 中的一個指令，查看它的輸出。",
+    "noteInstalled": "{{name}} 已安裝，所以不會下載任何內容。",
+    "noteNotInstalled": "{{name}} 尚未安裝。「執行」使用 brew exec，它會先安裝 {{name}} 和缺少的相依項目，並保持已安裝狀態。之後你可以將它移除。",
+    "noteSandbox": "指令在 Homebrew 的沙盒中執行，只能寫入之後會被刪除的暫存資料夾。60 秒後、輸出達到 256 KB 時，或關閉此視窗時會停止。",
+    "command": "指令",
+    "commandHint": "公式中的程式。它的名稱可能與公式不同，例如 ripgrep 對應 rg。留空則使用公式名稱。",
+    "args": "引數",
+    "argsHint": "以空格分隔。引號可把詞語放在一起。其他內容都不會被解讀：沒有變數、管線或萬用字元。",
+    "allowNetwork": "允許該指令使用網路",
+    "willRun": "將要執行",
+    "output": "輸出",
+    "run": "執行",
+    "stop": "停止",
+    "keptNote": "{{name}} 是為此安裝的，現在仍已安裝。它需要的相依項目也會保留，直到你在「維護」中執行 Autoremove。",
+    "remove": "解除安裝 {{name}}",
+    "removeConfirmBody": "這會再次移除 {{name}}。它的相依項目會保留，直到你在「維護」中執行 Autoremove。",
+    "removed": "{{name}} 已解除安裝。",
+    "notFoundHint": "公式中的程式可能叫別的名字。請修改指令，例如 ripgrep 對應 rg。",
+    "tryIt": "試用",
+    "tryItTitle": "用 brew exec 執行一次 {{name}} 中的指令",
+    "outcome": {
+      "ok": "已完成。",
+      "failed": "指令失敗，結束代碼 {{code}}。",
+      "notFound": "在公式中找不到 {{command}}。",
+      "timedOut": "耗時過長，已停止。",
+      "tooMuch": "輸出過多，已停止。",
+      "stopped": "已停止。",
+      "dryRun": "試執行：沒有執行任何內容。"
+    }
   }
 }

@@ -112,9 +112,9 @@
     "statCasksInstalled": "インストール済みのCask",
     "runDoctor": "doctorを実行",
     "healthTitle": "ヘルスチェック",
-    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask",
+    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
     "deprecated": "非推奨",
-    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask",
+    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
     "disabled": "無効",
     "pinnedTooltip": "固定されているフォーミュラ",
     "pinned": "固定済み",
@@ -695,7 +695,8 @@
       "plan_install": "インストール計画",
       "ui_map": "meadのどこに何があるか",
       "ui_open_view": "meadでビューを開く",
-      "ui_point": "meadのコントロールを指し示す"
+      "ui_point": "meadのコントロールを指し示す",
+      "propose_try": "ツールを試すことを提案"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -1369,5 +1370,37 @@
     "sizeLine": "ダウンロード {{download}} ・ ディスク上 {{disk}}",
     "sizeLineDependencies": "依存パッケージを含む：{{count}}",
     "sizeLineLoading": "サイズを確認中"
+  },
+  "tryTool": {
+    "title": "{{name}} を試す",
+    "intro": "{{name}} のコマンドを1つ実行して、出力を確認します。",
+    "noteInstalled": "{{name}} はインストール済みなので、何もダウンロードされません。",
+    "noteNotInstalled": "{{name}} はインストールされていません。「実行」は brew exec を使い、先に {{name}} と不足している依存パッケージをインストールし、そのまま残します。あとで削除できます。",
+    "noteSandbox": "コマンドは Homebrew のサンドボックス内で実行されます。書き込めるのは、あとで削除される一時フォルダだけです。60秒後、出力が256 KBに達したとき、またはこのウインドウを閉じると停止します。",
+    "command": "コマンド",
+    "commandHint": "フォーミュラ内のプログラム名です。ripgrep の rg のように、フォーミュラと名前が違う場合があります。空欄ならフォーミュラ名を使います。",
+    "args": "引数",
+    "argsHint": "スペースで区切ります。引用符で語をまとめられます。それ以外は解釈されません(変数、パイプ、ワイルドカードは使えません)。",
+    "allowNetwork": "コマンドにネットワークの使用を許可する",
+    "willRun": "実行する内容",
+    "output": "出力",
+    "run": "実行",
+    "stop": "停止",
+    "keptNote": "{{name}} はこのためにインストールされ、まだインストールされています。必要だった依存パッケージも、メンテナンスの Autoremove で削除するまで残ります。",
+    "remove": "{{name}} をアンインストール",
+    "removeConfirmBody": "{{name}} を再び削除します。依存パッケージは、メンテナンスの Autoremove を実行するまで残ります。",
+    "removed": "{{name}} をアンインストールしました。",
+    "notFoundHint": "フォーミュラによってプログラム名が違うことがあります。ripgrep の rg のように、コマンドを変更してください。",
+    "tryIt": "試す",
+    "tryItTitle": "brew exec で {{name}} のコマンドを1回実行します",
+    "outcome": {
+      "ok": "完了しました。",
+      "failed": "コマンドが終了コード {{code}} で失敗しました。",
+      "notFound": "フォーミュラに {{command}} が見つかりませんでした。",
+      "timedOut": "時間がかかりすぎたため停止しました。",
+      "tooMuch": "出力が多すぎたため停止しました。",
+      "stopped": "停止しました。",
+      "dryRun": "ドライラン: 何も実行されていません。"
+    }
   }
 }

@@ -15,6 +15,7 @@ import {
   BadgeBrokenIcon,
   BadgeInstalledIcon,
   BadgeOutdatedIcon,
+  BeakerIcon,
   BrewfileIcon,
   CheckIcon,
   DownloadIcon,
@@ -28,6 +29,7 @@ import {
   XIcon,
 } from './Icons'
 import Tabs, { TabPanel } from './Tabs'
+import TryToolDialog from './TryToolDialog'
 import ExternalLink from './ExternalLink'
 import PackageIcon from './PackageIcon'
 import TypeBadge from './TypeBadge'
@@ -101,6 +103,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const tree = useSignal<string | null>(null)
   const treeLoading = useSignal(false)
   const busy = useSignal(false)
+  const tryOpen = useSignal(false)
   const tagInput = useSignal('')
   // What's been typed and not saved yet. Until then the box shows the saved
   // note, which can load after this does or change in another window.
@@ -929,6 +932,17 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
           </TabPanel>
 
           <div className="modal-action flex-wrap">
+            {!pkg.isCask && !(pkg.disabled && !pkg.installed) && (
+              <button
+                type="button"
+                className="btn"
+                disabled={busy.value}
+                title={t('tryTool.tryItTitle', { name: pkg.name })}
+                onClick={() => (tryOpen.value = true)}
+              >
+                <BeakerIcon className="size-4" /> {t('tryTool.tryIt')}
+              </button>
+            )}
             {!pkg.isCask && pkg.installed && (
               <button
                 data-guide="detail-link"
@@ -1008,6 +1022,17 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             )}
           </div>
         </>
+      )}
+      {tryOpen.value && pkg && !pkg.isCask && (
+        <TryToolDialog
+          key={pkg.name}
+          name={pkg.name}
+          installed={pkg.installed}
+          onClose={() => {
+            tryOpen.value = false
+            refresh()
+          }}
+        />
       )}
     </Frame>
   )

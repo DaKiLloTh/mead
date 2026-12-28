@@ -118,9 +118,9 @@
     "statCasksInstalled": "Casks installés",
     "runDoctor": "Lancer doctor",
     "healthTitle": "État de santé",
-    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont",
+    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
     "deprecated": "Dépréciés",
-    "disabledTooltip": "Formules/casks désactivés en amont",
+    "disabledTooltip": "Formules/casks désactivés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
     "disabled": "Désactivés",
     "pinnedTooltip": "Formules épinglées",
     "pinned": "Épinglés",
@@ -723,7 +723,8 @@
       "plan_install": "Plan d'installation",
       "ui_map": "Où se trouvent les choses dans mead",
       "ui_open_view": "Ouvrir une vue dans mead",
-      "ui_point": "Pointer une commande dans mead"
+      "ui_point": "Pointer une commande dans mead",
+      "propose_try": "Proposer d'essayer un outil"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",
@@ -1400,5 +1401,37 @@
     "sizeLine": "Téléchargement {{download}} · Sur le disque {{disk}}",
     "sizeLineDependencies": "Inclut des dépendances : {{count}}",
     "sizeLineLoading": "Recherche des tailles"
+  },
+  "tryTool": {
+    "title": "Essayer {{name}}",
+    "intro": "Exécutez une commande de {{name}} et voyez ce qu'elle affiche.",
+    "noteInstalled": "{{name}} est déjà installé, rien n'est téléchargé.",
+    "noteNotInstalled": "{{name}} n'est pas installé. Exécuter utilise brew exec, qui l'installe d'abord, avec les dépendances manquantes, et les laisse installés. Vous pourrez le retirer ensuite.",
+    "noteSandbox": "La commande s'exécute dans le bac à sable de Homebrew. Elle ne peut écrire que dans un dossier temporaire, supprimé ensuite. Elle s'arrête après 60 secondes, après 256 Ko de sortie ou à la fermeture de cette fenêtre.",
+    "command": "Commande",
+    "commandHint": "Le programme dans la formule. Il peut porter un autre nom que la formule, comme rg pour ripgrep. Laissez vide pour utiliser le nom de la formule.",
+    "args": "Arguments",
+    "argsHint": "Séparés par des espaces. Les guillemets regroupent les mots. Rien d'autre n'est interprété : ni variables, ni tubes, ni jokers.",
+    "allowNetwork": "Autoriser la commande à utiliser le réseau",
+    "willRun": "Ceci sera exécuté",
+    "output": "Sortie",
+    "run": "Exécuter",
+    "stop": "Arrêter",
+    "keptNote": "{{name}} a été installé pour cela et reste installé. Les dépendances nécessaires restent aussi, jusqu'à ce qu'Autoremove dans Maintenance les retire.",
+    "remove": "Désinstaller {{name}}",
+    "removeConfirmBody": "Cela retire de nouveau {{name}}. Ses dépendances restent jusqu'à ce que vous lanciez Autoremove dans Maintenance.",
+    "removed": "{{name}} a été désinstallé.",
+    "notFoundHint": "La formule nomme peut-être son programme autrement. Changez la commande, comme rg pour ripgrep.",
+    "tryIt": "Essayer",
+    "tryItTitle": "Exécuter une fois une commande de {{name}} avec brew exec",
+    "outcome": {
+      "ok": "Terminé.",
+      "failed": "La commande a échoué avec le code de sortie {{code}}.",
+      "notFound": "{{command}} est introuvable dans la formule.",
+      "timedOut": "Arrêté car c'était trop long.",
+      "tooMuch": "Arrêté car la sortie était trop volumineuse.",
+      "stopped": "Arrêté.",
+      "dryRun": "Simulation : rien n'a été exécuté."
+    }
   }
 }

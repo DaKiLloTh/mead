@@ -119,6 +119,9 @@ func (a *App) chatManager() *assistant.Manager {
 // ServiceShutdown stops the assistant, and everything it started, when mead
 // quits.
 func (a *App) ServiceShutdown() error {
+	if a.try != nil {
+		a.try.Shutdown()
+	}
 	if a.chat.m != nil {
 		a.chat.m.Stop()
 	}

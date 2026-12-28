@@ -12,6 +12,7 @@ import type * as releasenotes from '../../bindings/mead/internal/releasenotes/mo
 import type * as platform from '../../bindings/mead/internal/platform/models'
 import type * as security from '../../bindings/mead/internal/security/models'
 import type * as store from '../../bindings/mead/internal/store/models'
+import type * as trytool from '../../bindings/mead/internal/trytool/models'
 import type * as toolbar from '../../bindings/mead/internal/toolbar/models'
 import type * as touchid from '../../bindings/mead/internal/touchid/models'
 import { adapt, type Plain } from './bindings'
@@ -29,6 +30,7 @@ export type BrewSettings = Plain<brew.Settings>
 export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
 export type UpgradePlan = Plain<brew.UpgradePlan>
+export type TryPlan = Plain<trytool.Plan>
 export type InstallPreview = Plain<installpreview.Preview>
 export type InstallPreviewItem = Plain<installpreview.Item>
 export type InstallPreviewBytes = Plain<installpreview.Bytes>
@@ -141,6 +143,11 @@ export const api = {
   setDiscoverEnabled: (on: boolean) => App.SetDiscoverEnabled(on),
   includeCasks: () => App.IncludeCasks(),
   setIncludeCasks: (greedy: Greedy) => App.SetIncludeCasks(greedy),
+  tryPlan: (name: string, command: string, argLine: string, allowNetwork: boolean) =>
+    App.TryPlan(name, command, argLine, allowNetwork),
+  tryRun: (id: string, name: string, command: string, argLine: string, allowNetwork: boolean) =>
+    App.TryRun(id, name, command, argLine, allowNetwork),
+  tryCancel: (id: string) => App.TryCancel(id),
   previewInstall: (name: string, isCask: boolean) => App.PreviewInstall(name, isCask),
   previewInstallVulns: (names: string[]) => App.PreviewInstallVulns(names),
   cancelInstallPreview: () => App.CancelInstallPreview(),

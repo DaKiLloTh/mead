@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { expect } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import SearchResultCard from './SearchResultCard'
 
 const meta: Meta<typeof SearchResultCard> = {
@@ -28,6 +28,9 @@ const meta: Meta<typeof SearchResultCard> = {
     },
     installed: false,
     busy: false,
+    onTry: fn(),
+    onInstall: fn(),
+    onOpenDetail: fn(),
   },
 }
 export default meta
@@ -46,10 +49,32 @@ export const Installed: Story = {
   },
 }
 
+/** A formula can be tried without installing: the button sits beside Install and doesn't open the details. */
+export const TryIt: Story = {
+  play: async ({ canvas, args, userEvent }) => {
+    const button = await canvas.findByRole('button', { name: 'Try it' })
+    await expect(button).toHaveAttribute('title', 'Run one command from wget once, with brew exec')
+    await userEvent.click(button)
+    await expect(args.onTry).toHaveBeenCalledTimes(1)
+    await expect(args.onOpenDetail).not.toHaveBeenCalled()
+    await expect(canvas.getByRole('button', { name: 'Install' })).toBeVisible()
+  },
+}
+
+/** An installed formula can be tried too, and nothing is downloaded. */
+export const InstalledCanBeTried: Story = {
+  args: { installed: true },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Try it' })).toBeVisible()
+    await expect(canvas.getByText('installed')).toBeVisible()
+  },
+}
+
 export const InstallInProgress: Story = {
   args: { busy: true },
 }
 
+/** Casks are apps, so there is nothing to try. */
 export const Cask: Story = {
   args: {
     result: {
@@ -65,6 +90,10 @@ export const Cask: Story = {
       installs: 0,
       growth: 0,
     },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Install' })).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Try it' })).toBeNull()
   },
 }
 
@@ -87,6 +116,11 @@ export const NonStandardTap: Story = {
 }
 
 export const DeprecatedAndDisabled: Story = {
+  play: async ({ canvas }) => {
+    // Homebrew won't install a disabled formula, so there is nothing to try.
+    await expect(await canvas.findByText('disabled')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Try it' })).toBeNull()
+  },
   args: {
     result: {
       name: 'old-formula',

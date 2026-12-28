@@ -115,9 +115,9 @@
     "statCasksInstalled": "설치된 캐스크",
     "runDoctor": "doctor 실행",
     "healthTitle": "상태",
-    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크",
+    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
     "deprecated": "지원 중단",
-    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크",
+    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
     "disabled": "비활성화됨",
     "pinnedTooltip": "고정된 포뮬러",
     "pinned": "고정됨",
@@ -709,7 +709,8 @@
       "plan_install": "설치 계획",
       "ui_map": "mead에서 항목 위치",
       "ui_open_view": "mead에서 보기 열기",
-      "ui_point": "mead의 컨트롤 가리키기"
+      "ui_point": "mead의 컨트롤 가리키기",
+      "propose_try": "도구 사용해 보기 제안"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -1384,5 +1385,37 @@
     "sizeLine": "다운로드 {{download}} · 디스크 사용량 {{disk}}",
     "sizeLineDependencies": "의존성 포함: {{count}}",
     "sizeLineLoading": "크기 조회 중"
+  },
+  "tryTool": {
+    "title": "{{name}} 사용해 보기",
+    "intro": "{{name}}의 명령을 하나 실행하고 출력을 확인합니다.",
+    "noteInstalled": "{{name}}은(는) 이미 설치되어 있어 아무것도 다운로드하지 않습니다.",
+    "noteNotInstalled": "{{name}}은(는) 설치되어 있지 않습니다. 실행은 brew exec을 사용해 먼저 {{name}}과 없는 의존성을 설치하고 그대로 둡니다. 나중에 제거할 수 있습니다.",
+    "noteSandbox": "명령은 Homebrew의 샌드박스에서 실행됩니다. 나중에 삭제되는 임시 폴더에만 쓸 수 있습니다. 60초 후, 출력이 256KB에 이르면, 또는 이 창을 닫으면 멈춥니다.",
+    "command": "명령",
+    "commandHint": "포뮬러 안의 프로그램입니다. ripgrep의 rg처럼 포뮬러와 이름이 다를 수 있습니다. 비워 두면 포뮬러 이름을 사용합니다.",
+    "args": "인수",
+    "argsHint": "공백으로 구분합니다. 따옴표는 단어를 묶습니다. 그 외에는 해석되지 않습니다. 변수, 파이프, 와일드카드를 쓸 수 없습니다.",
+    "allowNetwork": "명령이 네트워크를 사용하도록 허용",
+    "willRun": "실행할 내용",
+    "output": "출력",
+    "run": "실행",
+    "stop": "중지",
+    "keptNote": "{{name}}은(는) 이를 위해 설치되었고 계속 설치되어 있습니다. 필요했던 의존성도 유지보수의 Autoremove로 제거할 때까지 남습니다.",
+    "remove": "{{name}} 제거",
+    "removeConfirmBody": "{{name}}을(를) 다시 제거합니다. 의존성은 유지보수에서 Autoremove를 실행할 때까지 남습니다.",
+    "removed": "{{name}}을(를) 제거했습니다.",
+    "notFoundHint": "포뮬러가 프로그램을 다른 이름으로 부를 수 있습니다. ripgrep의 rg처럼 명령을 바꾸세요.",
+    "tryIt": "사용해 보기",
+    "tryItTitle": "brew exec으로 {{name}}의 명령을 한 번 실행합니다",
+    "outcome": {
+      "ok": "완료했습니다.",
+      "failed": "명령이 종료 코드 {{code}}로 실패했습니다.",
+      "notFound": "포뮬러에서 {{command}}을(를) 찾지 못했습니다.",
+      "timedOut": "너무 오래 걸려 중지했습니다.",
+      "tooMuch": "출력이 너무 많아 중지했습니다.",
+      "stopped": "중지했습니다.",
+      "dryRun": "시험 실행: 아무것도 실행하지 않았습니다."
+    }
   }
 }

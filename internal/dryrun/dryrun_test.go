@@ -14,7 +14,7 @@ func TestBrewChanges(t *testing.T) {
 		{"services", "start", "x"}, {"services", "stop", "x"}, {"services", "restart", "x"}, {"services", "kill", "x"},
 		{"services", "run", "x"}, {"services", "cleanup"}, {"bundle"}, {"bundle", "install", "--file=x"},
 		{"bundle", "--file=x"}, {"bundle", "cleanup", "--force", "--file=x"}, {"bundle", "dump", "--file=x"},
-		{"developer", "on"}, {"trust", "--json=v1", "--tap", "a/b"}, {"trust", "--json=v1", "a/b"}, {"trust"},
+		{"developer", "on"}, {"exec", "--formulae=jq", "--", "jq"}, {"x", "jq"}, {"trust", "--json=v1", "--tap", "a/b"}, {"trust", "--json=v1", "a/b"}, {"trust"},
 	}
 	for _, args := range changing {
 		if !BrewChanges(args) {

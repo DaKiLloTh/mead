@@ -109,6 +109,15 @@ async function captureTheme(browser, theme, outDir) {
   await page.waitForSelector('text=/wget/i', { timeout: 30_000 })
   await shoot(page, `${outDir}/search${suffix}.png`)
 
+  // The Try it panel, opened and left alone: pressing Run would run brew exec.
+  await page.getByRole('button', { name: 'Try it' }).first().click()
+  const tryDialog = page.getByRole('dialog', { name: /^Try / })
+  await tryDialog.waitFor()
+  await page.waitForTimeout(500) // the dialog fades in
+  await shoot(page, `${outDir}/try-it${suffix}.png`)
+  await page.keyboard.press('Escape')
+  await tryDialog.waitFor({ state: 'hidden' })
+
   await clickNavItem(page, 'Security')
   // Shows the results. If the scan is slow or fails, the page is still worth
   // having as it is.
