@@ -19,6 +19,7 @@ import (
 	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/releasenotes"
+	"mead/internal/setupcheck"
 	"os"
 	"strings"
 	"time"
@@ -51,6 +52,9 @@ type Backend interface {
 	// Outlook is what Homebrew's plans for Intel Macs and older macOS mean for
 	// this Mac's packages.
 	Outlook(ctx context.Context) (*brew.Outlook, error)
+	// Setup is how Homebrew is set up on this Mac: the account, the prefix,
+	// the PATH and the shell.
+	Setup(ctx context.Context) (*setupcheck.Report, error)
 	Health(ctx context.Context) (*Health, error)
 	// Tools says whether this Mac has each command, and where it's from.
 	Tools(ctx context.Context, commands []string) ([]Tool, error)
@@ -328,6 +332,7 @@ func New(b Backend, version string) *mcp.Server {
 		Instructions: "mead manages Homebrew on this Mac. Use it to see what's installed, what needs updating (leaving out what the user snoozed), " +
 			"security problems, and to read the user's own notes and tags. When a command isn't found, or a project needs tools, use check_tools to see what's missing and which package provides it. " +
 			"When something stopped working, list_recent_changes, find_broken_packages and list_services show whether Homebrew is the cause. " +
+			"When brew says permission denied, or the wrong version of a tool runs, check_setup shows the account, prefix, PATH and shell problems behind it. " +
 			"To install several packages, call install once with all of them, so the user approves once. Changes only work if the user has allowed them in mead.",
 	})
 	g := guard{s: s, b: b, p: b.Permissions()}
@@ -382,6 +387,11 @@ func New(b Backend, version string) *mcp.Server {
 		"On a Mac that needs no warning, relevant is false and nothing else is filled in. Use it for \"what happens to my packages next year?\". The lists show names only. It changes nothing."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Outlook(ctx))
+		})
+	addTool(g, readOnly("check_setup", "How Homebrew is set up on this Mac, as checks that each say ok, info, warning, problem or skipped: whether the account is an administrator (casks that use an installer package need an administrator's password), whether the user can write to Homebrew's prefix, a non-standard prefix, more than one Homebrew, programs earlier on the PATH that hide Homebrew's of the same name (pyenv, asdf, nvm, MacPorts, the system's), a shell profile with no `brew shellenv` line, and installed casks that need a password. "+
+		"Each check has the paths and names it is about and commands for the user to run in Terminal. Use it for \"why does brew say permission denied?\" or \"why is the wrong python or node running?\". It only reads: it doesn't run sudo or change any file, and the commands are for the user, not for you to run."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Setup(ctx))
 		})
 	addTool(g, readOnly("homebrew_health", "A summary: Homebrew's version, how many formulae and casks are installed, outdated, deprecated, disabled and pinned."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {

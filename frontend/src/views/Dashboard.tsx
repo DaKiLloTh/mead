@@ -24,6 +24,7 @@ import {
 } from '../components/Icons'
 import Bee, { Honeycomb } from '../components/Bee'
 import ErrorAlert from '../components/ErrorAlert'
+import { openSetupChecklist } from '../context/SetupSignal'
 import ExternalLink from '../components/ExternalLink'
 import LoadingRow from '../components/LoadingRow'
 import PackageDetailModal, { type DetailTarget } from '../components/PackageDetailModal'
@@ -205,6 +206,9 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
           </ExternalLink>
           <button type="button" className="btn btn-sm" onClick={refresh}>
             <RefreshIcon className="size-4" /> {t('common.tryAgain')}
+          </button>
+          <button type="button" className="btn btn-sm" onClick={openSetupChecklist}>
+            {t('setup.checkMySetup')}
           </button>
         </div>
       </div>

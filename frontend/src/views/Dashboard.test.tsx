@@ -15,6 +15,7 @@ const { api, bump, snoozed } = vi.hoisted(() => ({
     upgradeAll: vi.fn(),
     doctor: vi.fn(),
     scanVulnerabilities: vi.fn(),
+    setupCheck: vi.fn(),
   },
   bump: vi.fn(),
   snoozed: new Set<string>(),
@@ -56,6 +57,7 @@ import { refreshSignal } from '../context/RefreshSignal'
 import { outdatedSignal } from '../context/OutdatedSignal'
 import { servicesSignal } from '../context/ServicesSignal'
 import { systemInfoSignal } from '../context/SystemInfoSignal'
+import { setupChecklistOpenSignal } from '../context/SetupSignal'
 import { initialVulnScanState, vulnScanSignal } from '../context/VulnScanSignal'
 import type { OutdatedPackage } from '../lib/api'
 import Dashboard from './Dashboard'
@@ -227,6 +229,15 @@ it('opens the matching page from each number', () => {
 it('explains how to install Homebrew when it is missing', () => {
   systemInfoSignal.value = { info: null, loading: false, error: 'brew not found' } as never
   expect(show(null).getByText('dashboard.installHint')).toBeTruthy()
+})
+
+it('offers the setup checklist when Homebrew is missing', () => {
+  systemInfoSignal.value = { info: null, loading: false, error: 'brew not found' } as never
+  api.setupCheck.mockResolvedValue({ checks: [], attention: 0 })
+  setupChecklistOpenSignal.value = false
+  fireEvent.click(show(null).getByText('setup.checkMySetup'))
+  expect(setupChecklistOpenSignal.value).toBe(true)
+  expect(api.setupCheck).toHaveBeenCalled()
 })
 
 it('shows a helpful empty state in Recent activity, with links and no extra bee', async () => {

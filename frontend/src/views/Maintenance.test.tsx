@@ -18,6 +18,8 @@ const m = vi.hoisted(() => ({
   api: {
     cacheInfo: vi.fn(),
     macOutlook: vi.fn(),
+    setupCheck: vi.fn(),
+    copyText: vi.fn(),
     largestInstalledPackages: vi.fn(),
     scanLeftovers: vi.fn(),
     deleteLeftovers: vi.fn(),
@@ -50,6 +52,8 @@ vi.mock('../components/MoveToNewMac', () => ({ default: () => <div>move to a new
 vi.mock('../components/CleanupSuggestions', () => ({ default: () => <div>cleanup suggestions</div> }))
 vi.mock('../components/KeptBrewfile', () => ({ default: () => <div>kept brewfile</div> }))
 
+import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
+import { setupFine, setupTroubled } from '../test/setupFixtures'
 import Maintenance from './Maintenance'
 import { openMoveTabSignal } from '../context/MoveSignal'
 
@@ -81,6 +85,9 @@ beforeEach(() => {
   m.confirm.mockResolvedValue({ ok: true, checked: [] })
   m.api.cacheInfo.mockResolvedValue({ path: '/cache', sizeHuman: '1 GB' })
   m.api.macOutlook.mockResolvedValue({ relevant: false })
+  m.api.setupCheck.mockResolvedValue(setupFine)
+  setupReportSignal.value = null
+  setupErrorSignal.value = null
   m.api.largestInstalledPackages.mockResolvedValue([])
   m.api.scanLeftovers.mockResolvedValue(leftoverItems)
   m.api.deleteLeftovers.mockResolvedValue(undefined)
@@ -180,6 +187,32 @@ describe('Maintenance doctor tab', () => {
     await waitFor(() => click('doctor.fix'))
     await waitFor(() => expect(m.confirm).toHaveBeenCalled())
     expect(m.api.applyDoctorFix).not.toHaveBeenCalled()
+  })
+})
+
+describe('Maintenance doctor tab setup checks', () => {
+  it('shows the setup checks below the doctor, all fine', async () => {
+    render(<Maintenance />)
+    expect(await screen.findByText('setup.allFine')).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'setup.title' })).toBeTruthy()
+    expect(m.api.setupCheck).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows what needs a look as cards with a command to copy', async () => {
+    m.api.setupCheck.mockResolvedValue(setupTroubled)
+    render(<Maintenance />)
+    expect(await screen.findByText('setup.checks.shell.title')).toBeTruthy()
+    expect(screen.getByText('setup.checks.shadow.title')).toBeTruthy()
+    expect(screen.getByText('eval "$(/Users/sam/homebrew/bin/brew shellenv)"')).toBeTruthy()
+  })
+
+  it('checks again on request', async () => {
+    render(<Maintenance />)
+    await screen.findByText('setup.allFine')
+    m.api.setupCheck.mockResolvedValue(setupTroubled)
+    click('setup.checkAgain')
+    expect(await screen.findByText('setup.checks.shell.title')).toBeTruthy()
+    expect(m.api.setupCheck).toHaveBeenCalledTimes(2)
   })
 })
 

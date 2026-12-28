@@ -43,6 +43,9 @@ type Settings struct {
 	// IntelNoticeDismissed is set once the user closes the notice that
 	// Homebrew is ending support for Intel Macs.
 	IntelNoticeDismissed bool `json:"intelNoticeDismissed"`
+	// SetupChecklistSeen is set once the user has closed the first-run
+	// checklist of setup checks (see internal/setupcheck).
+	SetupChecklistSeen bool `json:"setupChecklistSeen,omitempty"`
 	// BrewfilePath is the Brewfile mead keeps up to date. Blank means brew's
 	// default one.
 	BrewfilePath string `json:"brewfilePath,omitempty"`
@@ -427,6 +430,21 @@ func (s *Store) IntelNoticeDismissed() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.IntelNoticeDismissed
+}
+
+// SetSetupChecklistSeen remembers that the user has closed the first-run checklist.
+func (s *Store) SetSetupChecklistSeen(seen bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.SetupChecklistSeen = seen
+	return s.saveLocked()
+}
+
+// SetupChecklistSeen reports whether the user has closed the first-run checklist.
+func (s *Store) SetupChecklistSeen() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data.Settings.SetupChecklistSeen
 }
 
 // SetBrewfilePath saves the Brewfile mead keeps up to date.

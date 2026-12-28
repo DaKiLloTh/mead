@@ -10,6 +10,7 @@ import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
 import type * as releasenotes from '../../bindings/mead/internal/releasenotes/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
+import type * as setupcheck from '../../bindings/mead/internal/setupcheck/models'
 import type * as security from '../../bindings/mead/internal/security/models'
 import type * as store from '../../bindings/mead/internal/store/models'
 import type * as trytool from '../../bindings/mead/internal/trytool/models'
@@ -38,6 +39,10 @@ export type InstallPreviewVulns = Plain<installpreview.Vulns>
 export type ResetTarget = Plain<brew.ResetTarget>
 export type DoctorWarning = Plain<brew.DoctorWarning>
 export type BrokenPackage = Plain<brew.BrokenPackage>
+export type SetupReport = Plain<setupcheck.Report>
+export type SetupCheck = Plain<setupcheck.Check>
+export type SetupCommand = Plain<setupcheck.Command>
+export type SetupShadow = Plain<setupcheck.Shadow>
 export type MacOutlook = Plain<brew.Outlook>
 export type OutlookPackage = Plain<brew.OutlookPackage>
 export type ServiceLog = Plain<brew.ServiceLog>
@@ -195,6 +200,9 @@ export const api = {
   copyText: (text: string) => App.CopyText(text),
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
   macOutlook: () => App.MacOutlook(),
+  setupCheck: () => App.SetupCheck(),
+  setupChecklistSeen: () => App.SetupChecklistSeen(),
+  markSetupChecklistSeen: () => App.MarkSetupChecklistSeen(),
   resetTargets: () => App.ResetTargets(),
   resetHomebrew: (names: string[], discard: boolean) => App.ResetHomebrew(names, discard),
   pin: (name: string, isCask = false) => App.Pin(name, isCask),

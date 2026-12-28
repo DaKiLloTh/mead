@@ -26,6 +26,8 @@ import Toasts from './components/Toasts'
 import RestartBanner from './components/RestartBanner'
 import IntelNotice from './components/IntelNotice'
 import { dismissIntelNotice, intelNoticeSignal, startIntelNoticeLoad } from './context/IntelNoticeSignal'
+import SetupChecklist from './components/SetupChecklist'
+import { startSetupChecklist } from './context/SetupSignal'
 import CommandPalette from './components/CommandPalette'
 import GuideCursor from './components/GuideCursor'
 import { startGuideEvents } from './context/GuideCursorSignal'
@@ -113,6 +115,7 @@ function AppShell() {
       startUpdateAvailablePolling()
       startCapabilitiesLoad()
       startIntelNoticeLoad()
+      void startSetupChecklist()
       // Told once, when mead had to set aside a settings file it couldn't read.
       api
         .damagedStore()
@@ -369,6 +372,7 @@ export default function App() {
       <AppShell />
       <ConfirmDialog />
       <InstallPreviewHost />
+      <SetupChecklist />
     </>
   )
 }

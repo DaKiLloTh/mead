@@ -19,6 +19,7 @@ import (
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
 	"mead/internal/security"
+	"mead/internal/setupcheck"
 	"mead/internal/store"
 )
 
@@ -245,6 +246,12 @@ func (r *Real) Broken(ctx context.Context) ([]Broken, error) {
 
 func (r *Real) Outlook(ctx context.Context) (*brew.Outlook, error) {
 	return brew.LoadOutlook(ctx, platform.CurrentMac())
+}
+
+// Setup checks how Homebrew is set up on this Mac. It only reads.
+func (r *Real) Setup(ctx context.Context) (*setupcheck.Report, error) {
+	rep := setupcheck.Load(ctx, setupcheck.Source{})
+	return &rep, nil
 }
 
 func (r *Real) Health(ctx context.Context) (*Health, error) {

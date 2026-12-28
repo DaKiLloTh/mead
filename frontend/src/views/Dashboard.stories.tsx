@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, waitFor } from 'storybook/test'
 import { outdatedSignal } from '../context/OutdatedSignal'
+import { systemInfoSignal } from '../context/SystemInfoSignal'
+import { setupChecklistOpenSignal } from '../context/SetupSignal'
 import { userDataSignal } from '../context/UserDataContext'
 import Dashboard from './Dashboard'
-import { fakePackage } from '../../.storybook/mocks/wailsApi'
+import { fails, fakePackage } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof Dashboard> = {
   title: 'Views/Dashboard',
@@ -88,5 +90,30 @@ export const RenamedPackage: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('heading', { name: 'Renamed packages' })).toBeVisible()
     await expect(await canvas.findByRole('button', { name: 'Move python-certifi to certifi' })).toBeEnabled()
+  },
+}
+
+/** Homebrew isn't installed: the install command, and a way into the setup checks. */
+export const HomebrewMissing: Story = {
+  parameters: {
+    backend: {
+      'app.App.GetSystemInfo': fails('could not find the `brew` executable on this system; is Homebrew installed'),
+    },
+  },
+  beforeEach: () => {
+    systemInfoSignal.value = {
+      info: null,
+      loading: false,
+      error: 'could not find the `brew` executable on this system; is Homebrew installed',
+    } as never
+    setupChecklistOpenSignal.value = false
+    return () => {
+      systemInfoSignal.value = { info: null, loading: true, error: null } as never
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText(/mead needs Homebrew installed/)).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Check my setup' }))
+    await waitFor(() => expect(setupChecklistOpenSignal.value).toBe(true))
   },
 }

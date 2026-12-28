@@ -81,6 +81,24 @@ var (
 // list didn't exist at all; see ResolveMasPath's doc comment).
 var lookPath = exec.LookPath
 
+// userHome is the user's home folder, or "" if it can't be found.
+func userHome() string {
+	home, _ := os.UserHomeDir()
+	return home
+}
+
+// BrewCandidates are the places mead looks for brew before falling back to
+// PATH: the Apple Silicon, Intel and Linux prefixes, then the two folders in
+// the user's home that Homebrew's own docs suggest for an account that can't
+// create /opt/homebrew (~/homebrew and ~/.homebrew).
+func BrewCandidates(home string) []string {
+	c := []string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/home/linuxbrew/.linuxbrew/bin/brew"}
+	if home != "" {
+		c = append(c, home+"/homebrew/bin/brew", home+"/.homebrew/bin/brew")
+	}
+	return c
+}
+
 // ResolveBrewPath locates the `brew` executable, preferring the well-known
 // Apple Silicon / Intel / Linuxbrew install locations before falling back to
 // PATH lookup.
@@ -90,7 +108,7 @@ func ResolveBrewPath() (string, error) {
 	if brewPath != "" {
 		return brewPath, nil
 	}
-	candidates := []string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/home/linuxbrew/.linuxbrew/bin/brew"}
+	candidates := BrewCandidates(userHome())
 	for _, c := range candidates {
 		if p, err := lookPath(c); err == nil {
 			brewPath = p

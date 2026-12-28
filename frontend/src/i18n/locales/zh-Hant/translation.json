@@ -696,7 +696,9 @@
       "ui_map": "mead 中各項的位置",
       "ui_open_view": "在 mead 中開啟檢視",
       "ui_point": "指向 mead 中的控制項",
-      "propose_try": "建議試用工具"
+      "propose_try": "建議試用工具",
+      "check_setup": "設定檢查",
+      "check_mac_outlook": "這台 Mac 的前景（Intel 和舊版 macOS）"
     },
     "assistantsApproveHint": "每項變更都會等你確認:mead 會請你用 Touch ID 或密碼核准,並說明是哪個助理提出的。",
     "assistantsActivityTitle": "助理的請求",
@@ -1152,7 +1154,9 @@
     "attachDoctor": "一則 doctor 警告",
     "attachService": "{{name}}服務",
     "attachVuln": "{{name}}的漏洞",
-    "attachOutdated": "{{name}}的更新"
+    "attachOutdated": "{{name}}的更新",
+    "attachSetup": "一項設定檢查",
+    "askSetup": "這項設定檢查在我的 Mac 上代表什麼，我該怎麼做？"
   },
   "deprecation": {
     "titleDeprecated": "已棄用",
@@ -1402,5 +1406,109 @@
       "stopped": "已停止。",
       "dryRun": "試執行：沒有執行任何內容。"
     }
+  },
+  "setup": {
+    "title": "設定檢查",
+    "checklistTitle": "快速看一下你的 Homebrew 設定",
+    "intro": "在這裡 mead 只讀取，從不執行 sudo，也不會編輯你的 shell 檔案。有需要修正的地方，它會給你一條指令，由你自己在「終端機」裡複製並執行。",
+    "checkAgain": "重新檢查",
+    "checking": "正在檢查…",
+    "close": "關閉",
+    "copy": "拷貝",
+    "copied": "已拷貝",
+    "copyLabel": "拷貝：{{label}}",
+    "errorTitle": "無法檢查設定",
+    "allFine": "沒有需要你處理的項目。",
+    "passed": "正常或已略過（{{count}}）",
+    "skipped": "需要先安裝 Homebrew。",
+    "checkMySetup": "檢查我的設定",
+    "runInTerminal": "拷貝這些指令，在「終端機」裡執行。mead 不會執行它們。",
+    "fromProfile": "由 shell 的啟動檔案加入，所以在「終端機」裡有效。",
+    "fromFormula": "Homebrew 的 {{formula}}",
+    "shadowCount": "遮住 {{count}} 個",
+    "andMore": "另外 {{count}} 個",
+    "status": {
+      "ok": "正常",
+      "info": "提示",
+      "warning": "請查看",
+      "problem": "需修正",
+      "skipped": "已略過"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "macOS 系統工具",
+      "otherBrew": "另一個 Homebrew",
+      "other": "另一個檔案夾"
+    },
+    "cmd": {
+      "install": "Homebrew 內建的安裝程式（來自 brew.sh）",
+      "untar": "把 Homebrew 放在 ~/homebrew（不需要管理員）",
+      "appdir": "建立一個放 App 的檔案夾",
+      "chown": "把 Homebrew 的檔案夾交給目前的使用者（會要求輸入密碼）",
+      "whichBrew": "列出 PATH 中所有的 brew",
+      "shellLine": "要加入的一行",
+      "shellAppend": "把它加到檔案裡",
+      "whichAll": "查看實際執行的是哪一個",
+      "upgradeCasks": "升級這些 cask"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "mead 在 {{path}} 找到了它。",
+        "explain": "mead 找不到 Homebrew。它會在 /opt/homebrew、/usr/local、~/homebrew、~/.homebrew 和 PATH 中尋找。如果剛裝好，請重新檢查。",
+        "noAdmin": "mead 找不到 Homebrew，而且這個帳號不是管理員，Homebrew 的標準安裝程式需要管理員。Homebrew 也可以放在你自己的檔案夾裡，例如 ~/homebrew。請在「終端機」裡執行這條指令，再設定你的 shell（shell 檢查會顯示要加入的那一行）。有些 cask 仍然需要管理員密碼。"
+      },
+      "admin": {
+        "title": "管理員帳號",
+        "ok": "{{user}} 是管理員。",
+        "explain": "{{user}} 不是這台 Mac 的管理員。把 App 拷貝到 /Applications 的 cask 可能會失敗，使用安裝套件的 cask 會要求管理員密碼，而 mead 無法替你輸入。",
+        "noAppDir": "{{user}} 不是這台 Mac 的管理員。把 App 拷貝到 /Applications 的 cask 可能會失敗。請建立一個你自己的檔案夾，例如 ~/Applications，並在「設定」的 Cask 下把它設為 App 檔案夾。使用安裝套件的 cask 仍然需要管理員密碼。"
+      },
+      "ownership": {
+        "title": "Homebrew 的檔案夾",
+        "ok": "你可以寫入 Homebrew 的檔案夾。",
+        "explain": "你無法寫入 Homebrew 的 {{count}} 個檔案夾，因此安裝和升級會以「permission denied」中止。下面的指令會把它們交給你，它會在「終端機」裡要求輸入密碼。mead 不會執行 sudo。",
+        "noAdmin": "你無法寫入 Homebrew 的 {{count}} 個檔案夾，而且這個帳號不是管理員，自己無法修正。請讓這台 Mac 的管理員執行下面的指令，或使用放在你自己檔案夾裡的 Homebrew。"
+      },
+      "prefix": {
+        "title": "Homebrew 的位置",
+        "ok": "Homebrew 在 {{prefix}}，正是它應該在的位置。",
+        "explain": "Homebrew 在 {{prefix}}，而不是 {{std}}。這樣能用，但 Homebrew 的預先編譯套件（bottle）是為 {{std}} 建置的，所以這裡很多 formula 要現場編譯，既慢又更容易失敗。Homebrew 不支援這種設定。",
+        "intelOnApple": "Homebrew 在 /usr/local，那是 Intel 版所在的位置。這台 Mac 是 Apple 晶片，所以這個 Homebrew 透過 Rosetta 2 執行，安裝的是 Intel 套件。Apple 晶片版的 Homebrew 應放在 /opt/homebrew。"
+      },
+      "brews": {
+        "title": "Homebrew 的副本",
+        "ok": "只找到一個 Homebrew。",
+        "explain": "mead 找到了 {{count}} 份 Homebrew，列在下面。它們不共用套件。mead 使用 {{path}}。",
+        "differs": "mead 找到了 {{count}} 份 Homebrew，列在下面。mead 使用 {{path}}，但你的 shell 會先找到另一份，所以你在「終端機」裡安裝的東西不會出現在 mead 裡，反過來也一樣。"
+      },
+      "shell": {
+        "title": "shell 設定",
+        "ok": "{{file}} 設定了 Homebrew。",
+        "explain": "你的 shell 的啟動檔案都沒有設定 Homebrew，所以「終端機」可能找不到 brew 和它安裝的程式。把下面第一行加到 {{file}}。第二條指令可以做到這一點，由你自己執行：mead 從不編輯你的 shell 檔案。",
+        "unreadable": "mead 能讀取的啟動檔案都沒有設定 Homebrew，而列出的檔案它讀不了，所以這一行可能在其中。如果不在，請把下面第一行加到 {{file}}。第二條指令可以做到這一點，由你自己執行：mead 從不編輯你的 shell 檔案。"
+      },
+      "shadow": {
+        "title": "PATH 順序",
+        "ok": "PATH 中排在 Homebrew 之前的檔案夾沒有遮住 Homebrew 安裝的程式。",
+        "explain": "這些檔案夾裡的程式在 PATH 中排在 Homebrew 的前面，所以執行的是它們，而不是同名的 Homebrew 程式。用 pyenv、asdf 或 nvm 時，這通常正是你想要的。如果不是，請執行下面的指令看看實際執行的是哪一個，然後在 shell 的啟動檔案裡把那個檔案夾移到 Homebrew 的後面，或使用 Homebrew 程式的完整路徑。",
+        "notOnPath": "Homebrew 的 bin 檔案夾不在 PATH 中，所以沒有可比較的內容。shell 檢查會說明如何修正。"
+      },
+      "casks": {
+        "title": "需要密碼的 cask",
+        "ok": "已安裝的 cask 都沒有使用安裝套件。",
+        "explain": "這些已安裝的 cask 使用安裝套件，安裝或升級時會要求管理員密碼。mead 無法輸入，所以請在 sudo 可以詢問的「終端機」裡升級它們。",
+        "noAdmin": "這些已安裝的 cask 使用安裝套件，需要管理員密碼，而這個帳號不是管理員。在管理員執行之前，它們的升級會失敗。"
+      }
+    },
+    "systemNote": "在 PATH 中 Homebrew 的檔案夾排在 macOS 內建的之後，所以執行的是 macOS 的版本。上面的 shell 設定會把 Homebrew 的放到最前面。"
   }
 }

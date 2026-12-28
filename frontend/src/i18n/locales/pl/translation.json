@@ -742,7 +742,9 @@
       "ui_map": "Gdzie co jest w mead",
       "ui_open_view": "Otwórz widok w mead",
       "ui_point": "Wskaż element w mead",
-      "propose_try": "Zaproponuj wypróbowanie narzędzia"
+      "propose_try": "Zaproponuj wypróbowanie narzędzia",
+      "check_setup": "Kontrola konfiguracji",
+      "check_mac_outlook": "Perspektywy dla tego Maca (Intel i starsze macOS)"
     },
     "assistantsApproveHint": "Każda zmiana czeka na ciebie: mead prosi o zatwierdzenie jej Touch ID lub hasłem i mówi, który asystent o nią poprosił.",
     "assistantsActivityTitle": "O co pytali asystenci",
@@ -1208,7 +1210,9 @@
     "attachDoctor": "ostrzeżenie doctor",
     "attachService": "usługa {{name}}",
     "attachVuln": "luka w {{name}}",
-    "attachOutdated": "aktualizacja {{name}}"
+    "attachOutdated": "aktualizacja {{name}}",
+    "attachSetup": "kontrolę konfiguracji",
+    "askSetup": "Co oznacza ta kontrola konfiguracji na moim Macu i co powinienem zrobić?"
   },
   "deprecation": {
     "titleDeprecated": "Przestarzałe",
@@ -1458,5 +1462,109 @@
       "stopped": "Zatrzymano.",
       "dryRun": "Próba: nic nie zostało uruchomione."
     }
+  },
+  "setup": {
+    "title": "Kontrola konfiguracji",
+    "checklistTitle": "Szybki rzut oka na konfigurację Homebrew",
+    "intro": "Tutaj mead tylko czyta. Nigdy nie uruchamia sudo i nie edytuje plików powłoki. Gdy coś trzeba naprawić, podaje polecenie, które skopiujesz i uruchomisz sam w Terminalu.",
+    "checkAgain": "Sprawdź ponownie",
+    "checking": "Sprawdzanie…",
+    "close": "Zamknij",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "copyLabel": "Kopiuj: {{label}}",
+    "errorTitle": "Nie udało się sprawdzić konfiguracji",
+    "allFine": "Nic nie wymaga uwagi.",
+    "passed": "W porządku lub pominięte ({{count}})",
+    "skipped": "Najpierw potrzebny jest Homebrew.",
+    "checkMySetup": "Sprawdź moją konfigurację",
+    "runInTerminal": "Skopiuj te polecenia i uruchom je w Terminalu. mead ich nie uruchamia.",
+    "fromProfile": "Dodane przez pliki startowe powłoki, więc działa w Terminalu.",
+    "fromFormula": "{{formula}} z Homebrew",
+    "shadowCount": "zasłania: {{count}}",
+    "andMore": "+{{count}} więcej",
+    "status": {
+      "ok": "OK",
+      "info": "Uwaga",
+      "warning": "Sprawdź",
+      "problem": "Napraw",
+      "skipped": "Pominięte"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "narzędzia systemowe macOS",
+      "otherBrew": "Inny Homebrew",
+      "other": "Inny folder"
+    },
+    "cmd": {
+      "install": "Instalator Homebrew (z brew.sh)",
+      "untar": "Umieść Homebrew w ~/homebrew (administrator niepotrzebny)",
+      "appdir": "Utwórz folder na aplikacje",
+      "chown": "Przekaż foldery Homebrew temu użytkownikowi (zapyta o hasło)",
+      "whichBrew": "Wypisz wszystkie brew w PATH",
+      "shellLine": "Wiersz do dodania",
+      "shellAppend": "Dodaj go do pliku",
+      "whichAll": "Zobacz, który jest uruchamiany",
+      "upgradeCasks": "Zaktualizuj te caski"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "mead znalazł go w {{path}}.",
+        "explain": "mead nie znalazł Homebrew. Szuka w /opt/homebrew, /usr/local, ~/homebrew, ~/.homebrew i w PATH. Jeśli dopiero go zainstalowano, sprawdź ponownie.",
+        "noAdmin": "mead nie znalazł Homebrew, a to konto nie jest administratorem, którego wymaga standardowy instalator Homebrew. Homebrew może też leżeć w twoim folderze, na przykład ~/homebrew. Uruchom to w Terminalu, a potem skonfiguruj powłokę (kontrola powłoki pokazuje wiersz). Niektóre caski nadal będą potrzebować hasła administratora."
+      },
+      "admin": {
+        "title": "Konto administratora",
+        "ok": "{{user}} jest administratorem.",
+        "explain": "{{user}} nie jest administratorem tego Maca. Caski kopiujące aplikacje do /Applications mogą się nie udać, a te z pakietem instalacyjnym pytają o hasło administratora, którego mead nie może wpisać za ciebie.",
+        "noAppDir": "{{user}} nie jest administratorem tego Maca. Caski kopiujące aplikacje do /Applications mogą się nie udać. Utwórz własny folder, na przykład ~/Applications, i ustaw go jako folder aplikacji w Ustawieniach, w sekcji Caski. Caski z pakietem instalacyjnym nadal potrzebują hasła administratora."
+      },
+      "ownership": {
+        "title": "Foldery Homebrew",
+        "ok": "Możesz zapisywać w folderach Homebrew.",
+        "explain": "Nie możesz zapisywać w {{count}} folderach Homebrew, więc instalacje i aktualizacje zatrzymają się z błędem „permission denied”. Poniższe polecenie przekazuje ci je. Zapyta o hasło w Terminalu. mead nie uruchamia sudo.",
+        "noAdmin": "Nie możesz zapisywać w {{count}} folderach Homebrew, a to konto nie jest administratorem, więc nie naprawi tego samo. Poproś administratora tego Maca o uruchomienie poniższego polecenia albo użyj Homebrew w swoim folderze."
+      },
+      "prefix": {
+        "title": "Lokalizacja Homebrew",
+        "ok": "Homebrew jest w {{prefix}}, tam gdzie powinien.",
+        "explain": "Homebrew jest w {{prefix}}, a nie w {{std}}. To działa, ale gotowe pakiety Homebrew (bottle) są zbudowane dla {{std}}, więc tutaj wiele formuł jest kompilowanych, co jest wolne i częściej kończy się błędem. Homebrew nie wspiera takiej konfiguracji.",
+        "intelOnApple": "Homebrew jest w /usr/local, gdzie mieszka wersja dla Intela. Ten Mac ma Apple Silicon, więc ten Homebrew działa przez Rosetta 2 i instaluje pakiety dla Intela. Homebrew dla Apple Silicon należy do /opt/homebrew."
+      },
+      "brews": {
+        "title": "Kopie Homebrew",
+        "ok": "Znaleziono tylko jeden Homebrew.",
+        "explain": "mead znalazł {{count}} kopii Homebrew, wymienionych poniżej. Nie współdzielą pakietów. mead używa {{path}}.",
+        "differs": "mead znalazł {{count}} kopii Homebrew, wymienionych poniżej. mead używa {{path}}, ale twoja powłoka najpierw trafia na inną, więc to, co instalujesz w Terminalu, nie pojawi się w mead, i odwrotnie."
+      },
+      "shell": {
+        "title": "Konfiguracja powłoki",
+        "ok": "{{file}} konfiguruje Homebrew.",
+        "explain": "Żaden plik startowy twojej powłoki nie konfiguruje Homebrew, więc Terminal może nie znaleźć brew ani zainstalowanych przez niego programów. Dodaj pierwszy wiersz poniżej do {{file}}. Drugie polecenie to robi, a uruchamiasz je sam: mead nigdy nie edytuje plików powłoki.",
+        "unreadable": "Żaden z plików startowych, które mead mógł odczytać, nie konfiguruje Homebrew, a wymienionych nie mógł odczytać, więc wiersz może być w którymś z nich. Jeśli nie, dodaj pierwszy wiersz poniżej do {{file}}. Drugie polecenie to robi, a uruchamiasz je sam: mead nigdy nie edytuje plików powłoki."
+      },
+      "shadow": {
+        "title": "Kolejność w PATH",
+        "ok": "Żaden folder przed folderem Homebrew w PATH nie zasłania programu zainstalowanego przez Homebrew.",
+        "explain": "Programy z tych folderów są w PATH przed programami Homebrew, więc uruchamiają się zamiast programu Homebrew o tej samej nazwie. Przy pyenv, asdf lub nvm często o to chodzi. Jeśli nie, uruchom poniższe polecenie, żeby zobaczyć, który działa, a potem przenieś ten folder za folder Homebrew w pliku startowym powłoki albo użyj pełnej ścieżki programu Homebrew.",
+        "notOnPath": "Folder bin Homebrew nie jest w PATH, więc nie ma czego porównywać. Kontrola powłoki wyjaśnia, jak to naprawić."
+      },
+      "casks": {
+        "title": "Caski wymagające hasła",
+        "ok": "Żaden zainstalowany cask nie używa pakietu instalacyjnego.",
+        "explain": "Te zainstalowane caski używają pakietu instalacyjnego, który przy instalacji lub aktualizacji pyta o hasło administratora. mead nie może go wpisać, więc zaktualizuj je w Terminalu, gdzie sudo może zapytać.",
+        "noAdmin": "Te zainstalowane caski używają pakietu instalacyjnego, który wymaga hasła administratora, a to konto nie jest administratorem. Ich aktualizacje nie powiodą się, dopóki administrator ich nie uruchomi."
+      }
+    },
+    "systemNote": "Folder Homebrew jest w PATH po folderach macOS, więc uruchamiają się wersje z macOS. Konfiguracja powłoki powyżej stawia Homebrew na pierwszym miejscu."
   }
 }

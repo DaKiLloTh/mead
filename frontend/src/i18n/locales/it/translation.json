@@ -724,7 +724,9 @@
       "ui_map": "Dove si trovano le cose in mead",
       "ui_open_view": "Aprire una vista in mead",
       "ui_point": "Indicare un controllo in mead",
-      "propose_try": "Suggerire di provare uno strumento"
+      "propose_try": "Suggerire di provare uno strumento",
+      "check_setup": "Controlli della configurazione",
+      "check_mac_outlook": "Prospettive per questo Mac (Intel e macOS meno recenti)"
     },
     "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta.",
     "assistantsActivityTitle": "Cosa hanno chiesto gli assistenti",
@@ -1183,7 +1185,9 @@
     "attachDoctor": "un avviso di doctor",
     "attachService": "il servizio {{name}}",
     "attachVuln": "la vulnerabilità di {{name}}",
-    "attachOutdated": "l'aggiornamento di {{name}}"
+    "attachOutdated": "l'aggiornamento di {{name}}",
+    "attachSetup": "un controllo della configurazione",
+    "askSetup": "Cosa significa questo controllo della configurazione sul mio Mac e cosa devo fare?"
   },
   "deprecation": {
     "titleDeprecated": "Obsoleto",
@@ -1433,5 +1437,109 @@
       "stopped": "Fermato.",
       "dryRun": "Simulazione: non è stato eseguito nulla."
     }
+  },
+  "setup": {
+    "title": "Controlli della configurazione",
+    "checklistTitle": "Uno sguardo rapido alla configurazione di Homebrew",
+    "intro": "Qui mead si limita a leggere. Non esegue mai sudo e non modifica mai i tuoi file della shell. Dove c'è qualcosa da sistemare, ti dà un comando da copiare ed eseguire tu stesso nel Terminale.",
+    "checkAgain": "Controlla di nuovo",
+    "checking": "Controllo in corso…",
+    "close": "Chiudi",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyLabel": "Copia: {{label}}",
+    "errorTitle": "Impossibile controllare la configurazione",
+    "allFine": "Niente richiede la tua attenzione.",
+    "passed": "Va bene o saltati ({{count}})",
+    "skipped": "Serve prima Homebrew.",
+    "checkMySetup": "Controlla la mia configurazione",
+    "runInTerminal": "Copia questi comandi ed eseguili nel Terminale. mead non li esegue.",
+    "fromProfile": "Aggiunta dai file di avvio della tua shell, quindi vale nel Terminale.",
+    "fromFormula": "{{formula}} di Homebrew",
+    "shadowCount": "nasconde {{count}}",
+    "andMore": "+{{count}} altri",
+    "status": {
+      "ok": "OK",
+      "info": "Nota",
+      "warning": "Da controllare",
+      "problem": "Da risolvere",
+      "skipped": "Saltato"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "strumenti di sistema di macOS",
+      "otherBrew": "Un altro Homebrew",
+      "other": "Un'altra cartella"
+    },
+    "cmd": {
+      "install": "L'installer di Homebrew (da brew.sh)",
+      "untar": "Mettere Homebrew in ~/homebrew (non serve essere amministratore)",
+      "appdir": "Creare una cartella per le app",
+      "chown": "Dare le cartelle di Homebrew a questo utente (chiede una password)",
+      "whichBrew": "Elencare tutti i brew nel PATH",
+      "shellLine": "La riga da aggiungere",
+      "shellAppend": "Aggiungerla al file",
+      "whichAll": "Vedere quale viene eseguito",
+      "upgradeCasks": "Aggiornare questi cask"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "mead lo ha trovato in {{path}}.",
+        "explain": "mead non ha trovato Homebrew. Cerca in /opt/homebrew, /usr/local, ~/homebrew, ~/.homebrew e nel PATH. Se lo hai appena installato, controlla di nuovo.",
+        "noAdmin": "mead non ha trovato Homebrew, e questo account non è amministratore, cosa che l'installer standard di Homebrew richiede. Homebrew può stare anche in una cartella tua, come ~/homebrew. Esegui questo nel Terminale, poi configura la shell (il controllo della shell mostra la riga). Alcuni cask chiederanno comunque la password di un amministratore."
+      },
+      "admin": {
+        "title": "Account amministratore",
+        "ok": "{{user}} è amministratore.",
+        "explain": "{{user}} non è amministratore su questo Mac. I cask che copiano app in /Applications possono fallire, e quelli che usano un pacchetto di installazione chiedono la password di un amministratore, che mead non può digitare per te.",
+        "noAppDir": "{{user}} non è amministratore su questo Mac. I cask che copiano app in /Applications possono fallire. Crea una cartella tua, come ~/Applications, e impostala come cartella delle app in Impostazioni, sotto Cask. I cask che usano un pacchetto di installazione richiedono comunque la password di un amministratore."
+      },
+      "ownership": {
+        "title": "Cartelle di Homebrew",
+        "ok": "Puoi scrivere nelle cartelle di Homebrew.",
+        "explain": "Non puoi scrivere in {{count}} cartelle di Homebrew, quindi installazioni e aggiornamenti si fermeranno con «permission denied». Il comando qui sotto te le assegna. Chiede la tua password nel Terminale. mead non esegue sudo.",
+        "noAdmin": "Non puoi scrivere in {{count}} cartelle di Homebrew, e questo account non è amministratore, quindi non può risolvere da solo. Chiedi a un amministratore di questo Mac di eseguire il comando qui sotto, oppure usa un Homebrew in una cartella tua."
+      },
+      "prefix": {
+        "title": "Posizione di Homebrew",
+        "ok": "Homebrew è in {{prefix}}, dove è previsto.",
+        "explain": "Homebrew è in {{prefix}}, non in {{std}}. Funziona, ma i pacchetti già pronti di Homebrew (bottle) sono fatti per {{std}}, quindi qui molte formule vengono compilate, il che è lento e fallisce più spesso. Homebrew non supporta questa configurazione.",
+        "intelOnApple": "Homebrew è in /usr/local, dove sta la versione Intel. Questo Mac è Apple Silicon, quindi quel Homebrew gira tramite Rosetta 2 e installa pacchetti Intel. Homebrew per Apple Silicon va in /opt/homebrew."
+      },
+      "brews": {
+        "title": "Copie di Homebrew",
+        "ok": "È stato trovato un solo Homebrew.",
+        "explain": "mead ha trovato {{count}} copie di Homebrew, elencate qui sotto. Non condividono i pacchetti. mead usa {{path}}.",
+        "differs": "mead ha trovato {{count}} copie di Homebrew, elencate qui sotto. mead usa {{path}}, ma la tua shell ne raggiunge prima un'altra, quindi ciò che installi nel Terminale non compare in mead, e viceversa."
+      },
+      "shell": {
+        "title": "Configurazione della shell",
+        "ok": "{{file}} configura Homebrew.",
+        "explain": "Nessun file di avvio della tua shell configura Homebrew, quindi il Terminale potrebbe non trovare brew né i programmi che installa. Aggiungi la prima riga qui sotto a {{file}}. Il secondo comando lo fa, e lo esegui tu: mead non modifica mai i tuoi file della shell.",
+        "unreadable": "Nessuno dei file di avvio che mead ha potuto leggere configura Homebrew, e non ha potuto leggere quelli elencati, quindi la riga potrebbe essere in uno di essi. Se no, aggiungi la prima riga qui sotto a {{file}}. Il secondo comando lo fa, e lo esegui tu: mead non modifica mai i tuoi file della shell."
+      },
+      "shadow": {
+        "title": "Ordine del PATH",
+        "ok": "Nessuna cartella prima di quella di Homebrew nel PATH nasconde un programma installato da Homebrew.",
+        "explain": "I programmi in queste cartelle vengono prima di quelli di Homebrew nel PATH, quindi vengono eseguiti al posto del programma Homebrew con lo stesso nome. Con pyenv, asdf o nvm spesso è ciò che vuoi. Se no, esegui il comando qui sotto per vedere quale viene eseguito, poi sposta quella cartella dopo quella di Homebrew nel file di avvio della shell, oppure usa il percorso completo del programma Homebrew.",
+        "notOnPath": "La cartella bin di Homebrew non è nel PATH, quindi non c'è nulla da confrontare. Il controllo della shell spiega come risolvere."
+      },
+      "casks": {
+        "title": "Cask che chiedono una password",
+        "ok": "Nessun cask installato usa un pacchetto di installazione.",
+        "explain": "Questi cask installati usano un pacchetto di installazione, che chiede la password di un amministratore quando installa o aggiorna. mead non può digitarla, quindi aggiornali nel Terminale, dove sudo può chiederla.",
+        "noAdmin": "Questi cask installati usano un pacchetto di installazione, che richiede la password di un amministratore, e questo account non è amministratore. I loro aggiornamenti falliranno finché un amministratore non li esegue."
+      }
+    },
+    "systemNote": "La cartella di Homebrew viene dopo quelle di macOS nel PATH, quindi vengono eseguite le versioni di macOS. La configurazione della shell qui sopra mette prima quella di Homebrew."
   }
 }
