@@ -120,6 +120,14 @@ func (f *fake) JobLog(_ context.Context, count int, _ bool) (*JobLogAnswer, erro
 func (f *fake) Leftovers(context.Context) ([]Leftover, error) {
 	return []Leftover{{Name: "OldApp", Kind: "caches"}}, f.err
 }
+func (f *fake) UI(_ context.Context, action, target, tip string) (*UIAnswer, error) {
+	f.ui = append(f.ui, action+" "+target+" | "+tip)
+	if f.uiReply != nil {
+		return f.uiReply, f.err
+	}
+	return &UIAnswer{Done: true, Message: "shown"}, f.err
+}
+
 func (f *fake) CleanupSuggestions(context.Context) (*cleanup.Report, error) {
 	return &cleanup.Report{Suggestions: []cleanup.Suggestion{{Name: "oldtool", Reason: cleanup.ReasonUnused, SizeHuman: "1.5 KiB"}}, TotalHuman: "1.5 KiB"}, f.err
 }
