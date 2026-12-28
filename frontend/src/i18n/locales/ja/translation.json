@@ -476,7 +476,10 @@
     "statChecked": "確認済み",
     "statAffected": "影響あり",
     "statPatched": "パッチ適用済み",
-    "statUnchecked": "未確認"
+    "statUnchecked": "未確認",
+    "focusShowing": "{{name}} のみ表示しています。",
+    "focusShowAll": "すべて表示",
+    "focusNoneOpen": "{{name}} には前回のスキャンで未解決の勧告はありません。"
   },
   "maintenance": {
     "title": "メンテナンス",
@@ -773,7 +776,17 @@
     "chatInstallConfirmTitle": "{{name}} をインストールしますか?",
     "chatInstallConfirmBody": "mead は Homebrew パッケージ {{formula}} をインストールします。その後、{{name}} へのサインインはご自身で行います。",
     "chatInstallConfirmLabel": "インストール",
-    "chatClaudeHint": "Claude Code を使うには、Node.js をインストールし、ターミナルで npm install -g @agentclientprotocol/claude-agent-acp を実行してから、設定を開き直してください。"
+    "chatClaudeHint": "Claude Code を使うには、Node.js をインストールし、ターミナルで npm install -g @agentclientprotocol/claude-agent-acp を実行してから、設定を開き直してください。",
+    "vulnWatchTitle": "新しい脆弱性を通知",
+    "vulnWatchDescription": "新しく公開された勧告がインストール済みのフォーミュラに影響するかを定期的に確認し、パッケージ名と重大度を通知します。通知をクリックすると、そのパッケージで「セキュリティ」が開きます。mead は知らせるだけで、何もアップグレードしません。各勧告は一度だけ通知され、最初の確認では既知のものを記録するだけです。ほかの App を使っているときまで待ち、表示されるかどうかは macOS の通知と集中モードの設定で決まります。",
+    "vulnWatchPrivacy": "Mac から送信される情報: インストール済みフォーミュラの名前とバージョンのみで、Homebrew の brew vulns が OSV.dev に送ります。「セキュリティ」ページと同じ確認です。それ以外は送りません。オンにするまでオフです。",
+    "vulnWatchToggle": "新しい脆弱性を通知する",
+    "vulnWatchEvery": "確認",
+    "vulnWatchDaily": "毎日",
+    "vulnWatchWeekly": "毎週",
+    "vulnWatchSixHours": "6時間ごと",
+    "vulnWatchTwelveHours": "12時間ごと",
+    "vulnWatchFailedTitle": "この設定を保存できませんでした"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -944,7 +957,16 @@
     "openInNewWindow": "新規ウインドウで開く",
     "openMead": "meadを開く",
     "updatesAvailable": "利用可能なアップデート: {{number}}",
-    "checkFailed": "アップデートを確認できませんでした"
+    "checkFailed": "アップデートを確認できませんでした",
+    "vulnerabilities": "新しい脆弱性: {{number}}",
+    "vulnTitle": "{{name}} に新しい脆弱性",
+    "vulnTitleMany": "{{number}} 個のパッケージに新しい脆弱性",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "重大度: 致命的",
+    "vulnSeverityHigh": "重大度: 高",
+    "vulnSeverityMedium": "重大度: 中",
+    "vulnSeverityLow": "重大度: 低",
+    "vulnSeverityUnknown": "重大度: 不明"
   },
   "doctor": {
     "warnings_other": "Homebrewが{{count}}件の問題を見つけました",

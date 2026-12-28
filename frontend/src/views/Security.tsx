@@ -1,9 +1,10 @@
-import { useSignal } from '@preact/signals'
+import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
 import { bySeverity, compareAffected, vulnUpgrade, type VulnUpgrade } from '../lib/vulnUpgrades'
 import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
+import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { outdatedSignal } from '../context/OutdatedSignal'
 import { snoozedUntil } from '../context/UserDataContext'
 import { scanVulnerabilities, upgradeVulnerable, vulnScanSignal } from '../context/VulnScanSignal'
@@ -130,10 +131,22 @@ export default function Security() {
     }
   }
 
+  // Looking at Security clears the menu bar's badge for new vulnerabilities.
+  useSignalEffect(() => untracked(() => void api.clearVulnAlerts().catch(() => {})))
+  // Arriving from a notification with nothing scanned yet: scan, so there's
+  // something to show for the package. The scan only reads.
+  useSignalEffect(() => {
+    if (securityFocusSignal.value && !vulnScanSignal.peek().results && vulnScanSignal.peek().busy === null) {
+      untracked(() => void scanVulnerabilities().catch(() => {}))
+    }
+  })
+  const focus = securityFocusSignal.value
+
   const affected = (vulns ?? [])
     .filter((v) => v.open.length > 0)
     .map((v) => ({ ...v, upgrade: vulnUpgrade(v, outdatedSignal.value.items, (name) => !!snoozedUntil(name, false)) }))
     .sort(compareAffected)
+  const shown = focus ? affected.filter((v) => v.name === focus) : affected
   const patchedOnly = (vulns ?? []).filter((v) => v.open.length === 0 && v.patched.length > 0)
   const errored = (vulns ?? []).filter((v) => v.error)
   // A failed `brew vulns` run reports the same error for every package.
@@ -288,6 +301,20 @@ export default function Security() {
               )}
             </StatusBanner>
 
+            {focus && (
+              <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="security-focus">
+                <span>{t('security.focusShowing', { name: focus })}</span>
+                <button type="button" className="btn btn-xs" onClick={() => (securityFocusSignal.value = null)}>
+                  {t('security.focusShowAll')}
+                </button>
+              </div>
+            )}
+            {focus && vulns && shown.length === 0 && (
+              <div role="status" className="alert alert-success alert-soft text-sm">
+                {t('security.focusNoneOpen', { name: focus })}
+              </div>
+            )}
+
             {busy === 'rescan' && <LoadingRow>{t('security.checkingAgain')}</LoadingRow>}
             {cleared.length > 0 && (
               <div role="status" className="alert alert-success alert-soft text-sm">
@@ -336,7 +363,7 @@ export default function Security() {
 
                 {affected.length === 0 && patchedOnly.length === 0 ? null : (
                   <>
-                    {affected.length > 0 && (
+                    {shown.length > 0 && (
                       <TableShell
                         colgroup={[
                           <col />,
@@ -354,7 +381,7 @@ export default function Security() {
                           </tr>
                         </thead>
                         <tbody>
-                          {affected.map((v) => (
+                          {shown.map((v) => (
                             <tr key={v.name}>
                               <td className="font-medium truncate">{v.name}</td>
                               <td className="font-mono text-xs truncate" title={v.version}>
@@ -381,7 +408,7 @@ export default function Security() {
                       </TableShell>
                     )}
 
-                    {patchedOnly.length > 0 && (
+                    {!focus && patchedOnly.length > 0 && (
                       <div className="rounded-box border border-base-300 bg-base-200 shadow-card p-3 space-y-2">
                         <div className="text-xs text-base-content/60 flex items-center gap-1.5">
                           <PatchedBadge size="xs" />

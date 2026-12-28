@@ -9,14 +9,16 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
 }))
 
-const { scanVulnerabilities, rescanVulnerabilities, upgradeFormulae, confirm, bump, snoozed } = vi.hoisted(() => ({
-  scanVulnerabilities: vi.fn(),
-  rescanVulnerabilities: vi.fn(),
-  upgradeFormulae: vi.fn(),
-  confirm: vi.fn(),
-  bump: vi.fn(),
-  snoozed: new Set<string>(),
-}))
+const { scanVulnerabilities, rescanVulnerabilities, upgradeFormulae, confirm, bump, snoozed, clearVulnAlerts } =
+  vi.hoisted(() => ({
+    clearVulnAlerts: vi.fn(),
+    scanVulnerabilities: vi.fn(),
+    rescanVulnerabilities: vi.fn(),
+    upgradeFormulae: vi.fn(),
+    confirm: vi.fn(),
+    bump: vi.fn(),
+    snoozed: new Set<string>(),
+  }))
 vi.mock('../context/JobsContext', () => ({
   useJobs: () => ({ runAction: async (action: () => Promise<string>) => void (await action()) }),
 }))
@@ -34,12 +36,14 @@ vi.mock('../lib/api', () => ({
     scanVulnerabilities,
     rescanVulnerabilities,
     upgradeFormulae,
+    clearVulnAlerts: () => clearVulnAlerts(),
     findDuplicateApps: async () => [{ name: 'foo', formulaVersion: '1', caskVersion: '2' }],
     missing: async () => ['libfoo'],
   },
 }))
 
 import { outdatedSignal } from '../context/OutdatedSignal'
+import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { initialVulnScanState, vulnScanSignal } from '../context/VulnScanSignal'
 import type { OutdatedPackage } from '../lib/api'
 import Security from './Security'
@@ -62,6 +66,8 @@ beforeEach(() => {
   vulnScanSignal.value = initialVulnScanState
   outdatedSignal.value = { items: null, loading: true, error: null }
   upgradeFormulae.mockResolvedValue('job')
+  clearVulnAlerts.mockResolvedValue(undefined)
+  securityFocusSignal.value = null
 })
 afterEach(cleanup)
 
@@ -267,5 +273,49 @@ describe('Security other tabs', () => {
     fireEvent.click(view.getByText('security.tabMissingDeps'))
     fireEvent.click(view.getByText('security.checkMissing'))
     await waitFor(() => expect(view.container.textContent).toContain('libfoo'))
+  })
+})
+
+describe('Security opened from a vulnerability notification', () => {
+  it('clears the menu bar badge when looked at', () => {
+    render(<Security />)
+    expect(clearVulnAlerts).toHaveBeenCalledOnce()
+  })
+
+  it('scans by itself and shows only that package, with a way back to all', async () => {
+    securityFocusSignal.value = 'wget'
+    scanVulnerabilities.mockResolvedValue([
+      result({ name: 'wget', open: [vuln('CVE-1', 'high')] }),
+      result({ name: 'curl', open: [vuln('CVE-2', 'low')] }),
+    ])
+    const view = render(<Security />)
+    await waitFor(() => expect(view.container.textContent).toContain('security.scanSummary'))
+    expect(scanVulnerabilities).toHaveBeenCalledOnce()
+    expect(view.getByTestId('security-focus').textContent).toContain('security.focusShowing')
+    expect(view.getByText('CVE-1', { exact: false })).toBeTruthy()
+    expect(view.queryByText('CVE-2', { exact: false })).toBeNull()
+    // The banner and tiles still count everything.
+    expect(view.getByText('security.statAffected').nextElementSibling?.textContent).toBe('2')
+
+    fireEvent.click(view.getByText('security.focusShowAll'))
+    await waitFor(() => expect(view.getByText('CVE-2', { exact: false })).toBeTruthy())
+    expect(securityFocusSignal.value).toBeNull()
+  })
+
+  it('does not scan again when there are results already', async () => {
+    securityFocusSignal.value = 'wget'
+    vulnScanSignal.value = {
+      ...initialVulnScanState,
+      results: [result({ name: 'wget', open: [vuln('CVE-1', 'high')] })],
+    }
+    render(<Security />)
+    expect(scanVulnerabilities).not.toHaveBeenCalled()
+  })
+
+  it('says so when the package has nothing open any more', async () => {
+    securityFocusSignal.value = 'wget'
+    vulnScanSignal.value = { ...initialVulnScanState, results: [result({ name: 'wget' })] }
+    const view = render(<Security />)
+    expect(view.getByText('security.focusNoneOpen:undefined')).toBeTruthy()
   })
 })

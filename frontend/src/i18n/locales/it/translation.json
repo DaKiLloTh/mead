@@ -492,7 +492,10 @@
     "statChecked": "Controllati",
     "statAffected": "Interessati",
     "statPatched": "Con patch",
-    "statUnchecked": "Non controllati"
+    "statUnchecked": "Non controllati",
+    "focusShowing": "Mostro solo {{name}}.",
+    "focusShowAll": "Mostra tutto",
+    "focusNoneOpen": "{{name}} non ha avvisi aperti nell'ultima scansione."
   },
   "maintenance": {
     "title": "Manutenzione",
@@ -801,7 +804,17 @@
     "chatInstallConfirmTitle": "Installare {{name}}?",
     "chatInstallConfirmBody": "mead installerà il pacchetto Homebrew {{formula}}. Poi accedi tu stesso a {{name}}.",
     "chatInstallConfirmLabel": "Installa",
-    "chatClaudeHint": "Per Claude Code, installa Node.js, poi esegui npm install -g @agentclientprotocol/claude-agent-acp in un terminale e riapri le Impostazioni."
+    "chatClaudeHint": "Per Claude Code, installa Node.js, poi esegui npm install -g @agentclientprotocol/claude-agent-acp in un terminale e riapri le Impostazioni.",
+    "vulnWatchTitle": "Avvisami delle nuove vulnerabilità",
+    "vulnWatchDescription": "Controlla a intervalli se un avviso appena pubblicato riguarda una formula installata e invia una notifica con il pacchetto e la gravità. Facendo clic si apre Sicurezza su quel pacchetto. mead si limita ad avvisare e non aggiorna mai nulla. Ogni avviso è segnalato una sola volta, e il primo controllo registra solo ciò che era già noto. Attende che tu sia in un'altra app, e le impostazioni di notifiche e Full immersion di macOS decidono se viene mostrata.",
+    "vulnWatchPrivacy": "Cosa lascia il tuo Mac: nomi e versioni delle formule installate, inviati a OSV.dev da brew vulns di Homebrew, lo stesso controllo della pagina Sicurezza. Nient'altro. Disattivato finché non lo attivi.",
+    "vulnWatchToggle": "Avvisami delle nuove vulnerabilità",
+    "vulnWatchEvery": "Controlla",
+    "vulnWatchDaily": "Ogni giorno",
+    "vulnWatchWeekly": "Ogni settimana",
+    "vulnWatchSixHours": "Ogni 6 ore",
+    "vulnWatchTwelveHours": "Ogni 12 ore",
+    "vulnWatchFailedTitle": "Impossibile salvare questa impostazione"
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",
@@ -974,7 +987,16 @@
     "openInNewWindow": "Apri in una nuova finestra",
     "openMead": "Apri mead",
     "updatesAvailable": "Aggiornamenti disponibili: {{number}}",
-    "checkFailed": "Impossibile cercare aggiornamenti"
+    "checkFailed": "Impossibile cercare aggiornamenti",
+    "vulnerabilities": "Nuove vulnerabilità: {{number}}",
+    "vulnTitle": "Nuova vulnerabilità in {{name}}",
+    "vulnTitleMany": "Nuove vulnerabilità in {{number}} pacchetti",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "Gravità critica",
+    "vulnSeverityHigh": "Gravità alta",
+    "vulnSeverityMedium": "Gravità media",
+    "vulnSeverityLow": "Gravità bassa",
+    "vulnSeverityUnknown": "Gravità sconosciuta"
   },
   "doctor": {
     "warnings_one": "Homebrew ha trovato {{count}} problema",

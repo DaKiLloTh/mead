@@ -492,7 +492,10 @@
     "statChecked": "Vérifiés",
     "statAffected": "Concernés",
     "statPatched": "Corrigés",
-    "statUnchecked": "Non vérifiés"
+    "statUnchecked": "Non vérifiés",
+    "focusShowing": "Affichage de {{name}} uniquement.",
+    "focusShowAll": "Tout afficher",
+    "focusNoneOpen": "{{name}} n'a aucun avis ouvert dans la dernière analyse."
   },
   "maintenance": {
     "title": "Maintenance",
@@ -801,7 +804,17 @@
     "chatInstallConfirmTitle": "Installer {{name}} ?",
     "chatInstallConfirmBody": "mead va installer le paquet Homebrew {{formula}}. Vous vous connectez ensuite vous-même à {{name}}.",
     "chatInstallConfirmLabel": "Installer",
-    "chatClaudeHint": "Pour Claude Code, installez Node.js, puis lancez npm install -g @agentclientprotocol/claude-agent-acp dans un terminal et rouvrez les réglages."
+    "chatClaudeHint": "Pour Claude Code, installez Node.js, puis lancez npm install -g @agentclientprotocol/claude-agent-acp dans un terminal et rouvrez les réglages.",
+    "vulnWatchTitle": "Me prévenir des nouvelles vulnérabilités",
+    "vulnWatchDescription": "Vérifie à intervalle régulier si un avis récemment publié concerne une formule installée, et envoie une notification avec le paquet et sa gravité. Un clic ouvre Sécurité sur ce paquet. mead se contente de prévenir et ne met jamais rien à jour. Chaque avis n'est signalé qu'une fois, et la première vérification note seulement ce qui était déjà connu. Elle attend que vous soyez dans une autre app, et les réglages de notifications et de concentration de macOS décident de l'affichage.",
+    "vulnWatchPrivacy": "Ce qui quitte votre Mac : les noms et versions de vos formules installées, envoyés à OSV.dev par brew vulns de Homebrew, la même vérification que la page Sécurité. Rien d'autre. Désactivé tant que vous ne l'activez pas.",
+    "vulnWatchToggle": "Me prévenir des nouvelles vulnérabilités",
+    "vulnWatchEvery": "Vérifier",
+    "vulnWatchDaily": "Chaque jour",
+    "vulnWatchWeekly": "Chaque semaine",
+    "vulnWatchSixHours": "Toutes les 6 heures",
+    "vulnWatchTwelveHours": "Toutes les 12 heures",
+    "vulnWatchFailedTitle": "Impossible d'enregistrer ce réglage"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
@@ -974,7 +987,16 @@
     "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
     "openMead": "Ouvrir mead",
     "updatesAvailable": "Mises à jour disponibles : {{number}}",
-    "checkFailed": "Impossible de rechercher les mises à jour"
+    "checkFailed": "Impossible de rechercher les mises à jour",
+    "vulnerabilities": "Nouvelles vulnérabilités : {{number}}",
+    "vulnTitle": "Nouvelle vulnérabilité dans {{name}}",
+    "vulnTitleMany": "Nouvelles vulnérabilités dans {{number}} paquets",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "Gravité critique",
+    "vulnSeverityHigh": "Gravité élevée",
+    "vulnSeverityMedium": "Gravité moyenne",
+    "vulnSeverityLow": "Gravité faible",
+    "vulnSeverityUnknown": "Gravité inconnue"
   },
   "doctor": {
     "warnings_one": "Homebrew a trouvé {{count}} problème",

@@ -476,7 +476,10 @@
     "statChecked": "已檢查",
     "statAffected": "受影響",
     "statPatched": "已修補",
-    "statUnchecked": "未檢查"
+    "statUnchecked": "未檢查",
+    "focusShowing": "僅顯示 {{name}}。",
+    "focusShowAll": "顯示全部",
+    "focusNoneOpen": "{{name}} 在上次掃描中沒有未解決的公告。"
   },
   "maintenance": {
     "title": "維護",
@@ -773,7 +776,17 @@
     "chatInstallConfirmTitle": "安裝 {{name}}?",
     "chatInstallConfirmBody": "mead 將安裝 Homebrew 套件 {{formula}}。之後由你自己登入 {{name}}。",
     "chatInstallConfirmLabel": "安裝",
-    "chatClaudeHint": "要使用 Claude Code,請安裝 Node.js,在終端機中執行 npm install -g @agentclientprotocol/claude-agent-acp,然後重新開啟設定。"
+    "chatClaudeHint": "要使用 Claude Code,請安裝 Node.js,在終端機中執行 npm install -g @agentclientprotocol/claude-agent-acp,然後重新開啟設定。",
+    "vulnWatchTitle": "新漏洞通知我",
+    "vulnWatchDescription": "依排程檢查新發布的公告是否影響你已安裝的公式，並傳送包含套件與嚴重程度的通知。點按通知會在「安全性」中開啟該套件。mead 只負責通知，絕不升級任何東西。每則公告只提醒一次，第一次檢查只記錄已知的內容。它會等你使用其他 App 時再檢查，是否顯示由 macOS 的通知與專注模式設定決定。",
+    "vulnWatchPrivacy": "離開你 Mac 的內容：已安裝公式的名稱與版本，由 Homebrew 的 brew vulns 傳送到 OSV.dev，與「安全性」頁面的檢查相同。沒有其他內容。開啟之前保持關閉。",
+    "vulnWatchToggle": "通知我新的漏洞",
+    "vulnWatchEvery": "檢查",
+    "vulnWatchDaily": "每天",
+    "vulnWatchWeekly": "每週",
+    "vulnWatchSixHours": "每 6 小時",
+    "vulnWatchTwelveHours": "每 12 小時",
+    "vulnWatchFailedTitle": "無法儲存此設定"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -944,7 +957,16 @@
     "openInNewWindow": "在新視窗中打開",
     "openMead": "打開 mead",
     "updatesAvailable": "可用更新：{{number}}",
-    "checkFailed": "無法檢查更新"
+    "checkFailed": "無法檢查更新",
+    "vulnerabilities": "新漏洞：{{number}}",
+    "vulnTitle": "{{name}} 出現新漏洞",
+    "vulnTitleMany": "{{number}} 個套件出現新漏洞",
+    "vulnBody": "{{severity}}: {{ids}}",
+    "vulnSeverityCritical": "嚴重程度：嚴重",
+    "vulnSeverityHigh": "嚴重程度：高",
+    "vulnSeverityMedium": "嚴重程度：中",
+    "vulnSeverityLow": "嚴重程度：低",
+    "vulnSeverityUnknown": "嚴重程度：未知"
   },
   "doctor": {
     "warnings_other": "Homebrew 發現了 {{count}} 個問題",

@@ -148,3 +148,45 @@ func TestMenuBarNeedsAReleasedMead(t *testing.T) {
 		t.Error("turned on in a test build")
 	}
 }
+
+func TestMenuBarViewWithVulnerabilities(t *testing.T) {
+	v := menuBarState{checked: true, vulns: 2}.view(englishLabels)
+	if !v.alert || v.badge != "!" {
+		t.Errorf("only vulnerabilities: alert = %v, badge = %q", v.alert, v.badge)
+	}
+	found := false
+	for _, item := range v.items {
+		if item.ID == menuSecurity {
+			found = item.Label == "New vulnerabilities: 2" && !item.Disabled
+		}
+	}
+	if !found {
+		t.Errorf("no Security item in %+v", v.items)
+	}
+	v = menuBarState{checked: true, count: 3, vulns: 1}.view(englishLabels)
+	if v.badge != "3" {
+		t.Errorf("updates and vulnerabilities: badge = %q", v.badge)
+	}
+	v = menuBarState{checked: true}.view(englishLabels)
+	for _, item := range v.items {
+		if item.ID == menuSecurity {
+			t.Error("Security item with nothing new")
+		}
+	}
+}
+
+func TestMenuBarVulnCount(t *testing.T) {
+	b, _ := testMenuBar(t)
+	b.addVulns(2)
+	b.addVulns(1)
+	if b.state.vulns != 3 {
+		t.Errorf("vulns = %d", b.state.vulns)
+	}
+	b.setVulns(0)
+	if b.state.vulns != 0 {
+		t.Errorf("vulns = %d after clearing", b.state.vulns)
+	}
+	var none *menuBar
+	none.setVulns(1) // no menu bar, as in a test
+	none.addVulns(1)
+}

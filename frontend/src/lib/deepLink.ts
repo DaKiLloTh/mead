@@ -56,3 +56,15 @@ export async function resolveLinkTarget(
     return { name, isCask: true }
   }
 }
+
+/**
+ * "security:<name>", sent when a notification about a new vulnerability is
+ * clicked: open Security on that package. Anything else, including a
+ * tap-qualified name, gives null.
+ */
+export function parseSecurityCommand(id: string): string | null {
+  const prefix = 'security:'
+  if (!id.startsWith(prefix)) return null
+  const name = id.slice(prefix.length)
+  return NAME.test(name) && !name.includes('..') ? name : null
+}

@@ -14,6 +14,7 @@ import AnalyticsSetting from '../components/AnalyticsSetting'
 import DiscoverSetting from '../components/DiscoverSetting'
 import MenuBarSetting from '../components/MenuBarSetting'
 import CoolOffSetting from '../components/CoolOffSetting'
+import VulnWatchSetting from '../components/VulnWatchSetting'
 import AssistantsSetting from '../components/AssistantsSetting'
 import ChatSetting from '../components/ChatSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
@@ -209,6 +210,7 @@ export default function Settings() {
       <Group title={t('settings.groupPrivacy')}>
         <AnalyticsSetting />
         <DiscoverSetting />
+        <VulnWatchSetting />
         <AssistantsSetting />
         <ChatSetting />
       </Group>

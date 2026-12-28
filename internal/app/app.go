@@ -117,6 +117,7 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 	}
 	a.notify = newNotifier(ctx, a.openNotification)
 	a.startMenuBar(ctx)
+	a.startVulnWatch(ctx)
 	a.startAssistantBridge(ctx)
 	// Clicking the Dock icon, or opening mead again, when its window is closed.
 	application.Get().Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) { a.openMain("") })

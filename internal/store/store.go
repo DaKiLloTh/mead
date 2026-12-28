@@ -12,6 +12,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 )
@@ -59,6 +60,16 @@ type Settings struct {
 	// CustomAgents are assistants the user added themselves, next to the ones
 	// mead finds.
 	CustomAgents []CustomAgent `json:"customAgents,omitempty"`
+	// VulnWatchOn turns on the background check for new vulnerabilities in
+	// what is installed. It is off until the user says so.
+	VulnWatchOn bool `json:"vulnWatchOn,omitempty"`
+	// VulnWatchHours is how often to check. 0 means the default, daily.
+	VulnWatchHours int `json:"vulnWatchHours,omitempty"`
+	// VulnWatchLast is when the last check finished, RFC3339.
+	VulnWatchLast string `json:"vulnWatchLast,omitempty"`
+	// VulnWatchBaselined is set once the first check after turning it on has
+	// noted the advisories that were already there, so only newer ones notify.
+	VulnWatchBaselined bool `json:"vulnWatchBaselined,omitempty"`
 }
 
 // CustomAgent is an assistant program the user added in Settings: a program
@@ -96,6 +107,9 @@ type UserData struct {
 	// FirstSeen is when mead first saw the latest version of each outdated
 	// package, for the update cool-off. Keyed like Snoozed.
 	FirstSeen map[string]SeenVersion `json:"firstSeen"`
+	// SeenAdvisories are the open advisories mead has already told the user
+	// about or noted as already there, as "<package>|<advisory ID>" -> when.
+	SeenAdvisories map[string]string `json:"seenAdvisories,omitempty"`
 }
 
 func newUserData() *UserData {
@@ -107,6 +121,8 @@ func newUserData() *UserData {
 		History:   []HistoryEntry{},
 		Settings:  Settings{},
 		FirstSeen: map[string]SeenVersion{},
+
+		SeenAdvisories: map[string]string{},
 	}
 }
 
@@ -211,6 +227,9 @@ func (s *Store) load() {
 	if d.FirstSeen == nil {
 		d.FirstSeen = map[string]SeenVersion{}
 	}
+	if d.SeenAdvisories == nil {
+		d.SeenAdvisories = map[string]string{}
+	}
 	s.data = &d
 }
 
@@ -267,6 +286,7 @@ func (s *Store) Snapshot() UserData {
 		FirstSeen: map[string]SeenVersion{},
 	}
 	maps.Copy(cp.FirstSeen, s.data.FirstSeen)
+	cp.SeenAdvisories = maps.Clone(s.data.SeenAdvisories)
 	maps.Copy(cp.Favorites, s.data.Favorites)
 	for k, v := range s.data.Tags {
 		cp.Tags[k] = append([]string{}, v...)
@@ -595,10 +615,11 @@ func FirstSeenIn(seen map[string]SeenVersion, key, version string) (time.Time, b
 func (s *Store) ClearAll() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	settings, seen := s.data.Settings, s.data.FirstSeen
+	settings, seen, advisories := s.data.Settings, s.data.FirstSeen, s.data.SeenAdvisories
 	s.data = newUserData()
 	s.data.Settings = settings
 	s.data.FirstSeen = seen
+	s.data.SeenAdvisories = advisories
 	return s.saveLocked()
 }
 
@@ -648,7 +669,77 @@ func (s *Store) Import(data UserData) error {
 	}
 	nd.Settings = s.data.Settings   // keep current Settings, not the imported ones
 	nd.FirstSeen = s.data.FirstSeen // and what mead has seen on this Mac
+	nd.SeenAdvisories = s.data.SeenAdvisories
 
 	s.data = &nd
 	return s.saveLocked()
+}
+
+// VulnWatchChoices are the check intervals Settings offers, in hours.
+var VulnWatchChoices = []int{6, 12, 24, 168}
+
+// DefaultVulnWatchHours is the interval used until the user picks one.
+const DefaultVulnWatchHours = 24
+
+// VulnWatch is whether the background vulnerability check is on, how often
+// it runs, in hours, and when it last finished (zero if never).
+func (s *Store) VulnWatch() (on bool, hours int, last time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st := s.data.Settings
+	hours = st.VulnWatchHours
+	if hours == 0 {
+		hours = DefaultVulnWatchHours
+	}
+	last, _ = time.Parse(time.RFC3339, st.VulnWatchLast)
+	return st.VulnWatchOn, hours, last
+}
+
+// SetVulnWatch turns the check on or off and sets how often it runs. Turning
+// it on again forgets what it had noted, so the first check starts afresh and
+// stays quiet about what is already there.
+func (s *Store) SetVulnWatch(on bool, hours int) error {
+	if !slices.Contains(VulnWatchChoices, hours) {
+		return fmt.Errorf("check every %v hours", VulnWatchChoices)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st := &s.data.Settings
+	if on && !st.VulnWatchOn {
+		st.VulnWatchBaselined = false
+		st.VulnWatchLast = ""
+	}
+	st.VulnWatchOn, st.VulnWatchHours = on, hours
+	return s.saveLocked()
+}
+
+// NoteVulnChecked records when a check finished.
+func (s *Store) NoteVulnChecked(at time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.VulnWatchLast = at.Format(time.RFC3339)
+	return s.saveLocked()
+}
+
+// NoteAdvisories takes the open advisories a check found, as
+// "<package>|<advisory ID>", and returns the ones mead hasn't seen before.
+// The first call after the check is turned on only notes them and returns
+// none. Advisories no longer open are forgotten.
+func (s *Store) NoteAdvisories(current []string, now time.Time) (fresh []string, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	next := make(map[string]string, len(current))
+	for _, key := range current {
+		if at, ok := s.data.SeenAdvisories[key]; ok {
+			next[key] = at
+			continue
+		}
+		next[key] = now.Format(time.RFC3339)
+		if s.data.Settings.VulnWatchBaselined {
+			fresh = append(fresh, key)
+		}
+	}
+	s.data.SeenAdvisories = next
+	s.data.Settings.VulnWatchBaselined = true
+	return fresh, s.saveLocked()
 }

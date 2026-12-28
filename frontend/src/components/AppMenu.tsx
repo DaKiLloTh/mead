@@ -8,7 +8,8 @@ import { dialogOpenSignal } from '../context/ToolbarSignal'
 import { languageSignal } from '../i18n'
 import { api } from '../lib/api'
 import { buildAppMenu, viewForCommand } from '../lib/appMenu'
-import { parseLinkCommand, type LinkAction } from '../lib/deepLink'
+import { parseLinkCommand, parseSecurityCommand, type LinkAction } from '../lib/deepLink'
+import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { thisWindow } from '../lib/thisWindow'
 import type { ViewKey } from './Sidebar'
 
@@ -57,6 +58,17 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, 
         upgradeAll: t('common.upgradeAll'),
         open: t('menu.openMead'),
         quit: t('menu.quit'),
+        vulnerabilities: t('menu.vulnerabilities', { number: '{number}' }),
+        vulnTitle: t('menu.vulnTitle', { name: '{name}' }),
+        vulnTitleMany: t('menu.vulnTitleMany', { number: '{number}' }),
+        vulnBody: t('menu.vulnBody', { severity: '{severity}', ids: '{ids}' }),
+        vulnSeverity: {
+          critical: t('menu.vulnSeverityCritical'),
+          high: t('menu.vulnSeverityHigh'),
+          medium: t('menu.vulnSeverityMedium'),
+          low: t('menu.vulnSeverityLow'),
+          unknown: t('menu.vulnSeverityUnknown'),
+        },
       })
       .catch((e) => {
         console.error('Failed to translate the menu bar item:', e)
@@ -69,6 +81,13 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, 
     if (link) {
       void Window.Get('main').Focus()
       onLink(link)
+      return
+    }
+    const focus = parseSecurityCommand(id)
+    if (focus) {
+      void Window.Get('main').Focus()
+      securityFocusSignal.value = focus
+      onNavigate('security')
       return
     }
     const view = viewForCommand(id)

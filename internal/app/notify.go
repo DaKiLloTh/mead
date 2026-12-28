@@ -3,6 +3,8 @@ package app
 import (
 	"strings"
 
+	"mead/internal/brew"
+
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -37,6 +39,10 @@ func (n *notifier) show(id, title, body string) error {
 	return n.send(id, title, body)
 }
 
+// away is true when a notification would be seen: mead isn't in front. It's
+// also true where mead can't show notifications at all, so the check still runs.
+func (n *notifier) away() bool { return n == nil || !n.inFront() }
+
 // NotifyJobDone shows a notification for a finished job, unless mead is in
 // front. It does nothing where mead can't show them, such as `wails3 dev`.
 func (a *App) NotifyJobDone(id, title, body string) error {
@@ -57,6 +63,20 @@ func anyWindowFocused() bool {
 func (a *App) openNotification(id string) {
 	if id == updatesNotification {
 		a.openMain("go:updates")
+		return
+	}
+	if name, ok := strings.CutPrefix(id, vulnNotificationPrefix); ok {
+		if brew.ValidName(name) == nil {
+			a.openMain(vulnCommand(name))
+		} else {
+			a.openMain("go:security")
+		}
+		a.menuBar.setVulns(0)
+		return
+	}
+	if id == vulnsNotification {
+		a.openMain("go:security")
+		a.menuBar.setVulns(0)
 		return
 	}
 	if job, ok := strings.CutPrefix(id, jobPrefix); ok {

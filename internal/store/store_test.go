@@ -442,3 +442,63 @@ func TestReadableStoreIsNotMoved(t *testing.T) {
 		t.Errorf("%d files", len(entries))
 	}
 }
+
+func TestVulnWatchSettings(t *testing.T) {
+	s := NewInMemory()
+	if on, hours, last := s.VulnWatch(); on || hours != DefaultVulnWatchHours || !last.IsZero() {
+		t.Errorf("defaults: %v %d %v", on, hours, last)
+	}
+	if err := s.SetVulnWatch(true, 5); err == nil {
+		t.Error("accepted 5 hours")
+	}
+	if err := s.SetVulnWatch(true, 168); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
+	_ = s.NoteVulnChecked(at)
+	if on, hours, last := s.VulnWatch(); !on || hours != 168 || !last.Equal(at) {
+		t.Errorf("got %v %d %v", on, hours, last)
+	}
+	// Changing the interval keeps the last check. Turning it on again resets it.
+	_ = s.SetVulnWatch(true, 6)
+	if _, _, last := s.VulnWatch(); last.IsZero() {
+		t.Error("changing how often forgot the last check")
+	}
+	_ = s.SetVulnWatch(false, 6)
+	_ = s.SetVulnWatch(true, 6)
+	if _, _, last := s.VulnWatch(); !last.IsZero() {
+		t.Error("turning on again kept the last check")
+	}
+}
+
+func TestNoteAdvisories(t *testing.T) {
+	s := NewInMemory()
+	now := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
+	fresh, _ := s.NoteAdvisories([]string{"a|1"}, now)
+	if len(fresh) != 0 {
+		t.Errorf("baseline returned %v", fresh)
+	}
+	fresh, _ = s.NoteAdvisories([]string{"a|1", "a|2"}, now)
+	if len(fresh) != 1 || fresh[0] != "a|2" {
+		t.Errorf("fresh = %v", fresh)
+	}
+	// Gone, then back: told about again.
+	s.NoteAdvisories(nil, now)
+	fresh, _ = s.NoteAdvisories([]string{"a|2"}, now)
+	if len(fresh) != 1 {
+		t.Errorf("returned advisory: %v", fresh)
+	}
+	// Clearing data and importing keep what was seen.
+	if err := s.ClearAll(); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Snapshot().SeenAdvisories; len(got) != 1 {
+		t.Errorf("ClearAll kept %v", got)
+	}
+	if err := s.Import(s.Snapshot()); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Snapshot().SeenAdvisories; len(got) != 1 {
+		t.Errorf("Import kept %v", got)
+	}
+}
