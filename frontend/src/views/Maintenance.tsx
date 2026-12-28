@@ -46,6 +46,8 @@ import PageTitle from '../components/PageTitle'
 import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
 import MacOutlookCard from '../components/MacOutlookCard'
+import ArmMoveCard from '../components/ArmMoveCard'
+import VersionManagersCard from '../components/VersionManagersCard'
 import SetupChecks from '../components/SetupChecks'
 import ErrorAlert from '../components/ErrorAlert'
 
@@ -455,6 +457,7 @@ export default function Maintenance() {
         {tab.value === 'doctor' && (
           <div className="space-y-4">
             <MacOutlookCard />
+            <ArmMoveCard />
             <StatusBanner
               tone={doctorOutput.value === null ? 'idle' : doctorOutput.value.length === 0 ? 'ok' : 'warn'}
               title={
@@ -495,6 +498,7 @@ export default function Maintenance() {
               />
             )}
             <SetupChecks />
+            <VersionManagersCard />
           </div>
         )}
 

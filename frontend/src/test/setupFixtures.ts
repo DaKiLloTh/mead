@@ -7,6 +7,7 @@ function check(id: string, status: string, over: Partial<SetupCheck> = {}): Setu
 /** A Mac with nothing to report. */
 export const setupFine: SetupReport = {
   brew: '/opt/homebrew/bin/brew',
+  pathBrew: '/opt/homebrew/bin/brew',
   prefix: '/opt/homebrew',
   user: 'sam',
   shell: '/bin/zsh',
@@ -26,6 +27,7 @@ export const setupFine: SetupReport = {
 /** A standard account with a Homebrew in ~/homebrew, a bare shell and tools in the way. */
 export const setupTroubled: SetupReport = {
   brew: '/Users/sam/homebrew/bin/brew',
+  pathBrew: '/Users/sam/homebrew/bin/brew',
   prefix: '/Users/sam/homebrew',
   user: 'sam',
   shell: '/bin/zsh',
@@ -87,6 +89,7 @@ export const setupTroubled: SetupReport = {
 /** No Homebrew yet, on an account that isn't an administrator. */
 export const setupNoBrew: SetupReport = {
   brew: '',
+  pathBrew: '',
   prefix: '',
   user: 'sam',
   shell: '/bin/zsh',

@@ -78,8 +78,11 @@ type Report struct {
 	// Brew is the brew mead uses, empty when it isn't found. Prefix is its prefix.
 	Brew   string `json:"brew"`
 	Prefix string `json:"prefix"`
-	User   string `json:"user"`
-	Shell  string `json:"shell"`
+	// PathBrew is the first brew on the user's PATH, which is the one a
+	// terminal runs. It is empty when there is none.
+	PathBrew string `json:"pathBrew"`
+	User     string `json:"user"`
+	Shell    string `json:"shell"`
 	// Checks has every check, in the order to show them.
 	Checks []Check `json:"checks"`
 	// Attention is how many checks have a warning or a problem.
@@ -98,6 +101,8 @@ type Inputs struct {
 	// GOOS and Arch ("arm64" or "x86_64") say which standard prefix to expect.
 	GOOS, Arch string
 	Home, User string
+	// IntelPrefix is where an Intel Homebrew would be. Blank means /usr/local.
+	IntelPrefix string
 	// Shell is $SHELL.
 	Shell string
 	// Path is the PATH of the user's shell, not mead's own.
@@ -124,6 +129,12 @@ func Run(in Inputs) Report {
 	profile := readProfile(in)
 	path := splitPath(in.Path)
 	extra := profileDirs(in, profile)
+	for _, d := range path {
+		if p := filepath.Join(d, "brew"); isFile(p) {
+			r.PathBrew = p
+			break
+		}
+	}
 	r.Checks = []Check{
 		checkBrew(in),
 		checkAdmin(in),

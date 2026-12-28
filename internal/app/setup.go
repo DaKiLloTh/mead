@@ -1,8 +1,6 @@
 package app
 
 import (
-	"context"
-
 	"mead/internal/setupcheck"
 )
 
@@ -12,15 +10,7 @@ import (
 // the PATH, a shell that doesn't know about Homebrew and casks that need a
 // password. It only reads, and gives commands for the user to run themselves.
 func (a *App) SetupCheck() *setupcheck.Report {
-	src := setupcheck.Source{CaskAppDir: a.store.CaskAppDir()}
-	if a.setupSource != nil {
-		src = a.setupSource(src)
-	}
-	ctx := a.ctx
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	r := setupcheck.Load(ctx, src)
+	r := a.loadSetup(a.armContext())
 	return &r
 }
 

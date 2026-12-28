@@ -1,5 +1,8 @@
 import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
+import type * as armmove from '../../bindings/mead/internal/armmove/models'
+import type * as envsync from '../../bindings/mead/internal/envsync/models'
+import type * as intelbrew from '../../bindings/mead/internal/intelbrew/models'
 import type * as assistant from '../../bindings/mead/internal/assistant/models'
 import type * as brew from '../../bindings/mead/internal/brew/models'
 import type * as cleanup from '../../bindings/mead/internal/cleanup/models'
@@ -55,6 +58,13 @@ export type SetupReport = Plain<setupcheck.Report>
 export type SetupCheck = Plain<setupcheck.Check>
 export type SetupCommand = Plain<setupcheck.Command>
 export type SetupShadow = Plain<setupcheck.Shadow>
+export type ArmMoveReport = Plain<armmove.Report>
+export type ArmMoveCommand = Plain<armmove.Command>
+export type ArmMoveBottle = Plain<armmove.Bottle>
+export type ArmMoveSize = Plain<app.ArmMoveSizeResult>
+export type IntelFormula = Plain<intelbrew.Formula>
+export type VersionManager = Plain<envsync.Manager>
+export type VersionManagerKeg = Plain<envsync.Keg>
 export type MacOutlook = Plain<brew.Outlook>
 export type OutlookPackage = Plain<brew.OutlookPackage>
 export type ServiceLog = Plain<brew.ServiceLog>
@@ -344,6 +354,16 @@ export const api = {
   removeEntryFromBrewfile: (kind: string, name: string) => App.RemoveEntryFromBrewfile(kind, name),
   bundleInstall: (upgrade: boolean) => App.BundleInstall(upgrade),
   brewfileVulns: () => App.BrewfileVulns(),
+
+  // move an Intel Homebrew to Apple Silicon
+  armMove: () => App.ArmMove(),
+  armMoveSize: () => App.ArmMoveSize(),
+  previewArmMove: () => App.PreviewArmMove(),
+  startArmMove: () => App.StartArmMove(),
+
+  // nodenv, pyenv and rbenv sync
+  versionManagers: () => App.VersionManagers(),
+  syncVersionManager: (id: string) => App.SyncVersionManager(id),
 
   // move to a new Mac
   moveExportSummary: () => App.MoveExportSummary(),

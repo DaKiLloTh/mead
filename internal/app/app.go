@@ -22,11 +22,13 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
+	"mead/internal/armmove"
 	"mead/internal/brew"
 	"mead/internal/cleanup"
 	"mead/internal/cooloff"
 	"mead/internal/discover"
 	"mead/internal/dryrun"
+	"mead/internal/envsync"
 	"mead/internal/installpreview"
 	"mead/internal/jobs"
 	"mead/internal/platform"
@@ -88,8 +90,12 @@ type App struct {
 	loadOutlook func(ctx context.Context, m platform.Mac) (*brew.Outlook, error)
 	// setupSource replaces where SetupCheck looks, in tests.
 	setupSource func(setupcheck.Source) setupcheck.Source
-	holdOnce    sync.Once
-	holder      *cooloff.Holder
+	// armSource replaces where the move to Apple Silicon looks, in tests.
+	armSource func(armmove.Source) armmove.Source
+	// envSync replaces where the version managers are looked for, in tests.
+	envSync  func(envsync.Inputs) envsync.Inputs
+	holdOnce sync.Once
+	holder   *cooloff.Holder
 	// Replaced in tests: where release notes come from and how a package is looked up.
 	releases *releasenotes.Client
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)

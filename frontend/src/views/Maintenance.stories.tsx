@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test'
 import Maintenance from './Maintenance'
 import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
 import { setupTroubled } from '../test/setupFixtures'
+import { armReady, fakeManagers } from '../test/armMoveFixtures'
 import { expectTablesReadable } from '../test/tableWidth'
 import { expectNoA11yViolations } from '../test/axe'
 
@@ -56,6 +57,22 @@ export const IntelOutlook: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('heading', { name: "Your Mac's outlook" })).toBeVisible()
     await expect(canvas.getByRole('button', { name: /Run doctor/ })).toBeVisible()
+  },
+}
+
+/** An Intel Homebrew left in /usr/local, and nodenv and pyenv with versions to link, sit with the doctor. */
+export const IntelHomebrewAndVersionManagers: Story = {
+  parameters: {
+    backend: {
+      'app.App.ArmMove': () => armReady,
+      'app.App.VersionManagers': () => fakeManagers,
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole('heading', { name: 'Move Homebrew to Apple Silicon' })).toBeVisible()
+    await expect(await canvas.findByRole('heading', { name: 'Version managers' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /Run doctor/ })).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
   },
 }
 

@@ -175,3 +175,39 @@ func profileDirs(in Inputs, p profile) []string {
 	}
 	return out
 }
+
+// FileLine is one line of a shell profile file.
+type FileLine struct {
+	File   string `json:"file"`
+	Number int    `json:"number"`
+	Text   string `json:"text"`
+}
+
+// ProfileLines are the lines, in the shell's profile files under home, that
+// aren't comments and mention any of the words. It only reads. It is how a
+// move off one Homebrew finds the lines that name it.
+func ProfileLines(shell, home string, words ...string) []FileLine {
+	out := []FileLine{}
+	p := readProfile(Inputs{Shell: shell, Home: home})
+	for _, name := range p.Order {
+		for i, l := range strings.Split(p.Files[name], "\n") {
+			t := strings.TrimSpace(l)
+			if t == "" || strings.HasPrefix(t, "#") {
+				continue
+			}
+			for _, w := range words {
+				if strings.Contains(t, w) {
+					out = append(out, FileLine{File: name, Number: i + 1, Text: t})
+					break
+				}
+			}
+		}
+	}
+	return out
+}
+
+// ShellLine is the line that sets Homebrew at prefix up in a shell, and the
+// file it belongs in.
+func ShellLine(goos, shell, prefix string) (line, file string) {
+	return shellLine(Inputs{GOOS: goos, Shell: shell}, prefix)
+}

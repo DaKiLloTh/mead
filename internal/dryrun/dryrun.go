@@ -95,6 +95,8 @@ var brewChanging = map[string]bool{
 	"developer": true, "vendor-install": true, "setup": true,
 	// exec installs the formula first when it isn't installed.
 	"exec": true, "x": true,
+	// These link Homebrew's versions into the version managers' folders.
+	"nodenv-sync": true, "pyenv-sync": true, "rbenv-sync": true,
 }
 
 // BrewChanges reports whether a brew command line would change anything.

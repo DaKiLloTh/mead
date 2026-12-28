@@ -79,6 +79,32 @@ const EXTRA_VIEWS = [
   {
     label: 'Maintenance',
     heading: 'Maintenance',
+    file: 'version-managers',
+    // nodenv, pyenv and rbenv linked to Homebrew's versions. The card only exists on a Mac that has one
+    // of them, so on any other it is skipped with a warning.
+    prepare: async (page) => {
+      const card = page.locator('[data-guide="maintenance-version-managers"]')
+      await card.waitFor({ timeout: 5_000 })
+      await card.scrollIntoViewIfNeeded()
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    file: 'intel-homebrew-move',
+    // Moving an Intel Homebrew in /usr/local to Apple Silicon, with the plan open. Only Macs that still have
+    // one show it (set MEAD_INTEL_PREFIX to a folder with a Cellar to try it), so it is skipped on the rest.
+    prepare: async (page) => {
+      const card = page.locator('[data-guide="maintenance-arm-move"]')
+      await card.waitFor({ timeout: 5_000 })
+      await card.getByRole('button', { name: 'Plan the move' }).click()
+      await card.getByText('Brewfile of what it has').waitFor({ timeout: 30_000 })
+      await card.scrollIntoViewIfNeeded()
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
     file: 'snapshots',
     // Dated snapshots of what is installed. The list is empty on a fresh Mac, so the shot shows the
     // settings and the empty state.

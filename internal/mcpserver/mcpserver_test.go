@@ -92,6 +92,9 @@ func (f *fake) Outlook(context.Context) (*brew.Outlook, error) {
 func (f *fake) Setup(context.Context) (*setupcheck.Report, error) {
 	return &setupcheck.Report{Brew: "/opt/homebrew/bin/brew", Checks: []setupcheck.Check{{ID: "shell", Status: "warning", Commands: []setupcheck.Command{{Kind: "shellLine", Text: "eval"}}}}}, f.err
 }
+func (f *fake) PlanArmMove(context.Context) (*ArmMoveAnswer, error) {
+	return &ArmMoveAnswer{AppleSilicon: true, IntelHomebrew: true, Formulae: []string{"wget"}}, f.err
+}
 func (f *fake) Health(context.Context) (*Health, error) { return &Health{Homebrew: "5.0.0"}, f.err }
 func (f *fake) Changes(_ context.Context, since, until time.Time) ([]Change, error) {
 	f.since, f.until = since, until
@@ -251,7 +254,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile list_snapshots diff_snapshot describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "list_collections make_brewfile check_brewfile list_snapshots diff_snapshot describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup plan_arm_move homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -274,6 +277,7 @@ func TestTools(t *testing.T) {
 		{"package_info", map[string]any{"name": "jq"}, `"line": "jq"`},
 		{"check_mac_outlook", nil, `"noBottle"`},
 		{"check_setup", nil, `"shellLine"`},
+		{"plan_arm_move", nil, `"intelHomebrew": true`},
 		{"homebrew_health", nil, `"homebrew": "5.0.0"`},
 		{"run_doctor", nil, `"check": "check_for_unlinked_but_not_keg_only"`},
 	} {

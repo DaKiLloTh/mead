@@ -836,3 +836,70 @@ func TestLinuxDefaults(t *testing.T) {
 		t.Errorf("mac bash = %+v", c)
 	}
 }
+
+func TestIntelHomebrewNextToANativeOne(t *testing.T) {
+	f := newFixture(t)
+	intel := filepath.Join(f.root, "usr-local")
+	f.write(intel+"/bin/brew", "#!/bin/sh\n", 0o755)
+	in := f.inputs()
+	in.IntelPrefix = intel
+	in.Path = f.prefix + "/bin:" + intel + "/bin"
+
+	c := get(t, Run(in), CheckBrews)
+	if c.Status != StatusWarning || c.Reason != "intelAndArm" {
+		t.Errorf("brews = %+v", c)
+	}
+	// An Intel Mac with two Homebrews has no Rosetta leftover.
+	in.Arch = "x86_64"
+	if c := get(t, Run(in), CheckBrews); c.Reason != "" {
+		t.Errorf("on Intel: %+v", c)
+	}
+	in.Arch = "arm64"
+	// Two native ones are not it either.
+	in.IntelPrefix = filepath.Join(f.root, "nowhere")
+	if c := get(t, Run(in), CheckBrews); c.Reason != "" {
+		t.Errorf("no Intel prefix: %+v", c)
+	}
+}
+
+func TestReportSaysWhichBrewTheShellRunsFirst(t *testing.T) {
+	f := newFixture(t)
+	other := filepath.Join(f.root, "other")
+	f.write(other+"/bin/brew", "#!/bin/sh\n", 0o755)
+	in := f.inputs()
+	in.Path = other + "/bin:" + f.prefix + "/bin"
+	if r := Run(in); r.PathBrew != other+"/bin/brew" || r.Brew != f.brew() {
+		t.Errorf("pathBrew = %q, brew = %q", r.PathBrew, r.Brew)
+	}
+	in.Path = "/usr/bin"
+	if r := Run(in); r.PathBrew != "" {
+		t.Errorf("pathBrew = %q", r.PathBrew)
+	}
+}
+
+func TestProfileLinesFindsWhatNamesAHomebrew(t *testing.T) {
+	f := newFixture(t)
+	f.write(f.home+"/.zprofile", "# eval \"$(/usr/local/bin/brew shellenv)\"\neval \"$(/usr/local/bin/brew shellenv)\"\nexport PATH=\"$PATH:/usr/local/bin\"\n", 0o644)
+	f.write(f.home+"/.zshrc", "\nsource /usr/local/Homebrew/x\neval \"$(/opt/homebrew/bin/brew shellenv)\"\n", 0o644)
+	f.write(f.home+"/.bashrc", "eval \"$(/usr/local/bin/brew shellenv)\"\n", 0o644)
+	got := ProfileLines("/bin/zsh", f.home, "/usr/local/bin/brew", "/usr/local/Homebrew")
+	if len(got) != 2 || got[0].File != f.home+"/.zprofile" || got[0].Number != 2 || got[1].File != f.home+"/.zshrc" || got[1].Number != 2 {
+		t.Errorf("lines = %+v", got)
+	}
+	if got := ProfileLines("/bin/zsh", f.home, "/opt/homebrew/bin/brew"); len(got) != 1 {
+		t.Errorf("native lines = %+v", got)
+	}
+	if got := ProfileLines("/bin/zsh", "", "x"); len(got) != 0 {
+		t.Errorf("no home = %+v", got)
+	}
+}
+
+func TestShellLineForAPrefix(t *testing.T) {
+	line, file := ShellLine("darwin", "/bin/zsh", "/opt/homebrew")
+	if line != `eval "$(/opt/homebrew/bin/brew shellenv)"` || file != "~/.zprofile" {
+		t.Errorf("%q in %q", line, file)
+	}
+	if _, file := ShellLine("darwin", "/bin/bash", "/opt/homebrew"); file != "~/.bash_profile" {
+		t.Errorf("bash file = %q", file)
+	}
+}

@@ -38,6 +38,15 @@ it('says what the check is, its status in words, and the explanation for its rea
   expect(screen.getByText(/user=sam/)).toBeTruthy()
 })
 
+it('explains an Intel Homebrew next to an Apple Silicon one', () => {
+  const report = {
+    ...setupTroubled,
+    checks: setupTroubled.checks.map((c) => (c.id === 'brews' ? { ...c, reason: 'intelAndArm' } : c)),
+  }
+  card('brews', report)
+  expect(screen.getByText(/setup.checks.brews.intelAndArm/)).toBeTruthy()
+})
+
 it('uses the plain explanation when there is no reason', () => {
   card('prefix')
   expect(
