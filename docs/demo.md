@@ -33,7 +33,7 @@ npx vite preview --config vite.demo.config.ts    # or any static server on dist-
 
 mead-site embeds it in a sandboxed iframe (`sandbox="allow-scripts"`, no `allow-same-origin`, so the page has an opaque origin and no storage) over its hand-built poster.
 
-- The page posts the strings `"pause"` and `"play"` to the iframe. The launcher passes them to the window, which the tour where it is on `pause` and goes on with `play`. Other messages are ignored. It sends nothing back.
+- The page posts the strings `"pause"` and `"play"` to the iframe. The launcher passes them to the window, which holds the tour where it is on `pause` and goes on with `play`. Other messages are ignored. It sends nothing back.
 - With `prefers-reduced-motion` there is no loop. The tour runs once without delays behind a hidden window and the last frame stays: the Security view, both answers in the chat, the ring and tip on the vulnerable row.
 - A sandboxed page loads its module scripts with CORS, so the host must answer asset requests with `Access-Control-Allow-Origin: *` (Cloudflare Pages and GitHub Pages both do).
 - The page's `<html>` carries `data-demo` (`tour`, `still` or `interactive`), `data-demo-state` (`running` or `paused`) and `data-demo-loops`, and `window.__demo.calls` lists the fake methods called. Tests use them.
