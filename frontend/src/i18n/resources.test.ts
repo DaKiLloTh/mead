@@ -167,6 +167,7 @@ describe('en translation resource file', () => {
       'assistant',
       'deprecation',
       'moveMac',
+      'outlook',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

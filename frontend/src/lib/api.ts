@@ -30,6 +30,8 @@ export type UpgradePlan = Plain<brew.UpgradePlan>
 export type ResetTarget = Plain<brew.ResetTarget>
 export type DoctorWarning = Plain<brew.DoctorWarning>
 export type BrokenPackage = Plain<brew.BrokenPackage>
+export type MacOutlook = Plain<brew.Outlook>
+export type OutlookPackage = Plain<brew.OutlookPackage>
 export type ServiceLog = Plain<brew.ServiceLog>
 export type ServiceEnv = Plain<brew.ServiceEnv>
 export type BrewPackage = Plain<brew.BrewPackage>
@@ -168,6 +170,7 @@ export const api = {
   clearAssistantActivity: () => App.ClearAssistantActivity(),
   copyText: (text: string) => App.CopyText(text),
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
+  macOutlook: () => App.MacOutlook(),
   resetTargets: () => App.ResetTargets(),
   resetHomebrew: (names: string[], discard: boolean) => App.ResetHomebrew(names, discard),
   pin: (name: string, isCask = false) => App.Pin(name, isCask),

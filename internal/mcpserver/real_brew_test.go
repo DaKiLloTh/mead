@@ -82,6 +82,9 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if len(r.Collections()) == 0 {
 		t.Error("no collections")
 	}
+	if o, err := r.Outlook(ctx); err != nil || o == nil {
+		t.Errorf("Outlook = %v, %v", o, err)
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

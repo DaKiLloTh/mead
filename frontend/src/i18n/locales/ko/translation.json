@@ -115,9 +115,9 @@
     "statCasksInstalled": "설치된 캐스크",
     "runDoctor": "doctor 실행",
     "healthTitle": "상태",
-    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
+    "deprecatedTooltip": "업스트림에서 지원 중단으로 표시된 포뮬러/캐스크",
     "deprecated": "지원 중단",
-    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크. 목록을 열면 각각의 이유와 대체 패키지를 볼 수 있습니다.",
+    "disabledTooltip": "업스트림에서 비활성화된 포뮬러/캐스크",
     "disabled": "비활성화됨",
     "pinnedTooltip": "고정된 포뮬러",
     "pinned": "고정됨",
@@ -1241,5 +1241,39 @@
     "settingLatestCasks": "업데이트의 latest 캐스크",
     "settingCoolOff": "새 버전 대기 기간",
     "settingDiscover": "탐색 다운로드"
+  },
+  "outlook": {
+    "title": "내 Mac의 전망",
+    "hostIntel": "macOS {{os}}를 쓰는 Intel Mac",
+    "hostApple": "macOS {{os}}를 쓰는 Apple Silicon Mac",
+    "status": {
+      "intel": "Homebrew 7은 2026년 9월에 Intel Mac을 Tier 3로 옮겼습니다. 지원하지 않으며 새 bottle도 만들지 않습니다.",
+      "tier3": "Homebrew는 더 이상 macOS {{os}}를 테스트하지 않아(Tier 3) bottle이 없어질 수 있습니다.",
+      "unsupported": "Homebrew는 macOS {{os}} 지원을 종료할 것이라고 밝혔습니다.",
+      "approaching": "macOS {{os}}는 현재 완전히 지원됩니다(Tier 1). Homebrew 지원 등급 페이지는 내년에 이것이 바뀔 것으로 예상합니다."
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew가 Intel Mac에서 실행되지 않게 되어, 더 이상 패키지를 설치, 업그레이드, 제거할 수 없습니다. Homebrew는 Apple Silicon Mac이나 MacPorts 같은 다른 패키지 관리자를 안내합니다."
+      },
+      "tierShift": {
+        "tier3": "예정: Homebrew의 등급이 바뀝니다. macOS 12~14는 Tier 3로 남고 Big Sur 11은 지원이 끝납니다.",
+        "unsupported": "예정: Big Sur 11 지원이 끝납니다. macOS를 업데이트하면 지원이 유지됩니다.",
+        "approaching": "예정: Tier 1이 macOS 26, 27, 28로 옮겨 가 macOS 15는 Tier 3로 내려갑니다."
+      }
+    },
+    "sourceTitle": "이 Mac에서 소스로 빌드됨",
+    "sourceHelp": "bottle에서 풀지 않고 여기서 컴파일했습니다. 업그레이드하기 전까지 그대로 유지됩니다.",
+    "noBottleTitle": "이 Mac용 bottle 없음",
+    "noBottleHelp": "Homebrew에 이 Mac에서 쓸 수 있는 bottle이 없어서, 설치하거나 업그레이드하면 소스로 빌드합니다. 더 느리고 Xcode Command Line Tools가 필요합니다.",
+    "atRiskTitle": "지금은 bottle 있음, 사라질 수 있음",
+    "atRiskHelp": "지금은 이 Mac용 bottle이 있습니다. Homebrew가 더 이상 새 bottle을 약속하지 않으므로 앞으로의 버전은 소스에서 빌드해야 할 수 있습니다.",
+    "allGood": "설치된 모든 formula에 이 Mac용 bottle이 있고, 소스로 빌드된 것은 없습니다.",
+    "truncated": "긴 목록은 줄여서 보여 줍니다.",
+    "checked": "설치된 formula {{formulae}}개와 {{tag}} bottle을 확인했습니다.",
+    "sources": "출처:",
+    "sourcePost": "Homebrew 7.0.0 발표",
+    "sourceTiers": "Homebrew 지원 등급",
+    "checkedOn": "2026년 12월에 확인."
   }
 }

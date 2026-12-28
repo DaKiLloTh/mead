@@ -208,6 +208,10 @@ func (r *Real) Broken(ctx context.Context) ([]Broken, error) {
 	return out, nil
 }
 
+func (r *Real) Outlook(ctx context.Context) (*brew.Outlook, error) {
+	return brew.LoadOutlook(ctx, platform.CurrentMac())
+}
+
 func (r *Real) Health(ctx context.Context) (*Health, error) {
 	info, err := brew.GetSystemInfo(ctx)
 	if err != nil {

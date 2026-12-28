@@ -115,9 +115,9 @@
     "statCasksInstalled": "Casks installed",
     "runDoctor": "Run doctor",
     "healthTitle": "Health",
-    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream. Open the list to see why and what replaces each.",
+    "deprecatedTooltip": "Formulae/casks flagged deprecated upstream",
     "deprecated": "Deprecated",
-    "disabledTooltip": "Formulae/casks disabled upstream. Open the list to see why and what replaces each.",
+    "disabledTooltip": "Formulae/casks disabled upstream",
     "disabled": "Disabled",
     "pinnedTooltip": "Pinned formulae",
     "pinned": "Pinned",
@@ -1242,5 +1242,39 @@
     "settingLatestCasks": "Latest casks in Updates",
     "settingCoolOff": "Wait for new versions",
     "settingDiscover": "Discover downloads"
+  },
+  "outlook": {
+    "title": "Your Mac's outlook",
+    "hostIntel": "Intel Mac running macOS {{os}}",
+    "hostApple": "Apple Silicon Mac running macOS {{os}}",
+    "status": {
+      "intel": "Homebrew 7 made Intel Macs Tier 3 in September 2026: not supported, and no new bottles are being built.",
+      "tier3": "Homebrew no longer tests macOS {{os}} (Tier 3), so bottles for it can go missing.",
+      "unsupported": "Homebrew has said it will stop supporting macOS {{os}}.",
+      "approaching": "macOS {{os}} is fully supported today (Tier 1). Homebrew's support tiers page expects that to change next year."
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew stops running on Intel Macs, so you can no longer install, upgrade or remove packages with it. Homebrew points to an Apple Silicon Mac or another package manager such as MacPorts."
+      },
+      "tierShift": {
+        "tier3": "Expected: Homebrew's tiers move on. macOS 12 to 14 stay Tier 3 and Big Sur 11 becomes unsupported.",
+        "unsupported": "Expected: Big Sur 11 becomes unsupported. Updating macOS keeps you supported.",
+        "approaching": "Expected: Tier 1 moves to macOS 26, 27 and 28, so macOS 15 falls to Tier 3."
+      }
+    },
+    "sourceTitle": "Built from source on this Mac",
+    "sourceHelp": "These were compiled here, not poured from a bottle. They stay as they are until you upgrade them.",
+    "noBottleTitle": "No bottle for this Mac",
+    "noBottleHelp": "Homebrew lists no bottle that works on this Mac for these, so installing or upgrading builds them from source. That is slower and needs the Xcode Command Line Tools.",
+    "atRiskTitle": "Bottle today, may lose it",
+    "atRiskHelp": "These have a bottle for this Mac now. Homebrew no longer promises new bottles for it, so a future version may have to build from source.",
+    "allGood": "Every installed formula has a bottle for this Mac, and none were built from source.",
+    "truncated": "Long lists are cut short.",
+    "checked": "Looked at {{formulae}} installed formulae and their {{tag}} bottles.",
+    "sources": "Sources:",
+    "sourcePost": "Homebrew 7.0.0 announcement",
+    "sourceTiers": "Homebrew support tiers",
+    "checkedOn": "Checked December 2026."
   }
 }

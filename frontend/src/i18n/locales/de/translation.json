@@ -115,9 +115,9 @@
     "statCasksInstalled": "Installierte Casks",
     "runDoctor": "Doctor ausführen",
     "healthTitle": "Zustand",
-    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
+    "deprecatedTooltip": "Formeln/Casks, die upstream als veraltet markiert sind",
     "deprecated": "Veraltet",
-    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind. Öffne die Liste, um Gründe und Ersatz zu sehen.",
+    "disabledTooltip": "Formeln/Casks, die upstream deaktiviert sind",
     "disabled": "Deaktiviert",
     "pinnedTooltip": "Angeheftete Formeln",
     "pinned": "Angeheftet",
@@ -1242,5 +1242,39 @@
     "settingLatestCasks": "Latest-Casks in Updates",
     "settingCoolOff": "Wartezeit für neue Versionen",
     "settingDiscover": "Discover-Downloads"
+  },
+  "outlook": {
+    "title": "Ausblick für Ihren Mac",
+    "hostIntel": "Intel-Mac mit macOS {{os}}",
+    "hostApple": "Apple-Silicon-Mac mit macOS {{os}}",
+    "status": {
+      "intel": "Homebrew 7 hat Intel-Macs im September 2026 auf Tier 3 gesetzt: nicht unterstützt, und es werden keine neuen Bottles mehr gebaut.",
+      "tier3": "Homebrew testet macOS {{os}} nicht mehr (Tier 3), daher können Bottles dafür fehlen.",
+      "unsupported": "Homebrew hat angekündigt, macOS {{os}} nicht mehr zu unterstützen.",
+      "approaching": "macOS {{os}} wird heute voll unterstützt (Tier 1). Laut der Support-Tiers-Seite von Homebrew ändert sich das im nächsten Jahr."
+    },
+    "event": {
+      "intelStops": {
+        "intel": "Homebrew läuft nicht mehr auf Intel-Macs, Sie können damit also keine Pakete mehr installieren, aktualisieren oder entfernen. Homebrew verweist auf einen Apple-Silicon-Mac oder einen anderen Paketmanager wie MacPorts."
+      },
+      "tierShift": {
+        "tier3": "Erwartet: Die Tiers von Homebrew rücken weiter. macOS 12 bis 14 bleiben Tier 3, Big Sur 11 wird nicht mehr unterstützt.",
+        "unsupported": "Erwartet: Big Sur 11 wird nicht mehr unterstützt. Mit einem macOS-Update bleiben Sie unterstützt.",
+        "approaching": "Erwartet: Tier 1 rückt auf macOS 26, 27 und 28 vor, macOS 15 fällt damit auf Tier 3."
+      }
+    },
+    "sourceTitle": "Auf diesem Mac aus dem Quellcode gebaut",
+    "sourceHelp": "Diese wurden hier kompiliert und nicht aus einer Bottle entpackt. Sie bleiben unverändert, bis Sie sie aktualisieren.",
+    "noBottleTitle": "Keine Bottle für diesen Mac",
+    "noBottleHelp": "Homebrew führt für diese keine Bottle auf, die auf diesem Mac läuft. Installieren oder Aktualisieren baut sie daher aus dem Quellcode. Das dauert länger und braucht die Xcode Command Line Tools.",
+    "atRiskTitle": "Heute eine Bottle, könnte sie verlieren",
+    "atRiskHelp": "Für diese gibt es jetzt eine Bottle für diesen Mac. Homebrew verspricht dafür keine neuen Bottles mehr, eine künftige Version muss also eventuell aus dem Quellcode gebaut werden.",
+    "allGood": "Jede installierte Formel hat eine Bottle für diesen Mac, und keine wurde aus dem Quellcode gebaut.",
+    "truncated": "Lange Listen werden gekürzt.",
+    "checked": "{{formulae}} installierte Formeln und ihre {{tag}}-Bottles geprüft.",
+    "sources": "Quellen:",
+    "sourcePost": "Ankündigung von Homebrew 7.0.0",
+    "sourceTiers": "Support-Tiers von Homebrew",
+    "checkedOn": "Geprüft im Dezember 2026."
   }
 }

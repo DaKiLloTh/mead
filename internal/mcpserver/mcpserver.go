@@ -46,6 +46,9 @@ type Backend interface {
 	Vulnerable(ctx context.Context) ([]Vulnerable, error)
 	Verify(ctx context.Context) (*Verification, error)
 	Broken(ctx context.Context) ([]Broken, error)
+	// Outlook is what Homebrew's plans for Intel Macs and older macOS mean for
+	// this Mac's packages.
+	Outlook(ctx context.Context) (*brew.Outlook, error)
 	Health(ctx context.Context) (*Health, error)
 	// Tools says whether this Mac has each command, and where it's from.
 	Tools(ctx context.Context, commands []string) ([]Tool, error)
@@ -358,6 +361,12 @@ func New(b Backend, version string) *mcp.Server {
 	addTool(g, readOnly("find_broken_packages", `Formulae missing a library they need, the usual cause of "Library not loaded" after an upgrade. Reinstalling fixes them.`),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Broken(ctx))
+		})
+	addTool(g, readOnly("check_mac_outlook", "What Homebrew's support plans mean for this Mac over the next year, from Homebrew 7's announcement and support tiers page. "+
+		"For an Intel Mac or an older macOS it says which installed formulae were built from source, which have no bottle for this Mac (so upgrading builds them from source) and which have one now but may stop getting new ones, and what changes on which date (Homebrew stops running on Intel Macs on 2027-09-01). "+
+		"On a Mac that needs no warning, relevant is false and nothing else is filled in. Use it for \"what happens to my packages next year?\". The lists show names only. It changes nothing."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Outlook(ctx))
 		})
 	addTool(g, readOnly("homebrew_health", "A summary: Homebrew's version, how many formulae and casks are installed, outdated, deprecated, disabled and pinned."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {

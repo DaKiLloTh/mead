@@ -69,8 +69,13 @@ type App struct {
 	// intelMac reports whether this is an Intel Mac. Nil means ask the
 	// platform; tests set it to stand in for hardware they aren't running on.
 	intelMac func() bool
-	holdOnce sync.Once
-	holder   *cooloff.Holder
+	// mac is the Mac mead runs on. Nil means ask the platform; tests set it to
+	// stand in for hardware and macOS versions they aren't running on.
+	mac func() platform.Mac
+	// loadOutlook replaces brew.LoadOutlook in tests.
+	loadOutlook func(ctx context.Context, m platform.Mac) (*brew.Outlook, error)
+	holdOnce    sync.Once
+	holder      *cooloff.Holder
 	// Replaced in tests: where release notes come from and how a package is looked up.
 	releases *releasenotes.Client
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
@@ -578,6 +583,22 @@ func (a *App) IntelNotice() bool {
 // blank after that.
 func (a *App) DamagedStore() string {
 	return a.store.TakeDamaged()
+}
+
+// MacOutlook is what Homebrew's support plans mean for this Mac: how its
+// installed formulae are packaged, which ones may lose their bottles, and what
+// changes on which date. Relevant is false, with no lists, on a Mac that needs
+// no warning.
+func (a *App) MacOutlook() (*brew.Outlook, error) {
+	mac := platform.CurrentMac
+	if a.mac != nil {
+		mac = a.mac
+	}
+	load := brew.LoadOutlook
+	if a.loadOutlook != nil {
+		load = a.loadOutlook
+	}
+	return load(a.ctx, mac())
 }
 
 // DismissIntelNotice remembers that the user has closed the Intel Mac notice.

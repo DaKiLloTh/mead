@@ -112,9 +112,9 @@
     "statCasksInstalled": "インストール済みのCask",
     "runDoctor": "doctorを実行",
     "healthTitle": "ヘルスチェック",
-    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
+    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask",
     "deprecated": "非推奨",
-    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
+    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask",
     "disabled": "無効",
     "pinnedTooltip": "固定されているフォーミュラ",
     "pinned": "固定済み",
@@ -1226,5 +1226,39 @@
     "settingLatestCasks": "アップデートのlatest Cask",
     "settingCoolOff": "新バージョンを待つ期間",
     "settingDiscover": "「見つける」のダウンロード"
+  },
+  "outlook": {
+    "title": "お使いのMacの今後",
+    "hostIntel": "macOS {{os}} を実行中のIntel Mac",
+    "hostApple": "macOS {{os}} を実行中のApple Silicon Mac",
+    "status": {
+      "intel": "Homebrew 7は2026年9月にIntel MacをTier 3にしました。サポート対象外で、新しいbottleは作られません。",
+      "tier3": "HomebrewはmacOS {{os}}をもうテストしていません(Tier 3)。そのためbottleが無くなることがあります。",
+      "unsupported": "HomebrewはmacOS {{os}}のサポートを終了すると述べています。",
+      "approaching": "macOS {{os}}は現在完全にサポートされています(Tier 1)。Homebrewのサポートティアのページは、来年これが変わると見込んでいます。"
+    },
+    "event": {
+      "intelStops": {
+        "intel": "HomebrewはIntel Macで動作しなくなり、パッケージのインストール、アップグレード、削除ができなくなります。Homebrewは、Apple Silicon MacかMacPortsなど別のパッケージマネージャを案内しています。"
+      },
+      "tierShift": {
+        "tier3": "予定: Homebrewのティアが移ります。macOS 12〜14はTier 3のまま、Big Sur 11はサポート対象外になります。",
+        "unsupported": "予定: Big Sur 11はサポート対象外になります。macOSを更新すればサポートが続きます。",
+        "approaching": "予定: Tier 1はmacOS 26、27、28になり、macOS 15はTier 3に下がります。"
+      }
+    },
+    "sourceTitle": "このMacでソースからビルドされたもの",
+    "sourceHelp": "bottleからではなく、ここでコンパイルされました。アップグレードするまでそのままです。",
+    "noBottleTitle": "このMac用のbottleが無いもの",
+    "noBottleHelp": "これらには、このMacで使えるbottleがHomebrewに載っていないため、インストールやアップグレードではソースからビルドされます。時間がかかり、Xcode Command Line Toolsが必要です。",
+    "atRiskTitle": "今はbottleがあるが、無くなる可能性",
+    "atRiskHelp": "これらには今、このMac用のbottleがあります。Homebrewはこのbottleの新規提供を約束しなくなったため、将来のバージョンはソースからのビルドになる可能性があります。",
+    "allGood": "インストール済みのすべてのformulaにこのMac用のbottleがあり、ソースからビルドされたものはありません。",
+    "truncated": "長いリストは省略されます。",
+    "checked": "インストール済みのformula {{formulae}}件と、その{{tag}}のbottleを確認しました。",
+    "sources": "出典:",
+    "sourcePost": "Homebrew 7.0.0の発表",
+    "sourceTiers": "Homebrewのサポートティア",
+    "checkedOn": "2026年12月に確認。"
   }
 }

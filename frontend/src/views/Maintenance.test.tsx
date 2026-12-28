@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   job: { lines: [] as { text: string }[] } as { lines: { text: string }[]; status?: string },
   api: {
     cacheInfo: vi.fn(),
+    macOutlook: vi.fn(),
     largestInstalledPackages: vi.fn(),
     scanLeftovers: vi.fn(),
     deleteLeftovers: vi.fn(),
@@ -78,6 +79,7 @@ beforeEach(() => {
   })
   m.confirm.mockResolvedValue({ ok: true, checked: [] })
   m.api.cacheInfo.mockResolvedValue({ path: '/cache', sizeHuman: '1 GB' })
+  m.api.macOutlook.mockResolvedValue({ relevant: false })
   m.api.largestInstalledPackages.mockResolvedValue([])
   m.api.scanLeftovers.mockResolvedValue(leftoverItems)
   m.api.deleteLeftovers.mockResolvedValue(undefined)
