@@ -3,6 +3,7 @@ import { expect } from 'storybook/test'
 import Maintenance from './Maintenance'
 import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
 import { setupTroubled } from '../test/setupFixtures'
+import { expectTablesReadable } from '../test/tableWidth'
 
 const meta: Meta<typeof Maintenance> = {
   title: 'Views/Maintenance',
@@ -115,5 +116,21 @@ export const MoveToNewMac: Story = {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Move to a new Mac' }))
     await expect(await canvas.findByRole('button', { name: 'Save bundle…' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Open a bundle…' })).toBeVisible()
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: /cleanup/i }))
+    await canvas.findByText('node')
+    await expectTablesReadable(canvasElement)
   },
 }

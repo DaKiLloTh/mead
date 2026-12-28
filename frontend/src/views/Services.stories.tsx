@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, waitFor } from 'storybook/test'
 import Services from './Services'
+import { expectTablesReadable } from '../test/tableWidth'
 import { fails } from '../../.storybook/mocks/wailsApi'
 
 const meta: Meta<typeof Services> = {
@@ -166,5 +167,20 @@ export const EnvironmentOfRootService: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Environment' }))
     await expect(await canvas.findByText(/runs as root|run as root/)).toBeVisible()
     await expect(canvas.queryByRole('textbox', { name: 'Environment' })).toBeNull()
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('redis')
+    await expectTablesReadable(canvasElement)
   },
 }

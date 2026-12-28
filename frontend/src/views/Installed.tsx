@@ -348,7 +348,7 @@ export default function Installed({ initialFilter }: Props) {
                 <col className="w-8" />,
                 <col />,
                 <col className="hidden @3xl:table-column w-24" />,
-                <col className="w-28 @3xl:w-40 @5xl:w-52" />,
+                <col className="w-24 @xl:w-28 @3xl:w-40 @5xl:w-52" />,
                 <col className="hidden @2xl:table-column w-32 @3xl:w-40 @5xl:w-56" />,
                 <col className="w-28" />,
               ]}
@@ -396,7 +396,7 @@ export default function Installed({ initialFilter }: Props) {
                           {favorite && <StarIcon filled className="size-3.5 text-warning shrink-0" />}
                           <button
                             type="button"
-                            className="truncate text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
+                            className="wrap-anywhere text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded"
                             onClick={(e) => {
                               e.stopPropagation()
                               detail.value = { name: p.name, isCask: p.isCask }
@@ -407,6 +407,7 @@ export default function Installed({ initialFilter }: Props) {
                         </div>
                         {p.desc && <div className="text-xs text-(--text-muted) truncate">{p.desc}</div>}
                         {p.deprecation && <DeprecationNotice deprecation={p.deprecation} />}
+
                         <div className="@3xl:hidden mt-1 flex flex-wrap items-center gap-1">
                           <TypeBadge isCask={p.isCask} />
                           <span className="@2xl:hidden contents">{statusBadges(p)}</span>

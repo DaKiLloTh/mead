@@ -25,6 +25,18 @@
 // With FAKEAGENT_ENV set to NAME it logs the value of that variable, and with
 // FAKEAGENT_PWD it logs HOME.
 //
+// With FAKEAGENT_SCREENSHOT set it behaves like a real assistant for the website
+// screenshots (see scripts/screenshots/capture.mjs). It reports the name "Claude" and
+// recognises two questions, anywhere in the message:
+//
+//	PDF          a friendly tool row ("Searching Homebrew for PDF tools"), one real search
+//	             call over MCP, then an answer in sentences with a short list. The raw tool
+//	             output goes into the tool update's content, as a real agent does, and is
+//	             never said in the reply.
+//	clean up     calls ui_point at the Maintenance item with a tip, then says where it is
+//
+// Every other prompt works as above.
+//
 // It writes what it was asked to $FAKEAGENT_LOG, one line each, if that is set.
 package main
 
@@ -156,7 +168,7 @@ func handle(m msg) {
 		reply(m, map[string]any{
 			"protocolVersion":   1,
 			"agentCapabilities": map[string]any{"promptCapabilities": map[string]bool{}},
-			"agentInfo":         map[string]string{"name": "fakeagent", "title": "Fake Agent", "version": "0"},
+			"agentInfo":         map[string]string{"name": "fakeagent", "title": agentTitle(), "version": "0"},
 			"authMethods":       []any{},
 		})
 	case m.Method == "session/new":
@@ -219,6 +231,9 @@ func prompt(m msg) {
 		in = in[i+len("The user says:\n"):]
 	}
 	logLine("prompt " + in)
+	if os.Getenv("FAKEAGENT_SCREENSHOT") != "" && screenshotPrompt(m, in) {
+		return
+	}
 	word, arg, _ := strings.Cut(strings.TrimSpace(in), " ")
 	switch word {
 	case "hello":
@@ -301,6 +316,76 @@ func prompt(m msg) {
 		text("I don't know " + word)
 		end(m, "end_turn")
 	}
+}
+
+// pointCount numbers the pointing turns in screenshot mode.
+var pointCount int
+
+// agentTitle is the name the agent reports about itself.
+func agentTitle() string {
+	if os.Getenv("FAKEAGENT_SCREENSHOT") != "" {
+		return "Claude"
+	}
+	return "Fake Agent"
+}
+
+// say sends text in a few chunks split at spaces, as a model streams it.
+func say(s string) {
+	words := strings.SplitAfter(s, " ")
+	for i := 0; i < len(words); i += 6 {
+		text(strings.Join(words[i:min(i+6, len(words))], ""))
+		time.Sleep(30 * time.Millisecond)
+	}
+}
+
+// screenshotPrompt answers the questions the website screenshots ask. It reports
+// whether it handled the prompt.
+func screenshotPrompt(m msg, in string) bool {
+	lower := strings.ToLower(in)
+	switch {
+	case strings.Contains(lower, "pdf"):
+		update(map[string]any{"sessionUpdate": "tool_call", "toolCallId": "t1", "title": "Searching Homebrew for PDF tools", "kind": "search", "status": "pending"})
+		update(map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "in_progress"})
+		res, isErr, err := callMCP("search", map[string]any{"query": "pdf"})
+		status := "completed"
+		if err != nil || isErr {
+			status = "failed"
+		}
+		// A real agent attaches the tool's output to the tool call. mead keeps it out of the chat.
+		update(map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": status,
+			"rawOutput": res, "content": []map[string]any{{"type": "content", "content": map[string]string{"type": "text", "text": res}}}})
+		if err != nil {
+			text("I could not search Homebrew: " + err.Error())
+			end(m, "end_turn")
+			return true
+		}
+		say("Homebrew has a few good options for working with PDFs. Here is what I would reach for:\n\n" +
+			"- **poppler** reads PDFs and pulls out text and images from the terminal.\n" +
+			"- **qpdf** merges, splits and rotates pages, and can repair damaged files.\n" +
+			"- **ghostscript** converts and shrinks PDFs.\n\n" +
+			"If you only need to merge or split, start with qpdf. I can show you the Search view if you would like to install one.")
+		end(m, "end_turn")
+	case strings.Contains(lower, "clean up"):
+		// Each turn has its own tool id: the panel replaces a tool row with the same id.
+		pointCount++
+		id := fmt.Sprintf("point%d", pointCount)
+		update(map[string]any{"sessionUpdate": "tool_call", "toolCallId": id, "title": "Showing you where it is", "kind": "other", "status": "pending"})
+		_, isErr, err := callMCP("ui_point", map[string]any{"id": "nav-maintenance", "tip": "Cleanup lives in Maintenance"})
+		status := "completed"
+		if err != nil || isErr {
+			status = "failed"
+		}
+		update(map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": id, "status": status})
+		if strings.Contains(lower, "cached") {
+			say("Cached downloads are in Maintenance too, under Cleanup. I have marked it again in the sidebar. mead shows how much space each one takes before you remove anything.")
+		} else {
+			say("Old versions and cached downloads are cleaned up from Maintenance. I have marked it in the sidebar. Nothing is removed until you look at the list and confirm.")
+		}
+		end(m, "end_turn")
+	default:
+		return false
+	}
+	return true
 }
 
 // tool calls one of mead's tools over MCP, as an agent would, and reports it.

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, waitFor, within } from 'storybook/test'
 import Installed from './Installed'
 import { fails, fakePackage } from '../../.storybook/mocks/wailsApi'
+import { expectTablesReadable } from '../test/tableWidth'
 
 const meta: Meta<typeof Installed> = {
   title: 'Views/Installed',
@@ -188,5 +189,29 @@ export const BrewfileTapNames: Story = {
     await waitFor(() => expect(wget.querySelector('button[title="Remove from Brewfile"]')).toBeTruthy())
     const node = await row('node')
     await expect(node.querySelector('button[title="Add to Brewfile"]')).toBeTruthy()
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  parameters: {
+    backend: {
+      'app.App.ListInstalled': () => [
+        fakePackage('git', false, { outdated: true, pinned: true }),
+        fakePackage('a-rather-long-package-name-with-many-parts@3.14', false, { outdated: true }),
+        fakePackage('slack', true, { autoUpdates: true }),
+      ],
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('git')
+    await expectTablesReadable(canvasElement)
   },
 }

@@ -128,6 +128,31 @@ it('keeps the text and shows the reason when sending fails', async () => {
   expect(await v.findByText('not ready')).toBeTruthy()
 })
 
+it('shows a tool call as its row only, even when the event carries the tool output', () => {
+  const raw = { formulae: ['poppler'] }
+  show(
+    [
+      ev(1, {
+        type: 'tool',
+        tool: {
+          id: 't',
+          title: 'Searching Homebrew for PDF tools',
+          status: 'completed',
+          rawOutput: raw,
+          content: [{ text: 'mcp result: {}' }],
+        },
+      } as never),
+      ev(2, { type: 'message', text: 'Homebrew has poppler.' }),
+    ],
+    'ready'
+  )
+  const v = render(<AssistantPanel />)
+  expect(v.getAllByTestId('chat-tool')).toHaveLength(1)
+  expect(v.getByText('Searching Homebrew for PDF tools')).toBeTruthy()
+  expect(v.container.textContent).not.toContain('mcp result')
+  expect(v.container.textContent).not.toContain('formulae')
+})
+
 it('draws the conversation: user, reply, thought, tools, plan and notices', () => {
   show(
     [
