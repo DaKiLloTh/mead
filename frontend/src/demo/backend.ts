@@ -7,7 +7,7 @@
 import { emitEvent } from './runtime'
 import * as fakeChat from './fakeChat'
 import * as fakeTry from './fakeTry'
-import { collections, outdated, packages, services, taps, vulnerabilities } from './data'
+import { collections, outdated, packages, services, taps, trustList, vulnerabilities } from './data'
 
 type Fake = (...args: never[]) => unknown
 type Args = unknown[]
@@ -317,6 +317,7 @@ const reads: Record<string, Fake> = {
   Services: () => services,
   SystemLocale: () => 'en-US',
   Taps: () => taps,
+  ListTrust: () => trustList,
   TouchIDSudoStatus: () => ({ available: false, enabled: false }),
   UpdateAvailable: () => '',
   Uses: () => [],
@@ -491,6 +492,8 @@ const changing = [
   'TapUntrust',
   'ToggleFavorite',
   'TrashAppFiles',
+  'TrustAdd',
+  'TrustRemove',
   'Uninstall',
   'UninstallElevated',
   'Unlink',

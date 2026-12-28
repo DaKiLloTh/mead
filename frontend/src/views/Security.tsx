@@ -18,9 +18,11 @@ import {
   ExternalLinkIcon,
   FingerprintIcon,
   ShieldIcon,
+  TapIcon,
   WrenchIcon,
 } from '../components/Icons'
 import VerifyTab from '../components/VerifyTab'
+import TrustTab from '../components/TrustTab'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingRow from '../components/LoadingRow'
 import ExternalLink from '../components/ExternalLink'
@@ -32,7 +34,7 @@ import TableShell from '../components/TableShell'
 import StatusBanner from '../components/StatusBanner'
 import SummaryStat from '../components/SummaryStat'
 
-type Tab = 'vulns' | 'verify' | 'duplicates' | 'missing'
+type Tab = 'vulns' | 'verify' | 'duplicates' | 'missing' | 'trust'
 
 const ADVISORIES_SHOWN = 3
 
@@ -243,6 +245,14 @@ export default function Security() {
             label: (
               <>
                 <WrenchIcon className="size-3.5 mr-1" /> {t('security.tabMissingDeps')}
+              </>
+            ),
+          },
+          {
+            id: 'trust',
+            label: (
+              <>
+                <TapIcon className="size-3.5 mr-1" aria-hidden /> {t('security.tabTrust')}
               </>
             ),
           },
@@ -467,6 +477,7 @@ export default function Security() {
         )}
 
         {tab.value === 'verify' && <VerifyTab />}
+        {tab.value === 'trust' && <TrustTab />}
 
         {tab.value === 'duplicates' && (
           <div className="space-y-3">

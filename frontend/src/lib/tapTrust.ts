@@ -4,6 +4,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
 import { loadTaps, tapsSignal } from '../context/TapsSignal'
+import { loadTrust } from '../context/TrustSignal'
 
 const untrustedTapRe = /from untrusted tap ([\w.-]+\/[\w-]+(?:\.[\w-]+)*)/
 
@@ -23,7 +24,7 @@ export function useTapTrust() {
 
   async function change(action: () => Promise<string>): Promise<boolean> {
     const job = await runAction(action)
-    await loadTaps()
+    await Promise.all([loadTaps(), loadTrust()])
     if (job.status !== 'success') return false
     bump()
     return true

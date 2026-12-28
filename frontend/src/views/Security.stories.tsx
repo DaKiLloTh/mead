@@ -54,7 +54,7 @@ export const TabsKeyboard: Story = {
     await expect(document.activeElement).toBe(verify)
     await expect(canvas.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', verify.id)
     await userEvent.keyboard('{End}')
-    await expect(canvas.getByRole('tab', { name: /missing/i })).toHaveAttribute('aria-selected', 'true')
+    await expect(canvas.getByRole('tab', { name: /trust/i })).toHaveAttribute('aria-selected', 'true')
     await userEvent.keyboard('{ArrowRight}')
     await expect(first).toHaveAttribute('aria-selected', 'true')
   },
@@ -69,6 +69,16 @@ export const MissingListIsAFocusableRegion: Story = {
     const box = await canvas.findByRole('region', { name: 'Missing dependencies' })
     await expect(box).toHaveAttribute('tabindex', '0')
     await expect(box).toHaveTextContent('lib-b')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** The Trust tab lists what Homebrew trusts and what it lets in, and has no accessibility violations. */
+export const Trust: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: /trust/i }))
+    await expect(await canvas.findByText('hashicorp/tap/terraform')).toBeVisible()
+    await expect(canvas.getByRole('tabpanel')).toHaveAccessibleName(/trust/i)
     await expectNoA11yViolations(canvasElement)
   },
 }

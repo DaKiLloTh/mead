@@ -55,6 +55,9 @@ type Backend interface {
 	// Casks is each installed cask's Caskroom record against what is on disk.
 	// It only reads.
 	Casks(ctx context.Context) (*brew.CaskCheck, error)
+	// Trust is what Homebrew has been told to trust, and which installed taps
+	// it hasn't. It only reads: nothing in this interface can grant trust.
+	Trust(ctx context.Context) (*TrustAnswer, error)
 	// Outlook is what Homebrew's plans for Intel Macs and older macOS mean for
 	// this Mac's packages.
 	Outlook(ctx context.Context) (*brew.Outlook, error)
@@ -151,6 +154,17 @@ type Details struct {
 	// IsService says Homebrew runs it as a service, which is started from
 	// Services in mead and not by typing a command.
 	IsService bool `json:"isService,omitempty"`
+}
+
+// TrustAnswer is what trust_list says.
+type TrustAnswer struct {
+	// Supported is false for a Homebrew before 6, which has no trust list.
+	Supported bool `json:"supported"`
+	// Trusted is every entry in Homebrew's trust list. Homebrew's own taps are
+	// always trusted and aren't listed.
+	Trusted []brew.TrustEntry `json:"trusted"`
+	// UntrustedTaps are installed taps Homebrew won't load packages from yet.
+	UntrustedTaps []string `json:"untrustedTaps"`
 }
 
 // Command is a program an installed formula provides.
@@ -410,6 +424,12 @@ func New(b Backend, version string) *mcp.Server {
 		"Each has the paths or package IDs that are missing and the cask's own uninstall steps. skipped ones are casks the user chose to ignore. It only reads files and never opens an app. Reinstalling fixes missing-app and incomplete casks. Removing the entry is the user's choice in mead, because it runs the cask's uninstall steps."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Casks(ctx))
+		})
+	addTool(g, readOnly("trust_list", "What Homebrew has been told to trust, from brew trust: taps (everything in the tap, including what is added later), single formulae, casks and external commands (only that one item; the rest of its tap stays blocked), each with the tap it comes from and, when mead trusted it, the time. "+
+		"untrustedTaps are installed taps Homebrew won't load packages from yet. Use it to explain why an install or upgrade was refused with \"Refusing to load ... from untrusted tap\". Homebrew's own taps are always trusted and aren't listed. "+
+		"Trusting lets Homebrew run code written by whoever owns the tap, so only the user can grant or revoke it, in mead under Security, Trust: no tool does it. Tell them to open that tab (ui_open_view). It only reads."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Trust(ctx))
 		})
 	addTool(g, readOnly("check_mac_outlook", "What Homebrew's support plans mean for this Mac over the next year, from Homebrew 7's announcement and support tiers page. "+
 		"For an Intel Mac or an older macOS it says which installed formulae were built from source, which have no bottle for this Mac (so upgrading builds them from source) and which have one now but may stop getting new ones, and what changes on which date (Homebrew stops running on Intel Macs on 2027-09-01). "+

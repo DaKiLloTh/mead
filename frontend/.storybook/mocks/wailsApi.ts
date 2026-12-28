@@ -70,6 +70,31 @@ export const fakeTaps = [
   { name: 'homebrew/core', trust: 'official', formulaCount: 8000, caskCount: 0 },
 ].map((tap) => ({ ...tap, remote: `https://github.com/${tap.name}`, lastCommit: '2 days ago' }))
 
+/** What Homebrew trusts in the stories: a tap, a formula, a cask and a command. */
+export const fakeTrust = {
+  supported: true,
+  entries: [
+    {
+      kind: 'tap',
+      name: 'dakilloth/mead',
+      tap: 'dakilloth/mead',
+      item: '',
+      byRemote: false,
+      trustedAt: '2026-12-10T09:30:00Z',
+    },
+    { kind: 'formula', name: 'hashicorp/tap/terraform', tap: 'hashicorp/tap', item: 'terraform', byRemote: false },
+    {
+      kind: 'cask',
+      name: 'acme/tools/deploy-console',
+      tap: 'acme/tools',
+      item: 'deploy-console',
+      byRemote: false,
+      trustedAt: '2026-12-20T14:05:00Z',
+    },
+    { kind: 'command', name: 'acme/tools/deploy', tap: 'acme/tools', item: 'deploy', byRemote: false },
+  ],
+}
+
 /** For a call that should fail: rejects the way a Wails-bound method does. */
 export const fails = (message: string) => () => Promise.reject(new Error(message))
 
@@ -477,6 +502,9 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.CheckTapURL': () => 'password',
   'app.App.TapTrust': jobId,
   'app.App.TapUntrust': jobId,
+  'app.App.ListTrust': () => fakeTrust,
+  'app.App.TrustAdd': jobId,
+  'app.App.TrustRemove': jobId,
   'app.App.Services': () => [
     {
       name: 'redis',

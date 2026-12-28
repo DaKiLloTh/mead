@@ -108,6 +108,8 @@ type App struct {
 	caskCheckOptions func(*brew.CaskCheckOptions)
 	openTerminal     func(line string) error
 	services         func(context.Context) ([]brew.Service, error)
+	// trustList replaces reading `brew trust --json=v1`, in tests.
+	trustList func(context.Context) (brew.TrustList, error)
 
 	try     *trytool.Runner
 	tryOnce sync.Once

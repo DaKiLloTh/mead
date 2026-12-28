@@ -307,6 +307,24 @@ func (r *Real) Casks(ctx context.Context) (*brew.CaskCheck, error) {
 	return &c, nil
 }
 
+// Trust reads Homebrew's trust list and which installed taps aren't trusted.
+// It only reads, and mead has no tool that changes either.
+func (r *Real) Trust(ctx context.Context) (*TrustAnswer, error) {
+	list, err := brew.LoadTrust(ctx)
+	if err != nil {
+		return nil, err
+	}
+	answer := &TrustAnswer{Supported: list.Supported, Trusted: list.Entries, UntrustedTaps: []string{}}
+	if taps, err := brew.Taps(ctx); err == nil {
+		for _, t := range taps {
+			if t.Trust == brew.TapUntrusted {
+				answer.UntrustedTaps = append(answer.UntrustedTaps, t.Name)
+			}
+		}
+	}
+	return answer, nil
+}
+
 func (r *Real) Outlook(ctx context.Context) (*brew.Outlook, error) {
 	return brew.LoadOutlook(ctx, platform.CurrentMac())
 }

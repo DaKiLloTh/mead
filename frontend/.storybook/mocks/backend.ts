@@ -11,6 +11,7 @@ import { loadServices, servicesSignal } from '../../src/context/ServicesSignal'
 import { refreshSystemInfo, systemInfoSignal } from '../../src/context/SystemInfoSignal'
 import { initialSystemInfoState } from '../../src/context/systemInfoCache'
 import { tapsSignal } from '../../src/context/TapsSignal'
+import { trustSignal } from '../../src/context/TrustSignal'
 import { initialVulnScanState, vulnScanSignal } from '../../src/context/VulnScanSignal'
 import { forgetInstallPreviews } from '../../src/context/InstallPreviewSignal'
 import { installBackend } from './wails'
@@ -29,6 +30,7 @@ export function setUpBackend(overrides: typeof defaultGoMocks) {
   installBackend({ ...defaultGoMocks, ...overrides })
   forgetInstallPreviews()
   tapsSignal.value = { taps: [], loading: true, error: null }
+  trustSignal.value = { list: null, loading: true, error: null }
   adoptSignal.value = initialAdoptState
   appStoreSignal.value = initialAppStoreState
   installedPackagesSignal.value = initialInstalledPackagesState

@@ -481,7 +481,60 @@
     "statUnchecked": "未確認",
     "focusShowing": "{{name}} のみ表示しています。",
     "focusShowAll": "すべて表示",
-    "focusNoneOpen": "{{name}} には前回のスキャンで未解決の勧告はありません。"
+    "focusNoneOpen": "{{name}} には前回のスキャンで未解決の勧告はありません。",
+    "tabTrust": "信頼",
+    "trust": {
+      "errorTitle": "Homebrewが信頼しているものを読み込めませんでした",
+      "unsupported": "このバージョンのHomebrewには信頼リストがありません。Homebrew 6以降は、他の人のtapのパッケージを信頼するまで読み込みません。",
+      "bannerWaiting": "Homebrewが無視しているtap: {{count}}件",
+      "bannerOk": "信頼を待っているものはありません",
+      "description": "Homebrewは、他の人のtapにあるFormula、Cask、コマンドを、信頼するまで読み込みません。信頼すると、tapの所有者が書いたコードがこのMacで実行されます。Homebrew公式のtapは常に信頼されます。",
+      "waitingHeading": "判断待ち",
+      "waitingHint": "これらのtapはインストール済みですが、信頼するまでHomebrewはパッケージを隠します。",
+      "waitingCounts": "Formula {{formulaCount}}件、Cask {{caskCount}}件",
+      "trustTap": "信頼する",
+      "trustNamed": "{{name}}を信頼する",
+      "trustWholeTap": "{{name}}のすべてを信頼する",
+      "trustButton": "信頼する",
+      "listHeading": "信頼済み ({{count}})",
+      "empty": "まだ何も信頼していません。Homebrew公式のtapは常に信頼され、リストには表示されません。",
+      "colName": "名前",
+      "colKind": "種類",
+      "colAllows": "Homebrewが読み込めるもの",
+      "colWhen": "日時",
+      "colActions": "操作",
+      "notRecorded": "記録なし",
+      "notRecordedHint": "Homebrewは信頼リストに日付を記録しません。meadが自分で信頼した日時だけ分かります。",
+      "byRemote": "Webアドレスで信頼",
+      "revoke": "信頼をやめる",
+      "revokeNamed": "{{name}}の信頼をやめる",
+      "footnote": "信頼をやめても何もアンインストールされません。インストール済みのものは残りますが、再び信頼するまでHomebrewはインストール、更新、再インストールをしません。",
+      "confirmTrustTitle": "{{name}}を信頼しますか?",
+      "confirmTrustRisk": "{{tap}}の運営者は、Homebrewがこれをインストールまたは更新するときに、あなたのコンピュータでコードを実行できます。運営者が誰か分かる場合だけ信頼してください。",
+      "confirmUntrustTitle": "{{name}}の信頼をやめますか?",
+      "confirmUntrustBody": "Homebrewは{{tap}}からこれを読み込まなくなるため、インストール、更新、再インストールができなくなります。すでにインストール済みのものはMacに残ります。",
+      "confirmUntrustTapBody": "Homebrewはこのtapのすべてのパッケージと、個別に信頼したものを読み込まなくなるため、インストールも更新もできなくなります。すでにインストール済みのものはMacに残ります。",
+      "refused": "{{kind}} {{name}}は、tap {{tap}}が信頼されていないため、Homebrewが読み込みません。",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formula",
+        "cask": "Cask",
+        "command": "コマンド"
+      },
+      "kindName": {
+        "tap": "tap",
+        "formula": "Formula",
+        "cask": "Cask",
+        "command": "コマンド"
+      },
+      "allows": {
+        "tap": "{{tap}}のすべて: すべてのFormula、Cask、コマンド(後から追加されるものを含む)。",
+        "formula": "Formula {{item}}だけ。{{tap}}のそれ以外はブロックされたままです。",
+        "cask": "Cask {{item}}だけ。{{tap}}のそれ以外はブロックされたままです。",
+        "command": "外部コマンド{{item}}だけ。{{tap}}のそれ以外はブロックされたままです。"
+      },
+      "bannerChecking": "tapを確認しています"
+    }
   },
   "maintenance": {
     "title": "メンテナンス",

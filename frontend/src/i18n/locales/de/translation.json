@@ -489,7 +489,60 @@
     "statUnchecked": "Nicht geprüft",
     "focusShowing": "Nur {{name}} wird angezeigt.",
     "focusShowAll": "Alle anzeigen",
-    "focusNoneOpen": "{{name}} hat im letzten Scan keine offenen Meldungen."
+    "focusNoneOpen": "{{name}} hat im letzten Scan keine offenen Meldungen.",
+    "tabTrust": "Vertrauen",
+    "trust": {
+      "errorTitle": "Die Vertrauensliste von Homebrew konnte nicht gelesen werden",
+      "unsupported": "Diese Homebrew-Version hat keine Vertrauensliste. Ab Homebrew 6 lädt Homebrew Pakete aus fremden Taps erst, wenn du ihnen vertraust.",
+      "bannerWaiting": "Taps, die Homebrew ignoriert: {{count}}",
+      "bannerOk": "Nichts wartet auf dein Vertrauen",
+      "description": "Homebrew lädt Formeln, Casks und Befehle aus fremden Taps erst, wenn du ihnen vertraust. Mit deinem Vertrauen darf Code des Tap-Betreibers auf diesem Mac laufen. Die offiziellen Taps von Homebrew sind immer vertrauenswürdig.",
+      "waitingHeading": "Wartet auf deine Entscheidung",
+      "waitingHint": "Diese Taps sind installiert, aber Homebrew blendet ihre Pakete aus, bis du ihnen vertraust.",
+      "waitingCounts": "{{formulaCount}} Formeln, {{caskCount}} Casks",
+      "trustTap": "Vertrauen",
+      "trustNamed": "{{name}} vertrauen",
+      "trustWholeTap": "Allem in {{name}} vertrauen",
+      "trustButton": "Vertrauen",
+      "listHeading": "Vertraut ({{count}})",
+      "empty": "Du vertraust noch nichts. Die offiziellen Taps von Homebrew sind immer vertrauenswürdig und stehen nicht in der Liste.",
+      "colName": "Name",
+      "colKind": "Art",
+      "colAllows": "Was Homebrew laden darf",
+      "colWhen": "Vertraut seit",
+      "colActions": "Aktionen",
+      "notRecorded": "Nicht erfasst",
+      "notRecordedHint": "Homebrew datiert seine Vertrauensliste nicht. mead kennt nur den Zeitpunkt, an dem es selbst etwas vertraut hat.",
+      "byRemote": "Über die Webadresse vertraut",
+      "revoke": "Nicht mehr vertrauen",
+      "revokeNamed": "{{name}} nicht mehr vertrauen",
+      "footnote": "Wenn du das Vertrauen entziehst, wird nichts deinstalliert. Installiertes bleibt, aber Homebrew installiert, aktualisiert oder reinstalliert es erst wieder, wenn du erneut vertraust.",
+      "confirmTrustTitle": "{{name}} vertrauen?",
+      "confirmTrustRisk": "Wer {{tap}} betreibt, kann Code auf deinem Computer ausführen, wenn Homebrew dies installiert oder aktualisiert. Vertraue nur, wenn du die Betreiber kennst.",
+      "confirmUntrustTitle": "{{name}} nicht mehr vertrauen?",
+      "confirmUntrustBody": "Homebrew lädt dies nicht mehr aus {{tap}}, daher kannst du es nicht installieren, aktualisieren oder reinstallieren. Bereits Installiertes bleibt auf deinem Mac.",
+      "confirmUntrustTapBody": "Homebrew lädt keine Pakete aus diesem Tap mehr, auch nicht die, denen du einzeln vertraut hast, daher kannst du sie nicht installieren oder aktualisieren. Bereits Installiertes bleibt auf deinem Mac.",
+      "refused": "Homebrew lädt {{kind}} {{name}} nicht, weil dem Tap {{tap}} nicht vertraut wird.",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formel",
+        "cask": "Cask",
+        "command": "Befehl"
+      },
+      "kindName": {
+        "tap": "Tap",
+        "formula": "Formel",
+        "cask": "Cask",
+        "command": "Befehl"
+      },
+      "allows": {
+        "tap": "Alles in {{tap}}: jede Formel, jeder Cask und jeder Befehl, auch später hinzugefügte.",
+        "formula": "Nur die Formel {{item}}. Der Rest von {{tap}} bleibt gesperrt.",
+        "cask": "Nur der Cask {{item}}. Der Rest von {{tap}} bleibt gesperrt.",
+        "command": "Nur der externe Befehl {{item}}. Der Rest von {{tap}} bleibt gesperrt."
+      },
+      "bannerChecking": "Taps werden geprüft"
+    }
   },
   "maintenance": {
     "title": "Wartung",

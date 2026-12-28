@@ -509,7 +509,60 @@
     "statUnchecked": "Niesprawdzone",
     "focusShowing": "Pokazano tylko {{name}}.",
     "focusShowAll": "Pokaż wszystko",
-    "focusNoneOpen": "{{name}} nie ma otwartych zaleceń w ostatnim skanowaniu."
+    "focusNoneOpen": "{{name}} nie ma otwartych zaleceń w ostatnim skanowaniu.",
+    "tabTrust": "Zaufanie",
+    "trust": {
+      "errorTitle": "Nie udało się odczytać listy zaufania Homebrew",
+      "unsupported": "Ta wersja Homebrew nie ma listy zaufania. Od Homebrew 6 pakiety z cudzych tapów są ładowane dopiero po tym, jak im zaufasz.",
+      "bannerWaiting": "Tapy ignorowane przez Homebrew: {{count}}",
+      "bannerOk": "Nic nie czeka na Twoje zaufanie",
+      "description": "Homebrew ładuje formuły, casky i polecenia z cudzych tapów dopiero po tym, jak im zaufasz. Zaufanie pozwala uruchamiać na tym Macu kod napisany przez właściciela tapa. Oficjalne tapy Homebrew są zawsze zaufane.",
+      "waitingHeading": "Czeka na Twoją decyzję",
+      "waitingHint": "Te tapy są zainstalowane, ale Homebrew ukrywa ich pakiety, dopóki im nie zaufasz.",
+      "waitingCounts": "formuły: {{formulaCount}}, casky: {{caskCount}}",
+      "trustTap": "Zaufaj",
+      "trustNamed": "Zaufaj: {{name}}",
+      "trustWholeTap": "Zaufaj całemu {{name}}",
+      "trustButton": "Zaufaj",
+      "listHeading": "Zaufane ({{count}})",
+      "empty": "Niczemu jeszcze nie zaufano. Oficjalne tapy Homebrew są zawsze zaufane i nie ma ich na liście.",
+      "colName": "Nazwa",
+      "colKind": "Rodzaj",
+      "colAllows": "Co Homebrew może załadować",
+      "colWhen": "Od kiedy",
+      "colActions": "Akcje",
+      "notRecorded": "Brak daty",
+      "notRecordedHint": "Homebrew nie datuje swojej listy zaufania. mead wie tylko, kiedy sam komuś zaufał.",
+      "byRemote": "Zaufany przez adres internetowy",
+      "revoke": "Cofnij zaufanie",
+      "revokeNamed": "Cofnij zaufanie: {{name}}",
+      "footnote": "Cofnięcie zaufania niczego nie odinstalowuje. Zainstalowane zostaje, ale Homebrew nie zainstaluje, nie zaktualizuje ani nie zainstaluje ponownie, dopóki znów nie zaufasz.",
+      "confirmTrustTitle": "Zaufać: {{name}}?",
+      "confirmTrustRisk": "Osoba prowadząca {{tap}} może uruchomić kod na Twoim komputerze, gdy Homebrew to instaluje lub aktualizuje. Zaufaj tylko, jeśli wiesz, kim jest.",
+      "confirmUntrustTitle": "Cofnąć zaufanie: {{name}}?",
+      "confirmUntrustBody": "Homebrew przestanie to ładować z {{tap}}, więc nie zainstalujesz, nie zaktualizujesz ani nie zainstalujesz tego ponownie. To, co już zainstalowane, zostaje na Macu.",
+      "confirmUntrustTapBody": "Homebrew przestanie ładować wszystkie pakiety z tego tapa, także te, którym zaufano pojedynczo, więc nie zainstalujesz ich ani nie zaktualizujesz. To, co już zainstalowane, zostaje na Macu.",
+      "refused": "Homebrew nie ładuje: {{kind}} {{name}}, bo jego tap {{tap}} nie jest zaufany.",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formuła",
+        "cask": "Cask",
+        "command": "Polecenie"
+      },
+      "kindName": {
+        "tap": "tap",
+        "formula": "formułę",
+        "cask": "cask",
+        "command": "polecenie"
+      },
+      "allows": {
+        "tap": "Wszystko w {{tap}}: każda formuła, cask i polecenie, także dodane później.",
+        "formula": "Tylko formuła {{item}}. Reszta {{tap}} pozostaje zablokowana.",
+        "cask": "Tylko cask {{item}}. Reszta {{tap}} pozostaje zablokowana.",
+        "command": "Tylko zewnętrzne polecenie {{item}}. Reszta {{tap}} pozostaje zablokowana."
+      },
+      "bannerChecking": "Sprawdzanie Twoich tapów"
+    }
   },
   "maintenance": {
     "title": "Porządki",

@@ -55,6 +55,16 @@ const EXTRA_VIEWS = [
     },
   },
   {
+    label: 'Security',
+    heading: 'Security',
+    file: 'trust',
+    // The Trust tab lists what Homebrew trusts and the taps it is ignoring. It only reads.
+    prepare: async (page) => {
+      await page.getByRole('tab', { name: 'Trust' }).click()
+      await page.getByRole('heading', { name: /^Trusted \(\d+\)$|Waiting for your decision/ }).first().waitFor({ timeout: 30_000 })
+    },
+  },
+  {
     label: 'Maintenance',
     heading: 'Maintenance',
     file: 'setup-checks',

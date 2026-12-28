@@ -489,7 +489,60 @@
     "statUnchecked": "Not checked",
     "focusShowing": "Showing {{name}} only.",
     "focusShowAll": "Show all",
-    "focusNoneOpen": "{{name}} has no open advisories in the last scan."
+    "focusNoneOpen": "{{name}} has no open advisories in the last scan.",
+    "tabTrust": "Trust",
+    "trust": {
+      "errorTitle": "Couldn't read what Homebrew trusts",
+      "unsupported": "This version of Homebrew has no trust list. Homebrew 6 and newer load packages from other people's taps only once you trust them.",
+      "bannerWaiting": "Taps Homebrew is ignoring: {{count}}",
+      "bannerOk": "Nothing is waiting for your trust",
+      "description": "Homebrew only loads formulae, casks and commands from other people's taps once you trust them. Trusting lets code written by whoever owns the tap run on this Mac. Homebrew's own taps are always trusted.",
+      "waitingHeading": "Waiting for your decision",
+      "waitingHint": "These taps are installed, but Homebrew hides their packages until you trust them.",
+      "waitingCounts": "{{formulaCount}} formulae, {{caskCount}} casks",
+      "trustTap": "Trust",
+      "trustNamed": "Trust {{name}}",
+      "trustWholeTap": "Trust all of {{name}}",
+      "trustButton": "Trust",
+      "listHeading": "Trusted ({{count}})",
+      "empty": "You haven't trusted anything yet. Homebrew's own taps are always trusted and aren't listed.",
+      "colName": "Name",
+      "colKind": "Kind",
+      "colAllows": "What it lets Homebrew load",
+      "colWhen": "Trusted",
+      "colActions": "Actions",
+      "notRecorded": "Not recorded",
+      "notRecordedHint": "Homebrew doesn't date its trust list. mead only knows when it trusted something itself.",
+      "byRemote": "Trusted by its web address",
+      "revoke": "Stop trusting",
+      "revokeNamed": "Stop trusting {{name}}",
+      "footnote": "Stopping trust never uninstalls anything. What's installed stays, but Homebrew won't install, update or reinstall it until you trust it again.",
+      "confirmTrustTitle": "Trust {{name}}?",
+      "confirmTrustRisk": "Whoever runs {{tap}} can run code on your computer when Homebrew installs or updates this. Only trust it if you know who they are.",
+      "confirmUntrustTitle": "Stop trusting {{name}}?",
+      "confirmUntrustBody": "Homebrew will stop loading this from {{tap}}, so you can't install, update or reinstall it. Anything already installed stays on your Mac.",
+      "confirmUntrustTapBody": "Homebrew will stop loading every package in this tap, and anything you trusted one by one from it, so you can't install or update them. Anything already installed stays on your Mac.",
+      "refused": "Homebrew won't load the {{kind}} {{name}} because its tap {{tap}} isn't trusted.",
+      "kind": {
+        "tap": "Tap",
+        "formula": "Formula",
+        "cask": "Cask",
+        "command": "Command"
+      },
+      "kindName": {
+        "tap": "tap",
+        "formula": "formula",
+        "cask": "cask",
+        "command": "command"
+      },
+      "allows": {
+        "tap": "Everything in {{tap}}: every formula, cask and command, including ones added later.",
+        "formula": "Only the formula {{item}}. The rest of {{tap}} stays blocked.",
+        "cask": "Only the cask {{item}}. The rest of {{tap}} stays blocked.",
+        "command": "Only the external command {{item}}. The rest of {{tap}} stays blocked."
+      },
+      "bannerChecking": "Checking your taps"
+    }
   },
   "maintenance": {
     "title": "Maintenance",

@@ -5,7 +5,9 @@ import { jobsSignal, selectedJobIdSignal, useJobs } from '../context/JobsContext
 import { duration } from '../lib/format'
 import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
+import { untrustedRefusal } from '../lib/trust'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
+import { trustSignal } from '../context/TrustSignal'
 import { tapsSignal } from '../context/TapsSignal'
 import AskMeadowButton from './AskMeadowButton'
 import { failedJobDetail } from '../lib/jobExcerpt'
@@ -142,13 +144,25 @@ export default function JobConsole() {
   })
   const selected = selectedSignal.value
 
-  // The tap that stopped this job, until the user trusts it.
-  const blockingTap = useComputed(() => {
+  // The output of the selected job, when it failed.
+  const failedOutput = useComputed(() => {
     const job = selectedSignal.value
-    if (job?.status !== 'error') return null
-    const name = untrustedTapIn(job.lines.map((l) => l.text).join('\n'))
-    const trusted = tapsSignal.value.taps.some((tap) => tap.name === name && tap.trust !== 'untrusted')
-    return trusted ? null : name
+    return job?.status === 'error' ? job.lines.map((l) => l.text).join('\n') : ''
+  })
+  // The one formula, cask or command Homebrew named in that refusal.
+  const blockingRefusal = useComputed(() => untrustedRefusal(failedOutput.value))
+  // The tap that stopped this job, until the user trusts it or the one item Homebrew named.
+  const blockingTap = useComputed(() => {
+    const name = untrustedTapIn(failedOutput.value)
+    if (!name) return null
+    const tapTrusted = tapsSignal.value.taps.some((tap) => tap.name === name && tap.trust !== 'untrusted')
+    const refused = blockingRefusal.value
+    const itemTrusted =
+      !!refused &&
+      !!trustSignal.value.list?.entries.some(
+        (e) => e.kind === refused.kind && e.name.toLowerCase() === refused.name.toLowerCase()
+      )
+    return tapTrusted || itemTrusted ? null : name
   })
 
   // Only a pty-backed job (currently mas upgrade -- see App.SendJobInput)
@@ -298,7 +312,7 @@ export default function JobConsole() {
             )}
             {blockingTap.value && (
               <div className="p-2 border-b border-base-300">
-                <UntrustedTapNotice taps={[blockingTap.value]} />
+                <UntrustedTapNotice taps={[blockingTap.value]} refusal={blockingRefusal.value} />
               </div>
             )}
             <div
