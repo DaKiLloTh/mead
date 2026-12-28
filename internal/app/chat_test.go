@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os"
 	"os/exec"
@@ -14,7 +15,12 @@ import (
 
 	"mead/internal/approve"
 	"mead/internal/assistant"
+	"mead/internal/brew"
+	"mead/internal/installpreview"
 	"mead/internal/mcpserver"
+	"mead/internal/projectscan"
+	"mead/internal/security"
+	"mead/internal/setupcheck"
 	"mead/internal/store"
 )
 
@@ -33,7 +39,28 @@ func (chatBackend) Search(_ context.Context, q string) ([]mcpserver.Package, err
 func TestMain(m *testing.M) {
 	// The fake agent starts "this program --mcp", as a real agent starts mead.
 	if slices.Contains(os.Args[1:], mcpserver.Flag) {
-		real := &mcpserver.Real{PermissionsPath: mcpserver.PermissionsFile(), Launch: func() error { return os.ErrNotExist }}
+		real := &mcpserver.Real{
+			PermissionsPath: mcpserver.PermissionsFile(),
+			Launch:          func() error { return os.ErrNotExist },
+			// scan_project must not run the runner's own brew or reach the
+			// network: that made the turn outlast the test's wait on Linux CI.
+			ProjectSource: &projectscan.Source{
+				Installed: func(context.Context) ([]brew.BrewPackage, error) { return nil, nil },
+				Formulae:  func(context.Context) ([]string, error) { return []string{"node", "node@22"}, nil },
+				Setup:     func(context.Context) setupcheck.Report { return setupcheck.Report{Prefix: "/opt/homebrew"} },
+				Home:      "/Users/none",
+				Find:      func(string, string) string { return "" },
+				Exists:    func(string) bool { return false },
+			},
+			Previewer: &installpreview.Previewer{
+				Brew: func(context.Context, ...string) (string, error) { return "", errors.New("no brew in tests") },
+				Plan: func(context.Context, []string, []string) (brew.InstallPlan, error) {
+					return brew.InstallPlan{}, errors.New("no brew in tests")
+				},
+				Scan:    func(context.Context, []brew.BrewPackage) ([]security.VulnResult, error) { return nil, nil },
+				Lookups: func() bool { return false },
+			},
+		}
 		if err := mcpserver.Run(context.Background(), chatBackend{real}, "test"); err != nil {
 			log.Fatal(err)
 		}
