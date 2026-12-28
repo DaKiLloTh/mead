@@ -122,7 +122,13 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
         <p className="text-sm text-base-content/70">{t('maintenance.casksBody')}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-sm" disabled={busy.value} onClick={() => void check()}>
+        <button
+          data-guide="casks-check"
+          type="button"
+          className="btn btn-sm"
+          disabled={busy.value}
+          onClick={() => void check()}
+        >
           {busy.value && <span className="loading loading-spinner loading-xs" />} {t('maintenance.casksCheck')}
         </button>
         {reinstallable.length > 1 && (
@@ -164,6 +170,7 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
+                  data-guide="casks-row-reinstall"
                   type="button"
                   className="btn btn-xs"
                   disabled={off}
@@ -174,6 +181,7 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
                 </button>
                 {isBroken(i) && (
                   <button
+                    data-guide="casks-row-remove"
                     type="button"
                     className="btn btn-xs"
                     disabled={off}
@@ -184,6 +192,7 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
                   </button>
                 )}
                 <button
+                  data-guide="casks-row-skip"
                   type="button"
                   className="btn btn-xs btn-ghost"
                   disabled={off}

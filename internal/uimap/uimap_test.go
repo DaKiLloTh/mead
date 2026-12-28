@@ -66,3 +66,46 @@ func TestSearchFindsByQuestion(t *testing.T) {
 		t.Errorf("limit not applied: %d", len(got))
 	}
 }
+
+func TestNewerScreensCanBePointedAt(t *testing.T) {
+	for id, view := range map[string]string{
+		"snapshots-take":            "maintenance",
+		"snapshots-auto":            "maintenance",
+		"snapshots-row-compare":     "maintenance",
+		"snapshots-row-restore":     "maintenance",
+		"casks-check":               "maintenance",
+		"casks-row-reinstall":       "maintenance",
+		"casks-row-remove":          "maintenance",
+		"casks-row-skip":            "maintenance",
+		"install-options":           "dialog:install-preview",
+		"install-command":           "dialog:install-preview",
+		"detail-commands":           "dialog:package",
+		"maintenance-arm-move-plan": "maintenance",
+		"maintenance-version-sync":  "maintenance",
+		"security-tabs":             "security",
+	} {
+		e, ok := ByID(id)
+		if !ok || e.View != view {
+			t.Errorf("%s: got %+v, %v; want view %s", id, e, ok, view)
+		}
+	}
+	tabs, _ := ByID("maintenance-tabs")
+	for _, name := range []string{"Snapshots", "Move to a new Mac", "Config", "Repair"} {
+		if !strings.Contains(tabs.Does, name) {
+			t.Errorf("maintenance-tabs does not mention %s: %s", name, tabs.Does)
+		}
+	}
+	for query, want := range map[string]string{
+		"take a snapshot":          "snapshots-take",
+		"check broken casks":       "casks-check",
+		"build from source option": "install-options",
+	} {
+		found := false
+		for _, e := range Search(query, 5) {
+			found = found || e.ID == want
+		}
+		if !found {
+			t.Errorf("%q: want %s", query, want)
+		}
+	}
+}

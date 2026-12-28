@@ -392,7 +392,8 @@ Shared pieces that carry the semantics, so a new view gets them by using them:
   and status icons. No bee in confirm dialogs or the job console.
 - **Alerts**: `ErrorAlert` and hand-written errors use `role="alert"`; success and
   warning callouts use `role="status"`.
-- **Toasts**: one named group (`role="group"`, "Notifications") holds them, each with its
+- **Toasts**: one named region landmark (`role="region"`, "Notifications", so the page has no
+  content outside a landmark) holds them, each with its
   own role (`status`, or `alert` for errors). The newest is on top, at most three show
   with a "+N more" count under them, and the stack sits above the job console and to
   the left of the Meadow panel when it is open. They slide in only when motion is not
@@ -403,7 +404,11 @@ Shared pieces that carry the semantics, so a new view gets them by using them:
 - **Names**: a control with no visible label (row checkboxes, a select, a search box)
   gets an `aria-label`; a placeholder is not a name.
 - **Landmarks**: the page content is the `<main>` in `App.tsx`, and the toolbar drawn
-  by the app (not the macOS one) is a `<header>`.
+  by the app (not the macOS one) is a `<header>`. The job console is a named `<section>`
+  ("Activity") and the toast stack a named region, so axe's `region` rule passes on every view.
+- **Flags in prose**: Manrope draws `--` as one short dash, and a single dash is a different
+  flag. Text that can name command-line flags (job titles, toasts, confirm titles and
+  bodies) goes through `components/CommandText.tsx`, which sets each flag in mono.
 - **Translated links**: do not name a `<Trans>` component tag after an HTML void
   element (`link`, `br`, `img`, `input`, `hr`, `meta`): React drops the children of
   those, which leaves an empty link. Use `<a1>`. `i18n/trans.test.tsx` checks every

@@ -446,7 +446,7 @@ func New(b Backend, version string) *mcp.Server {
 		})
 	addTool(g, readOnly("trust_list", "What Homebrew has been told to trust, from brew trust: taps (everything in the tap, including what is added later), single formulae, casks and external commands (only that one item; the rest of its tap stays blocked), each with the tap it comes from and, when mead trusted it, the time. "+
 		"untrustedTaps are installed taps Homebrew won't load packages from yet. Use it to explain why an install or upgrade was refused with \"Refusing to load ... from untrusted tap\". Homebrew's own taps are always trusted and aren't listed. "+
-		"Trusting lets Homebrew run code written by whoever owns the tap, so only the user can grant or revoke it, in mead under Security, Trust: no tool does it. Tell them to open that tab (ui_open_view). It only reads."),
+		"Trusting lets Homebrew run code written by whoever owns the tap, so only the user can grant or revoke it, in mead under Security, Trust: no tool does it. Open Security for them (ui_open_view) and point at the tabs (ui_point security-tabs). It only reads."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Trust(ctx))
 		})
@@ -598,7 +598,7 @@ func New(b Backend, version string) *mcp.Server {
 			return answer(b.Snapshots(ctx))
 		})
 	addTool(g, readOnly(DiffSnapshot, "How this Mac differs from one of mead's snapshots (the newest if no id is given): what is installed now that wasn't then (added), what was in the snapshot and is gone (removed), and packages whose version changed (updated, with from and to). Taps, formulae, casks, App Store apps and VS Code extensions are all covered, each marked by kind. "+
-		"It only reads. Restoring a snapshot isn't something assistants can do: the user does it in mead, under Maintenance, Snapshots, which shows a preview, installs only what is missing and asks them to approve. To put back a few packages, pass them to install, which asks the user to approve too."),
+		"It only reads. Restoring a snapshot isn't something assistants can do: the user does it in mead, under Maintenance, Snapshots (open Maintenance with ui_open_view, then ui_point snapshots-row-restore), which shows a preview, installs only what is missing and asks them to approve. To put back a few packages, pass them to install, which asks the user to approve too."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a snapshotArgs) (*mcp.CallToolResult, any, error) {
 			id, err := cleanSnapshotID(a.ID)
 			if err != nil {

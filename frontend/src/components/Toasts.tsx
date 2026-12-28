@@ -4,6 +4,7 @@ import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { chatEnabledSignal, panelOpenSignal } from '../context/AssistantChatSignal'
 import { projectSetupSignal } from '../context/ProjectSetupSignal'
 import { XIcon } from './Icons'
+import CommandText from './CommandText'
 
 /** How many toasts show at once. The rest wait their turn, newest first. */
 export const MAX_VISIBLE_TOASTS = 3
@@ -34,7 +35,7 @@ export default function Toasts() {
         insetInlineEnd: panelShown ? '24rem' : '0px',
         maxWidth: `max(16rem, min(26rem, calc(100vw - ${panelShown ? '24rem' : '0rem'})))`,
       }}
-      role="group"
+      role="region"
       aria-label={t('toasts.label')}
     >
       {shown.map((toast) => (
@@ -47,7 +48,9 @@ export default function Toasts() {
           onFocusIn={() => pauseToast(toast.id)}
           onFocusOut={() => resumeToast(toast.id)}
         >
-          <span>{toast.message}</span>
+          <span>
+            <CommandText text={toast.message} />
+          </span>
           <button
             type="button"
             className="btn btn-ghost btn-xs btn-circle"

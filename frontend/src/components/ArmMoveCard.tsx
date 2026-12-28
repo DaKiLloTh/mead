@@ -131,6 +131,7 @@ export default function ArmMoveCard() {
         </div>
         <AskMeadowButton item={{ label: t('armMove.attach'), detail: askDetail }} question={t('armMove.ask')} />
         <button
+          data-guide="maintenance-arm-move-plan"
           type="button"
           className="btn btn-sm shrink-0"
           aria-expanded={open.value}

@@ -14,6 +14,7 @@ import { failedJobDetail } from '../lib/jobExcerpt'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
+import CommandText from './CommandText'
 
 // Colour is never the only signal: each state has its own shape and a screen reader label.
 function StatusIcon({ status }: { status: 'queued' | 'running' | 'success' | 'error' }) {
@@ -194,8 +195,9 @@ export default function JobConsole() {
   }
 
   return (
-    <div
+    <section
       ref={rootEl}
+      aria-label={t('jobConsole.activity')}
       className="border-t border-primary/40 bg-base-200 flex flex-col shrink-0"
       style={{ height: consoleOpen ? '17.5rem' : '2.5rem' }}
     >
@@ -215,7 +217,11 @@ export default function JobConsole() {
             <span className="badge badge-outline badge-sm">{t('jobConsole.waitingCount', { count: queuedCount })}</span>
           )}
           <span className="flex-1" />
-          {selected && <span className="text-base-content/60 truncate max-w-xs">{selected.title}</span>}
+          {selected && (
+            <span className="text-base-content/60 truncate max-w-xs">
+              <CommandText text={selected.title} />
+            </span>
+          )}
           <span className="text-base-content/50" aria-hidden="true">
             {consoleOpen ? <ChevronDownIcon className="size-4" /> : <ChevronUpIcon className="size-4" />}
           </span>
@@ -244,7 +250,9 @@ export default function JobConsole() {
                   onClick={() => setSelectedJobId(j.id)}
                 >
                   <StatusIcon status={j.status} />
-                  <span className="truncate">{j.title}</span>
+                  <span className="truncate">
+                    <CommandText text={j.title} />
+                  </span>
                 </button>
               </li>
             ))}
@@ -359,6 +367,6 @@ export default function JobConsole() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   )
 }

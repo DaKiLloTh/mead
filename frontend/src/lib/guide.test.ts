@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import en from '../i18n/locales/en/translation.json'
@@ -130,5 +130,47 @@ describe('the guide registry', () => {
         `${f}: main buttons without an id: ${main.map((b) => b.slice(0, 60)).join(' | ')}`
       ).toBeLessThanOrEqual(allowed)
     }
+  })
+  it('puts every id in the view or dialog its entry names', () => {
+    // A view's code is its file plus everything it imports from the project, so an id
+    // that moved to another screen, or was entered under the wrong view, fails here.
+    const byPath = new Map(text.map(({ f, t }) => [f, t]))
+    const resolve = (from: string, spec: string): string | undefined => {
+      const base = join(from, '..', spec)
+      return [`${base}.tsx`, `${base}.ts`, join(base, 'index.tsx'), join(base, 'index.ts')].find((c) => byPath.has(c))
+    }
+    const reach = (entry: string): string => {
+      const seen = new Set<string>()
+      const walk = (f: string) => {
+        if (seen.has(f) || !byPath.has(f)) return
+        seen.add(f)
+        for (const m of (byPath.get(f) as string).matchAll(/from '(\.[^']+)'/g)) {
+          const next = resolve(f, m[1])
+          if (next) walk(next)
+        }
+      }
+      walk(join(SRC, entry))
+      return [...seen].map((f) => byPath.get(f)).join('\n')
+    }
+    const entryOf: Record<string, string> = {
+      'dialog:package': 'components/PackageDetailModal.tsx',
+      'dialog:upgrade-preview': 'components/UpgradePreview.tsx',
+      'dialog:install-preview': 'components/InstallPreview.tsx',
+      'panel:assistant': 'components/AssistantPanel.tsx',
+      appstore: 'views/AppStore.tsx',
+    }
+    const wrong: string[] = []
+    for (const e of guideEntries) {
+      if (e.view === 'shell') continue
+      const file = entryOf[e.view] ?? `views/${e.view[0].toUpperCase()}${e.view.slice(1)}.tsx`
+      if (!existsSync(join(SRC, file))) {
+        wrong.push(`${e.id}: no file ${file} for view ${e.view}`)
+        continue
+      }
+      const code = reach(file)
+      const idRe = new RegExp(`(?:data-guide|\\bguide)="${e.id}"`)
+      if (!idRe.test(code)) wrong.push(`${e.id}: not in ${file} or what it imports`)
+    }
+    expect(wrong).toEqual([])
   })
 })

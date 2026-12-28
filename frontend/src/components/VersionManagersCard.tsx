@@ -24,7 +24,13 @@ function ManagerRow({ m, busy, onSync }: { m: VersionManager; busy: boolean; onS
           {t(m.needsSync ? 'versionSync.needsSync' : 'versionSync.upToDate')}
         </span>
         <span className="flex-1" />
-        <button type="button" className="btn btn-sm" disabled={busy || !m.available} onClick={() => onSync(m)}>
+        <button
+          data-guide="maintenance-version-sync"
+          type="button"
+          className="btn btn-sm"
+          disabled={busy || !m.available}
+          onClick={() => onSync(m)}
+        >
           {busy ? <span className="loading loading-spinner loading-xs" /> : <RefreshIcon className="size-4" />}
           {t('versionSync.sync', { name })}
         </button>

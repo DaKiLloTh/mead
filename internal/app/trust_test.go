@@ -144,3 +144,31 @@ func TestTrustChangeRefusesWhatLooksLikeAFlag(t *testing.T) {
 		t.Errorf("failures = %v", f.failures)
 	}
 }
+
+func TestTrustRemoveAcceptsATapTrustedByWebAddress(t *testing.T) {
+	a, f := trustApp(brew.TrustList{}, nil)
+	for _, name := range []string{"https://github.com/foo/bar", "git@github.com:foo/bar.git", "ssh://git@host/foo/bar"} {
+		a.TrustRemove("tap", name)
+		a.TapUntrust(name)
+	}
+	if len(f.failures) != 0 || len(f.args) != 6 {
+		t.Fatalf("args %v failures %v", f.args, f.failures)
+	}
+	if got := strings.Join(f.args[0], " "); got != "untrust --tap https://github.com/foo/bar" {
+		t.Errorf("ran %q", got)
+	}
+	if len(f.args[0]) != 3 {
+		t.Errorf("the address must be one argument: %v", f.args[0])
+	}
+}
+
+func TestTrustRemoveRefusesAnAddressWithShellMetacharacters(t *testing.T) {
+	a, f := trustApp(brew.TrustList{}, nil)
+	for _, name := range []string{"https://host/a;rm", "https://host/$(id)", "https://host/a b", "-https://host/a"} {
+		a.TrustRemove("tap", name)
+		a.TapUntrust(name)
+	}
+	if len(f.args) != 0 || len(f.failures) != 8 {
+		t.Errorf("args %v failures %v", f.args, f.failures)
+	}
+}

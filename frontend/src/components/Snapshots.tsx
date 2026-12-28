@@ -298,6 +298,7 @@ export default function Snapshots() {
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <label className="label cursor-pointer gap-2 text-sm whitespace-normal flex items-start max-w-md p-0">
             <input
+              data-guide="snapshots-auto"
               type="checkbox"
               className="checkbox checkbox-sm mt-0.5"
               checked={s.auto}
@@ -329,7 +330,13 @@ export default function Snapshots() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-sm btn-primary" disabled={saving.value} onClick={() => void take()}>
+        <button
+          data-guide="snapshots-take"
+          type="button"
+          className="btn btn-sm btn-primary"
+          disabled={saving.value}
+          onClick={() => void take()}
+        >
           {saving.value ? <span className="loading loading-spinner loading-xs" /> : <CheckIcon className="size-4" />}
           {t('snapshots.takeButton')}
         </button>
@@ -393,6 +400,7 @@ export default function Snapshots() {
                 <td className="align-top">
                   <div className="flex flex-wrap @3xl:flex-nowrap justify-end gap-1 whitespace-nowrap">
                     <button
+                      data-guide="snapshots-row-compare"
                       type="button"
                       className="btn btn-xs"
                       aria-label={t('snapshots.compareAria', { when: when(x.taken) })}
@@ -401,6 +409,7 @@ export default function Snapshots() {
                       <RefreshIcon className="size-3.5" /> {t('snapshots.compare')}
                     </button>
                     <button
+                      data-guide="snapshots-row-restore"
                       type="button"
                       className="btn btn-xs"
                       aria-label={t('snapshots.restoreAria', { when: when(x.taken) })}

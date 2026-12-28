@@ -3,6 +3,7 @@ import DialogBackdrop from '../components/DialogBackdrop'
 import { useTranslation } from 'react-i18next'
 import { useModalDialog } from '../lib/useModalDialog'
 import { HoldToolbar } from './ToolbarSignal'
+import CommandText from '../components/CommandText'
 
 interface ConfirmCheckbox {
   label: string
@@ -61,11 +62,11 @@ export function ConfirmDialog() {
       {pending.value && <HoldToolbar />}
       <div className="modal-box">
         <h3 id="confirm-dialog-title" className="font-bold text-lg">
-          {pending.value?.title}
+          {pending.value && <CommandText text={pending.value.title} />}
         </h3>
         {pending.value?.body && (
           <p className="py-3 text-sm text-base-content/70 whitespace-pre-line wrap-anywhere max-h-80 overflow-y-auto">
-            {pending.value.body}
+            <CommandText text={pending.value.body} />
           </p>
         )}
         {pending.value?.checkboxes?.map((cb, i) => (

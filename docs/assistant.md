@@ -179,7 +179,7 @@ Failed jobs (the console), doctor warnings, services with errors, vulnerability 
 
 ## Knowing the window, and pointing
 
-`internal/uimap/uimap.json` is the map of the window: every main control, with an `id`, the `view` it is in (a sidebar view key, `shell`, `dialog:NAME` or `panel:NAME`), its English label, what it does and, where it is not always there, what it `needs` (`the Cleanup tab open`). The elements carry `data-guide="id"`. The Go package `uimap` embeds the file and the frontend imports the same file (`lib/guide.ts`), so there is one list. `lib/guide.test.ts` fails when an id appears twice, a label drifts from its translation, a registry id has no element in the code, an element has an id the registry lacks, or a main button in a view has no id.
+`internal/uimap/uimap.json` is the map of the window: every main control, with an `id`, the `view` it is in (a sidebar view key, `shell`, `dialog:NAME` or `panel:NAME`), its English label, what it does and, where it is not always there, what it `needs` (`the Cleanup tab open`). The elements carry `data-guide="id"`. The Go package `uimap` embeds the file and the frontend imports the same file (`lib/guide.ts`), so there is one list. `lib/guide.test.ts` fails when an id appears twice, a label drifts from its translation, a registry id has no element in the code, an element has an id the registry lacks, or a main button in a view has no id. It also fails when an id is not in the file of the view or dialog its entry names (or something that file imports), so an entry filed under the wrong view is caught.
 
 Three MCP tools (read-only, so they follow the Read switch in Settings and need no approval):
 

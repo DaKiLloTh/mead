@@ -28,6 +28,19 @@ describe('confirm', () => {
     expect(screen.queryByText('Remove it?')).toBeNull()
   })
 
+  it('sets flags in the title and body in the mono font', async () => {
+    const { container } = render(<ConfirmDialog />)
+    await act(async () => {
+      void confirm({
+        title: 'Install ripgrep-all (--build-from-source)?',
+        body: 'Runs brew install --HEAD ripgrep-all',
+      })
+    })
+    const flags = [...container.querySelectorAll('code.font-mono')].map((c) => c.textContent)
+    expect(flags).toEqual(['--build-from-source', '--HEAD'])
+    fireEvent.click(screen.getByText('confirmDialog.cancel'))
+  })
+
   it('waits for a required tick before it can be confirmed', async () => {
     render(<ConfirmDialog />)
     await act(async () => {
