@@ -53,6 +53,49 @@ func Hold() time.Duration {
 	return time.Duration(ms) * time.Millisecond
 }
 
+// ScriptEnv names a text file whose lines a skipped job prints instead of the
+// "dry run: would ..." line, one after another over the hold time, so a test can
+// see a job's progress or a failure without running brew. A last line of
+// "#exit N" makes the job fail with exit code N. The file is read each time a
+// job is skipped, so a test can change it between jobs. Like the rest of dry
+// run it is honoured only by the server build and go test.
+const ScriptEnv = "MEAD_DRY_RUN_SCRIPT"
+
+// Script is what a skipped job should print, and the exit code it ends with.
+// ok is false when no script is set or it can't be read.
+func Script() (s Scripted, ok bool) {
+	if !Enabled() {
+		return s, false
+	}
+	path := os.Getenv(ScriptEnv)
+	if path == "" {
+		return s, false
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return s, false
+	}
+	for _, line := range strings.Split(strings.TrimRight(string(b), "\n"), "\n") {
+		if code, found := strings.CutPrefix(line, "#exit "); found {
+			if n, err := strconv.Atoi(strings.TrimSpace(code)); err == nil {
+				s.ExitCode = n
+			}
+			continue
+		}
+		s.Lines = append(s.Lines, line)
+	}
+	s.Hold = Hold()
+	return s, true
+}
+
+// Scripted is a skipped job's pretend output.
+type Scripted struct {
+	Lines    []string
+	ExitCode int
+	// Hold is how long the whole script takes.
+	Hold time.Duration
+}
+
 // Message is the line shown in a job's output for a skipped command.
 func Message(what string) string { return "dry run: would " + what }
 

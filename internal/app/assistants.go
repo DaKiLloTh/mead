@@ -16,6 +16,7 @@ import (
 
 	"mead/internal/approve"
 	"mead/internal/brew"
+	"mead/internal/jobs"
 	"mead/internal/mcpserver"
 	"mead/internal/store"
 )
@@ -532,7 +533,7 @@ func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResul
 		count = 3
 	}
 	count = min(count, 10)
-	jobs := []mcpserver.JobRecord{}
+	records := []mcpserver.JobRecord{}
 	// A failed-only request looks through every kept job, not just the last few.
 	recent := a.jobs.Recent(count)
 	if req.FailedOnly {
@@ -548,13 +549,21 @@ func (a *App) assistantJobLog(req mcpserver.ChangeRequest) mcpserver.ChangeResul
 		for i, l := range e.Output {
 			out[i] = mcpserver.CleanJobText(l)
 		}
-		jobs = append(jobs, mcpserver.JobRecord{
+		rec := mcpserver.JobRecord{
 			Title: mcpserver.CleanJobText(e.Title), Started: e.Started, Status: e.Status, ExitCode: e.ExitCode,
 			Error: mcpserver.CleanJobText(e.Error), Waiting: e.Waiting, Position: e.Position,
 			WaitingFor: mcpserver.CleanJobText(e.WaitingFor), Queued: e.Queued, Output: out, Trimmed: e.Trimmed,
-		})
+		}
+		if p := e.Progress; p != nil {
+			rec.Step, rec.Progress = p.Step, jobs.DescribeProgress(*p)
+		}
+		if x := e.Explanation; x != nil {
+			rec.Explanation = &mcpserver.JobExplanation{Kind: string(x.Kind), Summary: x.Summary, Cause: x.Cause,
+				NextStep: x.NextStep, Command: x.Command}
+		}
+		records = append(records, rec)
 	}
-	return mcpserver.ChangeResult{Done: true, Jobs: jobs}
+	return mcpserver.ChangeResult{Done: true, Jobs: records}
 }
 
 // runJob runs a job that isn't recorded in History, such as fetching

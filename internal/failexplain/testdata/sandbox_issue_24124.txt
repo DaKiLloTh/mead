@@ -1,0 +1,7 @@
+==> Installing amazon-efs-utils from aws/aws
+  WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError('OSStatus -26276'))': /simple/setuptools/
+  Could not fetch URL https://pypi.org/simple/setuptools/: There was a problem confirming the ssl certificate: ('OSStatus -26276',) - skipping
+  ERROR: Could not find a version that satisfies the requirement setuptools>=40.8.0 (from versions: none)
+  ERROR: No matching distribution found for setuptools>=40.8.0
+  Installing build dependencies: finished with status 'error'
+Error: aws/aws/amazon-efs-utils: Failure while executing; `/usr/bin/sandbox-exec -p (version 1)' exited with 1.

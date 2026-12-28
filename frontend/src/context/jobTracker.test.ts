@@ -277,7 +277,7 @@ describe('a tracker for a small window', () => {
     tracker.handleDone({ id: 'theirs', success: true, exitCode: 0 })
     tracker.handleDone({ id: 'ours', success: true, exitCode: 0 })
     expect((await ours).status).toBe('success')
-    expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget finished')
+    expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget finished', 'ours')
   })
 })
 
@@ -386,7 +386,7 @@ describe('finished-job toast wording', () => {
     const tracker = new JobTracker({ onJobsChange: () => {}, onNotify, describeResult })
     tracker.handleStart({ id: 'j', title: 'Install ripgrep-all (--build-from-source)' })
     tracker.handleDone({ id: 'j', success, exitCode: success ? 0 : 1, error })
-    return onNotify.mock.calls[0]
+    return onNotify.mock.calls[0].slice(0, 2)
   }
   it('says finished, with no dash', () => {
     expect(run(true)).toEqual(['success', 'Install ripgrep-all (--build-from-source) finished'])
@@ -400,5 +400,64 @@ describe('finished-job toast wording', () => {
       'success',
       'Done Install ripgrep-all (--build-from-source)',
     ])
+  })
+})
+
+describe('progress, explanations and retry', () => {
+  const find = (snaps: JobState[][], id: string) => snaps.at(-1)!.find((j) => j.id === id)!
+  const offline = { kind: 'offline', summary: 's', cause: 'c', nextStep: 'n' } as const
+
+  it('keeps the latest progress of a running job and drops it when the job ends', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'a', title: 'Upgrade a' })
+    tracker.handleProgress({ id: 'a', step: 'pouring', package: 'fd', percent: -1 })
+    tracker.handleProgress({ id: 'a', step: 'downloading', percent: 12, speed: 3000 })
+    expect(find(jobsSnapshots, 'a').progress).toEqual({ step: 'downloading', percent: 12, speed: 3000 })
+    tracker.handleDone({ id: 'a', success: true, exitCode: 0 })
+    expect(find(jobsSnapshots, 'a').progress).toBeUndefined()
+  })
+
+  it('ignores progress for a job it does not know or one that is only queued', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleProgress({ id: 'ghost', step: 'pouring', percent: -1 })
+    tracker.handleStart({ id: 'q', title: 'Install q', position: 1 })
+    tracker.handleProgress({ id: 'q', step: 'pouring', percent: -1 })
+    expect(find(jobsSnapshots, 'q').progress).toBeUndefined()
+  })
+
+  it('attaches an explanation to a failed job only', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'f', title: 'Install f' })
+    tracker.setExplanation('f', offline)
+    expect(find(jobsSnapshots, 'f').explanation).toBeUndefined()
+    tracker.handleDone({ id: 'f', success: false, exitCode: 1 })
+    tracker.setExplanation('f', offline)
+    expect(find(jobsSnapshots, 'f').explanation?.kind).toBe('offline')
+  })
+
+  it('remembers how a job was started so it can be started again, even when the start event came first', async () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    const action = vi.fn(async () => 'r')
+    tracker.handleStart({ id: 'r', title: 'Upgrade r' })
+    const done = tracker.runAction(action)
+    await Promise.resolve()
+    expect(find(jobsSnapshots, 'r').retry).toBe(action)
+    tracker.handleDone({ id: 'r', success: false, exitCode: 1 })
+    expect((await done).retry).toBe(action)
+  })
+
+  it('gives a job that starts after its action returned the same retry, and forgets cleared jobs', async () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    const action = async () => 'late'
+    const p = tracker.runAction(action)
+    await Promise.resolve()
+    tracker.handleStart({ id: 'late', title: 'Install late' })
+    expect(find(jobsSnapshots, 'late').retry).toBe(action)
+    tracker.handleDone({ id: 'late', success: true, exitCode: 0 })
+    await p
+    tracker.clearFinished()
+    expect(jobsSnapshots.at(-1)).toEqual([])
+    tracker.handleStart({ id: 'late', title: 'Install late' })
+    expect(find(jobsSnapshots, 'late').retry).toBeUndefined()
   })
 })

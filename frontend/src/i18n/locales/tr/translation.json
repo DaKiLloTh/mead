@@ -1954,5 +1954,117 @@
     "copyFailed": "Kopyalanamadı. Metni seçip elle kopyalayın.",
     "openIssue": "Homebrew sorunu aç",
     "openIssueLabel": "Homebrew sorununu tarayıcıda aç"
+  },
+  "failExplain": {
+    "heading": "Ne ters gitti",
+    "causeLabel": "Olası neden",
+    "stepLabel": "Sonraki adım",
+    "retry": "Tekrar dene",
+    "retryTitle": "“{{title}}” yeniden denensin mi?",
+    "retryBody": "mead aynı işi daha önceki gibi yeniden çalıştıracak.",
+    "openPrivacy": "Gizlilik ve Güvenlik’i aç",
+    "openMaintenance": "Bakım’ı aç",
+    "openTrust": "Güvenlik’i aç",
+    "openGitHubToken": "Ayarlar'dan belirteç ekle",
+    "commandLabel": "Bunu Terminal’de çalıştırın. mead bunu asla kendisi çalıştırmaz.",
+    "freeSpace": "Bu diskte {{size}} boş",
+    "appDetail": "Uygulama: {{app}}",
+    "waitDetail": "Homebrew {{wait}} sonra yeniden denemenizi öneriyor.",
+    "appManagement": {
+      "summary": "macOS, Homebrew’un /Applications içindeki bir uygulamayı değiştirmesini engelledi.",
+      "cause": "Gizlilik ve Güvenlik’teki “Uygulama Yönetimi”, siz izin vermedikçe başka bir uygulamayı değiştiren her programı engeller. sudo bile bunu aşamaz.",
+      "step": "mead için (ve brew’u orada da kullanıyorsanız terminalinizin için) Uygulama Yönetimi’ni açın, sonra yeniden deneyin."
+    },
+    "groupLookup": {
+      "summary": "Homebrew, Mac hesabınızın grubunu bulamadı.",
+      "cause": "Active Directory’ye bağlı hesaplarda ve mobil hesaplarda, bazı Homebrew 7 sürümleriyle olur (Homebrew/brew#24140).",
+      "step": "Terminal’de Homebrew’u güncelleyin, düzeltme gelir; sonra işi yeniden deneyin."
+    },
+    "externalPrefix": {
+      "summary": "Homebrew, macOS korumalı alanı içinde kendi dosyalarını okuyamıyor.",
+      "cause": "Homebrew harici veya ağ diskinde ya da Masaüstü, Belgeler gibi korumalı bir klasörde duruyor ve macOS korumalı alandaki kurulumlar için bunu engelliyor (Homebrew/brew#24772).",
+      "step": "Homebrew’un nerede durduğunu kontrol edin. Kurulum için dahili diskte, Masaüstü, Belgeler ve İndirilenler dışında olması gerekir."
+    },
+    "sandbox": {
+      "summary": "Derleme korumalı alanı Homebrew’un bunu bitirmesini engelledi.",
+      "cause": "macOS 27’de bazı Homebrew 7 sürümleri, sistemin sertifika denetimi gibi bir derlemenin ihtiyaç duyduğu şeyleri engelliyor (Homebrew/brew#24124, #24235).",
+      "step": "Terminal’de Homebrew’u güncelleyin, düzeltme gelmiş olabilir; sonra yeniden deneyin."
+    },
+    "diskFull": {
+      "summary": "Disk dolu.",
+      "cause": "Homebrew’un bu paketi indirmek veya açmak için yeri kalmadı.",
+      "step": "Yer açın (Bakım, Homebrew önbelleğini ve eski sürümleri temizleyebilir), sonra yeniden deneyin."
+    },
+    "rateLimit": {
+      "summary": "GitHub, Homebrew’un çok fazla isteği çok hızlı gönderdiğini söylüyor.",
+      "cause": "GitHub, oturum açılmamış istekleri adres başına saatlik olarak sınırlar.",
+      "step": "Biraz bekleyip yeniden deneyin. HOMEBREW_GITHUB_API_TOKEN içindeki bir GitHub belirteci sınırı yükseltir."
+    },
+    "checksum": {
+      "summary": "İndirilen dosya, Homebrew’un beklediği dosya değil.",
+      "cause": "İndirme yarıda kesildi ya da bozuldu veya sunucu dosya yerine bir web sayfası gönderdi.",
+      "step": "Bozuk indirmeyi silin ve yeniden deneyin. Sürekli oluyorsa paket kaynağında değişmiş olabilir ve tap’in güncellenmesi gerekebilir."
+    },
+    "locked": {
+      "summary": "Başka bir Homebrew komutu zaten çalışıyor.",
+      "cause": "Homebrew bir seferde yalnızca bir komutun paketi değiştirmesine izin verir.",
+      "step": "Diğer komutun bitmesini bekleyin veya Terminal’de durdurun, sonra yeniden deneyin."
+    },
+    "conflict": {
+      "summary": "Bu paket, kurulu bir paketle çakışıyor.",
+      "cause": "İkisi de aynı dosyaları sağlamak istiyor.",
+      "step": "Diğerinin bağlantısını kaldırın (unlink), sonra yeniden deneyin. Sonra tekrar bağlayabilirsiniz."
+    },
+    "appExists": {
+      "summary": "/Applications içinde aynı adlı bir uygulama zaten var.",
+      "cause": "Homebrew kurmadığı için bunun yerine geçmez.",
+      "step": "Homebrew’un yönetmesini istiyorsanız mevcut uygulamayı Çöp Sepeti’ne taşıyın ve yeniden deneyin. Ya da --force ile üzerine yazmasına izin verin."
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} zaten kurulu.",
+      "cause": "Kurulacak bir şey yoktu.",
+      "step": "Baştan kurmak için yeniden kurun. Daha yeni sürüm için yükseltin."
+    },
+    "notFound": {
+      "summary": "Homebrew’da {{name}} adlı bir şey yok.",
+      "cause": "Ad yanlış yazılmış olabilir veya eklemediğiniz bir tap’te olabilir.",
+      "step": "Aratın ve bir tap’ten geliyorsa o tap’i ekleyin."
+    },
+    "untrustedTap": {
+      "summary": "Homebrew, tap’i {{tap}} güvenilir olmadığı için bu paketi yüklemedi.",
+      "cause": "Homebrew 7 yalnızca güvendiğiniz tap’lerdeki kodu çalıştırır.",
+      "step": "Güvenlik’i, sonra Güven’i açın, tap’i inceleyin ve istiyorsanız güvenin."
+    },
+    "offline": {
+      "summary": "Homebrew sunucuya ulaşamadı.",
+      "cause": "Mac çevrimdışı, bir VPN veya proxy engel oluyor ya da sunucu çalışmıyor.",
+      "step": "Bağlantıyı kontrol edin, sonra yeniden deneyin."
+    },
+    "buildTools": {
+      "summary": "Bu paket kaynaktan derlenmeli ve Mac’te derleme araçları yok.",
+      "cause": "Bu macOS için hazır sürüm yok ve Apple’ın Komut Satırı Araçları eksik ya da eski.",
+      "step": "Komut Satırı Araçları’nı Terminal’de kurun, sonra yeniden deneyin."
+    }
+  },
+  "jobProgress": {
+    "label": "İşin ilerlemesi",
+    "counter": "{{index}} / {{total}}",
+    "percent": "%{{percent}}",
+    "speed": "{{speed}}/sn",
+    "elapsed": "{{time}} geçti",
+    "activeStep": "Geçerli adım",
+    "steps": {
+      "fetching": "İndirmeler hazırlanıyor",
+      "downloading": "İndiriliyor",
+      "pouring": "Şişe açılıyor",
+      "installing": "Kuruluyor",
+      "upgrading": "Yükseltiliyor",
+      "moving": "Uygulama yerine taşınıyor",
+      "linking": "Bağlantılar kuruluyor",
+      "postinstall": "Kurulum sonrası adımlar çalışıyor",
+      "building": "Kaynaktan derleniyor",
+      "cleaning": "Temizleniyor",
+      "uninstalling": "Kaldırılıyor"
+    }
   }
 }

@@ -1938,5 +1938,117 @@
     "copyFailed": "无法复制。请选中文本后手动复制。",
     "openIssue": "打开 Homebrew 议题",
     "openIssueLabel": "在浏览器中打开 Homebrew 议题"
+  },
+  "failExplain": {
+    "heading": "出了什么问题",
+    "causeLabel": "可能的原因",
+    "stepLabel": "下一步",
+    "retry": "重试",
+    "retryTitle": "要重试“{{title}}”吗?",
+    "retryBody": "mead 会按之前的方式再运行一次同一个任务。",
+    "openPrivacy": "打开“隐私与安全性”",
+    "openMaintenance": "打开“维护”",
+    "openTrust": "打开“安全”",
+    "openGitHubToken": "在设置中添加令牌",
+    "commandLabel": "请在“终端”中运行。mead 不会自己运行它。",
+    "freeSpace": "此磁盘可用空间:{{size}}",
+    "appDetail": "App:{{app}}",
+    "waitDetail": "Homebrew 建议在 {{wait}} 后重试。",
+    "appManagement": {
+      "summary": "macOS 阻止了 Homebrew 修改 /Applications 中的 App。",
+      "cause": "“隐私与安全性”中的“App 管理”会阻止任何修改其他 App 的程序,除非你允许。即使用 sudo 也绕不过。",
+      "step": "为 mead(如果你也在终端里用 brew,还有终端)打开“App 管理”,然后重试。"
+    },
+    "groupLookup": {
+      "summary": "Homebrew 无法查询你的 Mac 账户所属的组。",
+      "cause": "在绑定了 Active Directory 的账户和移动账户上,某些 Homebrew 7 版本会出现这个问题(Homebrew/brew#24140)。",
+      "step": "在“终端”中更新 Homebrew,即可获得修复,然后再运行任务。"
+    },
+    "externalPrefix": {
+      "summary": "Homebrew 在 macOS 沙盒里读不到自己的文件。",
+      "cause": "Homebrew 位于外置盘、网络磁盘或“桌面”“文稿”这类受保护的文件夹中,macOS 会在沙盒安装时阻止访问(Homebrew/brew#24772)。",
+      "step": "检查 Homebrew 的位置。安装时它需要在内置磁盘上,并且不在“桌面”“文稿”“下载”中。"
+    },
+    "sandbox": {
+      "summary": "构建沙盒阻止了 Homebrew 完成此操作。",
+      "cause": "macOS 27 上的部分 Homebrew 7 版本会阻止构建所需的内容,例如系统的证书检查(Homebrew/brew#24124、#24235)。",
+      "step": "在“终端”中更新 Homebrew,可能已包含修复,然后重试。"
+    },
+    "diskFull": {
+      "summary": "磁盘已满。",
+      "cause": "Homebrew 没有足够的空间来下载或解压这个软件包。",
+      "step": "腾出一些空间(“维护”可以清理 Homebrew 的缓存和旧版本),然后重试。"
+    },
+    "rateLimit": {
+      "summary": "GitHub 提示 Homebrew 在短时间内请求过多。",
+      "cause": "GitHub 会按地址、按小时限制未登录的请求。",
+      "step": "稍等一会儿再重试。在 HOMEBREW_GITHUB_API_TOKEN 中设置 GitHub 令牌可以提高上限。"
+    },
+    "checksum": {
+      "summary": "下载的文件不是 Homebrew 预期的那个。",
+      "cause": "下载被中断或损坏,或者服务器返回了网页而不是文件。",
+      "step": "删除有问题的下载文件,然后重试。如果反复出现,可能是软件包的上游已变化,需要更新它的 tap。"
+    },
+    "locked": {
+      "summary": "已有另一个 Homebrew 命令在运行。",
+      "cause": "Homebrew 同一时间只允许一个命令修改软件包。",
+      "step": "等另一个命令结束,或在“终端”中停止它,然后重试。"
+    },
+    "conflict": {
+      "summary": "此软件包与已安装的软件包冲突。",
+      "cause": "两者都想提供相同的文件。",
+      "step": "先取消另一个软件包的链接,再重试。之后可以重新链接。"
+    },
+    "appExists": {
+      "summary": "/Applications 中已经有同名的 App。",
+      "cause": "它不是 Homebrew 安装的,所以 Homebrew 不会替换它。",
+      "step": "如果想让 Homebrew 管理它,先把现有 App 移到废纸篓再重试。或者用 --force 让 Homebrew 覆盖它。"
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} 已经安装。",
+      "cause": "没有需要安装的内容。",
+      "step": "要从头重新安装,请重装它。要获取更新的版本,请升级它。"
+    },
+    "notFound": {
+      "summary": "Homebrew 中没有名为 {{name}} 的软件包。",
+      "cause": "名称可能拼错了,或者它在你没有添加的 tap 里。",
+      "step": "搜索一下;如果它来自某个 tap,就添加那个 tap。"
+    },
+    "untrustedTap": {
+      "summary": "Homebrew 没有加载此软件包,因为它的 tap {{tap}} 不受信任。",
+      "cause": "Homebrew 7 只运行你信任的 tap 中的代码。",
+      "step": "打开“安全”,再打开“信任”,检查这个 tap,需要的话就信任它。"
+    },
+    "offline": {
+      "summary": "Homebrew 无法连接到服务器。",
+      "cause": "Mac 已离线、VPN 或代理有干扰,或者服务器出了故障。",
+      "step": "检查网络连接,然后重试。"
+    },
+    "buildTools": {
+      "summary": "此软件包需要从源码构建,而这台 Mac 没有构建工具。",
+      "cause": "没有适用于此 macOS 的现成版本,而且 Apple 的命令行工具缺失或已过期。",
+      "step": "在“终端”中安装命令行工具,然后重试。"
+    }
+  },
+  "jobProgress": {
+    "label": "任务进度",
+    "counter": "第 {{index}} 个,共 {{total}} 个",
+    "percent": "{{percent}}%",
+    "speed": "{{speed}}/秒",
+    "elapsed": "已用时 {{time}}",
+    "activeStep": "当前步骤",
+    "steps": {
+      "fetching": "正在准备下载",
+      "downloading": "正在下载",
+      "pouring": "正在展开 bottle",
+      "installing": "正在安装",
+      "upgrading": "正在升级",
+      "moving": "正在把 App 移到位",
+      "linking": "正在链接",
+      "postinstall": "正在运行安装后步骤",
+      "building": "正在从源码构建",
+      "cleaning": "正在清理",
+      "uninstalling": "正在卸载"
+    }
   }
 }

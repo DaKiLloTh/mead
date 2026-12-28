@@ -1,0 +1,5 @@
+==> Fetching downloads for: foo
+Error: GitHub API Error: API rate limit exceeded for 203.0.113.9. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)
+Rate limit exceeded for core resource (60 limit).
+Try again in 43 minutes 12 seconds, or:
+  Create a GitHub personal access token:

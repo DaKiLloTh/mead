@@ -137,6 +137,22 @@ the backend reads the job's process tree and names a disk image wait (`hdiutil`,
 or a DiskImages helper under brew), the same wait after a minute, or a `sudo` asking for a
 password. It goes away when the job prints or finishes.
 
+Progress strip (`JobProgressStrip`): a running job whose output mead understands gets one
+line between the status row and the output (`role="group"` named "Job progress", text-xs,
+border-b): step, package, "3 of 12", percent, speed and elapsed time joined with middle
+dots, and a `progress progress-primary` bar that is indeterminate when brew printed no
+percentage. Reduced motion stops the indeterminate sweep (`.progress:indeterminate`). It
+hides for a step it doesn't know. The collapsed bar shows just the step name. No bee.
+
+What went wrong (`FailExplainCard`): a failed job mead can explain shows an `alert-error
+alert-soft` card (`<section>` named "What went wrong") above the output: heading with the
+actions on the right (`btn-xs`, primary for the system or view link, plain for Try again),
+the plain sentence, "Likely cause" and "Next step" lines, detail lines (app, wait, free
+space) and a `CopyCommand` for a Terminal command, which takes the card's own text colour.
+The console is `24rem` instead of `17.5rem` while it shows, and the card scrolls inside
+60% of the pane. A cancelled job, or a failure the table doesn't know, has no card. The failed
+toast adds the same sentence in text-xs under its message. No bee.
+
 Queued jobs: a job that changes something waits for the one running (the Go side keeps
 one queue for Homebrew and one for `mas`). It shows in the job list with a clock icon
 (`ClockIcon`, label "Waiting"), in the header as an outline badge next to the running
@@ -157,7 +173,7 @@ it inside the item (`outline-offset: -2px`).
 
 Motion: under `prefers-reduced-motion: reduce` all transitions and animations are cut to near zero, scroll is not smoothed and the button hover brightening is off. Spinners (`.loading`, `.animate-spin`) keep turning at 2.5s a turn so a loading state still shows.
 
-Sizing: use `rem` for heights that hold text (the job console is `17.5rem` open and `2.5rem` collapsed) so they follow the text size setting. `checkbox-xs` stays 16px to the eye and gets a 24px hit area through a transparent border.
+Sizing: use `rem` for heights that hold text (the job console is `17.5rem` open (`24rem` while a failed job's card shows) and `2.5rem` collapsed) so they follow the text size setting. `checkbox-xs` stays 16px to the eye and gets a 24px hit area through a transparent border.
 
 Command palette: the selected row uses `bg-primary/25` with a 2px primary left border, and is scrolled into view with the arrow keys.
 

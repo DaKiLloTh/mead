@@ -141,7 +141,94 @@ const cancelledJob: JobState = {
   lines: [],
 }
 
+// Brew said where it is: a download at 45% of the third of twelve packages.
+const progressJob = (progress: NonNullable<JobState['progress']>): JobState => ({
+  id: 'upgrade-all',
+  title: 'Upgrade all',
+  status: 'running',
+  startedAt: Date.now() - 83_000,
+  quiet: false,
+  interactive: false,
+  progress,
+  lines: [
+    { stream: 'stdout', text: '==> Upgrading 12 outdated packages:' },
+    { stream: 'stdout', text: '==> Upgrading ripgrep' },
+    { stream: 'stdout', text: '==> Downloading https://ghcr.io/v2/homebrew/core/ripgrep/blobs/sha256:abc' },
+  ],
+})
+
+// A cask upgrade macOS App Management blocked (Homebrew/brew#24367).
+const appManagementJob: JobState = {
+  id: 'upgrade-netbird',
+  title: 'Upgrade netbird-ui',
+  status: 'error',
+  exitCode: 1,
+  startedAt: Date.now() - 30_000,
+  endedAt: Date.now() - 29_000,
+  quiet: false,
+  interactive: false,
+  retry: async () => 'new-job',
+  explanation: {
+    kind: 'appManagement',
+    summary: '',
+    cause: '',
+    nextStep: '',
+    action: 'openPrivacy',
+    retry: true,
+    params: { app: '/Applications/Netbird UI.app' },
+  },
+  lines: [
+    { stream: 'stdout', text: "==> Moving App 'netbird_ui_darwin' to '/Applications/Netbird UI.app'" },
+    {
+      stream: 'stderr',
+      text: 'chmod: Unable to change file mode on /Applications/Netbird UI.app/installer.sh: Operation not permitted',
+    },
+    { stream: 'stderr', text: 'Error: netbirdio/tap/netbird-ui: Failure while executing; `/usr/bin/env chmod`' },
+  ],
+}
+
+const diskFullJob: JobState = {
+  ...appManagementJob,
+  id: 'install-llvm',
+  title: 'Install llvm',
+  explanation: {
+    kind: 'diskFull',
+    summary: '',
+    cause: '',
+    nextStep: '',
+    action: 'openMaintenance',
+    retry: true,
+    freeBytes: 412_000_000,
+  },
+  lines: [{ stream: 'stderr', text: 'Error: Not enough disk space to extract:' }],
+}
+
+// The failure is explained, but the job has nothing to re-run (started from outside mead's own actions).
+const explainedNoRetryJob: JobState = {
+  ...appManagementJob,
+  id: 'install-wgett',
+  title: 'Install wgett',
+  retry: undefined,
+  explanation: {
+    kind: 'notFound',
+    summary: '',
+    cause: '',
+    nextStep: '',
+    command: 'brew search wgett',
+    params: { name: 'wgett' },
+  },
+  lines: [{ stream: 'stderr', text: 'Error: No formulae or casks found for wgett.' }],
+}
+
 const scenarios = {
+  progressDownload: [
+    progressJob({ step: 'downloading', package: 'ripgrep', index: 3, total: 12, percent: 45, speed: 3_500_000 }),
+  ],
+  progressIndeterminate: [progressJob({ step: 'building', package: 'somelib', percent: -1 })],
+  progressUnknown: [progressJob({ percent: -1 })],
+  explainedAppManagement: [appManagementJob],
+  explainedDiskFull: [diskFullJob],
+  explainedNoRetry: [explainedNoRetryJob],
   flags: [flagsJob],
   cancelled: [runningJob, cancelledJob],
   queue: [
@@ -458,5 +545,99 @@ export const CancelledBeforeItStarted: Story = {
     await expect(canvas.queryByText('Waiting for output...')).toBeNull()
     await expect(canvas.queryByRole('button', { name: /gist/i })).toBeNull()
     await expect(canvas.queryByRole('img', { name: 'Failed' })).toBeNull()
+  },
+}
+
+/** Brew printed a percentage, so the strip shows the step, package, count, percent, speed and time. */
+export const ProgressWithPercent: Story = {
+  args: { scenario: 'progressDownload' },
+  play: async ({ canvas }) => {
+    const strip = await canvas.findByRole('group', { name: 'Job progress' })
+    await expect(strip).toHaveTextContent('Downloading')
+    await expect(strip).toHaveTextContent('3 of 12')
+    await expect(strip).toHaveTextContent('45%')
+    await expect(canvas.getAllByRole('progressbar')[0]).toHaveValue(45)
+  },
+}
+
+export const ProgressIndeterminate: Story = {
+  args: { scenario: 'progressIndeterminate' },
+  play: async ({ canvas }) => {
+    const strip = await canvas.findByRole('group', { name: 'Job progress' })
+    await expect(strip).toHaveTextContent('Building from source')
+    await expect(within(strip).getByRole('progressbar')).not.toHaveAttribute('value')
+  },
+}
+
+/** Brew said nothing mead understands, so only the log shows, as before. */
+export const ProgressUnknownShowsOnlyTheLog: Story = {
+  args: { scenario: 'progressUnknown' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('log', { name: 'Job output' })).toBeVisible()
+    await expect(canvas.queryByRole('group', { name: 'Job progress' })).toBeNull()
+  },
+}
+
+/** The collapsed bar names the step of the running job. */
+export const ProgressInTheCollapsedBar: Story = {
+  args: { scenario: 'progressDownload', consoleOpen: false },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId('collapsed-step')).toHaveTextContent('Downloading')
+  },
+}
+
+/** A failed job opens with What went wrong above the output, and its button works from the keyboard. */
+export const ExplainedFailure: Story = {
+  args: { scenario: 'explainedAppManagement' },
+  play: async ({ canvas }) => {
+    const card = await canvas.findByRole('region', { name: 'What went wrong' })
+    await expect(card).toHaveTextContent('macOS stopped Homebrew from changing an app in /Applications.')
+    await expect(canvas.getByRole('link', { name: 'Open Privacy & Security' })).toBeVisible()
+    // The output is still there below it, with room to read (the console grows for the card).
+    const log = await canvas.findByRole('log', { name: 'Job output' })
+    await expect(log).toHaveTextContent('Operation not permitted')
+    await expect(log.getBoundingClientRect().height).toBeGreaterThanOrEqual(80)
+    // Both buttons sit in the card's first row, so they are never cut off.
+    const cardBox = card.getBoundingClientRect()
+    const retryBox = canvas.getByRole('button', { name: 'Try again' }).getBoundingClientRect()
+    await expect(retryBox.bottom).toBeLessThanOrEqual(cardBox.bottom)
+    const retry = canvas.getByRole('button', { name: 'Try again' })
+    retry.focus()
+    await expect(retry).toHaveFocus()
+  },
+}
+
+export const ExplainedDiskFull: Story = {
+  args: { scenario: 'explainedDiskFull' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('412 MB free on this disk')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Open Maintenance' })).toBeVisible()
+  },
+}
+
+/** Nothing to re-run, so no Try again, but the command to copy is there. */
+export const ExplainedWithoutRetry: Story = {
+  args: { scenario: 'explainedNoRetry' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('brew search wgett')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull()
+  },
+}
+
+/** A failure the table does not know shows just the output, with no card. */
+export const UnknownFailureHasNoCard: Story = {
+  args: { scenario: 'failed' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('log', { name: 'Job output' })).toBeVisible()
+    await expect(canvas.queryByRole('region', { name: 'What went wrong' })).toBeNull()
+  },
+}
+
+/** A cancelled job is not a failure (#520): no card, however its output reads. */
+export const CancelledHasNoCard: Story = {
+  args: { scenario: 'cancelled' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('log', { name: 'Job output' })).toBeVisible()
+    await expect(canvas.queryByRole('region', { name: 'What went wrong' })).toBeNull()
   },
 }

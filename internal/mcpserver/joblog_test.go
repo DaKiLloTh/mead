@@ -149,3 +149,23 @@ func TestTrimJobsCleansText(t *testing.T) {
 		t.Errorf("%+v", out[0])
 	}
 }
+
+// The explanation quotes names from program output, so it is cleaned like the output is.
+func TestTrimJobsCleansTheExplanationAndProgress(t *testing.T) {
+	out := trimJobs([]JobRecord{{
+		Title: "Upgrade", Status: "failed", Step: "down\x1b[1mloading", Progress: "3 of 12: x\x1b[0m",
+		Explanation: &JobExplanation{Kind: "notFound", Summary: "Homebrew has nothing called \x1b[31mwgett\x1b[0m.",
+			Cause: "c", NextStep: "n ghp_abcdefghijklmnopqrstuvwxyz0123456789", Command: "brew search \x1b[0mwgett"},
+	}})
+	x := out[0].Explanation
+	if x == nil || x.Summary != "Homebrew has nothing called wgett." || strings.Contains(x.NextStep, "ghp_") || x.Command != "brew search wgett" {
+		t.Fatalf("%+v", x)
+	}
+	if out[0].Step != "downloading" || out[0].Progress != "3 of 12: x" {
+		t.Errorf("%+v", out[0])
+	}
+	// A job with none keeps none.
+	if trimJobs([]JobRecord{{Title: "T"}})[0].Explanation != nil {
+		t.Error("made one up")
+	}
+}

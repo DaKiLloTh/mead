@@ -1,0 +1,8 @@
+==> Upgrading firefox
+==> Downloading https://download-installer.cdn.mozilla.net/pub/firefox/releases/131.0/mac/en-US/Firefox%20131.0.dmg
+Already downloaded: /Users/me/Library/Caches/Homebrew/downloads/abc--Firefox 131.0.dmg
+Error: Cannot change the ownership of '/Applications/Firefox.app' because your terminal does not have App Management permissions.
+macOS prevents modifying apps without these permissions, even when using `sudo`.
+To fix this, approve the permissions prompt (if one was just shown) or go to
+System Settings → Privacy & Security → App Management and add or enable your terminal.
+Then run this command again.

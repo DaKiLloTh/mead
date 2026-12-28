@@ -1938,5 +1938,117 @@
     "copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
     "openIssue": "Homebrew の Issue を開く",
     "openIssueLabel": "ブラウザーで Homebrew の Issue を開く"
+  },
+  "failExplain": {
+    "heading": "何が起きたか",
+    "causeLabel": "考えられる原因",
+    "stepLabel": "次の手順",
+    "retry": "もう一度試す",
+    "retryTitle": "「{{title}}」をもう一度試しますか?",
+    "retryBody": "mead は同じ作業を前回と同じ方法でもう一度実行します。",
+    "openPrivacy": "プライバシーとセキュリティを開く",
+    "openMaintenance": "メンテナンスを開く",
+    "openTrust": "セキュリティを開く",
+    "openGitHubToken": "設定でトークンを追加",
+    "commandLabel": "ターミナルで実行してください。mead が自分で実行することはありません。",
+    "freeSpace": "このディスクの空き容量: {{size}}",
+    "appDetail": "App: {{app}}",
+    "waitDetail": "Homebrew によると {{wait}} 後に再試行できます。",
+    "appManagement": {
+      "summary": "macOS が /Applications 内の App を Homebrew が変更するのを止めました。",
+      "cause": "「プライバシーとセキュリティ」の「Appの管理」は、許可しない限り、他の App を変更するプログラムをブロックします。sudo でも回避できません。",
+      "step": "mead と(ターミナルでも brew を使う場合は)ターミナルに「Appの管理」を許可してから、もう一度試してください。"
+    },
+    "groupLookup": {
+      "summary": "Homebrew が Mac アカウントのグループを調べられませんでした。",
+      "cause": "Active Directory に結合されたアカウントやモバイルアカウントで、一部の Homebrew 7 のバージョンに起こります(Homebrew/brew#24140)。",
+      "step": "ターミナルで Homebrew を更新すると修正が入ります。その後、もう一度実行してください。"
+    },
+    "externalPrefix": {
+      "summary": "Homebrew が macOS のサンドボックス内で自分のファイルを読めません。",
+      "cause": "Homebrew が外部ドライブやネットワークドライブ、またはデスクトップや書類のような保護されたフォルダにあり、macOS がサンドボックス内のインストールでそれをブロックしています(Homebrew/brew#24772)。",
+      "step": "Homebrew の場所を確認してください。インストールには内蔵ディスク上で、デスクトップ・書類・ダウンロードの外にある必要があります。"
+    },
+    "sandbox": {
+      "summary": "ビルドのサンドボックスにより、Homebrew はこれを完了できませんでした。",
+      "cause": "macOS 27 上の一部の Homebrew 7 では、システムの証明書チェックなど、ビルドに必要なものがブロックされます(Homebrew/brew#24124、#24235)。",
+      "step": "ターミナルで Homebrew を更新すると修正が含まれている場合があります。その後、もう一度試してください。"
+    },
+    "diskFull": {
+      "summary": "ディスクがいっぱいです。",
+      "cause": "このパッケージをダウンロードまたは展開する空き容量が足りませんでした。",
+      "step": "空き容量を確保してください(メンテナンスで Homebrew のキャッシュや古いバージョンを削除できます)。その後、もう一度試してください。"
+    },
+    "rateLimit": {
+      "summary": "GitHub から、Homebrew のリクエストが多すぎると言われました。",
+      "cause": "GitHub は、ログインなしのリクエストをアドレスごとに 1 時間あたりで制限しています。",
+      "step": "少し待ってからもう一度試してください。HOMEBREW_GITHUB_API_TOKEN に GitHub トークンを設定すると上限が上がります。"
+    },
+    "checksum": {
+      "summary": "ダウンロードしたファイルが Homebrew の想定したものと違います。",
+      "cause": "ダウンロードが途中で切れたか壊れたか、サーバーがファイルの代わりに Web ページを返しました。",
+      "step": "壊れたダウンロードを削除してから、もう一度試してください。繰り返す場合は、パッケージの配布元が変わり、tap の更新が必要かもしれません。"
+    },
+    "locked": {
+      "summary": "別の Homebrew コマンドがすでに実行中です。",
+      "cause": "Homebrew は、パッケージを変更できるコマンドを同時に 1 つだけにしています。",
+      "step": "もう一方のコマンドが終わるのを待つか、ターミナルで止めてから、もう一度試してください。"
+    },
+    "conflict": {
+      "summary": "このパッケージは、すでにインストールされているものと競合しています。",
+      "cause": "どちらも同じファイルを提供しようとしています。",
+      "step": "もう一方のリンクを外してから、もう一度試してください。後でリンクし直せます。"
+    },
+    "appExists": {
+      "summary": "同じ名前の App がすでに /Applications にあります。",
+      "cause": "Homebrew が入れたものではないため、置き換えません。",
+      "step": "Homebrew に管理させたい場合は、既存の App をゴミ箱に入れてからもう一度試してください。または --force で上書きさせることもできます。"
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} はすでにインストールされています。",
+      "cause": "インストールするものがありませんでした。",
+      "step": "最初からやり直すには再インストールを、新しいバージョンにするにはアップグレードしてください。"
+    },
+    "notFound": {
+      "summary": "Homebrew に {{name}} という名前のものはありません。",
+      "cause": "名前が間違っているか、追加していない tap にある可能性があります。",
+      "step": "検索して、tap 由来ならその tap を追加してください。"
+    },
+    "untrustedTap": {
+      "summary": "tap の {{tap}} が信頼されていないため、Homebrew はこのパッケージを読み込みませんでした。",
+      "cause": "Homebrew 7 は、信頼した tap のコードしか実行しません。",
+      "step": "「セキュリティ」の「信頼」を開き、tap を確認して、必要なら信頼してください。"
+    },
+    "offline": {
+      "summary": "Homebrew がサーバーに接続できませんでした。",
+      "cause": "Mac がオフライン、VPN やプロキシが干渉している、またはサーバーが停止しています。",
+      "step": "接続を確認してから、もう一度試してください。"
+    },
+    "buildTools": {
+      "summary": "このパッケージはソースからビルドする必要がありますが、Mac にビルドツールがありません。",
+      "cause": "この macOS 用の配布済みバージョンがなく、Apple のコマンドラインツールが無いか古い状態です。",
+      "step": "ターミナルでコマンドラインツールをインストールしてから、もう一度試してください。"
+    }
+  },
+  "jobProgress": {
+    "label": "作業の進行状況",
+    "counter": "{{index}} / {{total}}",
+    "percent": "{{percent}}%",
+    "speed": "{{speed}}/秒",
+    "elapsed": "経過時間 {{time}}",
+    "activeStep": "現在の手順",
+    "steps": {
+      "fetching": "ダウンロードを準備中",
+      "downloading": "ダウンロード中",
+      "pouring": "ボトルを展開中",
+      "installing": "インストール中",
+      "upgrading": "アップグレード中",
+      "moving": "App を所定の場所へ移動中",
+      "linking": "リンク中",
+      "postinstall": "インストール後の処理を実行中",
+      "building": "ソースからビルド中",
+      "cleaning": "クリーンアップ中",
+      "uninstalling": "アンインストール中"
+    }
   }
 }

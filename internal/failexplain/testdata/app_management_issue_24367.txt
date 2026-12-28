@@ -1,0 +1,17 @@
+==> Upgrading netbird-ui
+  0.81.3 -> 0.81.4
+All dependencies satisfied.
+Password:
+==> Backing up App 'Netbird UI.app' to '/opt/homebrew/Caskroom/netbird-ui/0.81.3/netbird_ui_darwin'
+==> Removing App '/Applications/Netbird UI.app'
+==> Moving App 'netbird_ui_darwin' to '/Applications/Netbird UI.app'
+chmod: Unable to change file mode on /Applications/Netbird UI.app/installer.sh: Operation not permitted
+chmod: Unable to change file mode on /Applications/Netbird UI.app/uninstaller.sh: Operation not permitted
+==> Backing up App 'Netbird UI.app' to '/opt/homebrew/Caskroom/netbird-ui/0.81.4/netbird_ui_darwin'
+==> Removing App '/Applications/Netbird UI.app'
+==> Purging files for version 0.81.4 of Cask netbird-ui
+Warning: Reverting upgrade for Cask netbird-ui
+==> Moving App 'netbird_ui_darwin' to '/Applications/Netbird UI.app'
+Error: netbirdio/tap/netbird-ui: Failure while executing; `/usr/bin/env chmod -- 0755 /Applications/Netbird\ UI.app/installer.sh /Applications/Netbird\ UI.app/uninstaller.sh` exited with 1. Here's the output:
+chmod: Unable to change file mode on /Applications/Netbird UI.app/installer.sh: Operation not permitted
+chmod: Unable to change file mode on /Applications/Netbird UI.app/uninstaller.sh: Operation not permitted

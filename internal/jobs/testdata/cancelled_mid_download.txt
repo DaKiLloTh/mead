@@ -1,0 +1,4 @@
+==> Fetching downloads for: llvm
+⠋ Bottle Manifest llvm (20.1.8)     Downloading    0.0B/ 12.0KB
+✔︎ Bottle Manifest llvm (20.1.8)     Downloaded   12.0KB/ 12.0KB
+⠹ Bottle llvm (20.1.8)              Downloading   81.2MB/510.4MB

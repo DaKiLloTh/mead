@@ -2,6 +2,7 @@ import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useSignalRef } from '@preact/signals/utils'
 import { useTranslation } from 'react-i18next'
 import { jobsSignal, selectedJobIdSignal, useJobs } from '../context/JobsContext'
+import { useConfirm } from '../context/ConfirmContext'
 import { duration } from '../lib/format'
 import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
@@ -11,9 +12,12 @@ import { trustSignal } from '../context/TrustSignal'
 import { tapsSignal } from '../context/TapsSignal'
 import AskMeadowButton from './AskMeadowButton'
 import { failedJobDetail } from '../lib/jobExcerpt'
+import { stepLabel } from '../lib/jobProgress'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, SquareIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
+import FailExplainCard from './FailExplainCard'
+import JobProgressStrip from './JobProgressStrip'
 import CommandText from './CommandText'
 import CopyDiagnosticsButton from './CopyDiagnosticsButton'
 
@@ -130,7 +134,9 @@ export default function JobConsole() {
     cancelJob,
     runJobNext,
     clearFinishedJobs,
+    runAction,
   } = useJobs()
+  const confirm = useConfirm()
   const bodyEl = useSignalRef<HTMLDivElement | null>(null)
   const rootEl = useSignalRef<HTMLDivElement | null>(null)
 
@@ -178,6 +184,18 @@ export default function JobConsole() {
     return tapTrusted || itemTrusted ? null : name
   })
 
+  // Retry goes through the same confirm and queue as any other change, then runs the same action again.
+  async function retry() {
+    const job = selectedSignal.value
+    if (!job?.retry) return
+    const { ok } = await confirm({
+      title: t('failExplain.retryTitle', { title: job.title }),
+      body: t('failExplain.retryBody'),
+      confirmLabel: t('failExplain.retry'),
+    })
+    if (ok && job.retry) void runAction(job.retry)
+  }
+
   // Only a pty-backed job (currently mas upgrade -- see App.SendJobInput)
   // can actually receive this. The draft is tagged with the job it was
   // typed for, so a half-typed password from a previous job never shows up
@@ -202,6 +220,12 @@ export default function JobConsole() {
     if (body) body.scrollTop = body.scrollHeight
   })
 
+  // A failed job that mead can explain gets a taller console, so the card doesn't squeeze the output out.
+  const showCard =
+    selected?.status === 'error' &&
+    !!selected.explanation &&
+    !(selected.explanation.kind === 'untrustedTap' && blockingTap.value)
+
   if (jobs.length === 0) {
     return null
   }
@@ -211,7 +235,7 @@ export default function JobConsole() {
       ref={rootEl}
       aria-label={t('jobConsole.activity')}
       className="border-t border-primary/40 bg-base-200 flex flex-col shrink-0"
-      style={{ height: consoleOpen ? '17.5rem' : '2.5rem' }}
+      style={{ height: consoleOpen ? (showCard ? '24rem' : '17.5rem') : '2.5rem' }}
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">
         <button
@@ -229,6 +253,11 @@ export default function JobConsole() {
             <span className="badge badge-outline badge-sm">{t('jobConsole.waitingCount', { count: queuedCount })}</span>
           )}
           <span className="flex-1" />
+          {!consoleOpen && selected?.status === 'running' && stepLabel(t, selected.progress) && (
+            <span className="text-base-content/60 truncate max-w-48" data-testid="collapsed-step">
+              {stepLabel(t, selected.progress)}
+            </span>
+          )}
           {selected && (
             <span className="text-base-content/60 truncate max-w-xs">
               <CommandText text={selected.title} />
@@ -334,6 +363,17 @@ export default function JobConsole() {
                 <span className="sr-only">{t('jobConsole.waitingLabel')}: </span>
                 {t(waitingKey[selected.waiting])}
               </p>
+            )}
+            {selected?.status === 'running' && (
+              <JobProgressStrip key={selected.id} progress={selected.progress} startedAt={selected.startedAt} />
+            )}
+            {showCard && selected?.explanation && (
+              <div className="p-2 border-b border-base-300 max-h-[60%] overflow-y-auto shrink-0">
+                <FailExplainCard
+                  explanation={selected.explanation}
+                  onRetry={selected.retry ? () => void retry() : undefined}
+                />
+              </div>
             )}
             {blockingTap.value && (
               <div className="p-2 border-b border-base-300">

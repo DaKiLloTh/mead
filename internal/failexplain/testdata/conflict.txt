@@ -1,0 +1,10 @@
+==> Fetching downloads for: gnu-tar
+Error: Cannot install gnu-tar because conflicting formulae are installed.
+  tar: because both install tar binaries
+
+To unlink the conflicting formulae, run:
+  brew unlink tar
+
+This removes their symlinks from /opt/homebrew. You can link them
+again after installation. Forcing installation with `--force` can cause
+build or runtime failures.

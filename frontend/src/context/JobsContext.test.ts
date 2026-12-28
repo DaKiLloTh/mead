@@ -3,14 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const m = vi.hoisted(() => ({
   handlers: {} as Record<string, (event: { data: unknown }) => void>,
   notifyJobDone: vi.fn(async (..._args: unknown[]) => {}),
+  explainJob: vi.fn(async (_id: string): Promise<unknown> => null),
 }))
 vi.mock('@wailsio/runtime', () => ({
   Events: { On: (name: string, fn: (event: { data: unknown }) => void) => (m.handlers[name] = fn) },
 }))
-vi.mock('../lib/api', () => ({ api: { notifyJobDone: m.notifyJobDone } }))
+vi.mock('../lib/api', () => ({ api: { notifyJobDone: m.notifyJobDone, explainJob: m.explainJob } }))
 vi.mock('../i18n', () => ({ default: { t: (key: string) => key } }))
 
-import { consoleOpenSignal, selectedJobIdSignal, startJobEvents, toastsSignal, useJobs } from './JobsContext'
+import {
+  consoleOpenSignal,
+  jobsSignal,
+  selectedJobIdSignal,
+  startJobEvents,
+  toastsSignal,
+  useJobs,
+} from './JobsContext'
 
 const send = (name: string, data: unknown) => m.handlers[name]({ data })
 const run = (id: string, success: boolean, quiet = false) => {
@@ -19,7 +27,10 @@ const run = (id: string, success: boolean, quiet = false) => {
 }
 
 startJobEvents()
-beforeEach(() => m.notifyJobDone.mockClear())
+beforeEach(() => {
+  m.notifyJobDone.mockClear()
+  m.explainJob.mockClear()
+})
 
 it('notifies about finished jobs, apart from quiet ones', () => {
   run('wget', true)
@@ -94,5 +105,64 @@ describe('toasts', () => {
     useJobs().resumeToast(id)
     vi.advanceTimersByTime(60_000)
     expect(toastsSignal.value).toHaveLength(1)
+  })
+})
+
+describe('progress and failure explanations', () => {
+  const job = (id: string) => jobsSignal.value.find((j) => j.id === id)!
+  const offline = {
+    kind: 'offline',
+    summary: 's',
+    cause: 'c',
+    nextStep: 'n',
+    action: '',
+    retry: true,
+    command: 'curl -I https://formulae.brew.sh',
+  }
+
+  it('shows where a running job is, and forgets it when the job ends', () => {
+    send('job:start', { id: 'p1', title: 'Upgrade p1' })
+    send('job:progress', { id: 'p1', step: 'downloading', package: 'ripgrep', index: 3, total: 12, percent: 45 })
+    expect(job('p1').progress).toMatchObject({ step: 'downloading', index: 3, total: 12, percent: 45 })
+    send('job:done', { id: 'p1', success: true, exitCode: 0 })
+    expect(job('p1').progress).toBeUndefined()
+    send('job:progress', { id: 'p1', step: 'late', percent: -1 })
+    expect(job('p1').progress).toBeUndefined()
+  })
+
+  it('asks what went wrong with a failed job, and puts it on the job and its toast', async () => {
+    toastsSignal.value = []
+    m.explainJob.mockResolvedValueOnce(offline)
+    run('x1', false)
+    await vi.waitFor(() => expect(job('x1').explanation?.kind).toBe('offline'))
+    expect(m.explainJob).toHaveBeenCalledWith('x1')
+    expect(toastsSignal.value.find((t) => t.jobId === 'x1')?.explanation?.kind).toBe('offline')
+  })
+
+  it('does not ask about a job that worked or was cancelled', () => {
+    run('ok1', true)
+    send('job:start', { id: 'c1', title: 'Install c1', position: 1 })
+    send('job:done', { id: 'c1', success: false, exitCode: -1, cancelled: true })
+    expect(m.explainJob).not.toHaveBeenCalled()
+  })
+
+  it('shows nothing for a failure it does not know or a kind this build has no text for', async () => {
+    m.explainJob.mockResolvedValueOnce(null)
+    run('u1', false)
+    m.explainJob.mockResolvedValueOnce({ ...offline, kind: 'from-the-future' })
+    run('u2', false)
+    await vi.waitFor(() => expect(m.explainJob).toHaveBeenCalledTimes(2))
+    await Promise.resolve()
+    expect(job('u1').explanation).toBeUndefined()
+    expect(job('u2').explanation).toBeUndefined()
+  })
+
+  it('carries on when explaining fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    m.explainJob.mockRejectedValueOnce(new Error('nope'))
+    run('e1', false)
+    await vi.waitFor(() => expect(log).toHaveBeenCalled())
+    expect(job('e1').status).toBe('error')
+    log.mockRestore()
   })
 })

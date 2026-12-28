@@ -1,0 +1,9 @@
+==> Upgrading petrichor
+  1.7.0 -> 1.7.1
+==> Backing up App 'Petrichor.app' to '/opt/homebrew/Caskroom/petrichor/1.7.0/Petrichor.app'
+==> Removing App '/Applications/Petrichor.app'
+==> Moving App 'Petrichor.app' to '/Applications/Petrichor.app'
+==> Purging files for version 1.7.1 of Cask petrichor
+Warning: Reverting upgrade for Cask petrichor
+Warning: Rolling back the failed upgrade of petrichor also failed: Cask::CaskError: It seems there is already an App at '/Applications/Petrichor.app'.
+Error: petrichor: can't find group for 20

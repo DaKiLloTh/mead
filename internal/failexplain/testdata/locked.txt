@@ -1,0 +1,2 @@
+Error: A `brew upgrade` process has already locked /opt/homebrew/Cellar/wget.
+Please wait for it to finish or terminate it to continue.

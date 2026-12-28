@@ -603,6 +603,10 @@
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+  /* The indeterminate bar of a job with no percentage: still, instead of sliding. */
+  .progress:indeterminate {
+    animation: none !important;
+  }
   .loading,
   .animate-spin {
     animation-duration: 2.5s !important;

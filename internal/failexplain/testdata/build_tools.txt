@@ -1,0 +1,4 @@
+Error: The following formula cannot be installed from a bottle and must be built from source.
+  somelib
+Install the Command Line Tools:
+  xcode-select --install

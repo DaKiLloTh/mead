@@ -1954,5 +1954,117 @@
     "copyFailed": "Couldn't copy. Select the text and copy it by hand.",
     "openIssue": "Open a Homebrew issue",
     "openIssueLabel": "Open a Homebrew issue in your browser"
+  },
+  "failExplain": {
+    "heading": "What went wrong",
+    "causeLabel": "Likely cause",
+    "stepLabel": "Next step",
+    "retry": "Try again",
+    "retryTitle": "Try “{{title}}” again?",
+    "retryBody": "mead will run the same job again, the way it ran before.",
+    "openPrivacy": "Open Privacy & Security",
+    "openMaintenance": "Open Maintenance",
+    "openTrust": "Open Security",
+    "openGitHubToken": "Add a token in Settings",
+    "commandLabel": "Run this in Terminal. mead never runs it.",
+    "freeSpace": "{{size}} free on this disk",
+    "appDetail": "App: {{app}}",
+    "waitDetail": "Homebrew says to try again in {{wait}}.",
+    "appManagement": {
+      "summary": "macOS stopped Homebrew from changing an app in /Applications.",
+      "cause": "App Management in Privacy & Security blocks any program that changes another app unless you allow it. Even sudo does not get around it.",
+      "step": "Turn on App Management for mead, and for your terminal if you also use brew there, then try again."
+    },
+    "groupLookup": {
+      "summary": "Homebrew could not look up your Mac account’s group.",
+      "cause": "This happens on accounts bound to Active Directory and on mobile accounts, with some Homebrew 7 versions (Homebrew/brew#24140).",
+      "step": "Update Homebrew in Terminal, which brings in the fix, then try the job again."
+    },
+    "externalPrefix": {
+      "summary": "Homebrew cannot read its own files inside the macOS sandbox.",
+      "cause": "Homebrew lives on an external or network drive, or in a protected folder such as Desktop or Documents, and macOS blocks that for sandboxed installs (Homebrew/brew#24772).",
+      "step": "Check where Homebrew lives. Installs need it on the internal disk, outside Desktop, Documents and Downloads."
+    },
+    "sandbox": {
+      "summary": "The build sandbox stopped Homebrew from finishing this.",
+      "cause": "Some Homebrew 7 versions on macOS 27 block things a build needs, such as the system’s certificate check (Homebrew/brew#24124, #24235).",
+      "step": "Update Homebrew in Terminal, which may include the fix, then try again."
+    },
+    "diskFull": {
+      "summary": "The disk is full.",
+      "cause": "Homebrew ran out of room to download or unpack this package.",
+      "step": "Free some space (Maintenance can clear Homebrew’s cache and old versions), then try again."
+    },
+    "rateLimit": {
+      "summary": "GitHub says Homebrew has asked for too much too quickly.",
+      "cause": "GitHub limits requests that carry no login, per address, per hour.",
+      "step": "Wait a little, then try again. Adding a GitHub token in Settings raises the limit."
+    },
+    "checksum": {
+      "summary": "The downloaded file is not the one Homebrew expected.",
+      "cause": "The download was cut short or damaged, or the server sent a web page instead of the file.",
+      "step": "Delete the bad download, then try again. If it keeps happening, the package may have changed upstream and its tap needs an update."
+    },
+    "locked": {
+      "summary": "Another Homebrew command is already running.",
+      "cause": "Homebrew lets only one command change a package at a time.",
+      "step": "Wait for the other command to finish, or stop it in Terminal, then try again."
+    },
+    "conflict": {
+      "summary": "This package conflicts with one that is already installed.",
+      "cause": "Both want to provide the same files.",
+      "step": "Unlink the other one, then try again. You can link it again afterwards."
+    },
+    "appExists": {
+      "summary": "An app with the same name is already in /Applications.",
+      "cause": "Homebrew did not install it, so it will not replace it.",
+      "step": "Move the existing app to the Trash if you want Homebrew to manage it, then try again. Or let Homebrew overwrite it with --force."
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} is already installed.",
+      "cause": "There was nothing to install.",
+      "step": "To install it again from scratch, reinstall it. To get a newer version, upgrade it."
+    },
+    "notFound": {
+      "summary": "Homebrew has nothing called {{name}}.",
+      "cause": "The name may be misspelled, or it lives in a tap you have not added.",
+      "step": "Search for it, and add its tap if it comes from one."
+    },
+    "untrustedTap": {
+      "summary": "Homebrew would not load this package because its tap, {{tap}}, is not trusted.",
+      "cause": "Homebrew 7 only runs code from taps you have trusted.",
+      "step": "Open Security, then Trust, check the tap, and trust it if you want it."
+    },
+    "offline": {
+      "summary": "Homebrew could not reach the server.",
+      "cause": "The Mac is offline, a VPN or proxy is in the way, or the server is down.",
+      "step": "Check the connection, then try again."
+    },
+    "buildTools": {
+      "summary": "This package has to be built from source, and the Mac has no build tools.",
+      "cause": "No ready-made version exists for this macOS, and Apple’s Command Line Tools are missing or out of date.",
+      "step": "Install the Command Line Tools in Terminal, then try again."
+    }
+  },
+  "jobProgress": {
+    "label": "Job progress",
+    "counter": "{{index}} of {{total}}",
+    "percent": "{{percent}}%",
+    "speed": "{{speed}}/s",
+    "elapsed": "{{time}} elapsed",
+    "activeStep": "Current step",
+    "steps": {
+      "fetching": "Fetching downloads",
+      "downloading": "Downloading",
+      "pouring": "Pouring",
+      "installing": "Installing",
+      "upgrading": "Upgrading",
+      "moving": "Moving the app into place",
+      "linking": "Linking",
+      "postinstall": "Running post-install",
+      "building": "Building from source",
+      "cleaning": "Cleaning up",
+      "uninstalling": "Uninstalling"
+    }
   }
 }

@@ -2,6 +2,7 @@ import * as bindings from '../../bindings/mead/internal/app/app'
 import type * as app from '../../bindings/mead/internal/app/models'
 import type * as armmove from '../../bindings/mead/internal/armmove/models'
 import type * as ghtoken from '../../bindings/mead/internal/ghtoken/models'
+import type * as failexplain from '../../bindings/mead/internal/failexplain/models'
 import type * as envsync from '../../bindings/mead/internal/envsync/models'
 import type * as intelbrew from '../../bindings/mead/internal/intelbrew/models'
 import type * as assistant from '../../bindings/mead/internal/assistant/models'
@@ -27,6 +28,8 @@ import type { ChatEvent } from './assistantChat'
 
 const App = adapt(bindings)
 
+/** What internal/failexplain says about a failed job. See lib/failExplain.ts for the kinds the UI knows. */
+export type FailExplanation = Plain<failexplain.Explanation>
 export type ChatAgent = Plain<assistant.Agent>
 export type CustomAgent = Plain<store.CustomAgent>
 export type CheckResult = Plain<assistant.CheckResult>
@@ -295,6 +298,7 @@ export const api = {
   serviceRestart: (name: string) => App.ServiceRestart(name),
   servicesCleanup: () => App.ServicesCleanup(),
   cancelJob: (id: string) => App.CancelJob(id),
+  explainJob: (id: string) => App.ExplainJob(id),
   runJobNext: (id: string) => App.RunJobNext(id),
   sendJobInput: (id: string, text: string) => App.SendJobInput(id, text),
   touchIDSudoStatus: () => App.TouchIDSudoStatus(),

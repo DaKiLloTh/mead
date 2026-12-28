@@ -1954,5 +1954,117 @@
     "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie den Text und kopieren Sie ihn von Hand.",
     "openIssue": "Homebrew-Issue öffnen",
     "openIssueLabel": "Homebrew-Issue im Browser öffnen"
+  },
+  "failExplain": {
+    "heading": "Was schiefgelaufen ist",
+    "causeLabel": "Wahrscheinliche Ursache",
+    "stepLabel": "Nächster Schritt",
+    "retry": "Erneut versuchen",
+    "retryTitle": "„{{title}}“ erneut versuchen?",
+    "retryBody": "mead führt dieselbe Aufgabe noch einmal genauso aus wie zuvor.",
+    "openPrivacy": "Datenschutz & Sicherheit öffnen",
+    "openMaintenance": "Wartung öffnen",
+    "openTrust": "Sicherheit öffnen",
+    "openGitHubToken": "Token in den Einstellungen hinzufügen",
+    "commandLabel": "Führe das im Terminal aus. mead führt es nie selbst aus.",
+    "freeSpace": "{{size}} frei auf diesem Volume",
+    "appDetail": "App: {{app}}",
+    "waitDetail": "Homebrew sagt: in {{wait}} erneut versuchen.",
+    "appManagement": {
+      "summary": "macOS hat Homebrew daran gehindert, eine App in /Applications zu ändern.",
+      "cause": "„App-Verwaltung“ unter Datenschutz & Sicherheit blockiert jedes Programm, das eine andere App ändert, solange du es nicht erlaubst. Auch sudo umgeht das nicht.",
+      "step": "Aktiviere die App-Verwaltung für mead, und für dein Terminal, wenn du dort auch brew nutzt. Versuche es dann erneut."
+    },
+    "groupLookup": {
+      "summary": "Homebrew konnte die Gruppe deines Mac-Benutzerkontos nicht nachschlagen.",
+      "cause": "Das passiert bei Konten, die an Active Directory gebunden sind, und bei mobilen Konten, mit manchen Homebrew-7-Versionen (Homebrew/brew#24140).",
+      "step": "Aktualisiere Homebrew im Terminal, das bringt die Korrektur, und starte die Aufgabe dann neu."
+    },
+    "externalPrefix": {
+      "summary": "Homebrew kann seine eigenen Dateien in der macOS-Sandbox nicht lesen.",
+      "cause": "Homebrew liegt auf einem externen oder Netzlaufwerk oder in einem geschützten Ordner wie Schreibtisch oder Dokumente, und macOS blockiert das bei Installationen in der Sandbox (Homebrew/brew#24772).",
+      "step": "Prüfe, wo Homebrew liegt. Für Installationen muss es auf dem internen Volume liegen, außerhalb von Schreibtisch, Dokumenten und Downloads."
+    },
+    "sandbox": {
+      "summary": "Die Build-Sandbox hat Homebrew daran gehindert, das abzuschließen.",
+      "cause": "Einige Homebrew-7-Versionen blockieren unter macOS 27 Dinge, die ein Build braucht, etwa die Zertifikatsprüfung des Systems (Homebrew/brew#24124, #24235).",
+      "step": "Aktualisiere Homebrew im Terminal, das enthält vielleicht die Korrektur, und versuche es dann erneut."
+    },
+    "diskFull": {
+      "summary": "Das Volume ist voll.",
+      "cause": "Homebrew hatte keinen Platz mehr, um dieses Paket zu laden oder zu entpacken.",
+      "step": "Schaffe Platz (die Wartung kann den Homebrew-Cache und alte Versionen entfernen) und versuche es erneut."
+    },
+    "rateLimit": {
+      "summary": "GitHub meldet, dass Homebrew zu viel zu schnell angefragt hat.",
+      "cause": "GitHub begrenzt Anfragen ohne Anmeldung pro Adresse und Stunde.",
+      "step": "Warte etwas und versuche es dann erneut. Ein GitHub-Token in HOMEBREW_GITHUB_API_TOKEN erhöht das Limit."
+    },
+    "checksum": {
+      "summary": "Die heruntergeladene Datei ist nicht die, die Homebrew erwartet hat.",
+      "cause": "Der Download wurde abgebrochen oder beschädigt, oder der Server hat eine Webseite statt der Datei geschickt.",
+      "step": "Lösche den fehlerhaften Download und versuche es erneut. Passiert es immer wieder, hat sich das Paket vielleicht beim Anbieter geändert und der Tap braucht ein Update."
+    },
+    "locked": {
+      "summary": "Ein anderer Homebrew-Befehl läuft bereits.",
+      "cause": "Homebrew lässt immer nur einen Befehl gleichzeitig ein Paket ändern.",
+      "step": "Warte, bis der andere Befehl fertig ist, oder beende ihn im Terminal, und versuche es dann erneut."
+    },
+    "conflict": {
+      "summary": "Dieses Paket kollidiert mit einem bereits installierten.",
+      "cause": "Beide wollen dieselben Dateien bereitstellen.",
+      "step": "Hebe die Verknüpfung des anderen auf und versuche es erneut. Danach kannst du es wieder verknüpfen."
+    },
+    "appExists": {
+      "summary": "Eine App mit demselben Namen liegt schon in /Applications.",
+      "cause": "Homebrew hat sie nicht installiert und ersetzt sie deshalb nicht.",
+      "step": "Lege die vorhandene App in den Papierkorb, wenn Homebrew sie verwalten soll, und versuche es erneut. Oder lass Homebrew sie mit --force überschreiben."
+    },
+    "alreadyInstalled": {
+      "summary": "{{name}} ist bereits installiert.",
+      "cause": "Es gab nichts zu installieren.",
+      "step": "Um es komplett neu zu installieren, installiere es erneut. Für eine neuere Version aktualisiere es."
+    },
+    "notFound": {
+      "summary": "Homebrew kennt nichts mit dem Namen {{name}}.",
+      "cause": "Der Name ist vielleicht falsch geschrieben, oder er liegt in einem Tap, den du nicht hinzugefügt hast.",
+      "step": "Suche danach und füge den zugehörigen Tap hinzu, falls es aus einem stammt."
+    },
+    "untrustedTap": {
+      "summary": "Homebrew hat dieses Paket nicht geladen, weil sein Tap {{tap}} nicht vertrauenswürdig ist.",
+      "cause": "Homebrew 7 führt nur Code aus Taps aus, denen du vertraust.",
+      "step": "Öffne Sicherheit, dann Vertrauen, prüfe den Tap und vertraue ihm, wenn du ihn willst."
+    },
+    "offline": {
+      "summary": "Homebrew konnte den Server nicht erreichen.",
+      "cause": "Der Mac ist offline, ein VPN oder Proxy stört, oder der Server ist ausgefallen.",
+      "step": "Prüfe die Verbindung und versuche es dann erneut."
+    },
+    "buildTools": {
+      "summary": "Dieses Paket muss aus dem Quellcode gebaut werden, und der Mac hat keine Build-Werkzeuge.",
+      "cause": "Für dieses macOS gibt es keine fertige Version, und Apples Command Line Tools fehlen oder sind veraltet.",
+      "step": "Installiere die Command Line Tools im Terminal und versuche es dann erneut."
+    }
+  },
+  "jobProgress": {
+    "label": "Fortschritt der Aufgabe",
+    "counter": "{{index}} von {{total}}",
+    "percent": "{{percent}} %",
+    "speed": "{{speed}}/s",
+    "elapsed": "{{time}} vergangen",
+    "activeStep": "Aktueller Schritt",
+    "steps": {
+      "fetching": "Lädt Downloads vor",
+      "downloading": "Lädt herunter",
+      "pouring": "Entpackt die Bottle",
+      "installing": "Installiert",
+      "upgrading": "Aktualisiert",
+      "moving": "Verschiebt die App an ihren Platz",
+      "linking": "Verknüpft",
+      "postinstall": "Führt die Nachinstallation aus",
+      "building": "Baut aus dem Quellcode",
+      "cleaning": "Räumt auf",
+      "uninstalling": "Deinstalliert"
+    }
   }
 }

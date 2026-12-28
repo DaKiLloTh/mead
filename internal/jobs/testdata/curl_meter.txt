@@ -1,0 +1,5 @@
+==> Downloading https://example.com/tool-3.2.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+ 12 41.0M   12 5000k    0     0  3412k      0  0:00:12  0:00:01  0:00:11 3420k
+100 41.0M  100 41.0M    0     0  3500k      0  0:00:12  0:00:12 --:--:-- 3499k

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -31,6 +32,8 @@ const (
 	eventJobOutput = "job:output"
 	eventJobDone   = "job:done"
 	eventJobQueue  = "job:queue"
+	// eventJobProgress carries a running job's Progress (see progress.go).
+	eventJobProgress = "job:progress"
 )
 
 // Manager launches and tracks background brew commands.
@@ -77,6 +80,8 @@ type Manager struct {
 	holds map[string]chan struct{}
 	// pre has the jobs that wait for the before-change hook (see withBefore).
 	pre map[string]*hookState
+	// progress is where each running job is, read from its output (see output).
+	progress map[string]Progress
 	// notRunWait and notRun are for OnNotRun.
 	notRunWait map[string][]func(string)
 	notRun     map[string]string
@@ -89,6 +94,7 @@ func NewManager() *Manager {
 		cmd:           make(map[string]*exec.Cmd),
 		ptyIn:         make(map[string]*os.File),
 		holds:         make(map[string]chan struct{}),
+		progress:      make(map[string]Progress),
 		masPath:       brew.ResolveMasPath,
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
@@ -181,7 +187,11 @@ func (jm *Manager) skipDryRun(id, path string, args []string, onDone func(succes
 	if !dryrun.Enabled() || !dryrun.Changes(path, args) {
 		return false
 	}
-	jm.emit(eventJobOutput, OutputEvent{ID: id, Line: dryrun.Message(dryrun.Command(path, args)), Stream: "stdout"})
+	if script, ok := dryrun.Script(); ok {
+		jm.runScript(id, script, onDone)
+		return true
+	}
+	jm.output(id, dryrun.Message(dryrun.Command(path, args)), "stdout")
 	hold := dryrun.Hold()
 	if hold <= 0 {
 		jm.succeedDone(id, onDone)
@@ -395,7 +405,7 @@ func (jm *Manager) pipePTY(wg *sync.WaitGroup, id string, r io.Reader) {
 		if n > 0 {
 			jm.touch(id)
 			for _, line := range splitPTYChunk(buf[:n]) {
-				jm.emit(eventJobOutput, OutputEvent{ID: id, Line: redact.Scrub(line), Stream: "stdout"})
+				jm.output(id, line, "stdout")
 			}
 		}
 		if err != nil {
@@ -575,7 +585,27 @@ func (jm *Manager) pipeCapturing(wg *sync.WaitGroup, id, stream string, r io.Rea
 		if capture != nil {
 			capture.add(line)
 		}
-		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: redact.Scrub(line), Stream: stream})
+		jm.output(id, line, stream)
+	}
+}
+
+// output sends one line of a job's output to the frontend and, if it tells
+// where the job is, a progress event after it.
+func (jm *Manager) output(id, line, stream string) {
+	line = redact.Scrub(line)
+	jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: stream})
+	jm.mu.Lock()
+	p, ok := jm.progress[id]
+	if !ok {
+		p = NewProgress()
+	}
+	next, changed := p.Next(line)
+	if changed {
+		jm.progress[id] = next
+	}
+	jm.mu.Unlock()
+	if changed {
+		jm.emit(eventJobProgress, ProgressEvent{ID: id, Progress: next})
 	}
 }
 
@@ -614,4 +644,40 @@ func NewManagerWithTools(brewPath, masPath func() (string, error), emit func(nam
 	jm := NewManager()
 	jm.brewPath, jm.masPath, jm.emit = brewPath, masPath, emit
 	return jm
+}
+
+// runScript plays a dry run script (see dryrun.Script) as the job's output,
+// spread over the hold time, and ends the job with the script's exit code.
+// Cancel stops it early.
+func (jm *Manager) runScript(id string, s dryrun.Scripted, onDone func(success bool)) {
+	cancel := make(chan struct{})
+	jm.mu.Lock()
+	jm.holds[id] = cancel
+	jm.mu.Unlock()
+	var gap time.Duration
+	if len(s.Lines) > 0 {
+		gap = s.Hold / time.Duration(len(s.Lines))
+	}
+	go func() {
+		for _, line := range s.Lines {
+			if gap > 0 {
+				select {
+				case <-time.After(gap):
+				case <-cancel:
+					jm.failDone(id, onDone, "signal: killed")
+					return
+				}
+			}
+			jm.output(id, line, "stdout")
+		}
+		jm.dropHold(id)
+		if s.ExitCode == 0 {
+			jm.succeedDone(id, onDone)
+			return
+		}
+		if onDone != nil {
+			onDone(false)
+		}
+		jm.finish(DoneEvent{ID: id, ExitCode: s.ExitCode, Error: "exit status " + strconv.Itoa(s.ExitCode)})
+	}()
 }

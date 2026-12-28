@@ -180,6 +180,8 @@ describe('en translation resource file', () => {
       'tryTool',
       'projectSetup',
       'toasts',
+      'failExplain',
+      'jobProgress',
     ]
     expect(Object.keys(en).sort()).toEqual(expectedNamespaces.sort())
   })

@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import i18n from '../i18n'
 import { thisWindow } from '../lib/thisWindow'
 import { JobTracker, type JobState, type JobLine } from './jobTracker'
+import { readExplanation, type FailExplanation } from '../lib/failExplain'
 
 export type { JobState, JobLine }
 
@@ -11,6 +12,10 @@ export interface Toast {
   id: string
   type: 'success' | 'error' | 'info'
   message: string
+  /** Why the job failed, in plain words, once the backend has read its output. */
+  explanation?: FailExplanation
+  /** The job this toast is about, so its explanation can be added later. */
+  jobId?: string
 }
 
 // Module-level signal store for jobs, toasts and the job console. The file
@@ -47,9 +52,9 @@ function pauseToast(id: string) {
   toastTimers.delete(id)
 }
 
-function pushToast(type: Toast['type'], message: string) {
+function pushToast(type: Toast['type'], message: string, jobId?: string) {
   const id = Math.random().toString(36).slice(2)
-  toastsSignal.value = [...toastsSignal.value, { id, type, message }]
+  toastsSignal.value = [...toastsSignal.value, { id, type, message, jobId }]
   startToastTimer(id)
 }
 
@@ -74,7 +79,7 @@ function notifyJobDone(job: JobState) {
 const tracker = new JobTracker({
   ownJobsOnly: thisWindow.kind !== 'main',
   onJobsChange: (next) => (jobsSignal.value = next),
-  onNotify: (type, message) => pushToast(type, message),
+  onNotify: (type, message, jobId) => pushToast(type, message, jobId),
   describeResult: (title, success, error) =>
     success
       ? i18n.t('toasts.jobDone', { title })
@@ -95,11 +100,27 @@ export function startJobEvents() {
   Events.On('job:output', (event) => tracker.handleOutput(event.data))
   Events.On('job:queue', (event) => tracker.handleQueue(event.data))
   Events.On('job:waiting', (event) => tracker.handleWaiting(event.data))
-  Events.On('job:done', (event) => tracker.handleDone(event.data))
+  Events.On('job:progress', (event) => tracker.handleProgress(event.data))
+  Events.On('job:done', (event) => {
+    tracker.handleDone(event.data)
+    if (!event.data.success && !event.data.cancelled) void loadExplanation(event.data.id)
+  })
   // The user clicked a job's notification.
   Events.On('job:show', (event) => {
     if (jobsSignal.value.some((j) => j.id === event.data)) showJob(event.data)
   })
+}
+
+/** Asks the backend what went wrong with a failed job. Nothing to show for a failure it doesn't know. */
+async function loadExplanation(id: string) {
+  try {
+    const explanation = readExplanation(await api.explainJob(id))
+    if (!explanation) return
+    tracker.setExplanation(id, explanation)
+    toastsSignal.value = toastsSignal.value.map((x) => (x.jobId === id ? { ...x, explanation } : x))
+  } catch (e) {
+    console.error('Failed to explain a job:', e)
+  }
 }
 
 function runAction(action: () => Promise<string>): Promise<JobState> {
