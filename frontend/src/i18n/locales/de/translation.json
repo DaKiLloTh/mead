@@ -1422,7 +1422,8 @@
       "tooMuch": "Gestoppt, weil zu viel ausgegeben wurde.",
       "stopped": "Gestoppt.",
       "dryRun": "Testlauf: Es wurde nichts ausgeführt."
-    }
+    },
+    "commandGuess": "Das ist eine Vermutung, weil die Formel nicht installiert ist. Wenn Run meldet, dass der Befehl nicht gefunden wurde, ändere ihn."
   },
   "setup": {
     "title": "Einrichtungsprüfung",

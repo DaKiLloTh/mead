@@ -71,7 +71,9 @@ export const EditingArguments: Story = {
     const args = canvas.getByLabelText('Arguments')
     await userEvent.clear(args)
     await userEvent.type(args, '--version')
-    await userEvent.type(canvas.getByLabelText('Command'), 'jq')
+    const command = canvas.getByRole('combobox', { name: 'Command' })
+    await userEvent.clear(command)
+    await userEvent.type(command, 'jq')
     await waitFor(() => expect(canvas.getByText(/--deny-network -- jq --version/)).toBeVisible())
     await userEvent.click(canvas.getByLabelText('Allow the command to use the network'))
     await waitFor(() => expect(canvas.getByText(/-- jq --version/).textContent).not.toContain('--deny-network'))
@@ -146,17 +148,17 @@ export const LongOutput: Story = {
 }
 
 export const CommandNotFound: Story = {
-  args: { name: 'ripgrep' },
+  args: { name: 'mystery', installed: false },
   parameters: {
     backend: running((id) => [
-      ['try:output', { id, line: 'brew: command not found: ripgrep', stream: 'stderr' }],
+      ['try:output', { id, line: 'brew: command not found: mystery', stream: 'stderr' }],
       ['try:done', { id, success: false, exitCode: 127, wasInstalled: true }],
     ]),
   },
   play: async ({ canvas, userEvent }) => {
     await shown(canvas)
     await userEvent.click(await canvas.findByRole('button', { name: 'Run' }))
-    await expect(await canvas.findByText('ripgrep wasn’t found in the formula.'.replace('’', "'"))).toBeVisible()
+    await expect(await canvas.findByText("mystery wasn't found in the formula.")).toBeVisible()
     await expect(canvas.getByText(/such as rg for ripgrep\.$/)).toBeVisible()
   },
 }
@@ -189,6 +191,43 @@ export const KeptInstalled: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Run' }))
     await expect(await canvas.findByText(/jq was installed to run this, and it's still installed/)).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Uninstall jq' })).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** ripgrep provides rg, so that is filled in as a value (not a grey placeholder) and the plan uses it. */
+export const ProgramDiffersFromTheName: Story = {
+  args: { name: 'ripgrep' },
+  play: async ({ canvas, canvasElement }) => {
+    await shown(canvas)
+    const command = canvas.getByRole('combobox', { name: 'Command' })
+    await waitFor(() => expect(command).toHaveValue('rg'))
+    await waitFor(() => expect(canvas.getByText(/--deny-network -- rg --help/)).toBeVisible())
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** A formula with several programs offers each one, and typing another still works. */
+export const SeveralPrograms: Story = {
+  args: { name: 'httpie' },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await shown(canvas)
+    const command = canvas.getByRole('combobox', { name: 'Command' })
+    await waitFor(() => expect(command).toHaveValue('http'))
+    const options = [...canvasElement.querySelectorAll('datalist option')].map((o) => o.getAttribute('value'))
+    await expect(options).toEqual(['http', 'httpie', 'https'])
+    await userEvent.clear(command)
+    await userEvent.type(command, 'https')
+    await waitFor(() => expect(canvas.getByText(/-- https --help/)).toBeVisible())
+  },
+}
+
+/** Not installed and unknown: the name is a guess, and the panel says so. */
+export const GuessedProgram: Story = {
+  args: { name: 'mystery', installed: false },
+  play: async ({ canvas, canvasElement }) => {
+    await shown(canvas)
+    await expect(await canvas.findByText(/This is a guess, because the formula isn't installed/)).toBeVisible()
     await expectNoA11yViolations(canvasElement)
   },
 }

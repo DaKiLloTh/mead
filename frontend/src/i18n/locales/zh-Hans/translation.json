@@ -1406,7 +1406,8 @@
       "tooMuch": "输出过多，已停止。",
       "stopped": "已停止。",
       "dryRun": "试运行：没有运行任何内容。"
-    }
+    },
+    "commandGuess": "formula 尚未安装，所以这只是猜测。如果 Run 提示找不到该命令，请修改它。"
   },
   "setup": {
     "title": "设置检查",

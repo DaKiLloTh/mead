@@ -1422,7 +1422,8 @@
       "tooMuch": "Stopped because it printed too much.",
       "stopped": "Stopped.",
       "dryRun": "Dry run: nothing was run."
-    }
+    },
+    "commandGuess": "This is a guess, because the formula isn't installed. If Run says the command wasn't found, change it."
   },
   "setup": {
     "title": "Setup checks",

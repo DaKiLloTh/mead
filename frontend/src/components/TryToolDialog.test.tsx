@@ -12,7 +12,7 @@ const m = vi.hoisted(() => {
   const handlers = new Map<string, (e: { data: unknown }) => void>()
   return {
     handlers,
-    api: { tryPlan: vi.fn(), tryRun: vi.fn(), tryCancel: vi.fn(), getInfo: vi.fn() },
+    api: { tryPlan: vi.fn(), tryCommands: vi.fn(), tryRun: vi.fn(), tryCancel: vi.fn(), getInfo: vi.fn() },
     confirm: vi.fn(),
     uninstall: vi.fn(),
     bump: vi.fn(),
@@ -59,6 +59,7 @@ beforeEach(() => {
   m.api.tryPlan.mockImplementation(async (_n: string, cmd: string, args: string, net: boolean) =>
     plan(`brew exec jq ${cmd}|${args}|${net}`)
   )
+  m.api.tryCommands.mockResolvedValue({ commands: [], default: '', guessed: false })
   m.api.tryRun.mockResolvedValue(undefined)
   m.api.tryCancel.mockResolvedValue(true)
 })
@@ -88,6 +89,47 @@ describe('before running', () => {
     show(false)
     expect(screen.getByTestId('try-notes').textContent).toContain('tryTool.noteNotInstalled')
     expect(screen.getByTestId('try-notes').textContent).toContain('tryTool.noteSandbox')
+  })
+
+  it('fills in the program the formula provides, not the formula name', async () => {
+    m.api.tryCommands.mockResolvedValue({ commands: ['rg'], default: 'rg', guessed: false })
+    show()
+    await waitFor(() => expect((screen.getByLabelText('tryTool.command') as HTMLInputElement).value).toBe('rg'))
+    await planShown('brew exec jq rg|--help|false')
+    expect(m.api.tryCommands).toHaveBeenCalledWith('jq')
+    // The one program is offered, and a guess is not flagged.
+    expect(document.querySelectorAll('datalist option').length).toBe(1)
+    expect(screen.queryByText(/tryTool.commandGuess/)).toBeNull()
+  })
+
+  it('offers each program when there are several, and uses the one chosen', async () => {
+    m.api.tryCommands.mockResolvedValue({ commands: ['http', 'https', 'httpie'], default: 'http', guessed: false })
+    show()
+    await waitFor(() => expect(document.querySelectorAll('datalist option').length).toBe(3))
+    const input = screen.getByLabelText('tryTool.command') as HTMLInputElement
+    expect(input.getAttribute('list')).toBeTruthy()
+    fireEvent.input(input, { target: { value: 'https' } })
+    await planShown('brew exec jq https|--help|false')
+  })
+
+  it('does not overwrite what the person typed before the answer came', async () => {
+    let answer: (v: unknown) => void = () => {}
+    m.api.tryCommands.mockReturnValue(new Promise((r) => (answer = r)))
+    show()
+    fireEvent.input(screen.getByLabelText('tryTool.command'), { target: { value: 'mine' } })
+    await act(async () => answer({ commands: ['rg'], default: 'rg', guessed: false }))
+    expect((screen.getByLabelText('tryTool.command') as HTMLInputElement).value).toBe('mine')
+  })
+
+  it('says the command is a guess when the programs are not known, and still works if asking fails', async () => {
+    m.api.tryCommands.mockResolvedValue({ commands: [], default: 'foo', guessed: true })
+    show(false)
+    await waitFor(() => expect(screen.getByText(/tryTool.commandGuess/)).toBeTruthy())
+    cleanup()
+    m.api.tryCommands.mockRejectedValue(new Error('no'))
+    show()
+    await planShown('brew exec jq |--help|false')
+    expect((screen.getByLabelText('tryTool.command') as HTMLInputElement).value).toBe('')
   })
 
   it('shows why a command is refused and disables Run', async () => {

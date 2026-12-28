@@ -1422,7 +1422,8 @@
       "tooMuch": "Çok fazla çıktı verdiği için durduruldu.",
       "stopped": "Durduruldu.",
       "dryRun": "Deneme çalıştırması: hiçbir şey çalıştırılmadı."
-    }
+    },
+    "commandGuess": "Formül kurulu olmadığı için bu bir tahmindir. Run komutun bulunamadığını söylerse değiştirin."
   },
   "setup": {
     "title": "Kurulum denetimleri",

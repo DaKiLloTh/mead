@@ -1437,7 +1437,8 @@
       "tooMuch": "Arrêté car la sortie était trop volumineuse.",
       "stopped": "Arrêté.",
       "dryRun": "Simulation : rien n'a été exécuté."
-    }
+    },
+    "commandGuess": "C'est une supposition, car la formule n'est pas installée. Si Run indique que la commande est introuvable, modifiez-la."
   },
   "setup": {
     "title": "Vérifications de la configuration",

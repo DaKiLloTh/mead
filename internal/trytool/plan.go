@@ -49,13 +49,20 @@ type Plan struct {
 	DenyNetwork bool `json:"denyNetwork"`
 }
 
-// DefaultCommand is the command a formula most likely provides: its name
-// without a tap or an @version. Some differ (ripgrep provides rg), so the
-// person can change it.
+// DefaultCommand is the command a formula most likely provides. For a
+// formula whose program is named differently it is the known name (ripgrep
+// provides rg). Otherwise it is the formula's name without a tap or an
+// @version. Commands reads the real programs of an installed formula.
 func DefaultCommand(formula string) string {
-	name := formula[strings.LastIndex(formula, "/")+1:]
+	name := bare(formula)
+	if c, ok := knownCommands[name]; ok {
+		return c
+	}
 	if i := strings.Index(name, "@"); i > 0 {
 		name = name[:i]
+		if c, ok := knownCommands[name]; ok {
+			return c
+		}
 	}
 	return name
 }

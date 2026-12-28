@@ -1437,7 +1437,8 @@
       "tooMuch": "Fermato perché stampava troppo.",
       "stopped": "Fermato.",
       "dryRun": "Simulazione: non è stato eseguito nulla."
-    }
+    },
+    "commandGuess": "È un'ipotesi, perché la formula non è installata. Se Run dice che il comando non è stato trovato, cambialo."
   },
   "setup": {
     "title": "Controlli della configurazione",

@@ -3,6 +3,7 @@ package app
 import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"mead/internal/brew"
 	"mead/internal/trytool"
 )
 
@@ -53,4 +54,15 @@ func (a *App) TryRun(id, name, command, argLine string, allowNetwork bool) error
 // TryCancel stops the try with id. The panel calls it when it closes.
 func (a *App) TryCancel(id string) bool {
 	return a.tryRunner().Cancel(id)
+}
+
+// TryCommands says which program Try it should fill in for a formula. For an
+// installed formula it reads the programs the formula provides, so the panel
+// can offer them. For one that isn't installed it can only guess, and says so.
+// It runs nothing from the formula.
+func (a *App) TryCommands(name string) (trytool.CommandChoices, error) {
+	if err := brew.ValidName(name); err != nil {
+		return trytool.CommandChoices{}, err
+	}
+	return a.tryRunner().Commands(a.previewContext(), name), nil
 }

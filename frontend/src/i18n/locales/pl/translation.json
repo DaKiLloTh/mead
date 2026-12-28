@@ -1462,7 +1462,8 @@
       "tooMuch": "Zatrzymano, bo wypisało zbyt wiele.",
       "stopped": "Zatrzymano.",
       "dryRun": "Próba: nic nie zostało uruchomione."
-    }
+    },
+    "commandGuess": "To domysł, bo formuła nie jest zainstalowana. Jeśli Run zgłosi, że nie znaleziono polecenia, zmień je."
   },
   "setup": {
     "title": "Kontrola konfiguracji",

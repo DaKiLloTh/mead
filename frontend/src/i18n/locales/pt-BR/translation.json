@@ -1437,7 +1437,8 @@
       "tooMuch": "Parado porque imprimiu demais.",
       "stopped": "Parado.",
       "dryRun": "Simulação: nada foi executado."
-    }
+    },
+    "commandGuess": "É um palpite, porque a fórmula não está instalada. Se o Run disser que o comando não foi encontrado, altere-o."
   },
   "setup": {
     "title": "Verificações da configuração",

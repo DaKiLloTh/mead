@@ -1422,7 +1422,8 @@
       "tooMuch": "Detenido porque mostró demasiado.",
       "stopped": "Detenido.",
       "dryRun": "Simulacro: no se ejecutó nada."
-    }
+    },
+    "commandGuess": "Es una suposición, porque la fórmula no está instalada. Si Run dice que no se encontró el comando, cámbialo."
   },
   "setup": {
     "title": "Comprobaciones de la configuración",

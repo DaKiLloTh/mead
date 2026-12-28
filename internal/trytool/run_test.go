@@ -363,3 +363,64 @@ func TestNewRunnerUsesTheRealDefaults(t *testing.T) {
 		t.Errorf("limits are too generous: %+v", DefaultLimits)
 	}
 }
+
+// slowListBrew is a brew whose `list` takes a while, like a busy disk.
+func slowListBrew(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "brew")
+	script := "#!/bin/sh\nif [ \"$1\" = list ]; then sleep 2; echo 'jq 1.7'; exit 0; fi\necho ran\n"
+	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func waitRunning(t *testing.T, r *Runner) {
+	t.Helper()
+	for i := 0; i < 200 && !r.Running(); i++ {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !r.Running() {
+		t.Fatal("the try never registered")
+	}
+}
+
+func TestCancelDuringTheInstalledCheckStopsTheTry(t *testing.T) {
+	r, rec := testRunner(t, slowListBrew(t))
+	started := make(chan error, 1)
+	go func() { started <- r.Start(context.Background(), "try-0020-aaaa", plan(t)) }()
+	waitRunning(t, r)
+	time.Sleep(50 * time.Millisecond)
+	if !r.Cancel("try-0020-aaaa") {
+		t.Fatal("Cancel found nothing to stop")
+	}
+	done := rec.wait(t)
+	if !done.Stopped || done.Success {
+		t.Errorf("done = %+v", done)
+	}
+	if err := <-started; err != nil {
+		t.Errorf("Start = %v", err)
+	}
+	if strings.Contains(rec.text(), "ran") {
+		t.Error("the command ran after it was cancelled")
+	}
+	if r.Running() {
+		t.Error("still running")
+	}
+}
+
+func TestShutdownDuringTheInstalledCheckStopsTheTry(t *testing.T) {
+	r, rec := testRunner(t, slowListBrew(t))
+	go func() { _ = r.Start(context.Background(), "try-0021-aaaa", plan(t)) }()
+	waitRunning(t, r)
+	time.Sleep(50 * time.Millisecond)
+	r.Shutdown()
+	done := rec.wait(t)
+	if !done.Stopped {
+		t.Errorf("done = %+v", done)
+	}
+	if r.Running() {
+		t.Error("Shutdown left it running")
+	}
+}
