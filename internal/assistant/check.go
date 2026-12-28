@@ -119,6 +119,14 @@ func Check(ctx context.Context, a Agent, dirs []string, version string) CheckRes
 	// fail names the reason and adds the program's last words.
 	fail := func(reason string, err error) CheckResult {
 		r := CheckResult{Reason: reason}
+		// A program that quit may still be writing its last words: its
+		// error output is copied until it exits, so give it a moment.
+		if reason != ReasonTimeout {
+			select {
+			case <-p.exited:
+			case <-time.After(time.Second):
+			}
+		}
 		if s := p.stderr.String(); s != "" {
 			r.Detail = lastLine(s)
 		} else if err != nil && !errors.Is(err, errClosed) && !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, context.Canceled) {
