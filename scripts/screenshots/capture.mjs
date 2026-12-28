@@ -17,7 +17,7 @@
 //              see screenshots.yml, since Playwright itself can't write webp)
 
 import { chromium } from 'playwright'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const [, , serverUrl, outDir] = process.argv
@@ -33,7 +33,16 @@ const VIEWPORT = { width: 1600, height: 1000 } // matches the existing screensho
 // file name, and an optional step that gets the view past its empty state.
 const EXTRA_VIEWS = [
   { label: 'Updates', heading: 'Updates', file: 'updates' },
-  { label: 'Discover', heading: 'Discover', file: 'discover' },
+  {
+    label: 'Discover',
+    heading: 'Discover',
+    file: 'discover',
+    // The cards only exist once the list has loaded.
+    prepare: async (page) => {
+      await page.getByText('Loading', { exact: false }).first().waitFor({ state: 'hidden', timeout: 60_000 })
+      await page.locator('main button, main a').filter({ hasText: /Install|Installed/ }).first().waitFor({ timeout: 60_000 })
+    },
+  },
   { label: 'Collections', heading: 'Collections', file: 'collections' },
   {
     label: 'Adopt apps',
@@ -106,11 +115,19 @@ const EXTRA_VIEWS = [
     label: 'Maintenance',
     heading: 'Maintenance',
     file: 'snapshots',
-    // Dated snapshots of what is installed. The list is empty on a fresh Mac, so the shot shows the
-    // settings and the empty state.
+    // Dated snapshots of what is installed: the list with two snapshots in it, never the empty state.
+    prepare: prepareSnapshots,
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    file: 'snapshots-compare',
+    // The older snapshot compared with now, with the comparison open under the list.
     prepare: async (page) => {
-      await page.getByRole('tab', { name: 'Snapshots' }).click()
-      await page.getByRole('button', { name: 'Take snapshot' }).waitFor({ timeout: 30_000 })
+      await prepareSnapshots(page)
+      await page.getByRole('button', { name: /^Compare the snapshot from/ }).last().click()
+      await page.getByRole('region', { name: /compared with now$/ }).getByText(/Since this snapshot/).waitFor({ timeout: 60_000 })
+      await page.getByRole('region', { name: /compared with now$/ }).scrollIntoViewIfNeeded()
     },
   },
   {
@@ -125,6 +142,67 @@ const EXTRA_VIEWS = [
   },
 ]
 
+// What the Snapshots shots show instead of the real data folder, which on the CI runner is under /Users/runner.
+const SNAPSHOT_FOLDER_SHOWN = '~/Library/Application Support/mead/snapshots'
+
+// Gets Maintenance > Snapshots to a list of two snapshots. The server is shared by both themes, so the second theme
+// finds the two the first one took. Taking a snapshot only reads Homebrew and writes into mead's own data folder.
+// Two snapshots of an unchanged Mac would both say "No changes", so the older one is rewritten as it would look
+// had two packages been added since: its date moves back two days and two packages leave its package list. This
+// edits files in the throwaway data folder the server was started with, and nothing else.
+async function prepareSnapshots(page) {
+  await page.getByRole('tab', { name: 'Snapshots' }).click()
+  const take = page.getByRole('button', { name: 'Take snapshot' })
+  await take.waitFor({ timeout: 30_000 })
+  const rows = page.locator('tbody tr')
+  await page.getByRole('heading', { name: 'Snapshots', exact: true }).waitFor()
+  await page.waitForTimeout(1_000)
+  const fresh = (await rows.count()) < 2
+  while ((await rows.count()) < 2) {
+    const before = await rows.count()
+    await take.click()
+    await page.waitForFunction((n) => document.querySelectorAll('tbody tr').length > n, before, { timeout: 120_000 })
+  }
+  if (fresh) {
+    const folder = await page.locator('span.font-mono.break-all').first().innerText()
+    try {
+      await ageOlderSnapshot(folder)
+      await page.reload({ waitUntil: 'networkidle' })
+      await page.getByRole('listitem').filter({ hasText: 'Maintenance' }).getByRole('button').click()
+      await page.getByRole('tab', { name: 'Snapshots' }).click()
+      await page.locator('tbody tr').nth(1).waitFor({ timeout: 30_000 })
+    } catch (err) {
+      console.warn(`snapshots: left the two snapshots as taken: ${err.message}`)
+    }
+  }
+  await page.evaluate((shown) => {
+    for (const el of document.querySelectorAll('span.font-mono.break-all')) el.textContent = shown
+  }, SNAPSHOT_FOLDER_SHOWN)
+}
+
+async function ageOlderSnapshot(folder) {
+  const ids = (await readdir(folder)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort()
+  if (ids.length < 2) throw new Error('fewer than two snapshots on disk')
+  const id = ids[0]
+  const file = `${folder}/${id}.json`
+  const data = JSON.parse(await readFile(file, 'utf8'))
+  data.taken = new Date(Date.parse(data.taken) - 2 * 24 * 3600 * 1000).toISOString()
+  const brewfile = `${folder}/${id}.Brewfile`
+  const text = await readFile(brewfile, 'utf8')
+  // Only packages the Brewfile lists by name, so the list and the comparison agree on what is new.
+  const listed = (p) => text.split('\n').some((l) => l.startsWith(`brew "${p.name}"`))
+  const gone = new Set(data.pkgs.filter((p) => !p.cask && listed(p)).slice(-2).map((p) => p.name))
+  data.pkgs = data.pkgs.filter((p) => !gone.has(p.name))
+  await writeFile(file, JSON.stringify(data))
+  const lines = text.split('\n').filter((l) => ![...gone].some((n) => l.startsWith(`brew "${n}"`)))
+  await writeFile(brewfile, lines.join('\n'))
+  // The newer one records what changed since the older one.
+  const newer = `${folder}/${ids[ids.length - 1]}.json`
+  const next = JSON.parse(await readFile(newer, 'utf8'))
+  next.change = { first: false, added: gone.size, removed: 0, updated: 0 }
+  await writeFile(newer, JSON.stringify(next))
+}
+
 async function clickNavItem(page, label) {
   // Sidebar items are buttons with plain text, not routed URLs (App.tsx
   // keeps the current view in useState) -- clicking by visible text is how a
@@ -138,6 +216,17 @@ async function shoot(page, path) {
   // it finishing, and a fixed pause is simpler than chasing every view's
   // own transition duration for a one-off capture script.
   await page.waitForTimeout(400)
+  // Never capture a view that is still loading: every loading row has a spinner.
+  await page
+    .waitForFunction(() => !document.querySelector('.loading-spinner'), null, { timeout: 20_000 })
+    .catch(() => console.warn(`${path}: a spinner is still showing, capturing it anyway`))
+  // Runner paths (/Users/runner/...) never show: any home folder reads as ~.
+  await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      n.nodeValue = n.nodeValue.replace(/\/(?:Users|home)\/[^/\s]+/g, '~')
+    }
+  })
   await page.screenshot({ path })
 }
 
@@ -147,6 +236,23 @@ async function captureTheme(browser, theme, outDir) {
   const page = await context.newPage()
 
   await page.goto(serverUrl, { waitUntil: 'networkidle' })
+  // CAPTURE_ONLY=snapshots (a file name from EXTRA_VIEWS) checks one view without the rest of the run.
+  const only = process.env.CAPTURE_ONLY
+  if (only) {
+    const checklist = page.getByRole('dialog', { name: 'A quick look at your Homebrew setup' })
+    if (await checklist.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
+      await page.keyboard.press('Escape')
+      await checklist.waitFor({ state: 'hidden' })
+    }
+    for (const v of EXTRA_VIEWS.filter((v) => v.file.startsWith(only))) {
+      await clickNavItem(page, v.label)
+      await page.getByRole('heading', { level: 1, name: v.heading }).waitFor({ timeout: 15_000 })
+      await v.prepare?.(page)
+      await shoot(page, `${outDir}/${v.file}${suffix}.png`)
+    }
+    await context.close()
+    return
+  }
   // Dashboard is the default view on load (App.tsx: useState<ViewKey>('dashboard')).
   // Wait for its real stats, not just the static heading, which is on screen
   // immediately while SystemInfo is still loading.

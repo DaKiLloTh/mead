@@ -1710,7 +1710,10 @@
   },
   "toasts": {
     "label": "Notificaciones",
-    "more": "+{{count}} más"
+    "more": "+{{count}} más",
+    "jobDone": "{{title}} terminado",
+    "jobFailed": "{{title}} falló",
+    "jobFailedWith": "{{title}} falló: {{error}}"
   },
   "snapshots": {
     "title": "Instantáneas",

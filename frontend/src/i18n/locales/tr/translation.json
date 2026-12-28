@@ -1710,7 +1710,10 @@
   },
   "toasts": {
     "label": "Bildirimler",
-    "more": "+{{count}} daha"
+    "more": "+{{count}} daha",
+    "jobDone": "{{title}} tamamlandı",
+    "jobFailed": "{{title}} başarısız oldu",
+    "jobFailedWith": "{{title}} başarısız oldu: {{error}}"
   },
   "snapshots": {
     "title": "Anlık görüntüler",

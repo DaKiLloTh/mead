@@ -152,7 +152,7 @@ describe('quiet jobs', () => {
     tracker.handleDone({ id: 'job-loud', success: true, exitCode: 0 })
 
     expect(started).toEqual(['job-loud'])
-    expect(notifications).toEqual([{ type: 'success', message: 'Install wget — done' }])
+    expect(notifications).toEqual([{ type: 'success', message: 'Install wget finished' }])
   })
 })
 
@@ -277,7 +277,7 @@ describe('a tracker for a small window', () => {
     tracker.handleDone({ id: 'theirs', success: true, exitCode: 0 })
     tracker.handleDone({ id: 'ours', success: true, exitCode: 0 })
     expect((await ours).status).toBe('success')
-    expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget — done')
+    expect(onNotify).toHaveBeenCalledExactlyOnceWith('success', 'Upgrade wget finished')
   })
 })
 
@@ -377,5 +377,28 @@ describe('queued jobs', () => {
     tracker.handleQueue({ id: 'b', position: 0 })
     tracker.handleDone({ id: 'b', success: true, exitCode: 0 })
     expect((await p).status).toBe('success')
+  })
+})
+
+describe('finished-job toast wording', () => {
+  const run = (success: boolean, error?: string, describeResult?: (t: string, s: boolean, e?: string) => string) => {
+    const onNotify = vi.fn()
+    const tracker = new JobTracker({ onJobsChange: () => {}, onNotify, describeResult })
+    tracker.handleStart({ id: 'j', title: 'Install ripgrep-all (--build-from-source)' })
+    tracker.handleDone({ id: 'j', success, exitCode: success ? 0 : 1, error })
+    return onNotify.mock.calls[0]
+  }
+  it('says finished, with no dash', () => {
+    expect(run(true)).toEqual(['success', 'Install ripgrep-all (--build-from-source) finished'])
+  })
+  it('says failed, with the error after a colon', () => {
+    expect(run(false)).toEqual(['error', 'Install ripgrep-all (--build-from-source) failed'])
+    expect(run(false, 'boom')).toEqual(['error', 'Install ripgrep-all (--build-from-source) failed: boom'])
+  })
+  it('uses the caller wording when given', () => {
+    expect(run(true, undefined, (t) => `Done ${t}`)).toEqual([
+      'success',
+      'Done Install ripgrep-all (--build-from-source)',
+    ])
   })
 })

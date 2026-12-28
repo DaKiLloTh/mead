@@ -1709,7 +1709,10 @@
   },
   "toasts": {
     "label": "알림",
-    "more": "{{count}}개 더"
+    "more": "{{count}}개 더",
+    "jobDone": "{{title}} 완료",
+    "jobFailed": "{{title}} 실패",
+    "jobFailedWith": "{{title}} 실패: {{error}}"
   },
   "snapshots": {
     "title": "스냅샷",
