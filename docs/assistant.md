@@ -23,19 +23,19 @@ Code: `internal/assistant` (protocol and process handling), `internal/app/chat.g
 
 mead looks for these programs in `$PATH`, `~/.local/bin`, `~/.npm-global/bin`, `~/.bun/bin`, `~/.cargo/bin`, `~/.volta/bin`, `~/.claude/local`, `/opt/homebrew/bin`, `/usr/local/bin` and the folder `brew` is in (mead's PATH as a GUI app is short, so the same folders are put first on the agent's PATH, which Node adapters need to find `node`).
 
-| ID         | Name               | Program                                             | Arguments                        | Source                                                                                                                             |
-| ---------- | ------------------ | --------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `claude`   | Claude Code        | `claude-agent-acp` (or the older `claude-code-acp`) | none                             | [zed-industries/claude-agent-acp](https://github.com/zed-industries/claude-agent-acp), npm `@agentclientprotocol/claude-agent-acp` |
-| `gemini`   | Gemini CLI         | `gemini`                                            | `--acp`                          | [geminicli.com/docs/cli/acp-mode](https://geminicli.com/docs/cli/acp-mode/)                                                        |
-| `codex`    | Codex              | `codex-acp`                                         | none                             | [agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp), npm `@agentclientprotocol/codex-acp`            |
-| `opencode` | OpenCode           | `opencode`                                          | `acp`                            | [opencode.ai/docs/cli/acp](https://opencode.ai/docs/cli/acp/)                                                                      |
-| `copilot`  | GitHub Copilot CLI | `copilot`                                           | `--acp --stdio` (public preview) | [GitHub docs](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server)                                       |
-| `auggie`   | Augment Code       | `auggie`                                            | `--acp`                          | [docs.augmentcode.com/cli/acp](https://docs.augmentcode.com/cli/acp)                                                               |
-| `kimi`     | Kimi CLI           | `kimi`                                              | `acp`                            | [Kimi docs](https://moonshotai.github.io/kimi-code/en/reference/kimi-acp.html)                                                     |
-| `kiro`     | Kiro CLI           | `kiro-cli`                                          | `acp`                            | [kiro.dev/docs/cli/acp](https://kiro.dev/docs/cli/acp/)                                                                            |
-| `vibe`     | Mistral Vibe       | `vibe-acp`                                          | none                             | [Mistral docs](https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides)                                                           |
-| `qoder`    | Qoder CLI          | `qoder`                                             | `--acp`                          | [docs.qoder.com/cli/acp](https://docs.qoder.com/cli/acp)                                                                           |
-| `junie`    | Junie              | `junie`                                             | `--acp true`                     | [junie.jetbrains.com](https://junie.jetbrains.com/docs/junie-cli-acp.html)                                                         |
+| ID | Name | Program | Arguments | Source |
+|---|---|---|---|---|
+| `claude` | Claude Code | `claude-agent-acp` (or the older `claude-code-acp`) | none | [zed-industries/claude-agent-acp](https://github.com/zed-industries/claude-agent-acp), npm `@agentclientprotocol/claude-agent-acp` |
+| `gemini` | Gemini CLI | `gemini` | `--acp` | [geminicli.com/docs/cli/acp-mode](https://geminicli.com/docs/cli/acp-mode/) |
+| `codex` | Codex | `codex-acp` | none | [agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp), npm `@agentclientprotocol/codex-acp` |
+| `opencode` | OpenCode | `opencode` | `acp` | [opencode.ai/docs/cli/acp](https://opencode.ai/docs/cli/acp/) |
+| `copilot` | GitHub Copilot CLI | `copilot` | `--acp --stdio` (public preview) | [GitHub docs](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server) |
+| `auggie` | Augment Code | `auggie` | `--acp` | [docs.augmentcode.com/cli/acp](https://docs.augmentcode.com/cli/acp) |
+| `kimi` | Kimi CLI | `kimi` | `acp` | [Kimi docs](https://moonshotai.github.io/kimi-code/en/reference/kimi-acp.html) |
+| `kiro` | Kiro CLI | `kiro-cli` | `acp` | [kiro.dev/docs/cli/acp](https://kiro.dev/docs/cli/acp/) |
+| `vibe` | Mistral Vibe | `vibe-acp` | none | [Mistral docs](https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides) |
+| `qoder` | Qoder CLI | `qoder` | `--acp` | [docs.qoder.com/cli/acp](https://docs.qoder.com/cli/acp) |
+| `junie` | Junie | `junie` | `--acp true` | [junie.jetbrains.com](https://junie.jetbrains.com/docs/junie-cli-acp.html) |
 
 Checked December 2026 against the [ACP agent list](https://agentclientprotocol.com/overview/agents) (61 agents listed). Claude Code itself does not speak ACP; it needs the adapter above (`claude` alone is not detected). The adapter needs Node.js 22 or newer and a Claude Code login, and Codex's adapter needs a ChatGPT login or API key. Agents the list gives no launch command for (Cursor, Goose, Cline, Qwen Code and others) are not detected yet. None of these were launched while building this: tests use a fake agent.
 
@@ -51,14 +51,14 @@ Settings > Chat with Meadow > **Add an assistant** takes a name, a program (the 
 
 Saving runs a real check (`assistant.Check`): it starts the program in its own process group, sends `initialize`, then `session/new` with no tools in an empty temporary folder, and stops the whole group again. It waits 15 seconds. The answer is one of:
 
-| Reason          | Meaning                                                                                                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (ok)            | It answered `initialize` with a numeric protocol version.                                                                                                                  |
-| `signin`        | It works, but `session/new` said it needs signing in. Saved, with a note.                                                                                                  |
-| `notfound`      | The path or name doesn't exist in any folder.                                                                                                                              |
-| `notexecutable` | It is a folder or a file without the run bit, or the system refuses to run it.                                                                                             |
-| `notacp`        | It started but exited, printed no JSON-RPC, or answered `initialize` the way an MCP server does (a date, not a number). The last line it wrote to standard error is shown. |
-| `timeout`       | No answer in 15 seconds.                                                                                                                                                   |
+| Reason | Meaning |
+|---|---|
+| (ok) | It answered `initialize` with a numeric protocol version. |
+| `signin` | It works, but `session/new` said it needs signing in. Saved, with a note. |
+| `notfound` | The path or name doesn't exist in any folder. |
+| `notexecutable` | It is a folder or a file without the run bit, or the system refuses to run it. |
+| `notacp` | It started but exited, printed no JSON-RPC, or answered `initialize` the way an MCP server does (a date, not a number). The last line it wrote to standard error is shown. |
+| `timeout` | No answer in 15 seconds. |
 
 A check that fails saves nothing, unless the user presses "Save anyway" (for a program they will install later). Starting a saved agent that can't run says why, the same way.
 
@@ -93,29 +93,29 @@ The agent runs in its own process group. Stop (and quitting mead, through `Servi
 
 All on the `App` service; bindings are generated into `frontend/bindings/mead/internal/app/app.ts`.
 
-| Method                                          | Returns                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ChatSettings()`                                | `{enabled: boolean, agent: string}`                | Default `{false, ""}`. Stored in `store.json` settings (`assistantOn`, `assistantAgent`).                                                                                                                                                                                                                                                                                                                                                                          |
-| `SetChatSettings({enabled, agent})`             | error                                              | Turning it off stops the agent and forgets the conversation, so turning it on again starts with an empty chat. Choosing a different agent stops the one running; the panel starts the new one (at once if it is open, otherwise when it is next opened).                                                                                                                                                                                                           |
-| `AssistantAgents()`                             | `Agent[]` (`{id, name, path, source}`)             | Installed agents, never null. `source` is blank, `zed` or `custom`. Empty means none found.                                                                                                                                                                                                                                                                                                                                                                        |
-| `CustomAssistants()`                            | `CustomAgent[]` (`{id, name, command, args, env}`) | What the user added, for editing.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `CheckAssistant(a)`                             | `CheckResult` (`{ok, reason, name, detail}`)       | The check above. Saves nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `SaveAssistant(a, force)`                       | `{saved, id, check}`                               | Checks, then saves (new `custom-` ID if `a.id` is blank). Not saved when the check fails unless `force`.                                                                                                                                                                                                                                                                                                                                                           |
-| `RemoveAssistant(id)`                           | error                                              | Custom IDs only.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `PickAssistantProgram()`                        | path                                               | The file chooser; blank if cancelled.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `AssistantInstallOptions()`                     | `{id, name, formula}[]`                            | What can be installed with one click.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `InstallAssistant(id)`                          | job ID                                             | A normal install job.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `AssistantStart(agent)`                         | error                                              | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. Starts and stops take turns: a Start that is replaced or stopped by a later Start or Stop while it is starting kills its agent and returns without an error, so two Starts at once leave one agent. |
-| `AssistantSend(text)`                           | error                                              | `AssistantAsk(text, "")`.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `AssistantAsk(text, screen)`                    | error                                              | Fails if not `ready`, empty, or off. `screen` is the screen description (see "What Meadow sees") and goes to the agent in front of the message. The conversation shows only `text`. The reply arrives as events.                                                                                                                                                                                                                                                   |
-| `ScanProject(path)`                             | `projectscan.Plan`                                 | Reads a project folder (see "Setting up a project") and returns what it needs. Works with the chat off. `~` is expanded.                                                                                                                                                                                                                                                                                                                                           |
-| `PickProjectFolder()`                           | path                                               | The folder chooser; blank if cancelled. In the server build it answers `MEAD_TEST_FOLDER_PATH`.                                                                                                                                                                                                                                                                                                                                                                    |
-| `PreviewProject(formulae)`                      | `installpreview.Preview`                           | Sizes and trust for the ticked formulae, through the same preview as the install dialog. Tap-qualified names are refused.                                                                                                                                                                                                                                                                                                                                          |
-| `InstallProject(path, formulae, writeBrewfile)` | job ID                                             | One `brew install --formula` job for the ticked set, and one History entry per name. Writes a `Brewfile` in the folder only when `writeBrewfile` is true and none exists.                                                                                                                                                                                                                                                                                          |
-| `UIReport(id, ok, message)`                     |                                                    | The window's answer to an `assistant:ui` event (see "Pointing").                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `AssistantCancel()`                             |                                                    | Ends the current turn.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `AssistantStop()`                               |                                                    | Ends the agent and everything it started. Also cancels an agent that is still starting.                                                                                                                                                                                                                                                                                                                                                                            |
-| `AssistantChat()`                               | `Chat`                                             | The conversation, for a panel opened after it began. Consecutive reply or reasoning chunks are kept as one event (the event stream still has every chunk), and at most 500 events and 256 KB of text are kept. The oldest go first, and the user's own messages stay as long as anything else can go.                                                                                                                                                              |
+| Method | Returns | Notes |
+|---|---|---|
+| `ChatSettings()` | `{enabled: boolean, agent: string}` | Default `{false, ""}`. Stored in `store.json` settings (`assistantOn`, `assistantAgent`). |
+| `SetChatSettings({enabled, agent})` | error | Turning it off stops the agent and forgets the conversation, so turning it on again starts with an empty chat. Choosing a different agent stops the one running; the panel starts the new one (at once if it is open, otherwise when it is next opened). |
+| `AssistantAgents()` | `Agent[]` (`{id, name, path, source}`) | Installed agents, never null. `source` is blank, `zed` or `custom`. Empty means none found. |
+| `CustomAssistants()` | `CustomAgent[]` (`{id, name, command, args, env}`) | What the user added, for editing. |
+| `CheckAssistant(a)` | `CheckResult` (`{ok, reason, name, detail}`) | The check above. Saves nothing. |
+| `SaveAssistant(a, force)` | `{saved, id, check}` | Checks, then saves (new `custom-` ID if `a.id` is blank). Not saved when the check fails unless `force`. |
+| `RemoveAssistant(id)` | error | Custom IDs only. |
+| `PickAssistantProgram()` | path | The file chooser; blank if cancelled. |
+| `AssistantInstallOptions()` | `{id, name, formula}[]` | What can be installed with one click. |
+| `InstallAssistant(id)` | job ID | A normal install job. |
+| `AssistantStart(agent)` | error | Blank `agent` uses the saved one. Fails if the chat is off, the ID isn't installed, or the agent can't start (the message is for the user: sign in, program missing, stderr line). Returns when `ready`. Replaces a running agent and clears the conversation. Starts and stops take turns: a Start that is replaced or stopped by a later Start or Stop while it is starting kills its agent and returns without an error, so two Starts at once leave one agent. |
+| `AssistantSend(text)` | error | `AssistantAsk(text, "")`. |
+| `AssistantAsk(text, screen)` | error | Fails if not `ready`, empty, or off. `screen` is the screen description (see "What Meadow sees") and goes to the agent in front of the message. The conversation shows only `text`. The reply arrives as events. |
+| `ScanProject(path)` | `projectscan.Plan` | Reads a project folder (see "Setting up a project") and returns what it needs. Works with the chat off. `~` is expanded. |
+| `PickProjectFolder()` | path | The folder chooser; blank if cancelled. In the server build it answers `MEAD_TEST_FOLDER_PATH`. |
+| `PreviewProject(formulae)` | `installpreview.Preview` | Sizes and trust for the ticked formulae, through the same preview as the install dialog. Tap-qualified names are refused. |
+| `InstallProject(path, formulae, writeBrewfile)` | job ID | One `brew install --formula` job for the ticked set, and one History entry per name. Writes a `Brewfile` in the folder only when `writeBrewfile` is true and none exists. |
+| `UIReport(id, ok, message)` | | The window's answer to an `assistant:ui` event (see "Pointing"). |
+| `AssistantCancel()` | | Ends the current turn. |
+| `AssistantStop()` | | Ends the agent and everything it started. Also cancels an agent that is still starting. |
+| `AssistantChat()` | `Chat` | The conversation, for a panel opened after it began. Consecutive reply or reasoning chunks are kept as one event (the event stream still has every chunk), and at most 500 events and 256 KB of text are kept. The oldest go first, and the user's own messages stay as long as anything else can go. |
 
 `Chat` is `{state, agent, agentName, events}`. `state` is `off`, `starting`, `ready` or `busy`.
 
@@ -137,18 +137,18 @@ One Wails event name. Payload `Event`:
 }
 ```
 
-| type         | Meaning                                                                                                                         | Render                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `user`       | What the user sent (also recorded, so a reloaded panel shows it).                                                               | A user bubble.                                                                        |
-| `message`    | A chunk of the reply.                                                                                                           | Append `text` to the reply in progress (a new reply starts after a `user` or `done`). |
-| `thought`    | A chunk of reasoning, if the agent shares it.                                                                                   | Optional, collapsed.                                                                  |
-| `tool`       | A tool call starting or changing. `tool` holds the whole state; a later event with the same `tool.id` replaces the earlier one. | A row with the title and a status icon.                                               |
-| `plan`       | The plan. Replaces any earlier plan.                                                                                            | A checklist.                                                                          |
-| `permission` | The agent asked to use a tool. `decision` says what mead answered; `text` says what for.                                        | A quiet note: "Refused: Asked to use Run rm -rf /".                                   |
-| `refused`    | A file or command request, refused. `method` and `text` say what ("Asked to read /etc/hosts").                                  | A note.                                                                               |
-| `done`       | The turn ended; `stopReason` says why.                                                                                          | Stop the busy state. Cancelled turns have `cancelled`.                                |
-| `error`      | Something failed. `text` is for the user.                                                                                       | An error row. A failed prompt has no `done`.                                          |
-| `state`      | The chat's state changed.                                                                                                       | Enable or disable the input.                                                          |
+| type | Meaning | Render |
+|---|---|---|
+| `user` | What the user sent (also recorded, so a reloaded panel shows it). | A user bubble. |
+| `message` | A chunk of the reply. | Append `text` to the reply in progress (a new reply starts after a `user` or `done`). |
+| `thought` | A chunk of reasoning, if the agent shares it. | Optional, collapsed. |
+| `tool` | A tool call starting or changing. `tool` holds the whole state; a later event with the same `tool.id` replaces the earlier one. | A row with the title and a status icon. |
+| `plan` | The plan. Replaces any earlier plan. | A checklist. |
+| `permission` | The agent asked to use a tool. `decision` says what mead answered; `text` says what for. | A quiet note: "Refused: Asked to use Run rm -rf /". |
+| `refused` | A file or command request, refused. `method` and `text` say what ("Asked to read /etc/hosts"). | A note. |
+| `done` | The turn ended; `stopReason` says why. | Stop the busy state. Cancelled turns have `cancelled`. |
+| `error` | Something failed. `text` is for the user. | An error row. A failed prompt has no `done`. |
+| `state` | The chat's state changed. | Enable or disable the input. |
 
 Events arrive in order. After `AssistantStart` resolves, `state` is `ready`.
 
@@ -183,11 +183,11 @@ Failed jobs (the console), doctor warnings, services with errors, vulnerability 
 
 Three MCP tools (read-only, so they follow the Read switch in Settings and need no approval):
 
-| Tool           | Does                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `ui_map`       | Searches the map: `query` words, up to `limit` entries, each with id, view, label, what it does and what it needs. |
-| `ui_open_view` | Opens a sidebar view. Only navigates.                                                                              |
-| `ui_point`     | Shows a cursor at `id` with a short `tip` (up to 160 characters). Opens the control's view first. Never clicks.    |
+| Tool | Does |
+|---|---|
+| `ui_map` | Searches the map: `query` words, up to `limit` entries, each with id, view, label, what it does and what it needs. |
+| `ui_open_view` | Opens a sidebar view. Only navigates. |
+| `ui_point` | Shows a cursor at `id` with a short `tip` (up to 160 characters). Opens the control's view first. Never clicks. |
 
 They go over the app bridge as the actions `ui_map` (answered in the MCP process), `ui_open_view` and `ui_point`. The app emits the Wails event `assistant:ui` with `{id, action, target, tip}` and waits up to 4 seconds for the window to call `UIReport(id, ok, message)`. The agent is told what happened: shown, or that the control is not on screen and what it needs, or that it is behind an open modal dialog or (at 1100px and narrower) covered by the chat panel and the user has to close that first, or that the window did not answer. With no mead window running the tool says so.
 
@@ -198,26 +198,12 @@ The cursor (`components/GuideCursor.tsx`, state in `context/GuideCursorSignal.ts
 `context/GuideTour.ts` runs a scripted walk with the same cursor, independent of the assistant connection (it writes only to the chat signals):
 
 ```ts
-const tour = runTour(
-  [
-    {
-      openView: "updates",
-      point: "updates-upgrade-all",
-      tip: "Upgrade everything from here",
-      waitMs: 3000,
-    },
-    {
-      type: "Where do I run brew doctor?",
-      send: true,
-      reply: "It is in Maintenance.",
-    },
-  ],
-  { typeMs: 40, chunkMs: 60 },
-);
-tour.pause();
-tour.resume();
-tour.cancel();
-await tour.done; // 'finished' or 'cancelled'
+const tour = runTour([
+  { openView: 'updates', point: 'updates-upgrade-all', tip: 'Upgrade everything from here', waitMs: 3000 },
+  { type: 'Where do I run brew doctor?', send: true, reply: 'It is in Maintenance.' },
+], { typeMs: 40, chunkMs: 60 })
+tour.pause(); tour.resume(); tour.cancel()
+await tour.done // 'finished' or 'cancelled'
 ```
 
 A step can open a view, open the panel, type into the message box, send it, stream a scripted reply and point at an id. Paused time does not count. `prepareScriptedChat()` turns the chat on with a ready state so the panel works without an agent. The website's live demo runs a tour on fake data ([demo.md](demo.md)). The sprite for the bee is `pixelBeeSprite()` in `lib/pixelBee.ts` (grid, poses, wing frames and a hex palette for both themes).
