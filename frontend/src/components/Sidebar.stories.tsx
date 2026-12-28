@@ -104,6 +104,17 @@ export const Default: Story = {
   },
 }
 
+/** The logo is Meadow as still 8-bit pixel art, drawn crisp at a whole-number scale. */
+export const Logo: Story = {
+  play: async ({ canvasElement }) => {
+    const bee = canvasElement.querySelector('.drag-region svg.pixel-bee')!
+    await expect(bee.getAttribute('aria-hidden')).toBe('true')
+    await expect(bee.getAttribute('width')).toBe('32')
+    await expect(getComputedStyle(bee).imageRendering).toBe('pixelated')
+    await expect(getComputedStyle(bee.querySelector('.px-all')!).animationName).toBe('none')
+  },
+}
+
 /** macOS hides the traffic lights in full screen, so the logo moves left. */
 export const FullScreen: Story = {
   args: { fullscreen: true },

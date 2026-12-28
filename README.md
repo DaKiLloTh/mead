@@ -162,6 +162,11 @@ wails3 build
 Produces `build/bin/mead.app`. The steps are in `Taskfile.yml`. See `.github/workflows/ci.yml` for the same
 build running in CI on every push.
 
+The app icon and the menu bar icon are Meadow and a mug of mead, drawn as 8-bit pixel art in
+`frontend/src/lib/pixelBee.ts`. After changing the art, run `npm run icons` in `frontend`: it rewrites
+`build/appicon.png`, `build/icons.icns` and `internal/app/menubaricon/*.png` with whole-number scaling, and a
+test fails if the committed files no longer match.
+
 ## Releasing
 
 Don't create releases by hand. Never use GitHub's "Draft a new release"

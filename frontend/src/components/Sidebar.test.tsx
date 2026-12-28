@@ -27,9 +27,10 @@ it('is a labelled navigation landmark', () => {
 
 it('shows the bee mark as decoration and the Updates count as a pill', () => {
   const { container } = render(<Sidebar view="dashboard" onSelect={vi.fn()} outdatedCount={3} />)
-  const bee = container.querySelector('img')!
+  const bee = container.querySelector('svg.pixel-bee')!
   expect(bee.getAttribute('aria-hidden')).toBe('true')
-  expect(bee.getAttribute('alt')).toBe('')
+  expect(bee.classList.contains('pixel-bee-still')).toBe(true)
+  expect(bee.getAttribute('width')).toBe('32')
   const count = screen.getByRole('button', { name: /nav.items.updates/ }).querySelector('.badge')!
   expect(count.textContent).toBe('3')
   expect(count.className).toContain('badge-primary')

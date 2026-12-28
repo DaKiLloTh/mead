@@ -62,7 +62,7 @@ tasks:
       - mkdir -p {{.APP}}/Contents/MacOS {{.APP}}/Contents/Resources
       - go build -tags production -trimpath -buildvcs=false -ldflags "{{.LDFLAGS}}" -o {{.APP}}/Contents/MacOS/mead .
       - sed "s/{{"{{VERSION}}"}}/{{.VERSION | default "0.0.0"}}/g" build/darwin/Info.plist > {{.APP}}/Contents/Info.plist
-      - wails3 generate icons -input build/appicon.png -macfilename {{.APP}}/Contents/Resources/iconfile.icns -windowsfilename ""
+      - cp build/icons.icns {{.APP}}/Contents/Resources/iconfile.icns
       - codesign --force --deep --sign - {{.APP}}
     vars:
       LDFLAGS: -s -w{{if .VERSION}} -X mead/internal/app.Version={{.VERSION}}{{end}}

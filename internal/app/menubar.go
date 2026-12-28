@@ -21,8 +21,10 @@ import (
 	"mead/internal/toolbar"
 )
 
-// mead's mug in one color, so macOS tints it to match the menu bar. The sources
-// and render commands are in menubaricon/*.svg.
+// mead's mug in one color, so macOS tints it to match the menu bar. 22 points
+// square at 2x (44 px), with the mug 18 points high. They are drawn from the
+// pixel art in the frontend by scripts/icons/build.mjs (npm run icons), so don't
+// edit the PNGs by hand.
 var (
 	//go:embed menubaricon/idle.png
 	iconIdle []byte

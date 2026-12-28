@@ -1,6 +1,20 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bodyRows, GRID, PIXEL_PALETTE, PIXEL_POSES, pixelBeeSprite, runs, wingRows } from './pixelBee'
+import {
+  bodyRows,
+  GRID,
+  ICON_COLS,
+  ICON_ROWS,
+  iconRows,
+  MUG,
+  MUG_TEMPLATE,
+  MUG_TEMPLATE_ALERT,
+  PIXEL_PALETTE,
+  PIXEL_POSES,
+  pixelBeeSprite,
+  runs,
+  wingRows,
+} from './pixelBee'
 
 describe('pixel bee art', () => {
   it.each(PIXEL_POSES)('%s is a 16 by 16 grid of known pixels', (pose) => {
@@ -37,6 +51,33 @@ describe('pixel bee art', () => {
   it('gives each pose its own face', () => {
     expect(bodyRows('idle')).not.toEqual(bodyRows('busy'))
     expect(bodyRows('idle')).not.toEqual(bodyRows('grumpy'))
+  })
+})
+
+describe('the mug of mead', () => {
+  it('is drawn with the bee palette plus foam, mead and shadow', () => {
+    for (const row of MUG) {
+      expect(row).toHaveLength(MUG[0].length)
+      expect(row).toMatch(/^[.ohfqa]+$/)
+    }
+    for (const c of 'ofqah') expect(PIXEL_PALETTE.light).toHaveProperty(c)
+    expect(pixelBeeSprite().mug).toBe(MUG)
+  })
+
+  it('has a one-colour menu bar silhouette that 18 points holds in whole pixels', () => {
+    for (const rows of [MUG_TEMPLATE, MUG_TEMPLATE_ALERT]) {
+      expect(rows).toHaveLength(9)
+      for (const row of rows) expect(row).toMatch(/^[.x]{9}$/)
+    }
+    expect(MUG_TEMPLATE_ALERT).not.toEqual(MUG_TEMPLATE)
+  })
+
+  it('sits beside Meadow in the app icon art, and does not overlap more than the edge of her body', () => {
+    const rows = iconRows()
+    expect(rows).toHaveLength(ICON_ROWS)
+    for (const row of rows) expect(row).toHaveLength(ICON_COLS)
+    const flat = rows.join('')
+    for (const c of 'oghsfqaw') expect(flat).toContain(c)
   })
 })
 

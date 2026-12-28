@@ -2,7 +2,7 @@ import type { VNode } from 'preact'
 import { useSignal, useSignalEffect } from '@preact/signals'
 import { useSignalRef } from '@preact/signals/utils'
 import { useTranslation } from 'react-i18next'
-import brandBee from '../assets/brand-bee.svg'
+import PixelBee from './PixelBee'
 import { chatEnabledSignal, panelOpenSignal, togglePanel } from '../context/AssistantChatSignal'
 import { ASSISTANT_NAME } from '../lib/assistantName'
 import { fullscreenSignal } from '../context/FullscreenSignal'
@@ -145,7 +145,7 @@ export default function Sidebar({ view, onSelect, onHover, outdatedCount }: Prop
           capabilities.hasFloatingTitleBar ? 'h-[52px]' : 'pt-2 pb-3'
         } ${trafficLights ? 'pl-[90px]' : ''}`}
       >
-        <img src={brandBee} alt="" aria-hidden="true" className="size-7 shrink-0" />
+        <PixelBee still scale={2} />
         <span className="font-wordmark text-3xl leading-none tracking-tight text-primary">{t('nav.brand')}</span>
       </div>
       <div className="relative flex-1 min-h-0">

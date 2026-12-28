@@ -1,6 +1,8 @@
 // The assistant's avatar: the mead bee as 16x16 pixel art. One character per pixel:
 //   o outline (--bee-edge)   g gold   h gold highlight   s stripe
 //   w wing   e eye white   p pupil   m brow and mouth   c cheek   r grumpy cheek
+// The mug of mead (MUG, drawn on the same grid and palette) adds:
+//   f foam   q mead   a mead in shadow   (h is shared: the glint on the mead)
 // A pose is the body with its face rows replaced, plus the two wing frames.
 
 export type PixelPose = 'idle' | 'busy' | 'grumpy'
@@ -36,6 +38,65 @@ const FACE: Record<PixelPose, Record<number, string>> = {
     8: '..ogcggmmggcgo..',
   },
   grumpy: { 5: '..ogmmmggmmmgo..', 8: '..ogrgmmmmgrgo..', 9: '...ogmggggmgo...' },
+}
+
+/**
+ * A mug of mead: a tankard with honey-gold mead, a foam top and a handle. 10 by 10 art pixels, so it
+ * sits on the same grid as the bee and shares its outline, highlight and palette.
+ */
+export const MUG = [
+  '.oooooo...',
+  'offffffo..',
+  'ofhffffooo',
+  'ohqqqqqo.o',
+  'ohqqqqqo.o',
+  'ohqqqqqo.o',
+  'oqqqqqqo.o',
+  'oaaaaaaooo',
+  'oaaaaaao..',
+  '.oooooo...',
+]
+
+/**
+ * The mug as a single-colour silhouette for the menu bar (x is ink), on a 9 by 9 grid so it scales to
+ * 18 points by whole numbers: 2x on a standard screen and 4x on a Retina one. A foam cap, a gap, the
+ * tankard and its handle.
+ */
+export const MUG_TEMPLATE = [
+  'xxxxxx...',
+  '.........',
+  'xxxxxxxx.',
+  'xxxxxx.xx',
+  'xxxxxx..x',
+  'xxxxxx..x',
+  'xxxxxx.xx',
+  'xxxxxxxx.',
+  'xxxxxx...',
+]
+
+/** The same mug when there are updates: a bang cut out of the tankard. */
+export const MUG_TEMPLATE_ALERT = MUG_TEMPLATE.map((row, y) =>
+  y >= 3 && y <= 5 ? row.slice(0, 2) + '.' + row.slice(3) : y === 7 ? row.slice(0, 2) + '.' + row.slice(3) : row
+)
+
+/**
+ * The app icon's art on a 23 wide by 18 high grid: Meadow, wings raised, beside a mug of mead that she is
+ * holding up. The mug is drawn last, so it overlaps her side by a pixel or two.
+ */
+export const ICON_COLS = 23
+export const ICON_ROWS = 18
+export function iconRows(): string[] {
+  const canvas = Array.from({ length: ICON_ROWS }, () => '.'.repeat(ICON_COLS))
+  const put = (rows: string[], ox: number, oy: number) =>
+    rows.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (c !== '.') canvas[oy + y] = canvas[oy + y].slice(0, ox + x) + c + canvas[oy + y].slice(ox + x + 1)
+      })
+    )
+  put(wingRows.up, 0, 0)
+  put(bodyRows('idle'), 0, 0)
+  put(MUG, ICON_COLS - 10, ICON_ROWS - 10)
+  return canvas
 }
 
 const blank = () => Array.from({ length: GRID }, () => '.'.repeat(GRID))
@@ -110,6 +171,9 @@ export const PIXEL_PALETTE = {
     m: '#2a1a06',
     c: '#f0764a',
     r: '#d93a25',
+    f: '#fff1cf',
+    q: '#ffb81f',
+    a: '#d98200',
   },
   dark: {
     o: '#bbab8e',
@@ -122,6 +186,9 @@ export const PIXEL_PALETTE = {
     m: '#2a1a06',
     c: '#f0764a',
     r: '#d93a25',
+    f: '#fff1cf',
+    q: '#ffb81f',
+    a: '#d98200',
   },
 } as const
 
@@ -135,5 +202,6 @@ export function pixelBeeSprite() {
     poses: Object.fromEntries(PIXEL_POSES.map((p) => [p, bodyRows(p)])) as Record<PixelPose, string[]>,
     wings: wingRows,
     palette: PIXEL_PALETTE,
+    mug: MUG,
   }
 }

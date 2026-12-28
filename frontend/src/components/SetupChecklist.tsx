@@ -12,6 +12,7 @@ import { HoldToolbar } from '../context/ToolbarSignal'
 import { useModalDialog } from '../lib/useModalDialog'
 import DialogBackdrop from './DialogBackdrop'
 import ErrorAlert from './ErrorAlert'
+import PixelBee from './PixelBee'
 import { SetupFindings } from './SetupChecks'
 
 /**
@@ -40,11 +41,14 @@ function Checklist() {
     <dialog ref={ref} className="modal" onCancel={onCancel} aria-labelledby="setup-checklist-title">
       <HoldToolbar />
       <div className="modal-box max-w-2xl space-y-4">
-        <div>
-          <h2 id="setup-checklist-title" className="font-bold text-lg">
-            {t('setup.checklistTitle')}
-          </h2>
-          <p className="text-sm text-base-content/70">{t('setup.intro')}</p>
+        <div className="flex items-start gap-3">
+          <PixelBee still scale={3} />
+          <div>
+            <h2 id="setup-checklist-title" className="font-bold text-lg">
+              {t('setup.checklistTitle')}
+            </h2>
+            <p className="text-sm text-base-content/70">{t('setup.intro')}</p>
+          </div>
         </div>
         {error && <ErrorAlert title={t('setup.errorTitle')} message={error} className="text-sm" bee={false} />}
         {!report && loading && (
