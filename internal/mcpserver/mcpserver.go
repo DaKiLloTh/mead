@@ -70,6 +70,9 @@ type Backend interface {
 	// Setup is how Homebrew is set up on this Mac: the account, the prefix,
 	// the PATH and the shell.
 	Setup(ctx context.Context) (*setupcheck.Report, error)
+	// PlanArmMove is what moving an Intel Homebrew left in /usr/local to the
+	// Apple Silicon one would involve. It only reads.
+	PlanArmMove(ctx context.Context) (*ArmMoveAnswer, error)
 	Health(ctx context.Context) (*Health, error)
 	// Tools says whether this Mac has each command, and where it's from.
 	Tools(ctx context.Context, commands []string) ([]Tool, error)
@@ -458,6 +461,12 @@ func New(b Backend, version string) *mcp.Server {
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Setup(ctx))
 		})
+	addTool(g, readOnly(PlanArmMove, "Whether an Intel Homebrew is still installed in /usr/local on this Apple Silicon Mac (usually carried over from an old Mac, or installed under Rosetta), and what moving to the Apple Silicon Homebrew in /opt/homebrew would involve. "+
+		"It lists what the Intel Homebrew has (the formulae installed on purpose, the casks and the taps; the rest are dependencies Homebrew brings along), which Homebrew mead and a terminal use, what installing the same with the Apple Silicon one would install, which formulae have an arm64 bottle and which would be built from source, and, for the user to run in Terminal, the commands to remove the Intel Homebrew and the shell lines to change. "+
+		"Use it for \"why do I have two Homebrews?\" or \"is my Homebrew still Intel?\". It reads folders only: it never runs the Intel brew, and it changes nothing. The install is the user's to approve in mead, under Maintenance, Move to Apple Silicon; the removal commands need sudo and are never for an assistant to run."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.PlanArmMove(ctx))
+		})
 	addTool(g, readOnly("homebrew_health", "A summary: Homebrew's version, how many formulae and casks are installed, outdated, deprecated, disabled and pinned."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Health(ctx))
@@ -605,6 +614,7 @@ func New(b Backend, version string) *mcp.Server {
 	addTool(g, readOnly(ScanProject, "Read a project folder's well-known manifest files (package.json, .nvmrc, .tool-versions, pyproject.toml, requirements*.txt, Gemfile, go.mod, Cargo.toml, Dockerfile, compose files, a Makefile, a Brewfile and a README's brew install lines) at its top and one folder down, and say which tools it needs, which versions, what this Mac already has, what a version manager (asdf, mise, nvm, pyenv...) supplies, and what is left to install, with sizes and where each comes from. "+
 		"It never reads .env files, keys or other secrets, files over 256 KB, or links, and lists exactly which files it read and which it left alone. It changes nothing and runs nothing. Give the folder's full path. "+
 		"Each tool has a status: install, mismatch, installed, managed (a version manager supplies it: say so and give its command, don't fight it), elsewhere (found on this Mac, not from Homebrew) or unavailable. install holds the ticked formulae to pass to the install tool. "+
+		"The answer also has versionManagers: for nodenv, pyenv and rbenv, whether each is on this Mac and which of Homebrew's node, python and ruby versions it has no link for (state notSynced), so \"why does nodenv not see my Node 22?\" has an answer. Syncing (brew nodenv-sync and its kin) is the user's to run in mead, under Maintenance, Version managers. "+
 		"The user sees the same plan as a card in mead (Meadow panel, Set up a project) and installs it with one approval there."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, a scanProjectArgs) (*mcp.CallToolResult, any, error) {
 			return answer(scanProject(ctx, b, a.Path))

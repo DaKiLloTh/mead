@@ -477,6 +477,44 @@ try {
     check(seen.outside.length === 0, 'no request outside its own origin')
     await context.close()
   }
+
+  // 7. Interactive: Maintenance shows the Intel Homebrew move and the version manager sync, and
+  // pressing their buttons changes nothing.
+  {
+    console.log('\nInteractive: Intel Homebrew move and version manager sync')
+    const { page, seen, context } = await open(origin + '/index.html?interactive=1')
+    const f = await until(() => demoFrame(page).url().includes('app.html') && demoFrame(page), 'the app frame')
+    await until(() => f.evaluate(() => document.body.innerText.includes('packages can be upgraded')), 'the dashboard')
+    await f.locator('[data-guide="nav-maintenance"]').click()
+    const arm = f.locator('[data-guide="maintenance-arm-move"]')
+    await until(() => arm.isVisible(), 'the Intel Homebrew card')
+    await arm.getByRole('button', { name: 'Plan the move' }).click()
+    await until(() => arm.getByText('To install: 2').isVisible(), 'the plan')
+    check(true, 'the move shows what the Intel Homebrew has and what would be installed')
+    await arm.getByRole('button', { name: /^Install 2 with Apple Silicon Homebrew/ }).click()
+    const confirm = f.getByRole('dialog', { name: /Install 2 packages/ })
+    await until(() => confirm.isVisible(), 'the install confirm')
+    await confirm.getByRole('button', { name: 'Cancel' }).click()
+    await shot(page, 'interactive-arm-move')
+    const sync = f.locator('[data-guide="maintenance-version-managers"]')
+    await until(() => sync.isVisible(), 'the version managers card')
+    await sync.getByRole('button', { name: 'Sync with nodenv' }).click()
+    const syncConfirm = f.getByRole('dialog', { name: /Sync Homebrew's versions with nodenv/ })
+    await until(() => syncConfirm.isVisible(), 'the sync confirm')
+    check(true, 'the sync asks first and names the folder')
+    await syncConfirm.getByRole('button', { name: 'Cancel' }).click()
+    const calls = await f.evaluate(() => window.__demo.calls)
+    check(
+      calls.every((c) => c.kind !== 'changing'),
+      'neither changed anything'
+    )
+    check(
+      seen.errors.length === 0,
+      `no console errors or warnings${seen.errors.length ? ': ' + seen.errors.join(' | ') : ''}`
+    )
+    check(seen.outside.length === 0, 'no request outside its own origin')
+    await context.close()
+  }
 } catch (e) {
   console.error(e)
   failed++

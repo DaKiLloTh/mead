@@ -6,6 +6,7 @@ import { fakeInstallCommandLine, fakeInstallOptionChoices } from '../../src/demo
 import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
 import { fakeProjectPlan, fakeProjectPreview } from '../../src/test/projectFixtures'
 import { setupFine } from '../../src/test/setupFixtures'
+import { armNothing } from '../../src/test/armMoveFixtures'
 import {
   fakeSnapshotDiff,
   fakeSnapshotRestore,
@@ -466,6 +467,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     noBottle: [],
     atRisk: [],
   }),
+  'app.App.ArmMove': () => armNothing,
+  'app.App.VersionManagers': () => [],
   'app.App.SetupCheck': () => setupFine,
   'app.App.SetupChecklistSeen': () => true,
   'app.App.MarkSetupChecklistSeen': () => undefined,

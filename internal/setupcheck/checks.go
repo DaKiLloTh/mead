@@ -154,6 +154,19 @@ func checkBrews(in Inputs, prefix string, path []string) Check {
 	if len(c.Commands) == 0 {
 		c.Commands = append(c.Commands, Command{Kind: "whichBrew", Text: "which -a brew"})
 	}
+	// An Intel Homebrew next to a native one is the usual leftover of a Mac
+	// carried over from an Intel one, and mead can help move it.
+	if in.GOOS == "darwin" && in.Arch == "arm64" {
+		intel := in.IntelPrefix
+		if intel == "" {
+			intel = "/usr/local"
+		}
+		for _, b := range brews {
+			if prefixOf(b) == intel {
+				c.Reason = "intelAndArm"
+			}
+		}
+	}
 	return c
 }
 

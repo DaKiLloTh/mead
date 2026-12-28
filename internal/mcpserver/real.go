@@ -11,9 +11,11 @@ import (
 	"sync"
 	"time"
 
+	"mead/internal/armmove"
 	"mead/internal/brew"
 	"mead/internal/cleanup"
 	"mead/internal/cooloff"
+	"mead/internal/envsync"
 	"mead/internal/installpreview"
 	"mead/internal/move"
 	"mead/internal/platform"
@@ -41,6 +43,11 @@ type Real struct {
 	ListPackages func(ctx context.Context) ([]brew.BrewPackage, error)
 	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
+
+	// EnvSync replaces where version managers are looked for, in tests.
+	EnvSync func(envsync.Inputs) envsync.Inputs
+	// ArmSource replaces where the Apple Silicon move looks, in tests.
+	ArmSource func(armmove.Source) armmove.Source
 
 	// ProjectSource replaces where project plans look at this Mac, in tests.
 	ProjectSource *projectscan.Source
@@ -196,7 +203,11 @@ func (r *Real) ScanProject(ctx context.Context, path string) (*ProjectAnswer, er
 	if err != nil {
 		return nil, err
 	}
-	out := &ProjectAnswer{Plan: plan}
+	in := envsync.LiveInputs()
+	if r.EnvSync != nil {
+		in = r.EnvSync(in)
+	}
+	out := &ProjectAnswer{Plan: plan, VersionManagers: envsync.Load(in)}
 	var refs []PackageRef
 	for _, it := range plan.Items {
 		if it.Selected && it.Formula != "" {

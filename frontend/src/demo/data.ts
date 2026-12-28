@@ -265,3 +265,110 @@ export const snapshots = [
     bytes: 3000,
   },
 ]
+
+// An Intel Homebrew left in /usr/local on the demo's Apple Silicon Mac, as the Maintenance view shows it. Invented.
+const intelUninstall =
+  '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)" -- --path=/usr/local'
+export const armMove = {
+  applicable: true,
+  detected: true,
+  prefix: '/usr/local',
+  formulae: [
+    { name: 'wget', version: '1.25.0', tap: 'homebrew/core', onRequest: true, built: false },
+    { name: 'jq', version: '1.7.1', tap: 'homebrew/core', onRequest: true, built: false },
+    { name: 'ffmpeg', version: '7.1', tap: 'homebrew/core', onRequest: true, built: false },
+    { name: 'libidn2', version: '2.3.7', tap: 'homebrew/core', onRequest: false, built: false },
+  ],
+  casks: [{ name: 'iterm2', version: '3.5.0' }],
+  taps: [],
+  dependencies: 1,
+  brewfile: 'brew "ffmpeg"\nbrew "jq"\nbrew "wget"\ncask "iterm2"\n',
+  brew: '/opt/homebrew/bin/brew',
+  brewPrefix: '/opt/homebrew',
+  pathBrew: '/usr/local/bin/brew',
+  nativePrefix: '/opt/homebrew',
+  ready: true,
+  usingIntel: false,
+  terminalIntel: true,
+  plan: {
+    manifest: {
+      format: 1,
+      app: 'mead',
+      appVersion: '3.4.0',
+      createdAt: '2026-12-28T10:00:00Z',
+      arch: 'x86_64',
+      hasData: false,
+    },
+    install: [
+      { name: 'ffmpeg', cask: false, tap: '' },
+      { name: 'iterm2', cask: true, tap: '' },
+    ],
+    present: [
+      { name: 'wget', cask: false, tap: '' },
+      { name: 'jq', cask: false, tap: '' },
+    ],
+    skipped: [],
+    tapsToAdd: [],
+    tapsPresent: [],
+    other: [],
+    differentCpu: true,
+    pins: [],
+    services: [],
+    hasData: false,
+    merge: { favorites: 0, tags: 0, notes: 0, notesKept: 0, held: 0, settings: [] },
+  },
+  bottles: [{ name: 'ffmpeg', state: 'bottle' }],
+  buildFromSource: 0,
+  commands: [
+    { kind: 'uninstallPreview', text: intelUninstall + ' --dry-run' },
+    { kind: 'uninstall', text: intelUninstall },
+  ],
+  shellRemove: [{ file: '/Users/sam/.zprofile', number: 2, text: 'eval "$(/usr/local/bin/brew shellenv)"' }],
+  shellAdd: { line: 'eval "$(/opt/homebrew/bin/brew shellenv)"', file: '~/.zprofile', present: false },
+}
+
+// nodenv and pyenv on the demo Mac, with a Node that has no link yet.
+export const versionManagers = [
+  {
+    id: 'nodenv',
+    command: 'nodenv-sync',
+    language: 'Node',
+    installed: true,
+    available: true,
+    root: '/Users/sam/.nodenv',
+    versions: '/Users/sam/.nodenv/versions',
+    kegs: [
+      { formula: 'node@22', version: '22.11.0', link: '22.11.0', state: 'synced' },
+      { formula: 'node', version: '24.2.0', link: '24.2.0', state: 'notSynced' },
+    ],
+    links: [{ name: '22.11.0', target: '/opt/homebrew/Cellar/node@22/22.11.0', broken: false }],
+    broken: 0,
+    needsSync: true,
+  },
+  {
+    id: 'pyenv',
+    command: 'pyenv-sync',
+    language: 'Python',
+    installed: true,
+    available: true,
+    root: '/Users/sam/.pyenv',
+    versions: '/Users/sam/.pyenv/versions',
+    kegs: [{ formula: 'python@3.13', version: '3.13.1', link: '3.13.1', state: 'synced' }],
+    links: [{ name: '3.13.1', target: '/opt/homebrew/Cellar/python@3.13/3.13.1', broken: false }],
+    broken: 0,
+    needsSync: false,
+  },
+  {
+    id: 'rbenv',
+    command: 'rbenv-sync',
+    language: 'Ruby',
+    installed: false,
+    available: true,
+    root: '/Users/sam/.rbenv',
+    versions: '/Users/sam/.rbenv/versions',
+    kegs: [],
+    links: [],
+    broken: 0,
+    needsSync: false,
+  },
+]

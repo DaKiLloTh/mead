@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -152,54 +151,7 @@ type moveInputs struct {
 
 // planMove is NewPlan with the lookups done. Pure apart from the avail call.
 func planMove(b *move.Bundle, in moveInputs) (move.Plan, error) {
-	installed := map[string]bool{}
-	for _, p := range in.pkgs {
-		if !p.Installed {
-			continue
-		}
-		for _, n := range []string{p.Name, p.FullName} {
-			if n != "" {
-				installed[store.PkgKey(strings.ToLower(n), p.IsCask)] = true
-			}
-		}
-	}
-	tapped := map[string]bool{}
-	for _, t := range in.taps {
-		tapped[strings.ToLower(t)] = true
-	}
-	// Ask about each package that isn't installed and comes from Homebrew's own taps.
-	var formulae, casks []string
-	for _, e := range brew.ParseBrewfile(b.Brewfile) {
-		if e.Kind != "brew" && e.Kind != "cask" {
-			continue
-		}
-		name := e.Name
-		if strings.Contains(name, "/") {
-			if !strings.HasPrefix(name, "homebrew/core/") && !strings.HasPrefix(name, "homebrew/cask/") {
-				continue
-			}
-			name = path.Base(name)
-		}
-		if installed[store.PkgKey(strings.ToLower(name), e.Kind == "cask")] {
-			continue
-		}
-		if e.Kind == "cask" {
-			casks = append(casks, name)
-		} else {
-			formulae = append(formulae, name)
-		}
-	}
-	avail := map[string]move.Avail{}
-	if len(formulae)+len(casks) > 0 {
-		got, err := in.avail(formulae, casks)
-		if err != nil {
-			return move.Plan{}, err
-		}
-		for k, v := range got {
-			avail[k] = move.Avail{Missing: v.Missing, Disabled: v.Disabled, NeedsArch: v.NeedsArch}
-		}
-	}
-	return move.NewPlan(b, move.Env{Arch: in.arch, Installed: installed, Tapped: tapped, Avail: avail, Mine: in.mine}), nil
+	return move.PlanFor(b, move.Inputs{Pkgs: in.pkgs, Taps: in.taps, Avail: in.avail, Mine: in.mine, Arch: in.arch})
 }
 
 func (a *App) planMoveFile(ctx context.Context, file string) (*move.Bundle, move.Plan, error) {
@@ -213,24 +165,7 @@ func (a *App) planMoveFile(ctx context.Context, file string) (*move.Bundle, move
 
 // planMoveBundle works out what installing the bundle's Brewfile would do here.
 func (a *App) planMoveBundle(ctx context.Context, b *move.Bundle) (move.Plan, error) {
-	pkgs, err := brew.ListInstalled(ctx)
-	if err != nil {
-		return move.Plan{}, err
-	}
-	taps, err := brew.Taps(ctx)
-	if err != nil {
-		return move.Plan{}, err
-	}
-	names := make([]string, len(taps))
-	for i, t := range taps {
-		names[i] = t.Name
-	}
-	return planMove(b, moveInputs{
-		pkgs: pkgs, taps: names, mine: a.store.Snapshot(), arch: move.ThisArch(runtime.GOARCH),
-		avail: func(f, c []string) (map[string]brew.PackageAvailability, error) {
-			return brew.CheckAvailability(ctx, f, c)
-		},
-	})
+	return move.PlanHere(ctx, b, a.store.Snapshot(), move.ThisArch(runtime.GOARCH))
 }
 
 // PreviewMoveBundle says what importing the bundle at file would do. It

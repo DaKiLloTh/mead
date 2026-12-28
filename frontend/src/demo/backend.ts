@@ -8,7 +8,18 @@ import { emitEvent } from './runtime'
 import * as fakeChat from './fakeChat'
 import * as fakeTry from './fakeTry'
 import { fakeInstallCommandLine, fakeInstallOptionChoices } from './installOptions'
-import { collections, outdated, packages, services, snapshots, taps, trustList, vulnerabilities } from './data'
+import {
+  armMove,
+  collections,
+  outdated,
+  packages,
+  services,
+  snapshots,
+  taps,
+  trustList,
+  versionManagers,
+  vulnerabilities,
+} from './data'
 
 type Fake = (...args: never[]) => unknown
 type Args = unknown[]
@@ -315,6 +326,14 @@ const reads: Record<string, Fake> = {
   SearchPopularity: () => ({}),
   ServiceEnv: () => ({ path: '~/.homebrew/services/env', text: '', exists: false }),
   ServiceLog: () => ({ text: '', truncated: false }),
+  ArmMove: () => armMove,
+  ArmMoveSize: () => ({ bytes: 1_800_000_000, human: '1.8 GB' }),
+  PreviewArmMove: () => ({
+    items: [],
+    download: { bytes: 96_000_000, human: '96 MB', known: 2, unknown: 0 },
+    onDisk: { bytes: 310_000_000, human: '310 MB', known: 2, unknown: 0 },
+  }),
+  VersionManagers: () => versionManagers,
   Snapshots: () => snapshots,
   SnapshotSettings: () => ({
     dir: '/Users/sam/Library/Application Support/mead/snapshots',
@@ -466,6 +485,8 @@ const silent = [
 // Would change something in the real app.
 const changing = [
   'AddToBrewfile',
+  'StartArmMove',
+  'SyncVersionManager',
   'AdoptCask',
   'AnalyticsSetEnabled',
   'ApplyDoctorFix',

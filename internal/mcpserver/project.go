@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 
+	"mead/internal/envsync"
 	"mead/internal/installpreview"
 	"mead/internal/projectscan"
 )
@@ -27,6 +28,11 @@ type ProjectAnswer struct {
 	Install []string `json:"install"`
 	// Untrusted says the plan comes from files in the project.
 	Untrusted bool `json:"untrusted"`
+	// VersionManagers says, for nodenv, pyenv and rbenv, whether each is on this
+	// Mac and which of Homebrew's node, python and ruby versions it has no link
+	// for, so "why does nodenv not see my Node 22" has an answer. Syncing is
+	// the user's to do in mead (Maintenance, Version managers).
+	VersionManagers []envsync.Manager `json:"versionManagers"`
 	// ForThePerson says how to go on.
 	ForThePerson string `json:"forThePerson"`
 }

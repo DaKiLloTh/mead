@@ -168,6 +168,8 @@ describe('en translation resource file', () => {
       'assistant',
       'deprecation',
       'moveMac',
+      'armMove',
+      'versionSync',
       'outlook',
       'setup',
       'snapshots',

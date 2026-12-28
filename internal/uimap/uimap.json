@@ -620,6 +620,20 @@
     "does": "Below the doctor on the Doctor tab: checks how Homebrew is set up on this Mac (administrator account, prefix, PATH order, shell) and gives commands to copy."
   },
   {
+    "id": "maintenance-arm-move",
+    "view": "maintenance",
+    "labelKey": "armMove.title",
+    "label": "Move Homebrew to Apple Silicon",
+    "does": "On the Doctor tab, only when an Intel Homebrew is still in /usr/local on an Apple Silicon Mac: lists what it has, shows what installing the same with the Apple Silicon Homebrew would do (with arm64 bottles), installs it after a confirm, and gives the commands to remove the Intel Homebrew and the shell lines to change. mead never removes it."
+  },
+  {
+    "id": "maintenance-version-managers",
+    "view": "maintenance",
+    "labelKey": "versionSync.title",
+    "label": "Version managers",
+    "does": "On the Doctor tab, when nodenv, pyenv or rbenv is installed: shows which of Homebrew's node, python and ruby versions are linked into it, and runs brew nodenv-sync, pyenv-sync or rbenv-sync as a job after a confirm."
+  },
+  {
     "id": "maintenance-clear-cache",
     "view": "maintenance",
     "labelKey": "maintenance.clearCacheButton",

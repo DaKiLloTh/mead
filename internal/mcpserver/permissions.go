@@ -12,7 +12,7 @@ import (
 // PrivateTools.
 var ReadTools = []string{
 	"list_installed", "list_updates", "search", "package_info", "check_tools",
-	"check_vulnerabilities", "verify_packages", "find_broken_packages", "check_casks", "trust_list", "check_mac_outlook", "check_setup", "homebrew_health",
+	"check_vulnerabilities", "verify_packages", "find_broken_packages", "check_casks", "trust_list", "check_mac_outlook", "check_setup", PlanArmMove, "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "plan_install", ProposeTry, "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions",
 	"list_collections", "make_brewfile", "check_brewfile", ListSnapshots, DiffSnapshot, "release_notes", JobLog, DescribeMoveBundle, ScanProject,
