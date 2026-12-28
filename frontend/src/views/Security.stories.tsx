@@ -3,6 +3,7 @@ import { expect } from 'storybook/test'
 import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { vulnScanSignal, initialVulnScanState } from '../context/VulnScanSignal'
 import Security from './Security'
+import { expectTablesReadable } from '../test/tableWidth'
 
 const meta: Meta<typeof Security> = {
   title: 'Views/Security',
@@ -139,5 +140,53 @@ export const FocusedNothingOpen: Story = {
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('wget has no open advisories in the last scan.')).toBeVisible()
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  parameters: {
+    backend: {
+      'app.App.ScanVulnerabilities': () => [
+        {
+          name: 'a-rather-long-package-name-with-many-parts@3.14',
+          isCask: false,
+          version: '3.5.0',
+          skipped: false,
+          patched: [],
+          open: [
+            {
+              id: 'CVE-2026-0001',
+              severity: 'high',
+              summary: 'An example advisory with a summary that runs long',
+              aliases: [],
+              fixedVersions: ['3.5.1'],
+            },
+          ],
+        },
+        {
+          name: 'openssl@3',
+          isCask: false,
+          version: '3.5.0',
+          skipped: false,
+          patched: [],
+          open: [
+            { id: 'CVE-2026-0002', severity: 'critical', summary: 'Another', aliases: [], fixedVersions: ['3.5.1'] },
+          ],
+        },
+      ],
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /scan/i }))
+    await canvas.findByText('openssl@3')
+    await expectTablesReadable(canvasElement)
   },
 }

@@ -219,7 +219,7 @@ export default function Taps() {
                     <ChevronDownIcon
                       className={`size-3.5 shrink-0 transition-transform ${expanded.value === tap.name ? '' : '-rotate-90'}`}
                     />
-                    <span className="truncate">{tap.name}</span>
+                    <span className="wrap-anywhere text-left">{tap.name}</span>
                   </button>
                   <TrustBadge trust={tap.trust} />
                   <span className="flex-1" />

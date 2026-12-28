@@ -301,7 +301,12 @@ export default function AppStore() {
                 </button>
               </div>
               <TableShell
-                colgroup={[<col />, <col className="w-24" />, <col className="w-24" />, <col className="w-28" />]}
+                colgroup={[
+                  <col />,
+                  <col className="hidden @xl:table-column w-24" />,
+                  <col className="hidden @md:table-column w-20 @xl:w-24" />,
+                  <col className="w-28" />,
+                ]}
               >
                 <tbody>
                   {results.value.map((r) => (
@@ -309,13 +314,13 @@ export default function AppStore() {
                       <td className="font-medium">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <PackageIcon name={r.name} isCask={false} isMas className="size-5" />
-                          <span className="truncate" title={r.name}>
+                          <span className="wrap-anywhere min-w-0" title={r.name}>
                             {r.name}
                           </span>
                         </div>
                       </td>
-                      <td className="font-mono text-xs">{r.version}</td>
-                      <td className="text-xs">{r.free ? t('appstore.priceFree') : r.price}</td>
+                      <td className="hidden @xl:table-cell font-mono text-xs">{r.version}</td>
+                      <td className="hidden @md:table-cell text-xs">{r.free ? t('appstore.priceFree') : r.price}</td>
                       <td className="text-right">
                         {installedIds.has(r.id) ? (
                           <span className="badge badge-sm badge-ghost">{t('common.badgeInstalled')}</span>
@@ -350,7 +355,7 @@ export default function AppStore() {
             </div>
           )}
 
-          <TableShell colgroup={[<col />, <col className="w-56" />, <col className="w-28" />]}>
+          <TableShell colgroup={[<col />, <col className="w-32 @2xl:w-56" />, <col className="w-28" />]}>
             <thead>
               <tr>
                 <th>{t('appstore.colName')}</th>
@@ -364,7 +369,7 @@ export default function AppStore() {
                   <td className="font-medium">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <PackageIcon name={app.name} isCask={false} isMas className="size-5" />
-                      <span className="truncate">{app.name}</span>
+                      <span className="wrap-anywhere min-w-0">{app.name}</span>
                     </div>
                   </td>
                   <td className="font-mono text-xs wrap-break-word">

@@ -239,17 +239,17 @@ export default function Updates() {
         <TableShell
           colgroup={[
             <col />,
-            <col className="hidden lg:table-column w-24" />,
-            <col className="w-28 lg:w-40" />,
-            <col className="w-28 lg:w-36" />,
-            <col className="w-36 lg:w-40" />,
+            <col className="hidden @3xl:table-column w-24" />,
+            <col className="hidden @xl:table-column w-28 @3xl:w-40" />,
+            <col className="w-28 @3xl:w-36" />,
+            <col className="w-36 @3xl:w-40" />,
           ]}
         >
           <thead>
             <tr>
               <th>{t('updates.colName')}</th>
-              <th className="hidden lg:table-cell">{t('updates.colType')}</th>
-              <th>{t('updates.colInstalled')}</th>
+              <th className="hidden @3xl:table-cell">{t('updates.colType')}</th>
+              <th className="hidden @xl:table-cell">{t('updates.colInstalled')}</th>
               <th>{t('updates.colLatest')}</th>
               <th className="text-right">{t('updates.colActions')}</th>
             </tr>
@@ -266,36 +266,38 @@ export default function Updates() {
                       onClick={() => (detail.value = { name: p.name, isCask: p.isCask })}
                     >
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate max-w-full" title={p.name}>
+                        <span className="wrap-anywhere min-w-0" title={p.name}>
                           {p.name}
                         </span>
                         {p.securityFix && (
                           <span
-                            className="badge badge-error badge-sm font-semibold max-w-full"
+                            className="badge badge-error badge-sm font-semibold shrink-0 whitespace-nowrap"
                             title={t('updates.securityFixTooltip')}
                           >
-                            <span className="truncate" title={t('updates.securityFix')}>
-                              {t('updates.securityFix')}
-                            </span>
+                            {t('updates.securityFix')}
                           </span>
                         )}
                         {p.heldDays > 0 && (
                           <span
-                            className="badge badge-warning badge-sm badge-outline max-w-full"
+                            className="badge badge-warning badge-sm badge-outline shrink-0 whitespace-nowrap"
                             title={t('updates.heldTooltip')}
                           >
-                            <span className="truncate">{t('updates.heldBadge', { count: p.heldDays })}</span>
+                            {t('updates.heldBadge', { count: p.heldDays })}
                           </span>
                         )}
                       </div>
+
                       {deprecations.value.get(rowKey) && (
                         <DeprecationNotice deprecation={deprecations.value.get(rowKey) as Deprecation} />
                       )}
                     </td>
-                    <td className="hidden lg:table-cell">
+                    <td className="hidden @3xl:table-cell">
                       <TypeBadge isCask={p.isCask} />
                     </td>
-                    <td className="font-mono text-xs truncate" title={p.installedVersions.join(', ')}>
+                    <td
+                      className="hidden @xl:table-cell font-mono text-xs truncate"
+                      title={p.installedVersions.join(', ')}
+                    >
                       {p.installedVersions.join(', ')}
                     </td>
                     <td className="font-mono text-xs font-semibold text-primary truncate" title={p.currentVersion}>

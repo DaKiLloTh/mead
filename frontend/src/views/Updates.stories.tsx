@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
 import Updates from './Updates'
 import { refreshInstalledPackages } from '../context/InstalledPackagesSignal'
+import { expectTablesReadable } from '../test/tableWidth'
 
 const meta: Meta<typeof Updates> = {
   title: 'Views/Updates',
@@ -188,7 +189,7 @@ export const NarrowHeader: Story = {
   },
 }
 
-// The badges wrap under a long name instead of being clipped away.
+// The badges wrap under a long name instead of being clipped away, and the name wraps too.
 export const NarrowBadges: Story = {
   globals: { viewport: { value: 'smallest' } },
   parameters: {
@@ -216,7 +217,31 @@ export const NarrowBadges: Story = {
     await expect(fix.closest('.badge')!.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
     await expect(hold.closest('.badge')!.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right)
     const name = canvas.getByTitle('a-package-with-a-very-long-name-that-keeps-going-and-going')
-    await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth)
+    // The long name wraps onto more lines rather than being cut off.
+    await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth + 1)
     await expect(name.clientWidth).toBeGreaterThan(100)
+  },
+}
+
+// The width the Meadow panel leaves at a 440px container: columns give way, names wrap.
+export const PanelOpen: Story = {
+  parameters: {
+    backend: {
+      'app.App.Outdated': () => [
+        held('curl', 0, { securityFix: true }),
+        held('a-rather-long-package-name-with-many-parts@3.14', 3, { securityFix: true }),
+      ],
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('curl')
+    await expectTablesReadable(canvasElement)
   },
 }
