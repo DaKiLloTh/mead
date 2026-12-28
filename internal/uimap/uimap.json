@@ -603,7 +603,7 @@
     "id": "maintenance-tabs",
     "view": "maintenance",
     "label": "Maintenance tabs",
-    "does": "Tabs for Doctor, Cleanup, Leftovers, Brewfile and Repair."
+    "does": "Tabs for Doctor, Repair, Cleanup, Leftovers, Brewfile, Snapshots, Move to a new Mac and Config."
   },
   {
     "id": "maintenance-doctor",
@@ -688,6 +688,70 @@
     "label": "Import Brewfile…",
     "does": "Installs everything a Brewfile lists, after you approve.",
     "needs": "a Brewfile chosen"
+  },
+  {
+    "id": "snapshots-take",
+    "view": "maintenance",
+    "labelKey": "snapshots.takeButton",
+    "label": "Take snapshot",
+    "does": "Saves a dated snapshot of what is installed on this Mac: formulae, casks, taps, App Store apps and VS Code extensions.",
+    "needs": "the Snapshots tab open"
+  },
+  {
+    "id": "snapshots-auto",
+    "view": "maintenance",
+    "labelKey": "snapshots.autoLabel",
+    "label": "Save a snapshot before mead changes packages",
+    "does": "Switch: when on, mead saves a snapshot before it installs, upgrades or removes packages, so there is always a point to go back to.",
+    "needs": "the Snapshots tab open"
+  },
+  {
+    "id": "snapshots-row-compare",
+    "view": "maintenance",
+    "labelKey": "snapshots.compare",
+    "label": "Compare",
+    "does": "Shows how this Mac differs from that snapshot: what was added, removed or updated since. Changes nothing.",
+    "needs": "the Snapshots tab open and a snapshot"
+  },
+  {
+    "id": "snapshots-row-restore",
+    "view": "maintenance",
+    "labelKey": "snapshots.restore",
+    "label": "Restore…",
+    "does": "Opens a preview of what restoring that snapshot would install and remove. Nothing happens until the user approves, and only the user can.",
+    "needs": "the Snapshots tab open and a snapshot"
+  },
+  {
+    "id": "casks-check",
+    "view": "maintenance",
+    "labelKey": "maintenance.casksCheck",
+    "label": "Check casks again",
+    "does": "On the Repair tab: looks for casks whose app is missing or half-updated. Only reads.",
+    "needs": "the Repair tab open"
+  },
+  {
+    "id": "casks-row-reinstall",
+    "view": "maintenance",
+    "labelKey": "common.reinstall",
+    "label": "Reinstall",
+    "does": "On the Repair tab: reinstalls that cask to put its app back, after the usual confirm.",
+    "needs": "the Repair tab open and a broken cask listed"
+  },
+  {
+    "id": "casks-row-remove",
+    "view": "maintenance",
+    "labelKey": "maintenance.casksRemove",
+    "label": "Remove entry",
+    "does": "On the Repair tab: drops Homebrew's record of a cask whose app is gone, after a confirm.",
+    "needs": "the Repair tab open and a cask whose app is gone"
+  },
+  {
+    "id": "casks-row-skip",
+    "view": "maintenance",
+    "labelKey": "maintenance.casksSkip",
+    "label": "Skip",
+    "does": "On the Repair tab: stops listing that cask as broken, for a cask the user knows is fine.",
+    "needs": "the Repair tab open and a broken cask listed"
   },
   {
     "id": "history-clear",
@@ -868,6 +932,30 @@
     "label": "Install",
     "does": "Installs this package.",
     "needs": "a package dialog open, not installed"
+  },
+  {
+    "id": "install-options",
+    "view": "dialog:install-preview",
+    "labelKey": "installOptions.title",
+    "label": "Options",
+    "does": "Disclosure in the install and reinstall confirm: tick Build from source or other install flags. Starts closed unless flags were remembered.",
+    "needs": "an install or reinstall confirm open"
+  },
+  {
+    "id": "install-command",
+    "view": "dialog:install-preview",
+    "labelKey": "installOptions.willRun",
+    "label": "This will run:",
+    "does": "The exact brew command the confirm will run, with any flags chosen under Options.",
+    "needs": "an install or reinstall confirm open"
+  },
+  {
+    "id": "detail-commands",
+    "view": "dialog:package",
+    "labelKey": "packageDetail.commandsTitle",
+    "label": "Commands",
+    "does": "List of the commands an installed formula puts on the PATH, each with Copy, Open in Terminal and Try it.",
+    "needs": "a package dialog open for an installed formula"
   },
   {
     "id": "upgrade-preview-confirm",

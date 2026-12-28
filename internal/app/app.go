@@ -948,10 +948,10 @@ func (a *App) TapUntrust(name string) string {
 
 func (a *App) setTapTrust(command, verb, name string) string {
 	title := fmt.Sprintf("%s %s", verb, name)
-	if err := brew.ValidName(name); err != nil {
-		return a.jobs.Fail(title, err.Error())
+	if err := brew.ValidTrustName(name); err != nil {
+		return a.job().Fail(title, err.Error())
 	}
-	return a.jobs.StartTracked(title, a.record(command, name, false), command, "--tap", name)
+	return a.job().StartTracked(title, a.record(command, name, false), command, "--tap", name)
 }
 
 // RepairTaps puts back missing links to what taps provide, and follows any

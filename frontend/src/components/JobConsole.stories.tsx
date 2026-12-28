@@ -122,7 +122,14 @@ const queuedJob = (name: string, position: number): JobState => ({
   lines: [],
 })
 
+const flagsJob: JobState = {
+  ...runningJob,
+  id: 'install-ripgrep-all',
+  title: 'Install ripgrep-all (--build-from-source)',
+}
+
 const scenarios = {
+  flags: [flagsJob],
   queue: [
     runningJob,
     queuedJob('jq', 1),
@@ -184,6 +191,17 @@ export default meta
 type Story = StoryObj<StoryArgs>
 
 export const Default: Story = {}
+
+export const FlagsInTitle: Story = {
+  args: { scenario: 'flags' },
+  play: async ({ canvas }) => {
+    // "--" in a proportional font is drawn as one short dash, which is a different flag.
+    await expect(await canvas.findByRole('region', { name: 'Activity' })).toBeInTheDocument()
+    const flags = await canvas.findAllByText('--build-from-source')
+    await expect(flags.length).toBeGreaterThan(0)
+    for (const f of flags) await expect(getComputedStyle(f).fontFamily).toMatch(/mono/i)
+  },
+}
 
 export const Empty: Story = {
   args: { scenario: 'empty' },

@@ -85,6 +85,18 @@ func TestTrustArgs(t *testing.T) {
 		{true, TrustFormula, "--tap", "", "invalid package name"},
 		{true, TrustFormula, "a/b/c d", "", "invalid package name"},
 		{true, TrustFormula, "a/../c", "", "invalid package name"},
+		{false, TrustTap, "https://github.com/foo/bar", "untrust --tap https://github.com/foo/bar", ""},
+		{false, TrustTap, "git@github.com:foo/bar.git", "untrust --tap git@github.com:foo/bar.git", ""},
+		{false, TrustTap, "ssh://git@host/foo/bar", "untrust --tap ssh://git@host/foo/bar", ""},
+		{false, TrustTap, "git://host/foo/bar.git", "untrust --tap git://host/foo/bar.git", ""},
+		{true, TrustTap, "https://host/foo/bar;rm -rf", "", "invalid tap address"},
+		{true, TrustTap, "https://host/$(id)", "", "invalid tap address"},
+		{true, TrustTap, "https://host/a b", "", "invalid tap address"},
+		{true, TrustTap, "https://host/a\nb", "", "invalid tap address"},
+		{true, TrustTap, "ftp://host/foo", "", "invalid tap address"},
+		{true, TrustTap, "file:///etc/passwd", "", "invalid tap address"},
+		{true, TrustTap, "https://host/../x", "", "invalid tap address"},
+		{true, TrustTap, "https://", "", "invalid tap address"},
 		{true, "everything", "a/b", "", "don't know"},
 		{true, "", "a/b", "", "don't know"},
 	}
@@ -124,5 +136,27 @@ func TestLoadTrustReportsOtherErrors(t *testing.T) {
 	fakeBrewScript(t, "echo 'Error: trust.json is insecure' >&2; exit 1\n")
 	if _, err := LoadTrust(context.Background()); err == nil || !strings.Contains(err.Error(), "insecure") {
 		t.Errorf("err = %v, want brew's message", err)
+	}
+}
+
+func TestTrustEntryMarksWebAddressesAsRemote(t *testing.T) {
+	for _, name := range []string{"https://github.com/foo/bar", "git@github.com:foo/bar.git", "ssh://git@host/foo/bar"} {
+		if e := trustEntry(TrustTap, name); !e.ByRemote {
+			t.Errorf("%q should be ByRemote", name)
+		}
+	}
+	if trustEntry(TrustTap, "foo/bar").ByRemote {
+		t.Error("user/repo is not by remote")
+	}
+}
+
+func TestTrustArgsForARemoteEntryFromTheListing(t *testing.T) {
+	list, err := ParseTrust(`{"taps":["https://github.com/foo/bar"],"formulae":[],"casks":[],"commands":[]}`)
+	if err != nil || len(list.Entries) != 1 || !list.Entries[0].ByRemote {
+		t.Fatalf("%+v %v", list, err)
+	}
+	args, err := TrustArgs(false, list.Entries[0].Kind, list.Entries[0].Name)
+	if err != nil || strings.Join(args, " ") != "untrust --tap https://github.com/foo/bar" {
+		t.Errorf("got %v, %v", args, err)
 	}
 }

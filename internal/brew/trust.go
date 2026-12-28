@@ -91,7 +91,7 @@ func ParseTrust(out string) (TrustList, error) {
 func trustEntry(kind TrustKind, name string) TrustEntry {
 	e := TrustEntry{Kind: kind, Name: name, Tap: name}
 	if kind == TrustTap {
-		e.ByRemote = strings.Count(name, "/") != 1
+		e.ByRemote = LooksLikeRemote(name) || strings.Count(name, "/") != 1
 		return e
 	}
 	if i := strings.LastIndex(name, "/"); i > 0 {
@@ -125,8 +125,13 @@ func TrustArgs(trust bool, kind TrustKind, name string) ([]string, error) {
 	if !slices.Contains(trustKinds, kind) {
 		return nil, fmt.Errorf("don't know what to trust for %q: use tap, formula, cask or command", kind)
 	}
-	if err := ValidName(name); err != nil {
+	if err := ValidTrustName(name); err != nil {
 		return nil, err
+	}
+	if LooksLikeRemote(name) {
+		// A web address has no user/repo shape to check, and Homebrew
+		// matches it against the entries it has stored.
+		return []string{trustVerb(trust), "--" + string(kind), name}, nil
 	}
 	need := 1
 	if kind != TrustTap {
@@ -138,9 +143,12 @@ func TrustArgs(trust bool, kind TrustKind, name string) ([]string, error) {
 		}
 		return nil, fmt.Errorf("a %s is named user/repo/%s, with the tap it is from", kind, kind)
 	}
-	verb := "untrust"
+	return []string{trustVerb(trust), "--" + string(kind), name}, nil
+}
+
+func trustVerb(trust bool) string {
 	if trust {
-		verb = "trust"
+		return "trust"
 	}
-	return []string{verb, "--" + string(kind), name}, nil
+	return "untrust"
 }

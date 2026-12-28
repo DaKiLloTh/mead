@@ -129,7 +129,7 @@ export default function FormulaCommandsPanel({ name, onTry }: Props) {
   const ordered = inShowOrder(info.commands, name)
   const shown = all.value ? ordered : ordered.slice(0, COMMANDS_SHOWN)
   return (
-    <div data-testid="formula-commands">
+    <div data-testid="formula-commands" data-guide="detail-commands">
       <div className="font-medium text-xs uppercase text-base-content/50 mb-1">{t('packageDetail.commandsTitle')}</div>
       <ul className="divide-y divide-base-300/60">
         {shown.map((c) => (

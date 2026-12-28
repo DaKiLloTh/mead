@@ -131,7 +131,10 @@ export default function InstallOptionsPanel({ state, command, context }: Props) 
         open={state.initiallyOpen.value}
         className="rounded-box border border-base-300 bg-floor"
       >
-        <summary className="cursor-pointer p-3 flex items-center gap-2 text-sm font-medium">
+        <summary
+          data-guide="install-options"
+          className="cursor-pointer p-3 flex items-center gap-2 text-sm font-medium"
+        >
           <span className="flex-1 min-w-0">{t('installOptions.title')}</span>
           {chosen.length > 0 && (
             <span className="badge badge-sm badge-primary badge-soft">
@@ -237,7 +240,7 @@ function CommandLine({ state }: { state: InstallOptionsState }) {
   }
   if (!state.commandLine.value) return null
   return (
-    <p className="text-xs text-base-content/70" data-testid="install-command">
+    <p className="text-xs text-base-content/70" data-testid="install-command" data-guide="install-command">
       <span className="font-medium">{t('installOptions.willRun')}</span>{' '}
       <code className="font-mono break-all text-base-content">{state.commandLine.value}</code>
     </p>

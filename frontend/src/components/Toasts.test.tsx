@@ -27,10 +27,10 @@ const toast = { id: '1', type: 'success', message: 'wget installed' }
 const css = readFileSync('src/style.css', 'utf8')
 
 describe('Toasts', () => {
-  it('is one named group that stays mounted, with a role on each toast', () => {
+  it('is one named region landmark that stays mounted, with a role on each toast', () => {
     state.value = { toasts: [] }
     const empty = render(<Toasts />)
-    expect(empty.container.querySelectorAll('[role="group"][aria-label="toasts.label"]')).toHaveLength(1)
+    expect(empty.container.querySelectorAll('[role="region"][aria-label="toasts.label"]')).toHaveLength(1)
     cleanup()
     state.value = { toasts: [toast, { ...toast, id: '2', type: 'error' }] }
     const { container } = render(<Toasts />)
@@ -137,5 +137,13 @@ describe('Toasts', () => {
     expect(fns.pauseToast).toHaveBeenCalledWith('1')
     fireEvent.focusOut(el)
     expect(fns.resumeToast).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('Toasts flags', () => {
+  it('shows install flags in the mono font so "--" is not drawn as one dash', () => {
+    state.value = { toasts: [{ ...toast, message: 'Installed ripgrep-all (--build-from-source)' }] }
+    const { container } = render(<Toasts />)
+    expect(container.querySelector('code.font-mono')?.textContent).toBe('--build-from-source')
   })
 })

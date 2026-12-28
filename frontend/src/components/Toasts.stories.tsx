@@ -43,6 +43,25 @@ export const Success: Story = {
   ],
 }
 
+export const WithFlags: Story = {
+  decorators: [
+    (Story) => {
+      mockToastsSignal.value = [
+        { id: '1', type: 'success', message: 'Installed ripgrep-all (--build-from-source, --HEAD)' },
+      ]
+      return <Story />
+    },
+  ],
+  play: async ({ canvas }) => {
+    // The flags are set in the mono font, so "--" is never drawn as a single short dash.
+    const flag = await canvas.findByText('--build-from-source')
+    await expect(flag.tagName).toBe('CODE')
+    await expect(getComputedStyle(flag).fontFamily).toMatch(/mono/i)
+    await expect(canvas.getByRole('region', { name: 'Notifications' })).toBeInTheDocument()
+    await expectNoA11yViolations(canvas.getByRole('region', { name: 'Notifications' }))
+  },
+}
+
 export const Error: Story = {
   decorators: [
     (Story) => {
@@ -71,7 +90,7 @@ export const MultipleChecked: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getAllByRole('status')).toHaveLength(2)
     await expect(canvas.getAllByRole('alert')).toHaveLength(1)
-    await expect(canvas.getByRole('group', { name: 'Notifications' })).toBeInTheDocument()
+    await expect(canvas.getByRole('region', { name: 'Notifications' })).toBeInTheDocument()
     // Newest on top.
     const texts = [...canvasElement.querySelectorAll('.alert')].map((el) => el.textContent)
     await expect(texts[0]).toContain('broken-formula')

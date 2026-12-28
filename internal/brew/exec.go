@@ -54,6 +54,37 @@ func ValidName(name string) error {
 	return nil
 }
 
+// remotePattern is a tap's web address as Homebrew trusts it: scheme://host/path
+// with https, ssh or git, or the scp form user@host:path. Only characters that
+// mean nothing to a shell appear in it.
+var remotePattern = regexp.MustCompile(`^(?:(?:https|ssh|git)://[A-Za-z0-9][A-Za-z0-9@:._~+%-]*(?:/[A-Za-z0-9@:._~+%-]+)+|[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*:[A-Za-z0-9@._~+%-][A-Za-z0-9@/._~+%-]*)$`)
+
+// LooksLikeRemote says whether name is a web address and not a user/repo name,
+// by Homebrew's own test (Tap.remote_reference?): a colon after the first
+// segment.
+func LooksLikeRemote(name string) bool {
+	head, rest, ok := strings.Cut(name, ":")
+	return ok && rest != "" && !strings.Contains(head, "/")
+}
+
+// ValidRemote reports whether name is safe to pass to brew as the web address
+// of a tap. It is passed as a single argument, never through a shell.
+func ValidRemote(name string) error {
+	if !remotePattern.MatchString(name) || strings.Contains(name, "..") {
+		return fmt.Errorf("invalid tap address: %q", name)
+	}
+	return nil
+}
+
+// ValidTrustName checks the name of a trust entry: a package or tap name, or
+// for a tap trusted by its web address, that address.
+func ValidTrustName(name string) error {
+	if LooksLikeRemote(name) {
+		return ValidRemote(name)
+	}
+	return ValidName(name)
+}
+
 var tapPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 
 // ValidTap checks a tap name, user/repo. It's the name without the

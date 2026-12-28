@@ -45,6 +45,25 @@ describe('JobConsole', () => {
     expect(() => render(<JobConsole />)).not.toThrow()
   })
 
+  it('is a named landmark, and sets flags in a job title in the mono font', () => {
+    mockJobs.open = false
+    mockJobs.value = [
+      {
+        id: 'j9',
+        title: 'Install ripgrep-all (--build-from-source)',
+        status: 'running',
+        startedAt: 0,
+        quiet: false,
+        interactive: false,
+        lines: [],
+      },
+    ]
+    const { container } = render(<JobConsole />)
+    expect(screen.getByRole('region', { name: 'jobConsole.activity' })).toBeTruthy()
+    expect(container.querySelector('code.font-mono')?.textContent).toBe('--build-from-source')
+    mockJobs.value = []
+  })
+
   it('says why a quiet running job is waiting, and only while it is running', () => {
     const job = {
       id: 'j1',
