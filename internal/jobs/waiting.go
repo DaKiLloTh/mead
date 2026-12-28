@@ -70,7 +70,9 @@ type procInfo struct {
 func readProcs(ctx context.Context) ([]procInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, psTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "ps", "-axo", "pid=,ppid=,comm=").Output()
+	// -A and -o work on both macOS (BSD) ps and Linux procps. BSD-style "-axo"
+	// is an error on procps, which reads -x as an unsupported SysV option.
+	out, err := exec.CommandContext(ctx, "ps", "-A", "-o", "pid=,ppid=,comm=").Output()
 	if err != nil {
 		return nil, err
 	}
