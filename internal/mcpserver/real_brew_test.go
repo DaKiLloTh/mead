@@ -70,7 +70,9 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if l, err := r.Leftovers(ctx); err != nil || l == nil {
 		t.Errorf("Leftovers = %v, %v", l, err)
 	}
-	if c, err := r.CleanupSuggestions(ctx); err != nil || c.Checked == 0 || c.Suggestions == nil {
+	// It looks at every installed package, however many that is: a CI runner's
+	// Homebrew can have none, so that is not a failure.
+	if c, err := r.CleanupSuggestions(ctx); err != nil || c.Checked != len(installedPkgs) || c.Suggestions == nil {
 		t.Errorf("CleanupSuggestions = %+v, %v", c, err)
 	}
 	// What's installed varies, so check that a Brewfile of this Mac reads
