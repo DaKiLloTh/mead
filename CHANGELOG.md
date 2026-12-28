@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.3.0](https://github.com/DaKiLloTh/mead/compare/v3.2.2...v3.3.0) (2026-12-28)
+
+
+### Features
+
+* Brewfile snapshots with diff and restore ([#510](https://github.com/DaKiLloTh/mead/issues/510)) ([84338dd](https://github.com/DaKiLloTh/mead/commit/84338dd06ff90badab055562a4a5eeaaeafc2930))
+* find broken casks and show a formula's commands ([#506](https://github.com/DaKiLloTh/mead/issues/506)) ([870ce5c](https://github.com/DaKiLloTh/mead/commit/870ce5c04bfc0e23cfbfbbda552186c0581bab9f))
+* install options ([#512](https://github.com/DaKiLloTh/mead/issues/512)) ([aec4cc4](https://github.com/DaKiLloTh/mead/commit/aec4cc4145378dadcb62367c722b13f09f37386f))
+* queue brew jobs so they never clash ([#505](https://github.com/DaKiLloTh/mead/issues/505)) ([6da5bfe](https://github.com/DaKiLloTh/mead/commit/6da5bfe0de5baa4b9b84e9a786f00901c5463eff))
+* see and change what Homebrew trusts ([#509](https://github.com/DaKiLloTh/mead/issues/509)) ([34ce556](https://github.com/DaKiLloTh/mead/commit/34ce556a759da5469d3a18aefd617a4dc6c694e3))
+
 ## [3.2.2](https://github.com/DaKiLloTh/mead/compare/v3.2.1...v3.2.2) (2026-12-28)
 
 
