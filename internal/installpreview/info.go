@@ -16,6 +16,8 @@ type formulaInfo struct {
 	OldNames []string `json:"oldnames"`
 	Versions struct {
 		Stable string `json:"stable"`
+		// Head is "HEAD" when the formula has a head spec, else null.
+		Head *string `json:"head"`
 	} `json:"versions"`
 	Revision   int  `json:"revision"`
 	Deprecated bool `json:"deprecated"`

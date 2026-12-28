@@ -173,6 +173,7 @@ describe('en translation resource file', () => {
       'snapshots',
       'cleanupSuggestions',
       'installPreview',
+      'installOptions',
       'tryTool',
       'projectSetup',
       'toasts',

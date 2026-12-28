@@ -39,10 +39,10 @@ vi.mock('../context/RefreshSignal', async (importOriginal) => ({
   bump: vi.fn(),
 }))
 
-const confirmInstallMock = vi.fn(async () => true)
+const confirmInstallMock = vi.fn(async (..._a: unknown[]): Promise<{ options: string[] } | null> => ({ options: [] }))
 vi.mock('../context/InstallPreviewSignal', async (importActual) => ({
   ...(await importActual<typeof import('../context/InstallPreviewSignal')>()),
-  confirmInstall: (...a: unknown[]) => (confirmInstallMock as (...x: unknown[]) => Promise<boolean>)(...a),
+  confirmInstall: (...a: unknown[]) => confirmInstallMock(...a),
 }))
 
 const confirmMock = vi.fn(async (_opts: { title: string; danger?: boolean }) => ({
@@ -113,6 +113,8 @@ vi.mock('../lib/api', () => ({
       (inspectCaskBeforeInstall as (...x: unknown[]) => Promise<PreInstallSecurityInfo>)(...a),
     removeQuarantine: (...a: unknown[]) => (removeQuarantine as (...x: unknown[]) => Promise<void>)(...a),
     install: vi.fn(async () => 'job-1'),
+    installWith: vi.fn(async () => 'job-1'),
+    reinstallWith: vi.fn(async () => 'job-1'),
     previewInstall: (...a: unknown[]) => previewInstall(...a),
     upgrade: vi.fn(async () => 'job-1'),
     reinstall: vi.fn(async () => 'job-1'),
@@ -162,7 +164,7 @@ beforeEach(() => {
   previewInstall.mockReset()
   previewInstall.mockResolvedValue(fakeInstallPreview())
   confirmInstallMock.mockReset()
-  confirmInstallMock.mockResolvedValue(true)
+  confirmInstallMock.mockResolvedValue({ options: [] })
   getInfo.mockReset()
   uses.mockReset()
   uses.mockResolvedValue([])
@@ -616,18 +618,42 @@ describe('installing from the details', () => {
     notInstalled()
     render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
     fireEvent.click(await screen.findByText('common.install'))
-    await waitFor(() => expect(api.install).toHaveBeenCalledWith('zbar', false))
+    await waitFor(() => expect(api.installWith).toHaveBeenCalledWith('zbar', false, []))
     expect(confirmInstallMock).toHaveBeenCalledWith('zbar', false)
   })
 
   it('installs nothing when the preview is cancelled', async () => {
     notInstalled()
-    confirmInstallMock.mockResolvedValue(false)
+    confirmInstallMock.mockResolvedValue(null)
     render(<PackageDetailModal target={{ name: 'zbar', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
     fireEvent.click(await screen.findByText('common.install'))
     await waitFor(() => expect(confirmInstallMock).toHaveBeenCalled())
-    expect(api.install).not.toHaveBeenCalled()
+    expect(api.installWith).not.toHaveBeenCalled()
     expect((screen.getByText('common.install') as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('reinstalling from the details', () => {
+  const installed = () => getInfo.mockResolvedValue(fakePackage('wget', false, { installed: true }))
+  const reinstallButton = async () => screen.findByText('common.reinstall')
+
+  it('asks for options first and reinstalls with the ones chosen', async () => {
+    installed()
+    confirmInstallMock.mockResolvedValue({ options: ['build-from-source'] })
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    fireEvent.click(await reinstallButton())
+    await waitFor(() => expect(api.reinstallWith).toHaveBeenCalledWith('wget', false, ['build-from-source']))
+    expect(confirmInstallMock).toHaveBeenCalledWith('wget', false, 'reinstall')
+  })
+
+  it('reinstalls nothing when the confirm is cancelled', async () => {
+    installed()
+    confirmInstallMock.mockResolvedValue(null)
+    render(<PackageDetailModal target={{ name: 'wget', isCask: false }} onClose={() => {}} onChanged={() => {}} />)
+    fireEvent.click(await reinstallButton())
+    await waitFor(() => expect(confirmInstallMock).toHaveBeenCalled())
+    expect(api.reinstallWith).not.toHaveBeenCalled()
+    expect((screen.getByText('common.reinstall') as HTMLButtonElement).disabled).toBe(false)
   })
 })
 

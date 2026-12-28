@@ -37,6 +37,9 @@ export type TryPlan = Plain<trytool.Plan>
 export type TryCommands = Plain<trytool.CommandChoices>
 export type ProjectPlan = Plain<projectscan.Plan>
 export type ProjectItem = Plain<projectscan.Item>
+/** The brew commands that take install options. */
+export type InstallCommand = 'install' | 'reinstall'
+export type InstallOption = Plain<brew.InstallOption>
 export type InstallPreview = Plain<installpreview.Preview>
 export type InstallPreviewItem = Plain<installpreview.Item>
 export type InstallPreviewBytes = Plain<installpreview.Bytes>
@@ -153,6 +156,15 @@ export const api = {
   uninstallElevated: (name: string, isCask: boolean, zap = false, force = false) =>
     App.UninstallElevated(name, isCask, zap, force),
   reinstall: (name: string, isCask: boolean) => App.Reinstall(name, isCask),
+  installWith: (name: string, isCask: boolean, options: string[]) => App.InstallWith(name, isCask, options),
+  reinstallWith: (name: string, isCask: boolean, options: string[]) => App.ReinstallWith(name, isCask, options),
+  installOptionChoices: (command: InstallCommand, isCask: boolean) => App.InstallOptionChoices(command, isCask),
+  installCommandLine: (command: InstallCommand, name: string, isCask: boolean, options: string[]) =>
+    App.InstallCommandLine(command, name, isCask, options),
+  savedInstallOptions: (command: InstallCommand, name: string, isCask: boolean) =>
+    App.SavedInstallOptions(command, name, isCask),
+  forgetInstallOptions: (command: InstallCommand, name: string, isCask: boolean) =>
+    App.ForgetInstallOptions(command, name, isCask),
   migrateRenamed: (oldName: string, isCask: boolean) => App.MigrateRenamed(oldName, isCask),
   upgrade: (name: string, isCask: boolean) => App.Upgrade(name, isCask),
   upgradeFormulae: (names: string[]) => App.UpgradeFormulae(names),

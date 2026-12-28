@@ -86,9 +86,10 @@ export default function Discover() {
 
   async function quickInstall(name: string, isCask: boolean) {
     const key = `${isCask ? 'c' : 'f'}:${name}`
-    if (!(await confirmInstall(name, isCask))) return
+    const choice = await confirmInstall(name, isCask)
+    if (!choice) return
     rowBusy.value = key
-    const job = await runAction(() => api.install(name, isCask))
+    const job = await runAction(() => api.installWith(name, isCask, choice.options))
     rowBusy.value = null
     if (job.status === 'success') installedKeys.value = new Set(installedKeys.value).add(key)
     bump()

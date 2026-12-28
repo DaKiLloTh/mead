@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -37,6 +38,35 @@ type ChangeRequest struct {
 	FailedOnly bool `json:"failedOnly,omitempty"`
 	// Version is for install_version.
 	Version string `json:"version,omitempty"`
+	// Options are brew options for install, from InstallOptions only.
+	Options []string `json:"options,omitempty"`
+}
+
+// InstallOptions are the only brew options an assistant may add to an
+// install. Both run build scripts on the Mac, so the prompt names them.
+var InstallOptions = []string{"build_from_source", "head"}
+
+// CheckOptions refuses options an assistant may not use, and options on
+// anything but install. The MCP server checks it before asking mead, and
+// mead checks it again.
+func CheckOptions(req ChangeRequest) error {
+	if len(req.Options) == 0 {
+		return nil
+	}
+	if req.Action != "install" {
+		return errors.New("options only apply to install")
+	}
+	seen := map[string]bool{}
+	for _, o := range req.Options {
+		if !slices.Contains(InstallOptions, o) {
+			return fmt.Errorf("unknown option %q: use %s", o, strings.Join(InstallOptions, " or "))
+		}
+		if seen[o] {
+			return fmt.Errorf("give %s once", o)
+		}
+		seen[o] = true
+	}
+	return nil
 }
 
 // PackageRef names a formula or cask.

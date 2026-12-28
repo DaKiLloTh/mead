@@ -248,6 +248,10 @@ func prompt(m msg) {
 		end(m, "end_turn")
 	case "search", "install":
 		tool(m, word, arg)
+	case "installsource":
+		toolWith(m, "install", arg, map[string]any{"name": arg, "options": []string{"build_from_source"}})
+	case "installbad":
+		toolWith(m, "install", arg, map[string]any{"name": arg, "options": []string{"force"}})
 	case "uimap":
 		toolWith(m, "ui_map", arg, map[string]any{"query": arg})
 	case "uiopen":

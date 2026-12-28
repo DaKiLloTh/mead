@@ -1803,5 +1803,48 @@
     "confirmRemoveBody": "Disinstalla {{names}}, aggiunti dopo questa istantanea.",
     "confirmRemoveLabel": "Rimuovi",
     "failedTitle": "Impossibile terminare"
+  },
+  "installOptions": {
+    "title": "Opzioni",
+    "chosen": "{{count}} scelte",
+    "willRun": "Verrà eseguito:",
+    "reset": "Ripristina opzioni",
+    "remembered": "Ricordate dall'ultima volta.",
+    "conflict": "Non si può usare con <flag>{{flag}}</flag>.",
+    "headWithheld": "L'ultima versione di sviluppo non è offerta perché Homebrew non si fida di questo tap.",
+    "buildWarning": "La compilazione esegue lo script di build della formula su questo Mac. Servono gli strumenti da riga di comando di Apple, può richiedere molti minuti e gli altri lavori di brew restano in coda finché non finisce.",
+    "ignoreWarning": "Homebrew la considera un'opzione di sviluppo non supportata. Se le dipendenze non sono già installate, la formula non funzionerà.",
+    "ignoreAcknowledge": "So che potrebbe non funzionare",
+    "noBottleSize": "{{name}} viene compilato dai sorgenti, quindi non c'è una dimensione del bottle da mostrare. Le sue dipendenze arrivano comunque come bottle quando Homebrew ne ha una.",
+    "reinstallTitle": "Reinstallare {{name}}?",
+    "reinstallBody": "Homebrew rimuove {{name}} e lo installa di nuovo con le opzioni che aveva, più quelle che scegli qui sotto.",
+    "labels": {
+      "build-from-source": "Compila dai sorgenti",
+      "head": "Ultima versione di sviluppo",
+      "force-bottle": "Usa il bottle",
+      "skip-link": "Non collegarlo",
+      "only-dependencies": "Solo le sue dipendenze",
+      "ignore-dependencies": "Ignora le dipendenze",
+      "keep-tmp": "Conserva i file di build",
+      "overwrite": "Sovrascrivi i file esistenti",
+      "force": "Forza",
+      "adopt": "Adotta l'app esistente",
+      "skip-cask-deps": "Salta le dipendenze dell'app",
+      "verbose": "Mostra più output"
+    },
+    "hints": {
+      "build-from-source": "Compilalo su questo Mac invece di usare un bottle. Servono gli strumenti da riga di comando di Apple e può richiedere molti minuti.",
+      "head": "Compila il codice più recente del progetto invece dell'ultima release. Può essere instabile.",
+      "force-bottle": "Usa il bottle anche se Homebrew compilerebbe dai sorgenti.",
+      "skip-link": "Installalo senza collegarlo nelle cartelle di Homebrew. Utile accanto a un'altra versione.",
+      "only-dependencies": "Installa ciò che serve, ma non la formula stessa.",
+      "ignore-dependencies": "Non installare ciò che serve. Homebrew dice che è per il proprio sviluppo e la formula potrebbe non funzionare.",
+      "keep-tmp": "Conserva i file temporanei di build dopo l'installazione, per esaminare una build fallita.",
+      "overwrite": "Elimina i file già presenti durante il collegamento.",
+      "force": "Salta i controlli di Homebrew su un'installazione esistente. Per un'app, sovrascrive i file già presenti.",
+      "adopt": "Prendi in carico un'app identica già presente in Applicazioni, invece di fallire.",
+      "skip-cask-deps": "Non installare gli altri cask e formule da cui dipende.",
+      "verbose": "Mostra i passaggi di verifica e post-installazione nell'output del lavoro."
+    }
   }
 }

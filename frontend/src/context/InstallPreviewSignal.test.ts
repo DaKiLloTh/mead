@@ -13,37 +13,48 @@ import {
 } from './InstallPreviewSignal'
 
 beforeEach(() => {
-  answerInstall(false)
+  answerInstall(null)
   forgetInstallPreviews()
   api.previewInstall.mockReset()
 })
 
 describe('confirmInstall', () => {
-  it('opens for the package and resolves with the answer', async () => {
+  it('opens for the package and resolves with the options chosen', async () => {
     const asked = confirmInstall('zbar', false)
-    expect(pendingInstall.value).toMatchObject({ name: 'zbar', isCask: false })
-    answerInstall(true)
-    await expect(asked).resolves.toBe(true)
+    expect(pendingInstall.value).toMatchObject({ name: 'zbar', isCask: false, command: 'install' })
+    answerInstall({ options: ['build-from-source'] })
+    await expect(asked).resolves.toEqual({ options: ['build-from-source'] })
     expect(pendingInstall.value).toBeNull()
+  })
+
+  it('resolves with no options when none were chosen', async () => {
+    const asked = confirmInstall('zbar', false)
+    answerInstall({ options: [] })
+    await expect(asked).resolves.toEqual({ options: [] })
+  })
+
+  it('can be a reinstall', () => {
+    void confirmInstall('zbar', false, 'reinstall')
+    expect(pendingInstall.value).toMatchObject({ command: 'reinstall' })
   })
 
   it('says no when cancelled', async () => {
     const asked = confirmInstall('zbar', true)
-    answerInstall(false)
-    await expect(asked).resolves.toBe(false)
+    answerInstall(null)
+    await expect(asked).resolves.toBeNull()
   })
 
   it('answers an earlier one with no when another opens', async () => {
     const first = confirmInstall('a', false)
     const second = confirmInstall('b', false)
-    await expect(first).resolves.toBe(false)
+    await expect(first).resolves.toBeNull()
     expect(pendingInstall.value?.name).toBe('b')
-    answerInstall(true)
-    await expect(second).resolves.toBe(true)
+    answerInstall({ options: [] })
+    await expect(second).resolves.toEqual({ options: [] })
   })
 
   it('does nothing when nothing is open', () => {
-    expect(() => answerInstall(true)).not.toThrow()
+    expect(() => answerInstall({ options: [] })).not.toThrow()
   })
 })
 

@@ -426,15 +426,7 @@ func (a *App) caskFlags() []string {
 }
 
 func (a *App) Install(name string, isCask bool) string {
-	if err := brew.ValidName(name); err != nil {
-		return a.jobs.Fail(fmt.Sprintf("Install %s", name), err.Error())
-	}
-	args := []string{"install"}
-	if isCask {
-		args = append(args, a.caskFlags()...)
-	}
-	args = append(args, name)
-	return a.jobs.StartTracked(fmt.Sprintf("Install %s", name), a.record("install", name, isCask), args...)
+	return a.InstallWith(name, isCask, nil)
 }
 
 // CoreTapped reports whether homebrew/core's history is on this Mac, which
@@ -529,15 +521,7 @@ func (a *App) UninstallElevated(name string, isCask bool, zap bool, force bool) 
 }
 
 func (a *App) Reinstall(name string, isCask bool) string {
-	if err := brew.ValidName(name); err != nil {
-		return a.jobs.Fail(fmt.Sprintf("Reinstall %s", name), err.Error())
-	}
-	args := []string{"reinstall"}
-	if isCask {
-		args = append(args, a.caskFlags()...)
-	}
-	args = append(args, name)
-	return a.jobs.StartTracked(fmt.Sprintf("Reinstall %s", name), a.record("reinstall", name, isCask), args...)
+	return a.ReinstallWith(name, isCask, nil)
 }
 
 // MigrateRenamed runs `brew migrate` on a package still installed under the

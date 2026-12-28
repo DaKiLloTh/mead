@@ -32,7 +32,7 @@ vi.mock('../lib/api', () => ({
     discoverEnabled: () => enabledMock(),
     setDiscoverEnabled: (on: boolean) => setEnabledMock(on),
     listInstalled: async () => [{ name: 'jq', isCask: false }],
-    install: (...a: unknown[]) => installMock(...a),
+    installWith: (...a: unknown[]) => installMock(...a),
   },
 }))
 
@@ -68,7 +68,7 @@ describe('Discover', () => {
     setEnabledMock.mockReset()
     setEnabledMock.mockResolvedValue(null)
     installMock.mockReset()
-    confirmInstallMock.mockReset().mockResolvedValue(true)
+    confirmInstallMock.mockReset().mockResolvedValue({ options: [] })
     runAction.mockReset()
     runAction.mockImplementation(async (fn: () => Promise<string>) => {
       await fn()
@@ -103,13 +103,22 @@ describe('Discover', () => {
     render(<Discover />)
     await screen.findByText('wget')
     fireEvent.click(screen.getAllByText('common.install')[0])
-    await waitFor(() => expect(installMock).toHaveBeenCalledWith('wget', false))
+    await waitFor(() => expect(installMock).toHaveBeenCalledWith('wget', false, []))
     expect(confirmInstallMock).toHaveBeenCalledWith('wget', false)
     expect(runAction).toHaveBeenCalledTimes(1)
   })
 
+  it('installs with the options that were chosen in the confirm', async () => {
+    confirmInstallMock.mockResolvedValue({ options: ['build-from-source', 'verbose'] })
+    const Discover = (await import('./Discover')).default
+    render(<Discover />)
+    await screen.findByText('wget')
+    fireEvent.click(screen.getAllByText('common.install')[0])
+    await waitFor(() => expect(installMock).toHaveBeenCalledWith('wget', false, ['build-from-source', 'verbose']))
+  })
+
   it('installs nothing when the install preview is cancelled', async () => {
-    confirmInstallMock.mockResolvedValue(false)
+    confirmInstallMock.mockResolvedValue(null)
     const Discover = (await import('./Discover')).default
     render(<Discover />)
     await screen.findByText('wget')

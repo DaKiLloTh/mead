@@ -245,9 +245,10 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   }
 
   async function doInstall() {
-    if (!(await confirmInstall(viewTarget.value.name, viewTarget.value.isCask))) return
+    const choice = await confirmInstall(viewTarget.value.name, viewTarget.value.isCask)
+    if (!choice) return
     busy.value = true
-    await runAction(() => api.install(viewTarget.value.name, viewTarget.value.isCask))
+    await runAction(() => api.installWith(viewTarget.value.name, viewTarget.value.isCask, choice.options))
     busy.value = false
     refresh()
   }
@@ -318,8 +319,10 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   }
 
   async function doReinstall() {
+    const choice = await confirmInstall(viewTarget.value.name, viewTarget.value.isCask, 'reinstall')
+    if (!choice) return
     busy.value = true
-    await runAction(() => api.reinstall(viewTarget.value.name, viewTarget.value.isCask))
+    await runAction(() => api.reinstallWith(viewTarget.value.name, viewTarget.value.isCask, choice.options))
     busy.value = false
     refresh()
   }

@@ -1772,5 +1772,48 @@
     "confirmRemoveBody": "解除安裝在這個快照之後新增的 {{names}}。",
     "confirmRemoveLabel": "移除",
     "failedTitle": "無法完成"
+  },
+  "installOptions": {
+    "title": "選項",
+    "chosen": "已選 {{count}} 項",
+    "willRun": "將執行:",
+    "reset": "重設選項",
+    "remembered": "沿用上次的選擇。",
+    "conflict": "不能與 <flag>{{flag}}</flag> 一起使用。",
+    "headWithheld": "Homebrew 不信任這個 tap,所以不提供最新開發版。",
+    "buildWarning": "從原始碼建置會在這台 Mac 上執行 formula 的建置腳本。它需要 Apple 的命令列工具,可能要幾分鐘,其他 brew 工作會在佇列中等它完成。",
+    "ignoreWarning": "Homebrew 把它稱為不受支援的開發選項。如果相依項目尚未安裝,這個 formula 將無法使用。",
+    "ignoreAcknowledge": "我知道它可能無法使用",
+    "noBottleSize": "{{name}} 從原始碼建置,所以沒有可顯示的 bottle 大小。它的相依項目在 Homebrew 有 bottle 時仍使用 bottle。",
+    "reinstallTitle": "重新安裝 {{name}}?",
+    "reinstallBody": "Homebrew 會移除 {{name}},再依它原有的選項加上你在下方選的選項重新安裝。",
+    "labels": {
+      "build-from-source": "從原始碼建置",
+      "head": "最新開發版",
+      "force-bottle": "使用 bottle",
+      "skip-link": "不建立連結",
+      "only-dependencies": "僅安裝相依項目",
+      "ignore-dependencies": "忽略相依項目",
+      "keep-tmp": "保留建置檔案",
+      "overwrite": "覆寫既有檔案",
+      "force": "強制",
+      "adopt": "接管現有 App",
+      "skip-cask-deps": "略過 App 的相依項目",
+      "verbose": "顯示更多輸出"
+    },
+    "hints": {
+      "build-from-source": "在這台 Mac 上編譯,而不是使用 bottle。需要 Apple 的命令列工具,可能要幾分鐘。",
+      "head": "建置專案的最新程式碼,而不是最近一次發佈的版本。可能不穩定。",
+      "force-bottle": "即使 Homebrew 原本會從原始碼建置,也使用 bottle。",
+      "skip-link": "安裝但不連結到 Homebrew 的資料夾。適合與另一個版本並存。",
+      "only-dependencies": "只安裝它需要的東西,不安裝 formula 本身。",
+      "ignore-dependencies": "不安裝它需要的東西。Homebrew 說這是供它自己開發用的,formula 可能無法使用。",
+      "keep-tmp": "安裝後保留暫存的建置檔案,方便檢查失敗的建置。",
+      "overwrite": "連結時刪除已存在的檔案。",
+      "force": "略過 Homebrew 對既有安裝的檢查。對 App 來說,會覆寫已存在的檔案。",
+      "adopt": "接管「應用程式」裡已有的相同 App,而不是出錯。",
+      "skip-cask-deps": "不安裝它所依賴的其他 cask 和 formula。",
+      "verbose": "在工作輸出中顯示驗證和安裝後步驟。"
+    }
   }
 }

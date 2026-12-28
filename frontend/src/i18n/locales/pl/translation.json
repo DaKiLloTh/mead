@@ -1832,5 +1832,48 @@
     "confirmRemoveBody": "Odinstalowuje {{names}}, dodane po tej migawce.",
     "confirmRemoveLabel": "Usuń",
     "failedTitle": "Nie udało się zakończyć"
+  },
+  "installOptions": {
+    "title": "Opcje",
+    "chosen": "Wybrano: {{count}}",
+    "willRun": "To zostanie uruchomione:",
+    "reset": "Przywróć opcje",
+    "remembered": "Zapamiętane z ostatniego razu.",
+    "conflict": "Nie można łączyć z <flag>{{flag}}</flag>.",
+    "headWithheld": "Najnowsza wersja rozwojowa nie jest oferowana, bo Homebrew nie ufa temu tapowi.",
+    "buildWarning": "Kompilacja uruchamia na tym Macu skrypt budowania formuły. Wymaga narzędzi wiersza poleceń Apple, może trwać wiele minut, a inne zadania brew czekają w kolejce, aż się skończy.",
+    "ignoreWarning": "Homebrew nazywa to nieobsługiwaną opcją deweloperską. Jeśli zależności nie są już zainstalowane, formuła nie będzie działać.",
+    "ignoreAcknowledge": "Rozumiem, że może nie działać",
+    "noBottleSize": "{{name}} jest budowany ze źródeł, więc nie ma rozmiaru bottle do pokazania. Jego zależności nadal przychodzą jako bottle, gdy Homebrew je ma.",
+    "reinstallTitle": "Zainstalować ponownie {{name}}?",
+    "reinstallBody": "Homebrew usuwa {{name}} i instaluje go ponownie z opcjami, które miał, oraz tymi, które wybierzesz poniżej.",
+    "labels": {
+      "build-from-source": "Zbuduj ze źródeł",
+      "head": "Najnowsza wersja rozwojowa",
+      "force-bottle": "Użyj bottle",
+      "skip-link": "Nie linkuj",
+      "only-dependencies": "Tylko zależności",
+      "ignore-dependencies": "Ignoruj zależności",
+      "keep-tmp": "Zachowaj pliki budowania",
+      "overwrite": "Nadpisz istniejące pliki",
+      "force": "Wymuś",
+      "adopt": "Przejmij istniejącą aplikację",
+      "skip-cask-deps": "Pomiń zależności aplikacji",
+      "verbose": "Pokaż więcej danych wyjściowych"
+    },
+    "hints": {
+      "build-from-source": "Skompiluj na tym Macu zamiast używać bottle. Wymaga narzędzi wiersza poleceń Apple i może trwać wiele minut.",
+      "head": "Zbuduj najnowszy kod projektu zamiast ostatniego wydania. Może być niestabilny.",
+      "force-bottle": "Użyj bottle, nawet jeśli Homebrew zbudowałby ze źródeł.",
+      "skip-link": "Zainstaluj bez linkowania do folderów Homebrew. Przydatne obok innej wersji.",
+      "only-dependencies": "Instaluje to, czego potrzebuje, ale nie samą formułę.",
+      "ignore-dependencies": "Nie instaluj tego, czego potrzebuje. Homebrew mówi, że to na potrzeby jego rozwoju, a formuła może nie działać.",
+      "keep-tmp": "Zachowaj tymczasowe pliki budowania po instalacji, aby zbadać nieudaną kompilację.",
+      "overwrite": "Usuń pliki, które już istnieją, podczas linkowania.",
+      "force": "Pomiń kontrole Homebrew istniejącej instalacji. W przypadku aplikacji nadpisz pliki, które już są.",
+      "adopt": "Przejmij identyczną aplikację, która już jest w Programach, zamiast zgłaszać błąd.",
+      "skip-cask-deps": "Nie instaluj innych casków i formuł, od których zależy.",
+      "verbose": "Pokaż kroki weryfikacji i po instalacji w wyniku zadania."
+    }
   }
 }

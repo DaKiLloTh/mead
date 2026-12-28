@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"mead/internal/brew"
 	"mead/internal/cleanup"
@@ -640,5 +641,60 @@ func TestNoToolChangesTrust(t *testing.T) {
 	got, isErr := call(t, connect(t, &fake{perms: all}), "trust_list", nil)
 	if isErr || !strings.Contains(got, "hashicorp/tap/terraform") || !strings.Contains(got, "acme/tools") {
 		t.Errorf("trust_list = %s, %v", got, isErr)
+	}
+}
+
+func TestInstallToolTakesOnlyTheAllowedOptions(t *testing.T) {
+	f := newFake()
+	f.perms.Tools["install"] = true
+	c := connect(t, f)
+
+	// The schema offers options, with the same fields the other install forms have.
+	tools, err := c.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range tools.Tools {
+		if tool.Name != "install" {
+			continue
+		}
+		raw, _ := json.Marshal(tool.InputSchema)
+		for _, want := range []string{`"options"`, `"name"`, `"cask"`, `"packages"`, "build_from_source", "head"} {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("install's schema lacks %s: %s", want, raw)
+			}
+		}
+	}
+
+	got, isErr := call(t, c, "install", map[string]any{"name": "jq", "options": []string{"build_from_source", "head"}})
+	if isErr || !strings.Contains(got, "done") {
+		t.Fatalf("install with options = %s, %v", got, isErr)
+	}
+	if !slices.Equal(f.last.Options, []string{"build_from_source", "head"}) {
+		t.Errorf("options reached mead as %v", f.last.Options)
+	}
+	before := len(f.changes)
+	for _, bad := range []string{"force", "ignore_dependencies", "--cc=evil", "debug", ""} {
+		if got, isErr := call(t, c, "install", map[string]any{"name": "jq", "options": []string{bad}}); !isErr || !strings.Contains(got, "unknown option") {
+			t.Errorf("option %q: %s, %v", bad, got, isErr)
+		}
+	}
+	if got, isErr := call(t, c, "install", map[string]any{"name": "jq", "options": []string{"head", "head"}}); !isErr || !strings.Contains(got, "once") {
+		t.Errorf("repeated: %s, %v", got, isErr)
+	}
+	if len(f.changes) != before {
+		t.Errorf("a refused option still reached mead: %v", f.changes[before:])
+	}
+}
+
+func TestCheckOptions(t *testing.T) {
+	if err := CheckOptions(ChangeRequest{Action: "upgrade"}); err != nil {
+		t.Error(err)
+	}
+	if err := CheckOptions(ChangeRequest{Action: "upgrade", Options: []string{"head"}}); err == nil {
+		t.Error("options on upgrade were allowed")
+	}
+	if err := CheckOptions(ChangeRequest{Action: "install", Options: []string{"build_from_source"}}); err != nil {
+		t.Error(err)
 	}
 }

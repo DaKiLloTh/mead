@@ -147,6 +147,12 @@ func sameProgram(a, b string) bool {
 // assistantChangeArgs is the brew command for a change, with the cask folder
 // the user chose in mead.
 func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]string, error) {
+	return assistantChangeArgsWith(action, name, cask, caskAppDir, nil)
+}
+
+// assistantChangeArgsWith is assistantChangeArgs with brew options an install
+// may take, which are checked against the same list as the app's own.
+func assistantChangeArgsWith(action, name string, cask bool, caskAppDir string, options []string) ([]string, error) {
 	if !slices.Contains(mcpserver.ChangeTools, action) && action != mcpserver.Download {
 		return nil, fmt.Errorf("mead can't %s", action)
 	}
@@ -161,6 +167,9 @@ func assistantChangeArgs(action, name string, cask bool, caskAppDir string) ([]s
 			return nil, errors.New("only an app can be downloaded to check")
 		}
 		return []string{"fetch", "--cask", name}, nil
+	}
+	if len(options) > 0 {
+		return optionsCommandArgs(action, name, cask, caskAppDir, options)
 	}
 	args := []string{action}
 	if cask {
@@ -201,7 +210,7 @@ func approvalReason(req mcpserver.ChangeRequest, pkgs []mcpserver.PackageRef) st
 		if pkgs[0].Cask {
 			kind = "app"
 		}
-		return fmt.Sprintf("%s the %s %s%s, because %s asked", req.Action, kind, pkgs[0].Name, fromTap(pkgs[0]), req.Client)
+		return fmt.Sprintf("%s the %s %s%s%s, because %s asked", req.Action, kind, pkgs[0].Name, fromTap(pkgs[0]), usingOptions(req), req.Client)
 	}
 	names := []string{}
 	for _, p := range pkgs {
@@ -211,7 +220,17 @@ func approvalReason(req mcpserver.ChangeRequest, pkgs []mcpserver.PackageRef) st
 		}
 		names = append(names, name)
 	}
-	return fmt.Sprintf("%s %d packages, because %s asked: %s", req.Action, len(pkgs), req.Client, joinAnd(names))
+	return fmt.Sprintf("%s %d packages%s, because %s asked: %s", req.Action, len(pkgs), usingOptions(req), req.Client, joinAnd(names))
+}
+
+// usingOptions names the brew flags an install asked for, so the person sees
+// that it compiles before approving. It is the flags as they're typed.
+func usingOptions(req mcpserver.ChangeRequest) string {
+	flags, err := brew.OptionFlags(req.Action, false, req.Options)
+	if err != nil || len(flags) == 0 {
+		return ""
+	}
+	return " using " + strings.Join(flags, " ")
 }
 
 // fromTap names a tap that isn't Homebrew's own, so the user sees where a
@@ -267,6 +286,9 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 	if (req.Action == mcpserver.RestartService || req.Action == mcpserver.Download) && len(pkgs) > 1 {
 		return refuse("Ask for one at a time.")
 	}
+	if err := mcpserver.CheckOptions(req); err != nil {
+		return refuse(err.Error())
+	}
 	verb := changeVerb(req.Action)
 	commands := make([][]string, len(pkgs))
 	names := make([]string, len(pkgs))
@@ -274,7 +296,7 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 		if strings.Contains(pkg.Name, "/") && !p.OtherTaps {
 			return refuse("The user hasn't allowed packages from other taps.")
 		}
-		args, err := assistantChangeArgs(req.Action, pkg.Name, pkg.Cask, a.store.CaskAppDir())
+		args, err := assistantChangeArgsWith(req.Action, pkg.Name, pkg.Cask, a.store.CaskAppDir(), req.Options)
 		if err != nil {
 			return refuse(err.Error())
 		}
@@ -289,6 +311,11 @@ func (a *App) assistantChange(ctx context.Context, req mcpserver.ChangeRequest) 
 			}
 			if !officialTap(tap) && !p.OtherTaps {
 				return refuse(fmt.Sprintf("%s comes from the tap %s, and the user hasn't allowed packages from other taps.", pkgs[i].Name, tap))
+			}
+			// A HEAD build runs code from a project's repository, so only
+			// Homebrew's own taps get it.
+			if slices.Contains(req.Options, "head") && !officialTap(tap) {
+				return refuse(fmt.Sprintf("%s comes from the tap %s. head is only allowed for Homebrew's own taps.", pkgs[i].Name, tap))
 			}
 			pkgs[i].Tap = tap
 		}

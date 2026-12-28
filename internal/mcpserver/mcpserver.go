@@ -257,6 +257,12 @@ type listArgs struct {
 	Packages []PackageRef `json:"packages,omitempty" jsonschema:"several packages to change with one approval, in place of name, up to 10"`
 }
 
+// installArgs is listArgs, plus the options an install may take.
+type installArgs struct {
+	listArgs
+	Options []string `json:"options,omitempty" jsonschema:"extra brew options, each one of build_from_source or head. Both compile the package on the Mac, which takes minutes and needs compiler tools, so only add one when the user asked for it or a bottle is missing. head needs a formula with a HEAD version"`
+}
+
 type caskArgs struct {
 	Name string `json:"name" jsonschema:"the cask's name, such as firefox"`
 }
@@ -618,7 +624,6 @@ func New(b Backend, version string) *mcp.Server {
 		})
 	for action, description := range map[string]string{
 		"upgrade":   "Upgrade a formula or cask with Homebrew, or several at once with packages, such as the upgrades from plan_upgrade.",
-		"install":   "Install a formula or cask with Homebrew, or several at once with packages.",
 		"reinstall": "Reinstall a formula or cask at its current version, or several at once with packages. It fixes packages from find_broken_packages, and damaged ones.",
 	} {
 		addTool(g, changeTool(action, description),
@@ -629,6 +634,18 @@ func New(b Backend, version string) *mcp.Server {
 				return change(ctx, b, p, ChangeRequest{Action: action, Name: a.Name, Cask: a.Cask, Packages: a.Packages, Client: reportedName(req)})
 			})
 	}
+	addTool(g, changeTool("install", "Install a formula or cask with Homebrew, or several at once with packages. "+
+		"options can ask for build_from_source or head, which compile the package on the Mac: say why first, and the approval prompt names them."),
+		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a installArgs) (*mcp.CallToolResult, any, error) {
+			if a.Name != "" && len(a.Packages) > 0 {
+				return nil, nil, errors.New("give either name or packages")
+			}
+			cr := ChangeRequest{Action: "install", Name: a.Name, Cask: a.Cask, Packages: a.Packages, Options: a.Options, Client: reportedName(req)}
+			if err := CheckOptions(cr); err != nil {
+				return nil, nil, err
+			}
+			return change(ctx, b, p, cr)
+		})
 	addTool(g, changeTool(InstallVersion, "Install an older version of a formula from homebrew/core, such as jq 1.7, as its own package (jq@1.7) next to the current one. "+
 		"Tell the user first: it's built from source, so it can take a while, it doesn't get updates, and mead may download about 1 GB of Homebrew's history to find it, which it removes afterwards. Casks and formulae from other taps can't be done this way."),
 		func(ctx context.Context, req *mcp.CallToolRequest, p Permissions, a versionArgs) (*mcp.CallToolResult, any, error) {

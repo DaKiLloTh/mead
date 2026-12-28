@@ -1,12 +1,14 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api, type InstallPreview, type InstallPreviewItem } from '../lib/api'
+import { api, type InstallCommand, type InstallPreview, type InstallPreviewItem } from '../lib/api'
 import { answerInstall, loadInstallPreview, pendingInstall } from '../context/InstallPreviewSignal'
 import { badgesFor, sizeOf, totalOf, type LaterVulns, type PreviewBadge } from '../lib/installPreview'
+import { compiles, withSourceBuild } from '../lib/installOptions'
 import { useModalDialog } from '../lib/useModalDialog'
 import { HoldToolbar } from '../context/ToolbarSignal'
 import DialogBackdrop from './DialogBackdrop'
 import ErrorAlert from './ErrorAlert'
+import InstallOptionsPanel, { useInstallOptions } from './InstallOptionsPanel'
 import { AlertIcon, CheckIcon } from './Icons'
 
 /** How long Install waits for the preview before it's allowed anyway. */
@@ -192,25 +194,42 @@ export function InstallPreviewSkeleton() {
 interface DialogProps {
   name: string
   isCask: boolean
+  /** Reinstall has no preview: nothing new comes along. Install is the default. */
+  command?: InstallCommand
   onCancel: () => void
-  onInstall: () => void
+  /** Called with the brew options chosen, which can be none. */
+  onInstall: (options: string[]) => void
 }
 
 /**
  * Shows what installing a package would do before it does it: what comes
  * along, the download and on-disk sizes, and anything worth knowing about where
- * it's from. Mounted only while it's open. Install is allowed as soon as the
- * preview is in, or fails, or has taken a few seconds.
+ * it's from. Under it, the brew options that can be added and the exact
+ * command that will run. Mounted only while it's open. Install is allowed as
+ * soon as the preview is in, or fails, or has taken a few seconds.
+ *
+ * With command "reinstall" it asks the same about reinstalling, without a
+ * preview.
  */
-export function InstallPreviewDialog({ name, isCask, onCancel, onInstall }: DialogProps) {
+export function InstallPreviewDialog({ name, isCask, command = 'install', onCancel, onInstall }: DialogProps) {
   const { t } = useTranslation()
+  const reinstall = command === 'reinstall'
   const preview = useSignal<InstallPreview | null>(null)
   const error = useSignal<string | null>(null)
   const later = useSignal<LaterVulns>({})
   const slow = useSignal(false)
-  const ready = useComputed(() => preview.value !== null || error.value !== null || slow.value)
+  const context = useComputed(() => {
+    const asked = preview.value?.items.find((i) => i.requested)
+    return { hasHead: Boolean(asked?.hasHead), trust: asked?.trust.state ?? 'unknown' }
+  })
+  const options = useInstallOptions(command, name, isCask, context)
+  const ready = useComputed(
+    () => options.loaded.value && (reinstall || preview.value !== null || error.value !== null || slow.value)
+  )
+  const shownPreview = useComputed(() => (preview.value ? withSourceBuild(preview.value, options.chosen.value) : null))
 
   useSignalEffect(() => {
+    if (reinstall) return
     let open = true
     untracked(() => {
       loadInstallPreview(name, isCask)
@@ -240,16 +259,20 @@ export function InstallPreviewDialog({ name, isCask, onCancel, onInstall }: Dial
   })
 
   const { ref: dialogRef, onCancel: onEscape } = useModalDialog(onCancel)
-  const p = preview.value
+  const p = shownPreview.value
+  const chosen = options.chosen.value
+  const title = reinstall ? t('installOptions.reinstallTitle', { name }) : t('installPreview.title', { name })
   return (
     <dialog className="modal" ref={dialogRef} onCancel={onEscape} aria-labelledby="install-preview-title">
       <HoldToolbar />
       <div className="modal-box max-w-2xl flex flex-col">
         <h3 id="install-preview-title" className="font-bold text-lg break-all">
-          {t('installPreview.title', { name })}
+          {title}
         </h3>
-        <div className="py-3 overflow-y-auto" aria-busy={!ready.value}>
-          {error.value ? (
+        <div className="py-3 overflow-y-auto flex flex-col gap-3" aria-busy={!ready.value}>
+          {reinstall ? (
+            <p className="text-sm">{t('installOptions.reinstallBody', { name })}</p>
+          ) : error.value ? (
             <ErrorAlert
               title={t('installPreview.error')}
               message={`${error.value}\n${t('installPreview.errorHint')}`}
@@ -260,16 +283,27 @@ export function InstallPreviewDialog({ name, isCask, onCancel, onInstall }: Dial
           ) : (
             <InstallPreviewSkeleton />
           )}
-          {!p && !error.value && slow.value && (
-            <p className="text-xs text-base-content/70 mt-3">{t('installPreview.slow')}</p>
+          {!reinstall && !p && !error.value && slow.value && (
+            <p className="text-xs text-base-content/70">{t('installPreview.slow')}</p>
           )}
+          {!reinstall && p && compiles(chosen) && (
+            <p role="note" className="text-xs text-base-content/70">
+              {t('installOptions.noBottleSize', { name })}
+            </p>
+          )}
+          <InstallOptionsPanel state={options} command={command} context={context} />
         </div>
         <div className="modal-action items-center mt-2">
           <button type="button" className="btn" onClick={onCancel}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="btn btn-primary" disabled={!ready.value} onClick={onInstall}>
-            {t('common.install')}
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!ready.value || options.blocked.value || Boolean(options.commandError.value)}
+            onClick={() => onInstall(chosen)}
+          >
+            {reinstall ? t('common.reinstall') : t('common.install')}
           </button>
         </div>
       </div>
@@ -284,11 +318,12 @@ export function InstallPreviewHost() {
   if (!open) return null
   return (
     <InstallPreviewDialog
-      key={`${open.isCask}:${open.name}`}
+      key={`${open.command}:${open.isCask}:${open.name}`}
       name={open.name}
       isCask={open.isCask}
-      onCancel={() => answerInstall(false)}
-      onInstall={() => answerInstall(true)}
+      command={open.command}
+      onCancel={() => answerInstall(null)}
+      onInstall={(options) => answerInstall({ options })}
     />
   )
 }

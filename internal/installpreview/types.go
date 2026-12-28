@@ -152,6 +152,9 @@ type Item struct {
 	AlreadyInstalled bool `json:"alreadyInstalled,omitempty"`
 	Deprecated       bool `json:"deprecated,omitempty"`
 	Disabled         bool `json:"disabled,omitempty"`
+	// HasHead is true for a formula that defines a HEAD version, which
+	// brew install --HEAD builds from the project's repository.
+	HasHead bool `json:"hasHead,omitempty"`
 	// Error is set when mead couldn't read this package at all.
 	Error string `json:"error,omitempty"`
 }
