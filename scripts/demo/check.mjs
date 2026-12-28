@@ -109,6 +109,13 @@ const state = (f) => f.evaluate(() => ({ ...document.documentElement.dataset }))
 const chatText = (f) => f.evaluate(() => document.querySelector('#assistant-panel')?.innerText ?? '')
 
 /** Whether the ring is on the control with this guide id, and what the tip says. */
+// The page records each time the ring lands on its target ("id|tip;"), so a short step can't be missed.
+async function landed(f, id) {
+  const rec = await f.evaluate(() => document.documentElement.dataset.demoLanded ?? '')
+  const hit = rec.split(';').find((e) => e.startsWith(id + '|'))
+  return hit ? { on: [id], tip: hit.slice(id.length + 1) } : null
+}
+
 async function pointer(f) {
   return f.evaluate(() => {
     const ring = document.querySelector('[data-testid="guide-ring"]')?.getBoundingClientRect()
@@ -143,10 +150,7 @@ try {
     await until(async () => (await state(f)).demoState === 'running', 'the tour to start')
     check((await state(f)).demo === 'tour', 'it starts in tour mode')
 
-    const first = await until(async () => {
-      const p = await pointer(f)
-      return p && p.on.includes('updates-upgrade-all') ? p : null
-    }, 'the pointer on Upgrade all')
+    const first = await until(() => landed(f, 'updates-upgrade-all'), 'the pointer on Upgrade all', 60000)
     check(true, `the pointer lands on updates-upgrade-all, tip "${first.tip}"`)
     const text1 = await chatText(f)
     check(
@@ -155,10 +159,7 @@ try {
     )
     await shot(page, 'tour-1-updates')
 
-    const second = await until(async () => {
-      const p = await pointer(f)
-      return p && p.on.includes('security-row-upgrade') ? p : null
-    }, 'the pointer on the vulnerable rows')
+    const second = await until(() => landed(f, 'security-row-upgrade'), 'the pointer on the vulnerable rows', 60000)
     check(true, `the pointer lands on security-row-upgrade, tip "${second.tip}"`)
     const text2 = await chatText(f)
     check(
@@ -246,7 +247,7 @@ try {
     // Wait on the tour's own step (data-demo-segment: 2 is the pointer on Upgrade all), not on the clock: a
     // slow runner takes longer to get there, and the pointer only comes once the tour has.
     await until(async () => Number((await state(f)).demoSegment) >= 2, 'the tour to reach the pointing step', 60000)
-    await until(async () => (await pointer(f))?.on.length, 'the pointer in the small frame', 30000)
+    await until(() => landed(f, 'updates-upgrade-all'), 'the pointer in the small frame', 60000)
     await shot(page, 'iframe-640-pointer')
     check(
       await page.evaluate(() => window.scrollY === 640 && document.activeElement?.id === 'mine'),
