@@ -90,6 +90,9 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if o, err := r.Outlook(ctx); err != nil || o == nil {
 		t.Errorf("Outlook = %v, %v", o, err)
 	}
+	if rep, err := r.Setup(ctx); err != nil || len(rep.Checks) != 8 {
+		t.Errorf("Setup = %v, %v", rep, err)
+	}
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}

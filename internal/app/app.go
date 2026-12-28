@@ -32,6 +32,7 @@ import (
 	"mead/internal/platform"
 	"mead/internal/releasenotes"
 	"mead/internal/security"
+	"mead/internal/setupcheck"
 	"mead/internal/store"
 	"mead/internal/system"
 	"mead/internal/toolbar"
@@ -84,6 +85,8 @@ type App struct {
 	mac func() platform.Mac
 	// loadOutlook replaces brew.LoadOutlook in tests.
 	loadOutlook func(ctx context.Context, m platform.Mac) (*brew.Outlook, error)
+	// setupSource replaces where SetupCheck looks, in tests.
+	setupSource func(setupcheck.Source) setupcheck.Source
 	holdOnce    sync.Once
 	holder      *cooloff.Holder
 	// Replaced in tests: where release notes come from and how a package is looked up.

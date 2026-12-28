@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Captures the app screenshots mead-site embeds (dashboard, installed,
-// search, security, plus the EXTRA_VIEWS below), in both light and dark,
+// search, security, the first-run setup checklist when it opens, plus the EXTRA_VIEWS below), in both light and dark,
 // against the real app.
 //
 // `wails3 task serve` builds mead without its window and serves the same
@@ -55,6 +55,18 @@ const EXTRA_VIEWS = [
   {
     label: 'Maintenance',
     heading: 'Maintenance',
+    file: 'setup-checks',
+    // Doctor tab: the setup checks sit below the doctor. They read the account, the prefix, the PATH and the shell.
+    prepare: async (page) => {
+      const region = page.getByRole('region', { name: 'Setup checks' })
+      await region.waitFor({ timeout: 30_000 })
+      await region.getByRole('button', { name: 'Check again' }).waitFor({ timeout: 30_000 })
+      await region.scrollIntoViewIfNeeded()
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
     file: 'move-to-new-mac',
     // The export lists what a bundle for a new Mac holds, with counts from this Mac.
     prepare: async (page) => {
@@ -94,6 +106,13 @@ async function captureTheme(browser, theme, outDir) {
   await page
     .waitForFunction(() => !/^\u2013$/m.test(document.querySelector('.space-y-4').innerText), null, { timeout: 60_000 })
     .catch(() => console.warn('dashboard: still loading, capturing it as it is'))
+  // The first-run checklist opens once when the setup checks find something. Close it so it doesn't cover the views.
+  const checklist = page.getByRole('dialog', { name: 'A quick look at your Homebrew setup' })
+  if (await checklist.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
+    await shoot(page, `${outDir}/setup-checklist${suffix}.png`)
+    await page.keyboard.press('Escape')
+    await checklist.waitFor({ state: 'hidden' })
+  }
   await shoot(page, `${outDir}/dashboard${suffix}.png`)
 
   await clickNavItem(page, 'Installed')

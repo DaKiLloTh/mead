@@ -710,7 +710,9 @@
       "ui_map": "mead’de neyin nerede olduğu",
       "ui_open_view": "mead’de bir görünümü aç",
       "ui_point": "mead’de bir denetimi göster",
-      "propose_try": "Bir aracı denemeyi öner"
+      "propose_try": "Bir aracı denemeyi öner",
+      "check_setup": "Kurulum denetimleri",
+      "check_mac_outlook": "Bu Mac'in görünümü (Intel ve eski macOS)"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -1168,7 +1170,9 @@
     "attachDoctor": "bir doctor uyarısı",
     "attachService": "{{name}} hizmeti",
     "attachVuln": "{{name}} güvenlik açığı",
-    "attachOutdated": "{{name}} güncellemesi"
+    "attachOutdated": "{{name}} güncellemesi",
+    "attachSetup": "bir kurulum denetimi",
+    "askSetup": "Bu kurulum denetimi Mac'imde ne anlama geliyor ve ne yapmalıyım?"
   },
   "deprecation": {
     "titleDeprecated": "Kullanımdan kaldırıldı",
@@ -1418,5 +1422,109 @@
       "stopped": "Durduruldu.",
       "dryRun": "Deneme çalıştırması: hiçbir şey çalıştırılmadı."
     }
+  },
+  "setup": {
+    "title": "Kurulum denetimleri",
+    "checklistTitle": "Homebrew kurulumuna hızlı bir bakış",
+    "intro": "mead burada yalnızca okur. Hiçbir zaman sudo çalıştırmaz ve kabuk dosyalarını düzenlemez. Düzeltilecek bir şey varsa, Terminal'de kendin kopyalayıp çalıştıracağın bir komut verir.",
+    "checkAgain": "Yeniden denetle",
+    "checking": "Denetleniyor…",
+    "close": "Kapat",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyLabel": "Kopyala: {{label}}",
+    "errorTitle": "Kurulum denetlenemedi",
+    "allFine": "İlgilenmen gereken bir şey yok.",
+    "passed": "Sorun yok veya atlandı ({{count}})",
+    "skipped": "Önce Homebrew gerekir.",
+    "checkMySetup": "Kurulumumu denetle",
+    "runInTerminal": "Bunları kopyalayıp Terminal'de çalıştır. mead bunları çalıştırmaz.",
+    "fromProfile": "Kabuğunun başlangıç dosyalarınca eklenir, bu yüzden Terminal'de geçerlidir.",
+    "fromFormula": "Homebrew'un {{formula}}",
+    "shadowCount": "{{count}} tanesini gizliyor",
+    "andMore": "+{{count}} daha",
+    "status": {
+      "ok": "Tamam",
+      "info": "Not",
+      "warning": "Bak",
+      "problem": "Düzelt",
+      "skipped": "Atlandı"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "macOS sistem araçları",
+      "otherBrew": "Başka bir Homebrew",
+      "other": "Başka bir klasör"
+    },
+    "cmd": {
+      "install": "Homebrew'un kendi yükleyicisi (brew.sh'den)",
+      "untar": "Homebrew'u ~/homebrew içine koy (yönetici gerekmez)",
+      "appdir": "Uygulamalar için bir klasör oluştur",
+      "chown": "Homebrew klasörlerini bu kullanıcıya ver (parola sorar)",
+      "whichBrew": "PATH'teki tüm brew'ları listele",
+      "shellLine": "Eklenecek satır",
+      "shellAppend": "Dosyaya ekle",
+      "whichAll": "Hangisinin çalıştığına bak",
+      "upgradeCasks": "Bu cask'leri yükselt"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "mead onu {{path}} içinde buldu.",
+        "explain": "mead Homebrew'u bulamadı. /opt/homebrew, /usr/local, ~/homebrew, ~/.homebrew ve PATH içinde arar. Yeni kurduysan yeniden denetle.",
+        "noAdmin": "mead Homebrew'u bulamadı ve bu hesap, Homebrew'un standart yükleyicisinin gerektirdiği gibi yönetici değil. Homebrew, ~/homebrew gibi sana ait bir klasörde de durabilir. Bunu Terminal'de çalıştır, sonra kabuğunu ayarla (satırı kabuk denetimi gösterir). Bazı cask'ler yine de bir yöneticinin parolasını isteyecek."
+      },
+      "admin": {
+        "title": "Yönetici hesabı",
+        "ok": "{{user}} bir yönetici.",
+        "explain": "{{user}} bu Mac'te yönetici değil. Uygulamaları /Applications içine kopyalayan cask'ler başarısız olabilir, yükleyici paketi kullananlar ise mead'in senin yerine yazamayacağı bir yönetici parolası ister.",
+        "noAppDir": "{{user}} bu Mac'te yönetici değil. Uygulamaları /Applications içine kopyalayan cask'ler başarısız olabilir. ~/Applications gibi sana ait bir klasör oluştur ve Ayarlar'da Cask'ler altında uygulama klasörü olarak ayarla. Yükleyici paketi kullanan cask'ler yine de bir yöneticinin parolasını ister."
+      },
+      "ownership": {
+        "title": "Homebrew klasörleri",
+        "ok": "Homebrew klasörlerine yazabiliyorsun.",
+        "explain": "Homebrew'un {{count}} klasörüne yazamıyorsun, bu yüzden kurulumlar ve yükseltmeler \"permission denied\" ile duracak. Aşağıdaki komut onları sana verir. Terminal'de parolanı ister. mead sudo çalıştırmaz.",
+        "noAdmin": "Homebrew'un {{count}} klasörüne yazamıyorsun ve bu hesap yönetici olmadığı için bunu kendi başına düzeltemez. Bu Mac'in bir yöneticisinden aşağıdaki komutu çalıştırmasını iste ya da sana ait bir klasördeki Homebrew'u kullan."
+      },
+      "prefix": {
+        "title": "Homebrew'un konumu",
+        "ok": "Homebrew, olması gereken yerde, {{prefix}} içinde.",
+        "explain": "Homebrew {{std}} içinde değil, {{prefix}} içinde. Bu çalışır, ancak Homebrew'un hazır paketleri (bottle) {{std}} için yapılmıştır, bu yüzden burada birçok formül derlenir; bu yavaştır ve daha sık başarısız olur. Homebrew bu kurulumu desteklemez.",
+        "intelOnApple": "Homebrew, Intel sürümünün bulunduğu /usr/local içinde. Bu Mac Apple Silicon, bu yüzden o Homebrew Rosetta 2 ile çalışır ve Intel paketleri kurar. Apple Silicon için Homebrew /opt/homebrew içine gider."
+      },
+      "brews": {
+        "title": "Homebrew kopyaları",
+        "ok": "Yalnızca bir Homebrew bulundu.",
+        "explain": "mead Homebrew'un {{count}} kopyasını buldu, aşağıda listeli. Paketleri paylaşmazlar. mead {{path}} kullanır.",
+        "differs": "mead Homebrew'un {{count}} kopyasını buldu, aşağıda listeli. mead {{path}} kullanır, ancak kabuğun önce başka birine ulaşır, bu yüzden Terminal'de kurduklarının mead'de görünmez, tersi de öyle."
+      },
+      "shell": {
+        "title": "Kabuk kurulumu",
+        "ok": "{{file}} Homebrew'u ayarlıyor.",
+        "explain": "Kabuğunun başlangıç dosyalarından hiçbiri Homebrew'u ayarlamıyor, bu yüzden Terminal brew'u ya da kurduğu programları bulamayabilir. Aşağıdaki ilk satırı {{file}} dosyasına ekle. İkinci komut bunu yapar ve onu sen çalıştırırsın: mead kabuk dosyalarını hiçbir zaman düzenlemez.",
+        "unreadable": "mead'in okuyabildiği başlangıç dosyalarından hiçbiri Homebrew'u ayarlamıyor ve listelenenleri okuyamadı, bu yüzden satır onlardan birinde olabilir. Değilse aşağıdaki ilk satırı {{file}} dosyasına ekle. İkinci komut bunu yapar ve onu sen çalıştırırsın: mead kabuk dosyalarını hiçbir zaman düzenlemez."
+      },
+      "shadow": {
+        "title": "PATH sırası",
+        "ok": "PATH'te Homebrew'un klasöründen önce gelen hiçbir klasör, Homebrew'un kurduğu bir programı gizlemiyor.",
+        "explain": "Bu klasörlerdeki programlar PATH'te Homebrew'unkilerden önce gelir, bu yüzden aynı adlı Homebrew programı yerine onlar çalışır. pyenv, asdf veya nvm ile bu çoğu zaman istenen şeydir. Değilse, hangisinin çalıştığını görmek için aşağıdaki komutu çalıştır, sonra o klasörü kabuğunun başlangıç dosyasında Homebrew'unkinin arkasına taşı ya da Homebrew programının tam yolunu kullan.",
+        "notOnPath": "Homebrew'un bin klasörü PATH'te değil, bu yüzden karşılaştıracak bir şey yok. Kabuk denetimi bunu nasıl düzelteceğini anlatır."
+      },
+      "casks": {
+        "title": "Parola isteyen cask'ler",
+        "ok": "Kurulu hiçbir cask yükleyici paketi kullanmıyor.",
+        "explain": "Kurulu bu cask'ler, kurarken veya yükseltirken bir yönetici parolası isteyen yükleyici paketi kullanıyor. mead onu yazamaz, bu yüzden onları sudo'nun sorabileceği Terminal'de yükselt.",
+        "noAdmin": "Kurulu bu cask'ler bir yönetici parolası gerektiren yükleyici paketi kullanıyor ve bu hesap yönetici değil. Bir yönetici çalıştırana kadar yükseltmeleri başarısız olur."
+      }
+    },
+    "systemNote": "Homebrew'un klasörü PATH'te macOS'unkilerden sonra gelir, bu yüzden macOS'un sürümleri çalışır. Yukarıdaki kabuk kurulumu Homebrew'unkini öne alır."
   }
 }

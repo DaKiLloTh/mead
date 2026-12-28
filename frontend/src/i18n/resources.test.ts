@@ -168,6 +168,7 @@ describe('en translation resource file', () => {
       'deprecation',
       'moveMac',
       'outlook',
+      'setup',
       'cleanupSuggestions',
       'installPreview',
       'tryTool',

@@ -185,6 +185,36 @@ const reads: Record<string, Fake> = {
   LinkPreview: () => [],
   ListInstalled: () => packages,
   LocalDataPath: () => '~/Library/Application Support/mead/store.json',
+  // Trying a tool runs a program on the visitor's Mac, which a web page can't do.
+  TryCancel: () => false,
+  TryPlan: () => ({
+    formula: 'ripgrep',
+    command: 'rg',
+    args: ['--version'],
+    argv: ['--version'],
+    display: 'rg --version',
+    sandboxed: true,
+    denyNetwork: true,
+  }),
+  TryRun: () => undefined,
+  // Seen, so the first-run checklist never opens in the demo.
+  SetupChecklistSeen: () => true,
+  MarkSetupChecklistSeen: () => undefined,
+  SetupCheck: () => ({
+    brew: '/opt/homebrew/bin/brew',
+    prefix: '/opt/homebrew',
+    user: 'demo',
+    shell: '/bin/zsh',
+    attention: 0,
+    checks: ['brew', 'admin', 'ownership', 'prefix', 'brews', 'shell', 'shadow', 'casks'].map((id) => ({
+      id,
+      status: 'ok',
+      reason: '',
+      items: [],
+      shadows: [],
+      commands: [],
+    })),
+  }),
   MacOutlook: () => ({
     arch: 'arm64',
     macos: '26.2',

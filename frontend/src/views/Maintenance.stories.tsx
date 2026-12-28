@@ -1,10 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
 import Maintenance from './Maintenance'
+import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
+import { setupTroubled } from '../test/setupFixtures'
 
 const meta: Meta<typeof Maintenance> = {
   title: 'Views/Maintenance',
   component: Maintenance,
+  beforeEach: () => {
+    setupReportSignal.value = null
+    setupErrorSignal.value = null
+  },
   parameters: { backend: {} },
 }
 export default meta
@@ -47,6 +53,16 @@ export const IntelOutlook: Story = {
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('heading', { name: "Your Mac's outlook" })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /Run doctor/ })).toBeVisible()
+  },
+}
+
+/** Setup checks sit below the doctor and show what needs a look on this Mac. */
+export const SetupChecks: Story = {
+  parameters: { backend: { 'app.App.SetupCheck': () => setupTroubled } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('region', { name: 'Setup checks' })).toBeVisible()
+    await expect(await canvas.findByRole('heading', { name: 'Shell setup' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: /Run doctor/ })).toBeVisible()
   },
 }

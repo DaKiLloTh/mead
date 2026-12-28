@@ -696,7 +696,9 @@
       "ui_map": "meadのどこに何があるか",
       "ui_open_view": "meadでビューを開く",
       "ui_point": "meadのコントロールを指し示す",
-      "propose_try": "ツールを試すことを提案"
+      "propose_try": "ツールを試すことを提案",
+      "check_setup": "セットアップの確認",
+      "check_mac_outlook": "このMacの見通し (Intelと古いmacOS)"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -1152,7 +1154,9 @@
     "attachDoctor": "doctorの警告",
     "attachService": "{{name}}サービス",
     "attachVuln": "{{name}}の脆弱性",
-    "attachOutdated": "{{name}}のアップデート"
+    "attachOutdated": "{{name}}のアップデート",
+    "attachSetup": "セットアップの確認",
+    "askSetup": "このセットアップの確認は私のMacで何を意味し、どうすればよいか教えてください。"
   },
   "deprecation": {
     "titleDeprecated": "非推奨",
@@ -1402,5 +1406,109 @@
       "stopped": "停止しました。",
       "dryRun": "ドライラン: 何も実行されていません。"
     }
+  },
+  "setup": {
+    "title": "セットアップの確認",
+    "checklistTitle": "Homebrewのセットアップをざっと確認",
+    "intro": "ここでのmeadは読み取りだけです。sudoは実行せず、シェルのファイルも編集しません。直す必要があるときは、ターミナルで自分でコピーして実行するコマンドを表示します。",
+    "checkAgain": "もう一度確認",
+    "checking": "確認中…",
+    "close": "閉じる",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyLabel": "コピー: {{label}}",
+    "errorTitle": "セットアップを確認できませんでした",
+    "allFine": "対応が必要な項目はありません。",
+    "passed": "問題なし、またはスキップ ({{count}})",
+    "skipped": "先にHomebrewが必要です。",
+    "checkMySetup": "セットアップを確認",
+    "runInTerminal": "これらをコピーして、ターミナルで実行してください。meadは実行しません。",
+    "fromProfile": "シェルの起動ファイルで追加されるため、ターミナルで有効です。",
+    "fromFormula": "Homebrewの{{formula}}",
+    "shadowCount": "{{count}}件を隠す",
+    "andMore": "ほか{{count}}件",
+    "status": {
+      "ok": "OK",
+      "info": "メモ",
+      "warning": "要確認",
+      "problem": "要修正",
+      "skipped": "スキップ"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "macOSのシステムツール",
+      "otherBrew": "別のHomebrew",
+      "other": "別のフォルダ"
+    },
+    "cmd": {
+      "install": "Homebrew公式のインストーラ (brew.sh)",
+      "untar": "Homebrewを~/homebrewに置く (管理者は不要)",
+      "appdir": "アプリ用のフォルダを作る",
+      "chown": "Homebrewのフォルダをこのユーザに渡す (パスワードを求められます)",
+      "whichBrew": "PATH上のbrewをすべて表示",
+      "shellLine": "追加する行",
+      "shellAppend": "ファイルに追加する",
+      "whichAll": "どれが実行されるか確認",
+      "upgradeCasks": "これらのcaskをアップグレード"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "meadは{{path}}で見つけました。",
+        "explain": "meadはHomebrewを見つけられませんでした。/opt/homebrew、/usr/local、~/homebrew、~/.homebrew、PATHを探します。インストールしたばかりなら、もう一度確認してください。",
+        "noAdmin": "meadはHomebrewを見つけられず、このアカウントは管理者ではありません。Homebrewの標準インストーラには管理者が必要です。Homebrewは~/homebrewのように自分のフォルダに置くこともできます。これをターミナルで実行してから、シェルを設定してください (追加する行はシェルの確認に表示されます)。一部のcaskは、それでも管理者のパスワードが必要です。"
+      },
+      "admin": {
+        "title": "管理者アカウント",
+        "ok": "{{user}}は管理者です。",
+        "explain": "{{user}}はこのMacの管理者ではありません。アプリを/Applicationsにコピーするcaskは失敗することがあり、インストーラパッケージを使うcaskは管理者のパスワードを求めます。meadが代わりに入力することはできません。",
+        "noAppDir": "{{user}}はこのMacの管理者ではありません。アプリを/Applicationsにコピーするcaskは失敗することがあります。~/Applicationsのような自分のフォルダを作り、設定の「Cask」でアプリのフォルダに指定してください。インストーラパッケージを使うcaskには、それでも管理者のパスワードが必要です。"
+      },
+      "ownership": {
+        "title": "Homebrewのフォルダ",
+        "ok": "Homebrewのフォルダに書き込めます。",
+        "explain": "Homebrewのフォルダのうち{{count}}個に書き込めないため、インストールやアップグレードは「permission denied」で止まります。下のコマンドでそれらを自分のものにできます。ターミナルでパスワードを求められます。meadはsudoを実行しません。",
+        "noAdmin": "Homebrewのフォルダのうち{{count}}個に書き込めず、このアカウントは管理者ではないため自分では直せません。このMacの管理者に下のコマンドを実行してもらうか、自分のフォルダにあるHomebrewを使ってください。"
+      },
+      "prefix": {
+        "title": "Homebrewの場所",
+        "ok": "Homebrewは想定どおり{{prefix}}にあります。",
+        "explain": "Homebrewは{{std}}ではなく{{prefix}}にあります。動作はしますが、Homebrewの用意済みパッケージ (ボトル) は{{std}}向けに作られているため、多くのformulaがここでコンパイルされ、遅く失敗しやすくなります。Homebrewはこの構成をサポートしていません。",
+        "intelOnApple": "Homebrewは、Intel版が置かれる/usr/localにあります。このMacはApple Siliconなので、そのHomebrewはRosetta 2で動き、Intel向けのパッケージをインストールします。Apple Silicon向けのHomebrewは/opt/homebrewに置きます。"
+      },
+      "brews": {
+        "title": "Homebrewのコピー",
+        "ok": "Homebrewは1つだけ見つかりました。",
+        "explain": "meadはHomebrewのコピーを{{count}}個見つけました (下に一覧)。パッケージは共有されません。meadは{{path}}を使います。",
+        "differs": "meadはHomebrewのコピーを{{count}}個見つけました (下に一覧)。meadは{{path}}を使いますが、シェルは別のものを先に使うため、ターミナルでインストールしたものはmeadに表示されず、その逆も同じです。"
+      },
+      "shell": {
+        "title": "シェルの設定",
+        "ok": "{{file}}でHomebrewが設定されています。",
+        "explain": "シェルの起動ファイルのどれもHomebrewを設定していないため、ターミナルがbrewやそれがインストールしたプログラムを見つけられないことがあります。下の1行目を{{file}}に追加してください。2つ目のコマンドがそれを行いますが、実行するのはあなたです。meadがシェルのファイルを編集することはありません。",
+        "unreadable": "meadが読めた起動ファイルのどれもHomebrewを設定しておらず、一覧のファイルは読めなかったため、その中に行がある可能性があります。なければ、下の1行目を{{file}}に追加してください。2つ目のコマンドがそれを行いますが、実行するのはあなたです。meadがシェルのファイルを編集することはありません。"
+      },
+      "shadow": {
+        "title": "PATHの順序",
+        "ok": "PATHでHomebrewより前にあるフォルダが、Homebrewのインストールしたプログラムを隠してはいません。",
+        "explain": "これらのフォルダのプログラムはPATHでHomebrewより前にあるため、同名のHomebrewのプログラムの代わりに実行されます。pyenv、asdf、nvmでは、それが望みどおりのことが多いです。そうでなければ、下のコマンドでどれが実行されるか確認し、そのフォルダをシェルの起動ファイルでHomebrewのフォルダの後ろに移すか、Homebrewのプログラムをフルパスで使ってください。",
+        "notOnPath": "HomebrewのbinフォルダがPATHにないため、比べるものがありません。直し方はシェルの確認に書かれています。"
+      },
+      "casks": {
+        "title": "パスワードが必要なcask",
+        "ok": "インストーラパッケージを使うcaskはありません。",
+        "explain": "これらのcaskはインストーラパッケージを使うため、インストールやアップグレードのときに管理者のパスワードを求められます。meadは入力できないので、sudoが尋ねられるターミナルでアップグレードしてください。",
+        "noAdmin": "これらのcaskはインストーラパッケージを使うため管理者のパスワードが必要ですが、このアカウントは管理者ではありません。管理者が実行するまで、アップグレードは失敗します。"
+      }
+    },
+    "systemNote": "PATHでHomebrewのフォルダがmacOS標準のフォルダより後ろにあるため、macOSのバージョンが実行されます。上のシェルの設定で、Homebrewのものが先頭になります。"
   }
 }

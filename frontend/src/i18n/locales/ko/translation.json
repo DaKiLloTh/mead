@@ -710,7 +710,9 @@
       "ui_map": "mead에서 항목 위치",
       "ui_open_view": "mead에서 보기 열기",
       "ui_point": "mead의 컨트롤 가리키기",
-      "propose_try": "도구 사용해 보기 제안"
+      "propose_try": "도구 사용해 보기 제안",
+      "check_setup": "설정 점검",
+      "check_mac_outlook": "이 Mac의 전망 (Intel 및 이전 macOS)"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -1167,7 +1169,9 @@
     "attachDoctor": "doctor 경고",
     "attachService": "{{name}} 서비스",
     "attachVuln": "{{name}} 취약점",
-    "attachOutdated": "{{name}} 업데이트"
+    "attachOutdated": "{{name}} 업데이트",
+    "attachSetup": "설정 점검",
+    "askSetup": "이 설정 점검은 내 Mac에서 무엇을 뜻하고, 어떻게 해야 하나요?"
   },
   "deprecation": {
     "titleDeprecated": "지원 중단",
@@ -1417,5 +1421,109 @@
       "stopped": "중지했습니다.",
       "dryRun": "시험 실행: 아무것도 실행하지 않았습니다."
     }
+  },
+  "setup": {
+    "title": "설정 점검",
+    "checklistTitle": "Homebrew 설정 빠르게 살펴보기",
+    "intro": "여기서 mead는 읽기만 합니다. sudo를 실행하지 않고, 셸 파일도 수정하지 않습니다. 고쳐야 할 것이 있으면 터미널에서 직접 복사해 실행할 명령을 알려 드립니다.",
+    "checkAgain": "다시 점검",
+    "checking": "점검 중…",
+    "close": "닫기",
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyLabel": "복사: {{label}}",
+    "errorTitle": "설정을 점검하지 못했습니다",
+    "allFine": "신경 쓸 항목이 없습니다.",
+    "passed": "이상 없음 또는 건너뜀 ({{count}})",
+    "skipped": "먼저 Homebrew가 필요합니다.",
+    "checkMySetup": "내 설정 점검",
+    "runInTerminal": "이 명령을 복사해 터미널에서 실행하세요. mead는 실행하지 않습니다.",
+    "fromProfile": "셸의 시작 파일이 추가하므로 터미널에서 적용됩니다.",
+    "fromFormula": "Homebrew의 {{formula}}",
+    "shadowCount": "{{count}}개를 가림",
+    "andMore": "외 {{count}}개",
+    "status": {
+      "ok": "OK",
+      "info": "참고",
+      "warning": "확인",
+      "problem": "수정 필요",
+      "skipped": "건너뜀"
+    },
+    "source": {
+      "pyenv": "pyenv",
+      "asdf": "asdf",
+      "nvm": "nvm",
+      "rbenv": "rbenv",
+      "nodenv": "nodenv",
+      "cargo": "Rust (cargo)",
+      "sdkman": "SDKMAN",
+      "conda": "Conda",
+      "macports": "MacPorts",
+      "system": "macOS 시스템 도구",
+      "otherBrew": "다른 Homebrew",
+      "other": "다른 폴더"
+    },
+    "cmd": {
+      "install": "Homebrew 자체 설치 프로그램 (brew.sh)",
+      "untar": "Homebrew를 ~/homebrew에 두기 (관리자 불필요)",
+      "appdir": "앱 폴더 만들기",
+      "chown": "Homebrew 폴더를 이 사용자에게 주기 (암호를 묻습니다)",
+      "whichBrew": "PATH의 모든 brew 나열",
+      "shellLine": "추가할 줄",
+      "shellAppend": "파일에 추가",
+      "whichAll": "어느 것이 실행되는지 보기",
+      "upgradeCasks": "이 cask 업그레이드"
+    },
+    "checks": {
+      "brew": {
+        "title": "Homebrew",
+        "ok": "mead가 {{path}}에서 찾았습니다.",
+        "explain": "mead가 Homebrew를 찾지 못했습니다. /opt/homebrew, /usr/local, ~/homebrew, ~/.homebrew와 PATH에서 찾습니다. 방금 설치했다면 다시 점검하세요.",
+        "noAdmin": "mead가 Homebrew를 찾지 못했고, 이 계정은 Homebrew의 표준 설치 프로그램이 요구하는 관리자가 아닙니다. Homebrew는 ~/homebrew처럼 내 소유 폴더에 둘 수도 있습니다. 이를 터미널에서 실행한 다음 셸을 설정하세요 (셸 점검에 추가할 줄이 나옵니다). 일부 cask는 여전히 관리자 암호가 필요합니다."
+      },
+      "admin": {
+        "title": "관리자 계정",
+        "ok": "{{user}}은(는) 관리자입니다.",
+        "explain": "{{user}}은(는) 이 Mac의 관리자가 아닙니다. 앱을 /Applications에 복사하는 cask는 실패할 수 있고, 설치 패키지를 쓰는 cask는 관리자 암호를 요구하는데 mead가 대신 입력할 수 없습니다.",
+        "noAppDir": "{{user}}은(는) 이 Mac의 관리자가 아닙니다. 앱을 /Applications에 복사하는 cask는 실패할 수 있습니다. ~/Applications처럼 내 소유 폴더를 만들고 설정의 Cask에서 앱 폴더로 지정하세요. 설치 패키지를 쓰는 cask는 여전히 관리자 암호가 필요합니다."
+      },
+      "ownership": {
+        "title": "Homebrew 폴더",
+        "ok": "Homebrew 폴더에 쓸 수 있습니다.",
+        "explain": "Homebrew 폴더 {{count}}개에 쓸 수 없어서 설치와 업그레이드가 \"permission denied\"로 멈춥니다. 아래 명령이 이 폴더들을 내 소유로 만듭니다. 터미널에서 암호를 묻습니다. mead는 sudo를 실행하지 않습니다.",
+        "noAdmin": "Homebrew 폴더 {{count}}개에 쓸 수 없고, 이 계정은 관리자가 아니라 직접 고칠 수 없습니다. 이 Mac의 관리자에게 아래 명령을 실행해 달라고 하거나, 내 소유 폴더에 있는 Homebrew를 사용하세요."
+      },
+      "prefix": {
+        "title": "Homebrew 위치",
+        "ok": "Homebrew가 예상 위치인 {{prefix}}에 있습니다.",
+        "explain": "Homebrew가 {{std}}가 아니라 {{prefix}}에 있습니다. 동작은 하지만 Homebrew의 미리 만들어진 패키지(bottle)는 {{std}}용이라 여기서는 많은 formula를 직접 컴파일해야 하고, 느리며 실패도 잦습니다. Homebrew는 이 구성을 지원하지 않습니다.",
+        "intelOnApple": "Homebrew가 Intel 버전이 있는 /usr/local에 있습니다. 이 Mac은 Apple Silicon이므로 그 Homebrew는 Rosetta 2로 실행되고 Intel 패키지를 설치합니다. Apple Silicon용 Homebrew는 /opt/homebrew에 둡니다."
+      },
+      "brews": {
+        "title": "Homebrew 사본",
+        "ok": "Homebrew가 하나만 발견되었습니다.",
+        "explain": "mead가 Homebrew {{count}}개를 찾았습니다 (아래 목록). 패키지를 공유하지 않습니다. mead는 {{path}}을(를) 사용합니다.",
+        "differs": "mead가 Homebrew {{count}}개를 찾았습니다 (아래 목록). mead는 {{path}}을(를) 사용하지만 셸은 다른 것을 먼저 찾으므로, 터미널에서 설치한 것은 mead에 보이지 않고 그 반대도 마찬가지입니다."
+      },
+      "shell": {
+        "title": "셸 설정",
+        "ok": "{{file}}이(가) Homebrew를 설정합니다.",
+        "explain": "셸의 시작 파일 중 Homebrew를 설정하는 것이 없어서 터미널이 brew나 그것이 설치한 프로그램을 찾지 못할 수 있습니다. 아래 첫 줄을 {{file}}에 추가하세요. 두 번째 명령이 그 일을 하며, 직접 실행합니다. mead는 셸 파일을 수정하지 않습니다.",
+        "unreadable": "mead가 읽은 시작 파일 중 Homebrew를 설정하는 것이 없고, 목록의 파일은 읽지 못해서 그 안에 있을 수도 있습니다. 없다면 아래 첫 줄을 {{file}}에 추가하세요. 두 번째 명령이 그 일을 하며, 직접 실행합니다. mead는 셸 파일을 수정하지 않습니다."
+      },
+      "shadow": {
+        "title": "PATH 순서",
+        "ok": "PATH에서 Homebrew보다 앞에 있는 폴더가 Homebrew가 설치한 프로그램을 가리지 않습니다.",
+        "explain": "이 폴더들의 프로그램은 PATH에서 Homebrew보다 앞에 있어서 같은 이름의 Homebrew 프로그램 대신 실행됩니다. pyenv, asdf, nvm을 쓴다면 대개 의도한 동작입니다. 아니라면 아래 명령으로 어느 것이 실행되는지 확인한 뒤, 셸 시작 파일에서 그 폴더를 Homebrew 폴더 뒤로 옮기거나 Homebrew 프로그램의 전체 경로를 사용하세요.",
+        "notOnPath": "Homebrew의 bin 폴더가 PATH에 없어서 비교할 것이 없습니다. 해결 방법은 셸 점검에 나옵니다."
+      },
+      "casks": {
+        "title": "암호가 필요한 cask",
+        "ok": "설치 패키지를 쓰는 cask가 없습니다.",
+        "explain": "이 cask들은 설치 패키지를 사용하므로 설치하거나 업그레이드할 때 관리자 암호를 묻습니다. mead는 입력할 수 없으니 sudo가 물어볼 수 있는 터미널에서 업그레이드하세요.",
+        "noAdmin": "이 cask들은 설치 패키지를 사용해 관리자 암호가 필요한데, 이 계정은 관리자가 아닙니다. 관리자가 실행하기 전까지 업그레이드는 실패합니다."
+      }
+    },
+    "systemNote": "PATH에서 Homebrew 폴더가 macOS 기본 폴더보다 뒤에 있어서 macOS 버전이 실행됩니다. 위의 셸 설정을 하면 Homebrew 폴더가 앞에 옵니다."
   }
 }

@@ -2,6 +2,7 @@ package brew
 
 import (
 	"errors"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -161,6 +162,34 @@ func TestResolveBrewPathRetriesAfterAFailure(t *testing.T) {
 	withFakeLookPath(t, func(string) (string, error) { return "", errors.New("gone") }, func() {
 		if got, err := ResolveBrewPath(); err != nil || got != "/opt/homebrew/bin/brew" {
 			t.Errorf("cached: %q, %v", got, err)
+		}
+	})
+}
+
+func TestBrewCandidatesIncludeTheHomePrefixes(t *testing.T) {
+	got := BrewCandidates("/Users/me")
+	for _, want := range []string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew", "/Users/me/homebrew/bin/brew", "/Users/me/.homebrew/bin/brew"} {
+		if !slices.Contains(got, want) {
+			t.Errorf("BrewCandidates = %v, missing %s", got, want)
+		}
+	}
+	if i, j := slices.Index(got, "/usr/local/bin/brew"), slices.Index(got, "/Users/me/homebrew/bin/brew"); i > j {
+		t.Errorf("the standard prefixes must come before the home ones: %v", got)
+	}
+	if len(BrewCandidates("")) != 3 {
+		t.Errorf("no home, no home candidates: %v", BrewCandidates(""))
+	}
+}
+
+func TestResolveBrewPathFindsABrewInTheHomeFolder(t *testing.T) {
+	resetBrewPathCache()
+	defer resetBrewPathCache()
+	home, _ := os.UserHomeDir()
+	want := home + "/homebrew/bin/brew"
+	withFakeLookPath(t, fakeLookPath(new([]string), want), func() {
+		got, err := ResolveBrewPath()
+		if err != nil || got != want {
+			t.Errorf("ResolveBrewPath() = %q, %v, want %q", got, err, want)
 		}
 	})
 }

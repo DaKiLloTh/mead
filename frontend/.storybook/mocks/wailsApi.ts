@@ -3,6 +3,7 @@
 // PackageIcon always falls back to its monogram tile.
 import type { BrewPackage } from '../../src/lib/api'
 import { fakeInstallPreview } from '../../src/test/installPreviewFixtures'
+import { setupFine } from '../../src/test/setupFixtures'
 
 export function fakePackage(name: string, isCask: boolean, overrides: Partial<BrewPackage> = {}): BrewPackage {
   return {
@@ -403,6 +404,9 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
     noBottle: [],
     atRisk: [],
   }),
+  'app.App.SetupCheck': () => setupFine,
+  'app.App.SetupChecklistSeen': () => true,
+  'app.App.MarkSetupChecklistSeen': () => undefined,
   'app.App.BrokenPackages': () => [{ name: 'ffmpeg', missing: ['/opt/homebrew/opt/x265/lib/libx265.215.dylib'] }],
   'app.App.ResetHomebrew': jobId,
   'app.App.ResetTargets': () => [

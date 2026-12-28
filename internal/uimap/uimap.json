@@ -597,6 +597,13 @@
     "does": "Runs brew doctor and lists its warnings."
   },
   {
+    "id": "maintenance-setup-checks",
+    "view": "maintenance",
+    "labelKey": "setup.title",
+    "label": "Setup checks",
+    "does": "Below the doctor on the Doctor tab: checks how Homebrew is set up on this Mac (administrator account, prefix, PATH order, shell) and gives commands to copy."
+  },
+  {
     "id": "maintenance-clear-cache",
     "view": "maintenance",
     "labelKey": "maintenance.clearCacheButton",

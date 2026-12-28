@@ -68,6 +68,7 @@ vi.mock('./api', () => ({
     }),
     cacheInfo: async () => null,
     macOutlook: async () => null,
+    setupCheck: async () => ({ checks: [], attention: 0, brew: '', prefix: '', user: '', shell: '' }),
     largestInstalledPackages: async () => [],
   },
 }))

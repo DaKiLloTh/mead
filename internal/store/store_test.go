@@ -502,3 +502,22 @@ func TestNoteAdvisories(t *testing.T) {
 		t.Errorf("Import kept %v", got)
 	}
 }
+
+func TestSetupChecklistSeenIsRememberedAndSurvivesClearAll(t *testing.T) {
+	s := NewInMemory()
+	if s.SetupChecklistSeen() {
+		t.Fatal("seen by default")
+	}
+	if err := s.SetSetupChecklistSeen(true); err != nil {
+		t.Fatal(err)
+	}
+	if !s.SetupChecklistSeen() {
+		t.Fatal("not remembered")
+	}
+	if err := s.ClearAll(); err != nil {
+		t.Fatal(err)
+	}
+	if !s.SetupChecklistSeen() {
+		t.Error("clearing mead's data should not bring the checklist back")
+	}
+}

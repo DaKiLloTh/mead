@@ -42,6 +42,7 @@ import PageTitle from '../components/PageTitle'
 import StatusBanner from '../components/StatusBanner'
 import DoctorWarnings from '../components/DoctorWarnings'
 import MacOutlookCard from '../components/MacOutlookCard'
+import SetupChecks from '../components/SetupChecks'
 import ErrorAlert from '../components/ErrorAlert'
 
 type Tab = 'doctor' | 'repair' | 'cleanup' | 'leftovers' | 'brewfile' | 'move' | 'config'
@@ -473,6 +474,7 @@ export default function Maintenance() {
                 showCount={false}
               />
             )}
+            <SetupChecks />
           </div>
         )}
 
