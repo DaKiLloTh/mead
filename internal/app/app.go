@@ -102,6 +102,13 @@ type App struct {
 	// runner stands in for the job manager in tests of the upgrade calls.
 	runner jobRunner
 	// try runs "Try it" commands (see trytool.go).
+	// caskroom, caskCheckOptions and openTerminal replace what CheckCasks and
+	// OpenCommandInTerminal use, in tests.
+	caskroom         string
+	caskCheckOptions func(*brew.CaskCheckOptions)
+	openTerminal     func(line string) error
+	services         func(context.Context) ([]brew.Service, error)
+
 	try     *trytool.Runner
 	tryOnce sync.Once
 }

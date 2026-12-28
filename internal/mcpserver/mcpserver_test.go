@@ -59,7 +59,11 @@ func (f *fake) Search(_ context.Context, q string) ([]Package, error) {
 	return []Package{{Name: q + "-found"}}, f.err
 }
 func (f *fake) Info(_ context.Context, name string, cask bool) (*Details, error) {
-	return &Details{Package: Package{Name: name, Cask: cask, Outdated: true, LatestVersion: "2.0"}, Note: "keep on 1.x"}, f.err
+	d := &Details{Package: Package{Name: name, Cask: cask, Outdated: true, LatestVersion: "2.0"}, Note: "keep on 1.x"}
+	if !cask {
+		d.Commands = []Command{{Name: name, Line: name, OnPath: true}}
+	}
+	return d, f.err
 }
 func (f *fake) ReleaseNotes(_ context.Context, name string, cask bool) (*releasenotes.Notes, error) {
 	return &releasenotes.Notes{Repo: "o/" + name, URL: "https://github.com/o/" + name + "/releases", Releases: []releasenotes.Release{{Tag: "v2", Body: "Fixes a bug."}}}, f.err
@@ -72,6 +76,9 @@ func (f *fake) Verify(context.Context) (*Verification, error) {
 }
 func (f *fake) Broken(context.Context) ([]Broken, error) {
 	return []Broken{{Name: "ffmpeg", Missing: []string{"libx265.so"}}}, f.err
+}
+func (f *fake) Casks(context.Context) (*brew.CaskCheck, error) {
+	return &brew.CaskCheck{Checked: 3, Issues: []brew.CaskIssue{{Name: "firefox", Kind: brew.CaskMissingApp, Missing: []string{"/Applications/Firefox.app"}}}}, f.err
 }
 func (f *fake) Outlook(context.Context) (*brew.Outlook, error) {
 	return &brew.Outlook{Arch: "x86_64", Relevant: true, Status: brew.OutlookIntel, NoBottle: []brew.OutlookPackage{{Name: "terraform"}}}, f.err
@@ -223,7 +230,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks check_mac_outlook check_setup homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
@@ -241,6 +248,8 @@ func TestTools(t *testing.T) {
 		{"check_vulnerabilities", nil, "CVE-1 (high)"},
 		{"verify_packages", nil, `"verified": 9`},
 		{"find_broken_packages", nil, "libx265.so"},
+		{"check_casks", nil, `"kind": "missing-app"`},
+		{"package_info", map[string]any{"name": "jq"}, `"line": "jq"`},
 		{"check_mac_outlook", nil, `"noBottle"`},
 		{"check_setup", nil, `"shellLine"`},
 		{"homebrew_health", nil, `"homebrew": "5.0.0"`},

@@ -167,10 +167,11 @@ func (r *Real) JobLog(ctx context.Context, count int, failedOnly bool) (*JobLogA
 // auditPrompt is the ready-made "Audit my Mac" prompt.
 const auditPrompt = `Audit the Homebrew side of this Mac with mead, and give me one report. Only look: don't change anything.
 
-1. Call these mead tools, in any order: check_vulnerabilities, find_broken_packages, run_doctor, disk_usage, verify_packages and list_updates. Also call list_leftovers if it's turned on. If a tool isn't available, skip it and say so in the report.
+1. Call these mead tools, in any order: check_vulnerabilities, find_broken_packages, check_casks, run_doctor, disk_usage, verify_packages and list_updates. Also call list_leftovers if it's turned on. If a tool isn't available, skip it and say so in the report.
 2. Write the report with a short heading for each check, most serious first:
    - Vulnerabilities: each affected package, its advisories and whether an update fixes it.
    - Broken packages: which library each is missing.
+   - Casks: apps deleted by hand or left half updated, and whether to reinstall or remove each.
    - Doctor warnings: say which matter and which are usually harmless.
    - Disk use: the largest packages, and what cleaning up would free.
    - Leftovers: what's left behind by apps that were removed.

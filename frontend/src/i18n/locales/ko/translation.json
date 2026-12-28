@@ -129,7 +129,9 @@
     "servicesRunning": "실행 중인 서비스",
     "servicesFailed": "오류가 있는 서비스",
     "review": "검토",
-    "noActivityHint": "설치, 업그레이드, 제거 내역이 여기에 표시됩니다."
+    "noActivityHint": "설치, 업그레이드, 제거 내역이 여기에 표시됩니다.",
+    "brokenCasks": "망가진 Cask",
+    "brokenCasksTooltip": "앱이 없거나 업데이트가 중간에 멈춘 Cask"
   },
   "installed": {
     "title": "설치됨",
@@ -590,7 +592,27 @@
     "brokenMissing": "찾을 수 없음:",
     "brokenReinstallAll": "모두 다시 설치",
     "brokenError": "망가진 패키지를 확인하지 못했습니다",
-    "doctorIdleTitle": "Homebrew 환경 점검"
+    "doctorIdleTitle": "Homebrew 환경 점검",
+    "casksTitle": "앱이 없거나 업데이트가 중간에 멈춘 Cask 찾기",
+    "casksBody": "앱을 휴지통으로 옮겼거나 업데이트가 중간에 멈췄는데 Homebrew 목록에 남아 있는 Cask용입니다. Homebrew의 기록과 디스크의 앱을 비교합니다. 선택하기 전에는 아무것도 바뀌지 않습니다.",
+    "casksCheck": "Cask 다시 확인",
+    "casksNone": "모든 Cask가 디스크의 상태와 일치합니다.",
+    "casksError": "Cask를 확인하지 못했습니다",
+    "casksMissingApp": "{{folder}}에서 앱을 찾을 수 없습니다",
+    "casksMissingPkg": "설치 패키지의 영수증이 없습니다",
+    "casksIncomplete": "Homebrew 폴더에 설치된 버전이 없습니다",
+    "casksVersion": "앱은 {{onDisk}} 버전이고 Homebrew는 {{expected}}을(를) 설치했습니다",
+    "casksRemove": "항목 제거",
+    "casksSkip": "건너뛰기",
+    "casksSkipHint": "이 항목을 무시합니다. 연결되지 않은 드라이브나 다른 곳에 둔 앱용입니다",
+    "casksSkipped": "건너뜀({{count}})",
+    "casksStopSkipping": "건너뛰기 해제",
+    "casksConfirmReinstallTitle": "{{name}}을(를) 재설치할까요?",
+    "casksConfirmReinstallBody": "Homebrew가 다시 내려받아 앱을 되돌려 놓습니다:\n{{names}}\n설정과 데이터는 건드리지 않습니다.",
+    "casksConfirmRemoveTitle": "{{name}}을(를) Homebrew에서 제거할까요?",
+    "casksConfirmRemoveBody": "앱은 이미 없습니다. Homebrew의 기록을 제거합니다(brew uninstall --cask). 내 파일은 삭제되지 않습니다.",
+    "casksConfirmRemoveSteps": "Cask 자체의 제거 단계가 실행됩니다:\n{{steps}}",
+    "casksForce": "강제로 하기(--force). 일반 제거가 실패했을 때만: Homebrew가 그 단계의 오류를 무시하고 Cask 폴더를 그래도 제거합니다."
   },
   "history": {
     "title": "기록",
@@ -919,7 +941,17 @@
     "olderConfirmHistory": "찾기 위해 Homebrew가 먼저 전체 포뮬러 기록(약 1GB)을 내려받습니다. 끝나면 mead가 다시 지웁니다.",
     "olderInstalled": "{{name}}을(를) 설치했습니다.",
     "pinCaskNote": "스스로 업데이트하는 앱은 Homebrew 밖에서 계속 업데이트될 수 있습니다.",
-    "dialogLabel": "패키지 세부 정보"
+    "dialogLabel": "패키지 세부 정보",
+    "commandsTitle": "명령어",
+    "commandsNotOnPath": "PATH에 없으므로 전체 경로로 입력합니다",
+    "commandsKegOnly": "이 formula는 keg-only입니다. Homebrew가 명령어를 PATH에 연결하지 않았으므로 각각 전체 경로로 입력합니다.",
+    "commandsService": "이 formula는 서비스로 실행됩니다. 명령어를 입력하지 말고 서비스에서 시작하세요.",
+    "commandsTyped": "터미널에 입력은 명령어를 입력해 둔 채로 터미널을 엽니다. 실행하지는 않습니다. Return 키를 눌러 실행하세요.",
+    "commandsCopyLabel": "{{name}} 복사",
+    "commandsTerminal": "터미널에 입력",
+    "commandsTerminalError": "터미널을 열지 못했습니다: {{error}}",
+    "commandsShowAll": "명령어 {{count}}개 모두 보기",
+    "commandsShowFewer": "줄여서 보기"
   },
   "jobConsole": {
     "activity": "활동",

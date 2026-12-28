@@ -6,6 +6,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
 import { useJobs } from '../context/JobsContext'
 import { bump } from '../context/RefreshSignal'
+import BrokenCasksCard from './BrokenCasksCard'
 import BrokenPackagesCard from './BrokenPackagesCard'
 
 type Repair = 'taps' | 'setup' | 'reset'
@@ -111,6 +112,7 @@ export default function RepairTab() {
         <p className="text-sm text-base-content/70">{t('maintenance.repairBusy')}</p>
       )}
       <BrokenPackagesCard disabled={busy} />
+      <BrokenCasksCard disabled={busy} />
       <RepairCard
         title={t('maintenance.repairTapsTitle')}
         body={t('maintenance.repairTapsBody')}

@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   confirm: vi.fn(),
   notify: vi.fn(),
   bump: vi.fn(),
-  api: { repairTaps: vi.fn(), runSetup: vi.fn(), resetTargets: vi.fn(), resetHomebrew: vi.fn() },
+  api: { checkCasks: vi.fn(), repairTaps: vi.fn(), runSetup: vi.fn(), resetTargets: vi.fn(), resetHomebrew: vi.fn() },
 }))
 vi.mock('../lib/api', () => ({ api: m.api }))
 vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => m.confirm }))
@@ -57,6 +57,7 @@ beforeEach(() => {
   m.active = 0
   m.job = { status: 'success', lines: [{ text: 'all done' }] }
   m.api.resetTargets.mockResolvedValue(clean)
+  m.api.checkCasks.mockResolvedValue({ checked: 0, issues: [] })
   m.confirm.mockResolvedValue({ ok: true, checked: [] })
 })
 
@@ -64,6 +65,7 @@ it('puts the repair that can delete changes last', () => {
   render(<RepairTab />)
   expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
     'maintenance.brokenTitle',
+    'maintenance.casksTitle',
     'maintenance.repairTapsTitle',
     'maintenance.repairSetupTitle',
     'maintenance.repairResetTitle',

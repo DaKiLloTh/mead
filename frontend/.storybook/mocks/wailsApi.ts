@@ -421,6 +421,42 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.SetupChecklistSeen': () => true,
   'app.App.MarkSetupChecklistSeen': () => undefined,
   'app.App.BrokenPackages': () => [{ name: 'ffmpeg', missing: ['/opt/homebrew/opt/x265/lib/libx265.215.dylib'] }],
+  'app.App.CheckCasks': () => ({
+    checked: 14,
+    issues: [
+      {
+        name: 'firefox',
+        kind: 'missing-app',
+        version: '134.0',
+        missing: ['/Applications/Firefox.app'],
+        folder: '/Applications',
+        uninstallSteps: ['quit: org.mozilla.firefox'],
+        skipped: false,
+      },
+      {
+        name: 'alfred',
+        kind: 'version-differs',
+        version: '5.8.1,2349',
+        missing: [],
+        folder: '',
+        onDisk: '6.0',
+        expected: '5.8.1',
+        uninstallSteps: [],
+        skipped: false,
+      },
+    ],
+  }),
+  'app.App.SetCaskSkipped': () => undefined,
+  'app.App.FormulaCommands': (...args: unknown[]) => {
+    const [name] = args as [string]
+    return {
+      installed: true,
+      commands: [{ name, path: `/opt/homebrew/opt/${name}/bin/${name}`, onPath: true, line: name }],
+      kegOnly: false,
+      isService: false,
+    }
+  },
+  'app.App.OpenCommandInTerminal': () => undefined,
   'app.App.ResetHomebrew': jobId,
   'app.App.ResetTargets': () => [
     { name: 'homebrew', hasChanges: false },

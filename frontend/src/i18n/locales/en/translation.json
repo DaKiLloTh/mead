@@ -129,7 +129,9 @@
     "servicesRunning": "Services running",
     "servicesFailed": "Services with errors",
     "review": "Review",
-    "noActivityHint": "Installs, upgrades and removals will show up here."
+    "noActivityHint": "Installs, upgrades and removals will show up here.",
+    "brokenCasks": "Broken casks",
+    "brokenCasksTooltip": "Casks whose app is missing or that an update left half done"
   },
   "installed": {
     "title": "Installed",
@@ -590,7 +592,27 @@
     "brokenMissing": "Can't find:",
     "brokenReinstallAll": "Reinstall them all",
     "brokenError": "Couldn't check for broken packages",
-    "doctorIdleTitle": "Check your Homebrew setup"
+    "doctorIdleTitle": "Check your Homebrew setup",
+    "casksTitle": "Find casks with a missing or half-updated app",
+    "casksBody": "For a cask Homebrew still lists after its app was dragged to the Trash, or after an update stopped part way. Compares Homebrew's records with the apps on disk. Nothing changes until you choose.",
+    "casksCheck": "Check casks again",
+    "casksNone": "Every cask matches what is on disk.",
+    "casksError": "Couldn't check the casks",
+    "casksMissingApp": "App not found in {{folder}}",
+    "casksMissingPkg": "No receipt for its installer package",
+    "casksIncomplete": "Homebrew's folder for it has no installed version",
+    "casksVersion": "The app is version {{onDisk}}, Homebrew installed {{expected}}",
+    "casksRemove": "Remove entry",
+    "casksSkip": "Skip",
+    "casksSkipHint": "Ignore this one, for an app on a drive that isn't plugged in or kept somewhere else",
+    "casksSkipped": "Skipped ({{count}})",
+    "casksStopSkipping": "Stop skipping",
+    "casksConfirmReinstallTitle": "Reinstall {{name}}?",
+    "casksConfirmReinstallBody": "Homebrew downloads it again and puts the app back:\n{{names}}\nYour settings and data for it are not touched.",
+    "casksConfirmRemoveTitle": "Remove {{name}} from Homebrew?",
+    "casksConfirmRemoveBody": "The app is already gone. This removes Homebrew's record of it (brew uninstall --cask). None of your files are deleted.",
+    "casksConfirmRemoveSteps": "The cask's own uninstall steps will run:\n{{steps}}",
+    "casksForce": "Force it (--force). Only if removing it normally failed: Homebrew then ignores errors from those steps and removes the cask's folders anyway."
   },
   "history": {
     "title": "History",
@@ -919,7 +941,17 @@
     "olderConfirmHistory": "To find it, Homebrew first downloads its full formula history, about 1 GB. mead removes that again afterwards.",
     "olderInstalled": "Installed {{name}}.",
     "pinCaskNote": "Apps that update themselves may still update outside Homebrew.",
-    "dialogLabel": "Package details"
+    "dialogLabel": "Package details",
+    "commandsTitle": "Commands",
+    "commandsNotOnPath": "Not on your PATH, so typed with its full path",
+    "commandsKegOnly": "This formula is keg-only: Homebrew didn't link its commands onto your PATH, so each is typed with its full path.",
+    "commandsService": "This formula runs as a service. Start it from Services instead of typing a command.",
+    "commandsTyped": "Type in Terminal opens Terminal with the command typed and not run. Press Return to run it.",
+    "commandsCopyLabel": "Copy {{name}}",
+    "commandsTerminal": "Type in Terminal",
+    "commandsTerminalError": "Couldn't open Terminal: {{error}}",
+    "commandsShowAll": "Show all {{count}} commands",
+    "commandsShowFewer": "Show fewer"
   },
   "jobConsole": {
     "activity": "Activity",

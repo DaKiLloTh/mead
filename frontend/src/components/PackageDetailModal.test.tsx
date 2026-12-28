@@ -69,11 +69,20 @@ vi.mock('../context/UserDataContext', () => ({
 // tangential to what's under test here -- stubbed out the same way
 // AppStore.test.tsx stubs PackageIcon.
 vi.mock('./TryToolDialog', () => ({
-  default: (p: { name: string; installed: boolean; onClose: () => void }) => (
-    <div data-testid="try-dialog" data-installed={String(p.installed)}>
+  default: (p: { name: string; installed: boolean; command?: string; onClose: () => void }) => (
+    <div data-testid="try-dialog" data-installed={String(p.installed)} data-command={p.command ?? ''}>
       {p.name}
       <button type="button" onClick={p.onClose}>
         close-try
+      </button>
+    </div>
+  ),
+}))
+vi.mock('./FormulaCommandsPanel', () => ({
+  default: (p: { name: string; onTry: (command: string) => void }) => (
+    <div data-testid="commands-panel" data-name={p.name}>
+      <button type="button" onClick={() => p.onTry('rg')}>
+        try-rg
       </button>
     </div>
   ),
@@ -643,5 +652,33 @@ describe('Try it', () => {
     cleanup()
     await open('gone', false, { installed: false, disabled: true })
     expect(screen.queryByText('tryTool.tryIt')).toBeNull()
+  })
+})
+
+describe('Commands', () => {
+  const open = async (name: string, isCask: boolean, over = {}) => {
+    getInfo.mockResolvedValue(fakePackage(name, isCask, over))
+    render(<PackageDetailModal target={{ name, isCask }} onClose={vi.fn()} />)
+    await screen.findByText('common.install', {}, { timeout: 2000 }).catch(() => screen.findByText('common.uninstall'))
+  }
+
+  it('lists the commands of an installed formula and opens Try it on the one chosen', async () => {
+    await open('ripgrep', false, { installed: true })
+    expect(screen.getByTestId('commands-panel').getAttribute('data-name')).toBe('ripgrep')
+    fireEvent.click(screen.getByText('try-rg'))
+    expect((await screen.findByTestId('try-dialog')).getAttribute('data-command')).toBe('rg')
+    fireEvent.click(screen.getByText('close-try'))
+    await waitFor(() => expect(screen.queryByTestId('try-dialog')).toBeNull())
+    // The main Try it button starts from the formula's own program again.
+    fireEvent.click(screen.getByText('tryTool.tryIt'))
+    expect((await screen.findByTestId('try-dialog')).getAttribute('data-command')).toBe('')
+  })
+
+  it('is not shown for a formula that is not installed, or a cask', async () => {
+    await open('jq', false, { installed: false })
+    expect(screen.queryByTestId('commands-panel')).toBeNull()
+    cleanup()
+    await open('firefox', true, { installed: true })
+    expect(screen.queryByTestId('commands-panel')).toBeNull()
   })
 })

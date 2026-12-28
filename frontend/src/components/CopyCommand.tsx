@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
-import { api } from '../lib/api'
+import { copyToClipboard } from '../lib/clipboard'
 import { CheckIcon, CopyIcon } from './Icons'
 
 /**
@@ -12,13 +12,7 @@ export default function CopyCommand({ label, text }: { label: string; text: stri
   const copied = useSignal(false)
 
   async function copy() {
-    // The app copies natively; a browser (the server build) has its own clipboard.
-    const ok =
-      (await api.copyText(text).catch(() => false)) ||
-      (await navigator.clipboard?.writeText(text).then(
-        () => true,
-        () => false
-      ))
+    const ok = await copyToClipboard(text)
     if (ok) {
       copied.value = true
       setTimeout(() => (copied.value = false), 2000)

@@ -80,6 +80,9 @@ type Settings struct {
 	// download servers how big a package is before it's installed. It is an
 	// "off" flag so that existing settings files keep the lookups on.
 	PreviewLookupsOff bool `json:"previewLookupsOff,omitempty"`
+	// SkippedCasks are casks whose missing app the person chose to ignore,
+	// such as one on a drive that isn't plugged in.
+	SkippedCasks []string `json:"skippedCasks,omitempty"`
 }
 
 // CustomAgent is an assistant program the user added in Settings: a program
@@ -493,6 +496,31 @@ func (s *Store) PreviewLookups() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return !s.data.Settings.PreviewLookupsOff
+}
+
+// SetCaskSkipped says whether the check for missing apps ignores a cask.
+func (s *Store) SetCaskSkipped(name string, skip bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	kept := make([]string, 0, len(s.data.Settings.SkippedCasks)+1)
+	for _, n := range s.data.Settings.SkippedCasks {
+		if n != name {
+			kept = append(kept, n)
+		}
+	}
+	if skip {
+		kept = append(kept, name)
+	}
+	slices.Sort(kept)
+	s.data.Settings.SkippedCasks = kept
+	return s.saveLocked()
+}
+
+// SkippedCasks are the casks the check for missing apps ignores.
+func (s *Store) SkippedCasks() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.data.Settings.SkippedCasks...)
 }
 
 func (s *Store) CaskAppDir() string {

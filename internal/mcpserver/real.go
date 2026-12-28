@@ -22,6 +22,7 @@ import (
 	"mead/internal/security"
 	"mead/internal/setupcheck"
 	"mead/internal/store"
+	"mead/internal/trytool"
 )
 
 // Real answers from this Mac's Homebrew and mead's own data.
@@ -216,6 +217,19 @@ func (r *Real) Info(ctx context.Context, name string, cask bool) (*Details, erro
 		return nil, err
 	}
 	d := details(p, r.data(), r.latestVersions(ctx))
+	if p.Installed && !p.IsCask {
+		runner := &trytool.Runner{BrewPath: brew.ResolveBrewPath, Env: brew.Env}
+		found := runner.FormulaCommands(ctx, name)
+		for _, c := range found.Commands {
+			d.Commands = append(d.Commands, Command{Name: c.Name, Line: c.Line, OnPath: c.OnPath})
+		}
+		d.KegOnly = found.KegOnly
+		if services, err := brew.Services(ctx); err == nil {
+			for _, s := range services {
+				d.IsService = d.IsService || s.Name == p.Name
+			}
+		}
+	}
 	if !p.Installed {
 		// The package's own details stand even when the preview can't be made.
 		if pv, err := r.PlanInstall(ctx, []PackageRef{{Name: name, Cask: cask}}); err == nil {
@@ -281,6 +295,16 @@ func (r *Real) Broken(ctx context.Context) ([]Broken, error) {
 		out = append(out, Broken{Name: b.Name, Missing: b.Missing})
 	}
 	return out, nil
+}
+
+// Casks checks every installed cask against the disk. It only reads.
+func (r *Real) Casks(ctx context.Context) (*brew.CaskCheck, error) {
+	s := r.data().Settings
+	c, err := brew.CheckCasks(ctx, s.CaskAppDir, s.SkippedCasks)
+	if err != nil {
+		return nil, err
+	}
+	return &c, nil
 }
 
 func (r *Real) Outlook(ctx context.Context) (*brew.Outlook, error) {

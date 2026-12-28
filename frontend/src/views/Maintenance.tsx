@@ -34,6 +34,7 @@ import CleanupSuggestions from '../components/CleanupSuggestions'
 import KeptBrewfile from '../components/KeptBrewfile'
 import MoveToNewMac from '../components/MoveToNewMac'
 import { openMoveTabSignal } from '../context/MoveSignal'
+import { openRepairTabSignal } from '../context/RepairSignal'
 import TypeBadge from '../components/TypeBadge'
 import BundleEntryBadge from '../components/BundleEntryBadge'
 import TableShell from '../components/TableShell'
@@ -69,6 +70,14 @@ export default function Maintenance() {
     if (openMoveTabSignal.value) {
       tab.value = 'move'
       openMoveTabSignal.value = false
+    }
+  })
+
+  // So can the Dashboard's health rows.
+  useSignalEffect(() => {
+    if (openRepairTabSignal.value) {
+      tab.value = 'repair'
+      openRepairTabSignal.value = false
     }
   })
 

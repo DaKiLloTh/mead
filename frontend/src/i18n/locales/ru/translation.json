@@ -135,7 +135,9 @@
     "servicesRunning": "Запущенные службы",
     "servicesFailed": "Службы с ошибками",
     "review": "Просмотреть",
-    "noActivityHint": "Здесь появятся установки, обновления и удаления."
+    "noActivityHint": "Здесь появятся установки, обновления и удаления.",
+    "brokenCasks": "Сломанные casks",
+    "brokenCasksTooltip": "Casks, у которых нет приложения или которые обновление оставило недоделанными"
   },
   "installed": {
     "title": "Установлено",
@@ -622,7 +624,27 @@
     "brokenMissing": "Не найдено:",
     "brokenReinstallAll": "Переустановить все",
     "brokenError": "Не удалось проверить пакеты",
-    "doctorIdleTitle": "Проверьте свою установку Homebrew"
+    "doctorIdleTitle": "Проверьте свою установку Homebrew",
+    "casksTitle": "Найти casks с отсутствующим или наполовину обновлённым приложением",
+    "casksBody": "Для cask, который Homebrew всё ещё показывает после того, как приложение перетащили в Корзину или обновление прервалось. Сравнивает записи Homebrew с приложениями на диске. Ничего не меняется, пока вы не выберете.",
+    "casksCheck": "Проверить casks снова",
+    "casksNone": "Каждый cask соответствует тому, что есть на диске.",
+    "casksError": "Не удалось проверить casks",
+    "casksMissingApp": "Приложение не найдено в {{folder}}",
+    "casksMissingPkg": "Нет квитанции установочного пакета",
+    "casksIncomplete": "В папке Homebrew нет установленной версии",
+    "casksVersion": "Приложение версии {{onDisk}}, Homebrew установил {{expected}}",
+    "casksRemove": "Удалить запись",
+    "casksSkip": "Пропустить",
+    "casksSkipHint": "Не учитывать это, для приложения на отключённом диске или хранящегося в другом месте",
+    "casksSkipped": "Пропущено ({{count}})",
+    "casksStopSkipping": "Больше не пропускать",
+    "casksConfirmReinstallTitle": "Переустановить {{name}}?",
+    "casksConfirmReinstallBody": "Homebrew скачает его снова и вернёт приложение на место:\n{{names}}\nВаши настройки и данные не затрагиваются.",
+    "casksConfirmRemoveTitle": "Удалить {{name}} из Homebrew?",
+    "casksConfirmRemoveBody": "Приложения уже нет. Это удалит запись Homebrew о нём (brew uninstall --cask). Ваши файлы не удаляются.",
+    "casksConfirmRemoveSteps": "Выполнятся собственные шаги удаления этого cask:\n{{steps}}",
+    "casksForce": "Принудительно (--force). Только если обычное удаление не удалось: Homebrew проигнорирует ошибки этих шагов и всё равно удалит папки cask."
   },
   "history": {
     "title": "История",
@@ -955,7 +977,17 @@
     "olderConfirmHistory": "Чтобы найти её, Homebrew сначала скачает всю историю формул, около 1 ГБ. Потом mead её удалит.",
     "olderInstalled": "{{name}} установлен.",
     "pinCaskNote": "Приложения, которые обновляются сами, могут по-прежнему обновляться вне Homebrew.",
-    "dialogLabel": "Сведения о пакете"
+    "dialogLabel": "Сведения о пакете",
+    "commandsTitle": "Команды",
+    "commandsNotOnPath": "Нет в PATH, поэтому вводится с полным путём",
+    "commandsKegOnly": "Эта формула keg-only: Homebrew не связал её команды с PATH, поэтому каждая вводится с полным путём.",
+    "commandsService": "Эта формула работает как служба. Запускайте её в разделе Службы, а не командой.",
+    "commandsTyped": "Ввести в Терминале открывает Терминал с набранной, но не запущенной командой. Нажмите Return, чтобы запустить её.",
+    "commandsCopyLabel": "Копировать {{name}}",
+    "commandsTerminal": "Ввести в Терминале",
+    "commandsTerminalError": "Не удалось открыть Терминал: {{error}}",
+    "commandsShowAll": "Показать все команды ({{count}})",
+    "commandsShowFewer": "Показать меньше"
   },
   "jobConsole": {
     "activity": "Активность",

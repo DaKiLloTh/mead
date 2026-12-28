@@ -10,6 +10,7 @@ const { api, bump, snoozed } = vi.hoisted(() => ({
   api: {
     getUserData: vi.fn(),
     cacheInfo: vi.fn(),
+    checkCasks: vi.fn(),
     services: vi.fn(),
     upgrade: vi.fn(),
     upgradeAll: vi.fn(),
@@ -60,6 +61,7 @@ import { systemInfoSignal } from '../context/SystemInfoSignal'
 import { setupChecklistOpenSignal } from '../context/SetupSignal'
 import { initialVulnScanState, vulnScanSignal } from '../context/VulnScanSignal'
 import type { OutdatedPackage } from '../lib/api'
+import { openRepairTabSignal } from '../context/RepairSignal'
 import Dashboard from './Dashboard'
 
 const pkg = (name: string, over = {}) =>
@@ -88,6 +90,7 @@ beforeEach(() => {
   systemInfoSignal.value = { info, loading: false, error: null } as never
   api.getUserData.mockResolvedValue({ history: [] })
   api.cacheInfo.mockResolvedValue({ sizeHuman: '1.2 GB' })
+  api.checkCasks.mockResolvedValue({ checked: 3, issues: [] })
   api.services.mockResolvedValue([{ name: 'redis', status: 'error', running: false }])
   for (const job of [api.upgrade, api.upgradeAll, api.doctor]) job.mockResolvedValue('job')
 })
@@ -224,6 +227,49 @@ it('opens the matching page from each number', () => {
   expect(api.doctor).toHaveBeenCalledOnce()
   fireEvent.click(view.getByText('node'))
   expect(view.getByRole('dialog').textContent).toBe('node')
+})
+
+const caskIssue = (name: string, over = {}) => ({
+  name,
+  kind: 'missing-app',
+  version: '1',
+  missing: [],
+  folder: '/Applications',
+  uninstallSteps: [],
+  skipped: false,
+  ...over,
+})
+
+it('counts broken casks in the health panel, leaving out skipped ones and a different version', async () => {
+  api.checkCasks.mockResolvedValue({
+    checked: 5,
+    issues: [
+      caskIssue('firefox'),
+      caskIssue('zoom', { kind: 'incomplete' }),
+      caskIssue('slack', { skipped: true }),
+      caskIssue('alfred', { kind: 'version-differs' }),
+    ],
+  })
+  const view = show([pkg('node')])
+  const row = view.getByText('dashboard.brokenCasks').closest('button') as HTMLElement
+  await waitFor(() => expect(row.textContent).toBe('dashboard.brokenCasks2'))
+})
+
+it('shows a dash for broken casks until they are looked at, and when that fails', async () => {
+  api.checkCasks.mockRejectedValue(new Error('no brew'))
+  const view = show([pkg('node')])
+  const row = view.getByText('dashboard.brokenCasks').closest('button') as HTMLElement
+  await waitFor(() => expect(api.checkCasks).toHaveBeenCalled())
+  expect(row.textContent).toBe('dashboard.brokenCasks\u2013')
+})
+
+it('opens the Repair tab from the broken casks row', () => {
+  openRepairTabSignal.value = false
+  const view = show([pkg('node')])
+  fireEvent.click(view.getByText('dashboard.brokenCasks'))
+  expect(props.onNavigate).toHaveBeenCalledWith('maintenance')
+  expect(openRepairTabSignal.value).toBe(true)
+  openRepairTabSignal.value = false
 })
 
 it('explains how to install Homebrew when it is missing', () => {

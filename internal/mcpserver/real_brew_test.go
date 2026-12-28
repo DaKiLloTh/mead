@@ -96,6 +96,19 @@ func TestRealReadsHomebrew(t *testing.T) {
 	if _, err := r.Broken(ctx); err != nil {
 		t.Error(err)
 	}
+	for _, p := range installedPkgs {
+		if !p.Cask {
+			// Installed formulae list their commands, read from disk.
+			d, err := r.Info(ctx, p.Name, false)
+			if err != nil || !d.Installed {
+				t.Errorf("Info(%s) = %+v, %v", p.Name, d, err)
+			}
+			break
+		}
+	}
+	if c, err := r.Casks(ctx); err != nil || c == nil || c.Issues == nil {
+		t.Errorf("Casks = %+v, %v", c, err)
+	}
 	if v, err := r.Verify(ctx); err != nil || v == nil {
 		t.Errorf("Verify = %+v, %v", v, err)
 	}

@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -519,5 +520,27 @@ func TestSetupChecklistSeenIsRememberedAndSurvivesClearAll(t *testing.T) {
 	}
 	if !s.SetupChecklistSeen() {
 		t.Error("clearing mead's data should not bring the checklist back")
+	}
+}
+
+func TestSkippedCasks(t *testing.T) {
+	s := NewInMemory()
+	if got := s.SkippedCasks(); len(got) != 0 {
+		t.Fatalf("starts with %v", got)
+	}
+	_ = s.SetCaskSkipped("zoom", true)
+	_ = s.SetCaskSkipped("firefox", true)
+	_ = s.SetCaskSkipped("zoom", true) // twice is once
+	if got := s.SkippedCasks(); !slices.Equal(got, []string{"firefox", "zoom"}) {
+		t.Errorf("got %v", got)
+	}
+	_ = s.SetCaskSkipped("firefox", false)
+	if got := s.SkippedCasks(); !slices.Equal(got, []string{"zoom"}) {
+		t.Errorf("got %v", got)
+	}
+	// The list is a copy.
+	s.SkippedCasks()[0] = "x"
+	if got := s.SkippedCasks(); got[0] != "zoom" {
+		t.Errorf("changed from outside: %v", got)
 	}
 }

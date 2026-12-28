@@ -126,7 +126,9 @@
     "servicesRunning": "正在运行的服务",
     "servicesFailed": "出错的服务",
     "review": "查看",
-    "noActivityHint": "安装、升级和卸载记录会显示在这里。"
+    "noActivityHint": "安装、升级和卸载记录会显示在这里。",
+    "brokenCasks": "损坏的 Cask",
+    "brokenCasksTooltip": "应用缺失或更新到一半的 Cask"
   },
   "installed": {
     "title": "已安装",
@@ -576,7 +578,27 @@
     "brokenMissing": "找不到:",
     "brokenReinstallAll": "全部重新安装",
     "brokenError": "无法检查损坏的软件包",
-    "doctorIdleTitle": "检查你的 Homebrew 环境"
+    "doctorIdleTitle": "检查你的 Homebrew 环境",
+    "casksTitle": "查找应用缺失或更新到一半的 Cask",
+    "casksBody": "适用于应用被拖进废纸篓后，或更新中途中断后，Homebrew 仍列出的 Cask。会把 Homebrew 的记录与磁盘上的应用对比。在你选择之前不会改变任何内容。",
+    "casksCheck": "重新检查 Cask",
+    "casksNone": "所有 Cask 都与磁盘上的内容一致。",
+    "casksError": "无法检查 Cask",
+    "casksMissingApp": "在 {{folder}} 中找不到该应用",
+    "casksMissingPkg": "没有它的安装包收据",
+    "casksIncomplete": "Homebrew 的文件夹里没有已安装的版本",
+    "casksVersion": "应用是 {{onDisk}} 版，Homebrew 安装的是 {{expected}}",
+    "casksRemove": "移除条目",
+    "casksSkip": "跳过",
+    "casksSkipHint": "忽略这一项，适用于在未连接的磁盘上或放在别处的应用",
+    "casksSkipped": "已跳过（{{count}}）",
+    "casksStopSkipping": "不再跳过",
+    "casksConfirmReinstallTitle": "重新安装 {{name}}？",
+    "casksConfirmReinstallBody": "Homebrew 会重新下载并把应用放回去：\n{{names}}\n不会触碰你的设置和数据。",
+    "casksConfirmRemoveTitle": "从 Homebrew 移除 {{name}}？",
+    "casksConfirmRemoveBody": "应用已经不在了。这会移除 Homebrew 对它的记录（brew uninstall --cask）。不会删除你的任何文件。",
+    "casksConfirmRemoveSteps": "将运行该 Cask 自带的卸载步骤：\n{{steps}}",
+    "casksForce": "强制（--force）。仅在正常移除失败时使用：Homebrew 会忽略这些步骤的错误，并仍然移除该 Cask 的文件夹。"
   },
   "history": {
     "title": "历史记录",
@@ -905,7 +927,17 @@
     "olderConfirmHistory": "为了找到它,Homebrew 会先下载完整的公式历史,约 1 GB。完成后 mead 会将其删除。",
     "olderInstalled": "已安装 {{name}}。",
     "pinCaskNote": "会自动更新的应用仍可能在 Homebrew 之外更新。",
-    "dialogLabel": "软件包详情"
+    "dialogLabel": "软件包详情",
+    "commandsTitle": "命令",
+    "commandsNotOnPath": "不在你的 PATH 中，所以用完整路径输入",
+    "commandsKegOnly": "此 formula 是 keg-only：Homebrew 没有把它的命令链接到你的 PATH，所以每个命令都用完整路径输入。",
+    "commandsService": "此 formula 作为服务运行。请在“服务”中启动，而不是输入命令。",
+    "commandsTyped": "“在终端中输入”会打开终端并输入好命令，但不会运行。按回车键运行。",
+    "commandsCopyLabel": "复制 {{name}}",
+    "commandsTerminal": "在终端中输入",
+    "commandsTerminalError": "无法打开终端：{{error}}",
+    "commandsShowAll": "显示全部 {{count}} 个命令",
+    "commandsShowFewer": "显示更少"
   },
   "jobConsole": {
     "activity": "活动",

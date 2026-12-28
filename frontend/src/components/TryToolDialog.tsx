@@ -26,6 +26,8 @@ interface Props {
   name: string
   /** Whether it is installed now. When it isn't, running it installs it. */
   installed: boolean
+  /** The program to fill in, when the person chose one. Otherwise the one the formula provides. */
+  command?: string
   onClose: () => void
 }
 
@@ -39,12 +41,12 @@ interface Line {
  * shows what it prints. It shows the exact command first and says what is downloaded and kept:
  * brew exec installs a formula that isn't installed, and leaves it installed.
  */
-export default function TryToolDialog({ name, installed, onClose }: Props) {
+export default function TryToolDialog({ name, installed, command: initialCommand = '', onClose }: Props) {
   const { t } = useTranslation()
   const uid = useId()
   const confirm = useConfirm()
   const uninstall = useUninstall()
-  const command = useSignal('')
+  const command = useSignal(initialCommand)
   const args = useSignal(DEFAULT_ARGS)
   const allowNetwork = useSignal(false)
   const choices = useSignal<TryCommands | null>(null)

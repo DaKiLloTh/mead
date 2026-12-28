@@ -1,6 +1,7 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
+import { openRepairTab } from '../context/RepairSignal'
 import { api, type CacheInfo, type HistoryEntry, type OutdatedPackage } from '../lib/api'
 import { dashboardUpdates, serviceCounts, vulnerableCount } from '../lib/dashboard'
 import { formatHomebrewLastUpdated } from '../lib/formatHomebrewLastUpdated'
@@ -129,6 +130,8 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
   const query = useSignal('')
   const detail = useSignal<DetailTarget | null>(null)
   const cache = useSignal<CacheInfo | null>(null)
+  /** Casks whose app is missing or half updated. Null until looked at. */
+  const brokenCasks = useSignal<number | null>(null)
   const history = useSignal<HistoryEntry[] | null>(null)
   const scanError = useSignal<string | null>(null)
 
@@ -161,6 +164,10 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
       api
         .cacheInfo()
         .then((v) => (cache.value = v))
+        .catch(() => {})
+      api
+        .checkCasks()
+        .then((v) => (brokenCasks.value = v.issues.filter((i) => !i.skipped && i.kind !== 'version-differs').length))
         .catch(() => {})
     })
   })
@@ -414,6 +421,16 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
               tone="text-error"
               title={t('dashboard.disabledTooltip')}
               onClick={() => onNavigateInstalled('disabled')}
+            />
+            <HealthRow
+              label={t('dashboard.brokenCasks')}
+              value={brokenCasks.value}
+              tone="text-warning"
+              title={t('dashboard.brokenCasksTooltip')}
+              onClick={() => {
+                openRepairTab()
+                onNavigate('maintenance')
+              }}
             />
             <HealthRow
               label={t('dashboard.pinned')}

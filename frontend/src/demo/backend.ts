@@ -101,6 +101,9 @@ const reads: Record<string, Fake> = {
   BrewfileEntries: () => [],
   BrewfileInfo: () => ({ path: '/Users/sam/.Brewfile', custom: false, exists: true, vulnsSupported: true }),
   BrokenPackages: () => [],
+  // Nothing is broken in the demo, and a web page can't look at the visitor's disk anyway.
+  CheckCasks: () => ({ checked: installedCasks.length, issues: [] }),
+  SetCaskSkipped: () => undefined,
   BundleCleanupPreview: () => [],
   Capabilities: () => ({
     hasGatekeeper: true,
@@ -194,6 +197,13 @@ const reads: Record<string, Fake> = {
   LocalDataPath: () => '~/Library/Application Support/mead/store.json',
   // Trying a tool runs a program on the visitor's Mac, which a web page can't do. These show the command the
   // real app would run and made-up output, and end the way a try does.
+  FormulaCommands: (name: string) =>
+    fakeTry.formulaCommands(
+      name,
+      installedFormulae.some((p) => p.name === name)
+    ),
+  // A web page can't open Terminal. The real app types the command there without running it.
+  OpenCommandInTerminal: () => undefined,
   TryCancel: (id: string) => fakeTry.cancel(id),
   TryCommands: (name: string) =>
     fakeTry.commands(

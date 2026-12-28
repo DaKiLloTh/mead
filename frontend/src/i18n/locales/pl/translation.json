@@ -135,7 +135,9 @@
     "servicesRunning": "Działające usługi",
     "servicesFailed": "Usługi z błędami",
     "review": "Przejrzyj",
-    "noActivityHint": "Instalacje, aktualizacje i usunięcia pojawią się tutaj."
+    "noActivityHint": "Instalacje, aktualizacje i usunięcia pojawią się tutaj.",
+    "brokenCasks": "Uszkodzone casks",
+    "brokenCasksTooltip": "Casks, których aplikacji brakuje lub które aktualizacja zostawiła na wpół zrobione"
   },
   "installed": {
     "title": "Zainstalowane",
@@ -622,7 +624,27 @@
     "brokenMissing": "Nie znaleziono:",
     "brokenReinstallAll": "Zainstaluj wszystkie ponownie",
     "brokenError": "Nie udało się wyszukać uszkodzonych pakietów",
-    "doctorIdleTitle": "Sprawdź swoją instalację Homebrew"
+    "doctorIdleTitle": "Sprawdź swoją instalację Homebrew",
+    "casksTitle": "Znajdź casków z brakującą lub na wpół zaktualizowaną aplikacją",
+    "casksBody": "Dla caska, który Homebrew nadal wymienia po przeciągnięciu jego aplikacji do Kosza albo po przerwanej aktualizacji. Porównuje zapisy Homebrew z aplikacjami na dysku. Nic się nie zmieni, dopóki nie wybierzesz.",
+    "casksCheck": "Sprawdź casks ponownie",
+    "casksNone": "Każdy cask zgadza się z tym, co jest na dysku.",
+    "casksError": "Nie udało się sprawdzić casków",
+    "casksMissingApp": "Nie znaleziono aplikacji w {{folder}}",
+    "casksMissingPkg": "Brak pokwitowania jego pakietu instalacyjnego",
+    "casksIncomplete": "Folder Homebrew nie zawiera zainstalowanej wersji",
+    "casksVersion": "Aplikacja ma wersję {{onDisk}}, Homebrew zainstalował {{expected}}",
+    "casksRemove": "Usuń wpis",
+    "casksSkip": "Pomiń",
+    "casksSkipHint": "Ignoruj ten, dla aplikacji na niepodłączonym dysku lub trzymanej gdzie indziej",
+    "casksSkipped": "Pominięte ({{count}})",
+    "casksStopSkipping": "Przestań pomijać",
+    "casksConfirmReinstallTitle": "Zainstalować ponownie {{name}}?",
+    "casksConfirmReinstallBody": "Homebrew pobierze go ponownie i przywróci aplikację:\n{{names}}\nTwoje ustawienia i dane nie zostaną ruszone.",
+    "casksConfirmRemoveTitle": "Usunąć {{name}} z Homebrew?",
+    "casksConfirmRemoveBody": "Aplikacji już nie ma. To usuwa zapis Homebrew o niej (brew uninstall --cask). Żaden Twój plik nie zostanie skasowany.",
+    "casksConfirmRemoveSteps": "Wykonają się własne kroki odinstalowania caska:\n{{steps}}",
+    "casksForce": "Wymuś (--force). Tylko gdy zwykłe usunięcie się nie powiodło: Homebrew zignoruje błędy tych kroków i i tak usunie foldery caska."
   },
   "history": {
     "title": "Historia",
@@ -955,7 +977,17 @@
     "olderConfirmHistory": "Żeby ją znaleźć, Homebrew najpierw pobiera całą historię formuł, około 1 GB. mead potem ją usuwa.",
     "olderInstalled": "Zainstalowano {{name}}.",
     "pinCaskNote": "Aplikacje, które aktualizują się same, mogą nadal aktualizować się poza Homebrew.",
-    "dialogLabel": "Szczegóły pakietu"
+    "dialogLabel": "Szczegóły pakietu",
+    "commandsTitle": "Polecenia",
+    "commandsNotOnPath": "Nie ma go w PATH, więc wpisuje się go z pełną ścieżką",
+    "commandsKegOnly": "Ta formuła jest keg-only: Homebrew nie podlinkował jej poleceń do PATH, więc każde wpisuje się z pełną ścieżką.",
+    "commandsService": "Ta formuła działa jako usługa. Uruchom ją w Usługach zamiast wpisywać polecenie.",
+    "commandsTyped": "Wpisz w Terminalu otwiera Terminal z wpisanym, ale niewykonanym poleceniem. Naciśnij Return, aby je wykonać.",
+    "commandsCopyLabel": "Kopiuj {{name}}",
+    "commandsTerminal": "Wpisz w Terminalu",
+    "commandsTerminalError": "Nie udało się otworzyć Terminala: {{error}}",
+    "commandsShowAll": "Pokaż wszystkie polecenia ({{count}})",
+    "commandsShowFewer": "Pokaż mniej"
   },
   "jobConsole": {
     "activity": "Aktywność",

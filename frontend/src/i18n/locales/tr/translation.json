@@ -129,7 +129,9 @@
     "servicesRunning": "Çalışan servisler",
     "servicesFailed": "Hatalı servisler",
     "review": "İncele",
-    "noActivityHint": "Kurulumlar, yükseltmeler ve kaldırmalar burada görünecek."
+    "noActivityHint": "Kurulumlar, yükseltmeler ve kaldırmalar burada görünecek.",
+    "brokenCasks": "Bozuk cask'ler",
+    "brokenCasksTooltip": "Uygulaması eksik olan ya da güncellemenin yarım bıraktığı cask'ler"
   },
   "installed": {
     "title": "Yüklü",
@@ -590,7 +592,27 @@
     "brokenMissing": "Bulunamadı:",
     "brokenReinstallAll": "Hepsini yeniden yükle",
     "brokenError": "Bozuk paketler aranamadı",
-    "doctorIdleTitle": "Homebrew kurulumunuzu denetleyin"
+    "doctorIdleTitle": "Homebrew kurulumunuzu denetleyin",
+    "casksTitle": "Uygulaması eksik veya yarım güncellenmiş cask'leri bul",
+    "casksBody": "Uygulaması Çöp Sepeti'ne atıldıktan sonra ya da güncelleme yarıda kaldıktan sonra Homebrew'un hâlâ listelediği cask için. Homebrew kayıtlarını diskteki uygulamalarla karşılaştırır. Siz seçene kadar hiçbir şey değişmez.",
+    "casksCheck": "Cask'leri yeniden denetle",
+    "casksNone": "Her cask diskteki durumla uyuşuyor.",
+    "casksError": "Cask'ler denetlenemedi",
+    "casksMissingApp": "Uygulama {{folder}} içinde bulunamadı",
+    "casksMissingPkg": "Kurulum paketi için makbuz yok",
+    "casksIncomplete": "Homebrew klasöründe kurulu sürüm yok",
+    "casksVersion": "Uygulama {{onDisk}} sürümünde, Homebrew {{expected}} kurdu",
+    "casksRemove": "Kaydı kaldır",
+    "casksSkip": "Atla",
+    "casksSkipHint": "Bunu yok say; bağlı olmayan bir sürücüdeki ya da başka yerde duran uygulama için",
+    "casksSkipped": "Atlananlar ({{count}})",
+    "casksStopSkipping": "Atlamayı bırak",
+    "casksConfirmReinstallTitle": "{{name}} yeniden kurulsun mu?",
+    "casksConfirmReinstallBody": "Homebrew onu yeniden indirir ve uygulamayı yerine koyar:\n{{names}}\nAyarlarınıza ve verilerinize dokunulmaz.",
+    "casksConfirmRemoveTitle": "{{name}} Homebrew'dan kaldırılsın mı?",
+    "casksConfirmRemoveBody": "Uygulama zaten yok. Bu, Homebrew'un kaydını kaldırır (brew uninstall --cask). Hiçbir dosyanız silinmez.",
+    "casksConfirmRemoveSteps": "Cask'in kendi kaldırma adımları çalışacak:\n{{steps}}",
+    "casksForce": "Zorla (--force). Yalnızca normal kaldırma başarısız olduysa: Homebrew o adımlardaki hataları yok sayar ve cask klasörlerini yine de kaldırır."
   },
   "history": {
     "title": "Geçmiş",
@@ -919,7 +941,17 @@
     "olderConfirmHistory": "Bulmak için Homebrew önce tüm formül geçmişini indirir, yaklaşık 1 GB. mead ardından bunu kaldırır.",
     "olderInstalled": "{{name}} yüklendi.",
     "pinCaskNote": "Kendini güncelleyen uygulamalar Homebrew dışında yine de güncellenebilir.",
-    "dialogLabel": "Paket ayrıntıları"
+    "dialogLabel": "Paket ayrıntıları",
+    "commandsTitle": "Komutlar",
+    "commandsNotOnPath": "PATH'inizde yok, bu yüzden tam yolla yazılır",
+    "commandsKegOnly": "Bu formül keg-only: Homebrew komutlarını PATH'inize bağlamadı, bu yüzden her biri tam yolla yazılır.",
+    "commandsService": "Bu formül hizmet olarak çalışır. Komut yazmak yerine Hizmetler'den başlatın.",
+    "commandsTyped": "Terminal'e yaz, komutu yazılmış ama çalıştırılmamış hâlde Terminal'i açar. Çalıştırmak için Return'e basın.",
+    "commandsCopyLabel": "{{name}} kopyala",
+    "commandsTerminal": "Terminal'e yaz",
+    "commandsTerminalError": "Terminal açılamadı: {{error}}",
+    "commandsShowAll": "{{count}} komutun tümünü göster",
+    "commandsShowFewer": "Daha azını göster"
   },
   "jobConsole": {
     "activity": "Etkinlik",

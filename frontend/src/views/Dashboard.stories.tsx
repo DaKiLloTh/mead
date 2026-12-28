@@ -32,6 +32,15 @@ export const Default: Story = {
   },
 }
 
+/** A cask whose app is gone counts in the health panel, and a different version does not. Opens Repair. */
+export const BrokenCasksInHealth: Story = {
+  play: async ({ canvas }) => {
+    const row = await canvas.findByRole('button', { name: /Broken casks/ })
+    await waitFor(() => expect(row).toHaveTextContent('Broken casks1'))
+    await expect(row).toHaveAttribute('title', 'Casks whose app is missing or that an update left half done')
+  },
+}
+
 const snoozed = (keys: string[]) => () => {
   const before = userDataSignal.value
   userDataSignal.value = {
