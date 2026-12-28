@@ -81,6 +81,8 @@ void initI18n().finally(() => {
     const t = tour
     effect(() => {
       document.documentElement.dataset.demoLoops = String(t.loops.value)
+      // Which segment of the tour is running, so a test waits on the tour itself and not on the clock.
+      document.documentElement.dataset.demoSegment = String(t.segment.value)
     })
     if (reduced) {
       // The last segment is the pointer holding for good. Show the frame when it lands.

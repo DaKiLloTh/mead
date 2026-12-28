@@ -243,7 +243,10 @@ try {
     await until(async () => (await state(f)).demoState === 'running', 'play')
     await until(async () => (await chatText(f)) !== frozen, 'the tour to go on')
     check(true, 'play carries on')
-    await until(async () => (await pointer(f))?.on.length, 'the pointer in the small frame')
+    // Wait on the tour's own step (data-demo-segment: 2 is the pointer on Upgrade all), not on the clock: a
+    // slow runner takes longer to get there, and the pointer only comes once the tour has.
+    await until(async () => Number((await state(f)).demoSegment) >= 2, 'the tour to reach the pointing step', 60000)
+    await until(async () => (await pointer(f))?.on.length, 'the pointer in the small frame', 30000)
     await shot(page, 'iframe-640-pointer')
     check(
       await page.evaluate(() => window.scrollY === 640 && document.activeElement?.id === 'mine'),
@@ -352,6 +355,74 @@ try {
     check(
       changed.length === 0 || (await f.evaluate(() => document.body.innerText.includes('This is a demo'))),
       `changes only show "This is a demo" (${changed.join(', ') || 'none attempted'})`
+    )
+    check(
+      seen.errors.length === 0,
+      `no console errors or warnings${seen.errors.length ? ': ' + seen.errors.join(' | ') : ''}`
+    )
+    check(seen.outside.length === 0, 'no request outside its own origin')
+    await context.close()
+  }
+
+  // 5. Interactive: Meadow answers, and Try it ends.
+  {
+    console.log('\nInteractive: Meadow and Try it')
+    const { page, seen, context } = await open(origin + '/index.html?interactive=1')
+    const f = await until(() => demoFrame(page).url().includes('app.html') && demoFrame(page), 'the app frame')
+    await until(() => f.evaluate(() => document.body.innerText.includes('packages can be upgraded')), 'the dashboard')
+    const demoToast = () => f.evaluate(() => document.body.innerText.includes('This is a demo'))
+
+    await f.locator('[data-guide="toolbar-assistant"]').click()
+    const box = f.getByRole('textbox', { name: /message|ask/i }).first()
+    await until(() => f.locator('#assistant-panel').isVisible(), 'the Meadow panel')
+    await until(() => box.isEnabled(), 'the message box to be usable')
+    const panel = await chatText(f)
+    check(!panel.includes('No assistant program found'), 'the chat button does not show "No assistant program found"')
+    check(!(await demoToast()), 'opening the panel does not raise the "This is a demo" toast')
+    await box.fill('How do I update everything?')
+    await box.press('Enter')
+    await until(async () => (await chatText(f)).includes('Upgrade all'), 'the canned answer')
+    check(true, 'Meadow answers a question with a canned reply')
+    check(!(await demoToast()), 'asking does not raise the toast')
+    await shot(page, 'interactive-meadow')
+
+    await f.locator('[data-guide="toolbar-assistant"]').click()
+    await f.locator('[data-guide="nav-search"]').click()
+    const search = f.locator('[data-guide="search-input"]')
+    await search.fill('ripgrep')
+    await search.press('Enter')
+    const hit = f.getByText('ripgrep', { exact: true }).first()
+    await until(() => hit.isVisible(), 'the ripgrep result')
+    await hit.click()
+    await f.getByRole('dialog', { name: 'ripgrep', exact: true }).getByRole('button', { name: 'Try it' }).click()
+    const dialog = f.getByRole('dialog', { name: 'Try ripgrep' })
+    await until(() => dialog.isVisible(), 'the Try it dialog')
+    const command = dialog.getByRole('combobox', { name: 'Command' })
+    await until(async () => (await command.inputValue()) === 'rg', 'the command to be filled in with rg')
+    check(true, 'the command is rg, the program ripgrep provides')
+    const willRun = () => dialog.locator('pre').first().innerText()
+    await until(async () => (await willRun()).includes('-- rg --help'), 'the plan to follow the fields')
+    await dialog.getByLabel('Arguments').fill('--version')
+    await until(async () => (await willRun()).includes('-- rg --version'), 'the plan to follow the arguments')
+    await dialog.getByLabel(/network/).check()
+    await until(async () => !(await willRun()).includes('--deny-network'), 'the plan to follow the network box')
+    check(true, '"This will run" follows the command, arguments and network box')
+    await dialog.getByRole('button', { name: 'Run' }).click()
+    await until(
+      () =>
+        dialog
+          .getByRole('log')
+          .innerText()
+          .then((t) => t.includes('rg 14.1.1')),
+      'the output'
+    )
+    await until(() => dialog.getByRole('button', { name: 'Run' }).isEnabled(), 'Run to come back')
+    check(true, 'Run prints made-up output and ends, with Run back')
+    await shot(page, 'interactive-tryit')
+    const calls = await f.evaluate(() => window.__demo.calls)
+    check(
+      calls.every((c) => c.kind !== 'changing'),
+      'neither changed anything'
     )
     check(
       seen.errors.length === 0,

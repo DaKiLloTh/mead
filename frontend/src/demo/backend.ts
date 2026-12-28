@@ -5,6 +5,8 @@
 //            worked, and show a toast: "This is a demo".
 // demo.test.ts checks that every method the app can call is in exactly one of the three.
 import { emitEvent } from './runtime'
+import * as fakeChat from './fakeChat'
+import * as fakeTry from './fakeTry'
 import { collections, outdated, packages, services, taps, vulnerabilities } from './data'
 
 type Fake = (...args: never[]) => unknown
@@ -71,8 +73,13 @@ const doctorWarnings = [
 const reads: Record<string, Fake> = {
   AnalyticsEnabled: () => false,
   AssistantActivity: () => [],
-  AssistantAgents: () => [],
-  AssistantChat: () => ({ events: [], state: 'idle', agent: '' }),
+  AssistantAgents: () => [fakeChat.demoAgent],
+  AssistantChat: () => fakeChat.chat(),
+  AssistantAsk: (text: string) => fakeChat.ask(text),
+  AssistantSend: (text: string) => fakeChat.ask(text),
+  AssistantStart: () => fakeChat.start(),
+  AssistantCancel: () => fakeChat.cancel(),
+  AssistantStop: () => fakeChat.stop(),
   AssistantInstallOptions: () => [],
   AssistantSetup: () => ({
     path: '/Applications/mead.app/Contents/MacOS/mead',
@@ -185,18 +192,23 @@ const reads: Record<string, Fake> = {
   LinkPreview: () => [],
   ListInstalled: () => packages,
   LocalDataPath: () => '~/Library/Application Support/mead/store.json',
-  // Trying a tool runs a program on the visitor's Mac, which a web page can't do.
-  TryCancel: () => false,
-  TryPlan: () => ({
-    formula: 'ripgrep',
-    command: 'rg',
-    args: ['--version'],
-    argv: ['--version'],
-    display: 'rg --version',
-    sandboxed: true,
-    denyNetwork: true,
-  }),
-  TryRun: () => undefined,
+  // Trying a tool runs a program on the visitor's Mac, which a web page can't do. These show the command the
+  // real app would run and made-up output, and end the way a try does.
+  TryCancel: (id: string) => fakeTry.cancel(id),
+  TryCommands: (name: string) =>
+    fakeTry.commands(
+      name,
+      installedFormulae.some((p) => p.name === name)
+    ),
+  TryPlan: (name: string, command: string, argLine: string, allowNetwork: boolean) =>
+    fakeTry.plan(name, command, argLine, allowNetwork),
+  TryRun: (id: string, name: string, command: string, argLine: string, allowNetwork: boolean) => {
+    const known = installedFormulae.find((p) => p.name === name) ?? allResults.find((p) => p.name === name)
+    fakeTry.run(id, name, command, argLine, allowNetwork, {
+      installed: installedFormulae.some((p) => p.name === name),
+      version: known?.version ?? '1.0.0',
+    })
+  },
   // Seen, so the first-run checklist never opens in the demo.
   SetupChecklistSeen: () => true,
   MarkSetupChecklistSeen: () => undefined,
@@ -362,8 +374,6 @@ const reads: Record<string, Fake> = {
 
 // Answered with nothing: they only move windows, open folders or tell the menu bar something.
 const silent = [
-  'AssistantCancel',
-  'AssistantStop',
   'CancelInstallPreview',
   'CancelUpgradePreview',
   'DismissIntelNotice',
@@ -392,9 +402,6 @@ const changing = [
   'AdoptCask',
   'AnalyticsSetEnabled',
   'ApplyDoctorFix',
-  'AssistantAsk',
-  'AssistantSend',
-  'AssistantStart',
   'Autoremove',
   'BrewfileVulns',
   'BundleCheck',

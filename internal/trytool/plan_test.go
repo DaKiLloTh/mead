@@ -8,7 +8,8 @@ import (
 
 func TestDefaultCommand(t *testing.T) {
 	for in, want := range map[string]string{
-		"jq": "jq", "node@20": "node", "user/tap/foo": "foo", "user/tap/foo@1.2": "foo", "ripgrep": "ripgrep",
+		"jq": "jq", "node@20": "node", "user/tap/foo": "foo", "user/tap/foo@1.2": "foo", "ripgrep": "rg", "httpie": "http",
+		"the_silver_searcher": "ag", "git-delta": "delta", "neovim": "nvim", "python@3.13": "python3", "homebrew/core/ripgrep": "rg", "fd": "fd",
 	} {
 		if got := DefaultCommand(in); got != want {
 			t.Errorf("DefaultCommand(%q) = %q, want %q", in, got, want)

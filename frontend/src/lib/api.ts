@@ -33,6 +33,7 @@ export type Greedy = Plain<brew.Greedy>
 export type PlannedUpgrade = Plain<brew.PlannedUpgrade>
 export type UpgradePlan = Plain<brew.UpgradePlan>
 export type TryPlan = Plain<trytool.Plan>
+export type TryCommands = Plain<trytool.CommandChoices>
 export type ProjectPlan = Plain<projectscan.Plan>
 export type ProjectItem = Plain<projectscan.Item>
 export type InstallPreview = Plain<installpreview.Preview>
@@ -153,6 +154,7 @@ export const api = {
   setIncludeCasks: (greedy: Greedy) => App.SetIncludeCasks(greedy),
   tryPlan: (name: string, command: string, argLine: string, allowNetwork: boolean) =>
     App.TryPlan(name, command, argLine, allowNetwork),
+  tryCommands: (name: string) => App.TryCommands(name),
   tryRun: (id: string, name: string, command: string, argLine: string, allowNetwork: boolean) =>
     App.TryRun(id, name, command, argLine, allowNetwork),
   tryCancel: (id: string) => App.TryCancel(id),

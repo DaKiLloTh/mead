@@ -3,7 +3,7 @@ import { useSignalRef } from '@preact/signals/utils'
 import { useId } from 'preact/hooks'
 import { useTranslation } from 'react-i18next'
 import { Events } from '@wailsio/runtime'
-import { api, type TryPlan } from '../lib/api'
+import { api, type TryCommands, type TryPlan } from '../lib/api'
 import { useModalDialog } from '../lib/useModalDialog'
 import {
   DEFAULT_ARGS,
@@ -47,6 +47,7 @@ export default function TryToolDialog({ name, installed, onClose }: Props) {
   const command = useSignal('')
   const args = useSignal(DEFAULT_ARGS)
   const allowNetwork = useSignal(false)
+  const choices = useSignal<TryCommands | null>(null)
   const plan = useSignal<TryPlan | null>(null)
   const planError = useSignal<string | null>(null)
   const runId = useSignal<string | null>(null)
@@ -67,6 +68,23 @@ export default function TryToolDialog({ name, installed, onClose }: Props) {
     onClose()
   }
   const { ref: dialogRef, onCancel } = useModalDialog(close)
+
+  // The programs the formula provides, when known. The command is filled in with the one to use,
+  // unless the person has typed one by then.
+  useSignalEffect(() => {
+    let current = true
+    api
+      .tryCommands(name)
+      .then((c) => {
+        if (!current || !c) return
+        choices.value = c
+        if (c.default && !untracked(() => command.value)) command.value = c.default
+      })
+      .catch(() => {})
+    return () => {
+      current = false
+    }
+  })
 
   // The exact command, worked out by Go as the fields change. The newest answer wins.
   useSignalEffect(() => {
@@ -238,14 +256,22 @@ export default function TryToolDialog({ name, installed, onClose }: Props) {
                 type="text"
                 className="input input-sm w-full font-mono"
                 value={command.value}
-                placeholder={name.slice(name.lastIndexOf('/') + 1).replace(/@.*/, '')}
+                placeholder={choices.value?.default || name.slice(name.lastIndexOf('/') + 1).replace(/@.*/, '')}
                 spellcheck={false}
                 autocapitalize="off"
                 autocomplete="off"
                 disabled={running.value}
+                list={choices.value?.commands?.length ? label('commands') : undefined}
                 aria-describedby={label('command-hint')}
                 onInput={(e) => (command.value = e.currentTarget.value.trim())}
               />
+              {!!choices.value?.commands?.length && (
+                <datalist id={label('commands')}>
+                  {choices.value.commands.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              )}
             </div>
             <div className="space-y-1">
               <label htmlFor={label('args')} className="text-sm font-medium">
@@ -268,6 +294,7 @@ export default function TryToolDialog({ name, installed, onClose }: Props) {
           </div>
           <p id={label('command-hint')} className="text-xs text-base-content/60">
             {t('tryTool.commandHint')}
+            {choices.value?.guessed && <> {t('tryTool.commandGuess')}</>}
           </p>
           <p id={label('args-hint')} className="text-xs text-base-content/60">
             {t('tryTool.argsHint')}

@@ -1399,7 +1399,7 @@
     "noteNotInstalled": "{{name}} isn't installed. Run uses brew exec, which installs it first, along with the dependencies it's missing, and leaves them installed. You can remove it afterwards.",
     "noteSandbox": "The command runs in Homebrew's sandbox. It can write only to a temporary folder that is deleted afterwards. It stops after 60 seconds, after 256 KB of output, or when you close this window.",
     "command": "Command",
-    "commandHint": "The program inside the formula. It can have another name than the formula, such as rg for ripgrep. Leave it empty to use the formula's name.",
+    "commandHint": "The program inside the formula. mead fills in the one it provides, such as rg for ripgrep.",
     "args": "Arguments",
     "argsHint": "Separated by spaces. Quotes keep words together. Nothing else is interpreted: no variables, pipes or wildcards.",
     "allowNetwork": "Allow the command to use the network",
@@ -1422,7 +1422,8 @@
       "tooMuch": "Stopped because it printed too much.",
       "stopped": "Stopped.",
       "dryRun": "Dry run: nothing was run."
-    }
+    },
+    "commandGuess": "This is a guess, because the formula isn't installed. If Run says the command wasn't found, change it."
   },
   "setup": {
     "title": "Setup checks",

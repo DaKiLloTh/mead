@@ -179,3 +179,25 @@ func TestTryRunnerIsMadeOnce(t *testing.T) {
 		t.Error("the runner isn't made once")
 	}
 }
+
+func TestTryCommandsOffersTheFormulasPrograms(t *testing.T) {
+	prefix := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(prefix, "bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(prefix, "bin", "rg"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a, _, _ := tryApp(t, "if [ \"$1\" = --prefix ]; then echo '"+prefix+"'; exit 0; fi")
+	c, err := a.TryCommands("ripgrep")
+	if err != nil || c.Default != "rg" || c.Guessed || len(c.Commands) != 1 {
+		t.Errorf("TryCommands = %+v, %v", c, err)
+	}
+	// With nothing named, the plan uses the same default.
+	if p, err := a.TryPlan("ripgrep", "", "", false); err != nil || p.Command != "rg" {
+		t.Errorf("plan = %+v, %v", p, err)
+	}
+	if _, err := a.TryCommands("--evil"); err == nil {
+		t.Error("a bad name was accepted")
+	}
+}

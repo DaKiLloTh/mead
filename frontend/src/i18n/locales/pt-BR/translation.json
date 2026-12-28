@@ -1414,7 +1414,7 @@
     "noteNotInstalled": "{{name}} não está instalado. Executar usa brew exec, que o instala primeiro, junto com as dependências que faltam, e os mantém instalados. Depois você pode removê-lo.",
     "noteSandbox": "O comando roda no sandbox do Homebrew. Ele só pode gravar em uma pasta temporária, apagada depois. Para após 60 segundos, após 256 KB de saída ou quando você fecha esta janela.",
     "command": "Comando",
-    "commandHint": "O programa dentro da fórmula. Pode ter outro nome que a fórmula, como rg para ripgrep. Deixe vazio para usar o nome da fórmula.",
+    "commandHint": "O programa dentro da fórmula. O mead preenche o que ela fornece, como rg para ripgrep.",
     "args": "Argumentos",
     "argsHint": "Separados por espaços. Aspas mantêm palavras juntas. Nada mais é interpretado: sem variáveis, pipes ou curingas.",
     "allowNetwork": "Permitir que o comando use a rede",
@@ -1437,7 +1437,8 @@
       "tooMuch": "Parado porque imprimiu demais.",
       "stopped": "Parado.",
       "dryRun": "Simulação: nada foi executado."
-    }
+    },
+    "commandGuess": "É um palpite, porque a fórmula não está instalada. Se o Run disser que o comando não foi encontrado, altere-o."
   },
   "setup": {
     "title": "Verificações da configuração",

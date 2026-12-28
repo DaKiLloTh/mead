@@ -247,6 +247,14 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       denyNetwork: !allowNetwork,
     }
   },
+  'app.App.TryCommands': (...args: unknown[]) => {
+    const [name] = args as [string]
+    // A few formulae whose program has another name, as the real app reads from the installed formula's bin folder.
+    if (name === 'ripgrep') return { commands: ['rg'], default: 'rg', guessed: false }
+    if (name === 'httpie') return { commands: ['http', 'httpie', 'https'], default: 'http', guessed: false }
+    if (name === 'mystery') return { commands: [], default: 'mystery', guessed: true }
+    return { commands: [name], default: name, guessed: false }
+  },
   'app.App.TryRun': () => undefined,
   'app.App.TryCancel': () => true,
   'app.App.ScanProject': () => fakeProjectPlan(),

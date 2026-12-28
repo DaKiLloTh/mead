@@ -109,18 +109,35 @@ func (r *Runner) Start(ctx context.Context, id string, plan Plan) error {
 		r.mu.Unlock()
 		return errors.New("a try is already running. Close it first")
 	}
-	run := &running{id: id, done: make(chan struct{})}
+	// The cancel func exists before the lock is released, so Cancel and Shutdown
+	// always find one, even while brew is still being asked if it is installed.
+	baseCtx, cancel := context.WithCancel(ctx)
+	run := &running{id: id, done: make(chan struct{}), cancel: cancel}
 	r.cur = run
 	r.mu.Unlock()
 
 	fail := func(err error) error {
+		cancel()
 		r.mu.Lock()
 		r.cur = nil
 		r.mu.Unlock()
 		return err
 	}
 
-	installed := r.isInstalled(ctx, brewPath, plan.Formula)
+	installed := r.isInstalled(baseCtx, brewPath, plan.Formula)
+	// Stopped while checking: end it here, before anything runs.
+	r.mu.Lock()
+	stoppedEarly := run.stopped
+	if stoppedEarly {
+		r.cur = nil
+	}
+	r.mu.Unlock()
+	if stoppedEarly {
+		cancel()
+		close(run.done)
+		r.Emit(EventDone, DoneEvent{ID: id, Error: "Stopped.", Stopped: true, WasInstalled: installed})
+		return nil
+	}
 	limit := r.Limits.Timeout
 	if !installed {
 		limit = r.Limits.InstallTimeout
@@ -129,8 +146,7 @@ func (r *Runner) Start(ctx context.Context, id string, plan Plan) error {
 	if err != nil {
 		return fail(err)
 	}
-	runCtx, cancel := context.WithTimeout(ctx, limit)
-	run.cancel = cancel
+	runCtx, timeoutCancel := context.WithTimeout(baseCtx, limit)
 
 	argv := make([]string, len(plan.Argv))
 	for i, a := range plan.Argv {
@@ -144,12 +160,12 @@ func (r *Runner) Start(ctx context.Context, id string, plan Plan) error {
 	stdout, err1 := cmd.StdoutPipe()
 	stderr, err2 := cmd.StderrPipe()
 	if err1 != nil || err2 != nil {
-		cancel()
+		timeoutCancel()
 		_ = os.RemoveAll(dir)
 		return fail(errors.New("couldn't read the command's output"))
 	}
 	if err := cmd.Start(); err != nil {
-		cancel()
+		timeoutCancel()
 		_ = os.RemoveAll(dir)
 		return fail(err)
 	}
@@ -203,6 +219,7 @@ func (r *Runner) Start(ctx context.Context, id string, plan Plan) error {
 		timedOut := errors.Is(runCtx.Err(), context.DeadlineExceeded)
 		close(run.done)
 		cancel()
+		timeoutCancel()
 		_ = os.RemoveAll(dir)
 
 		r.mu.Lock()
