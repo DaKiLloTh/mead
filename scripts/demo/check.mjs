@@ -33,7 +33,10 @@ const types = {
   '.woff2': 'font/woff2',
 }
 const harness = (src, w, h) => `<!doctype html><body style="margin:0;background:#222">
-<iframe id="demo" src="${src}" sandbox="allow-scripts" style="border:0;width:${w}px;height:${h}px"></iframe></body>`
+<div style="height:600px"></div>
+<input id="mine" placeholder="the visitor's own field">
+<iframe id="demo" src="${src}" sandbox="allow-scripts" style="border:0;width:${w}px;height:${h}px"></iframe>
+<div style="height:1500px"></div></body>`
 
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x')
@@ -206,6 +209,11 @@ try {
       'the iframe is sandboxed with allow-scripts only'
     )
     await until(async () => (await state(f)).demoState === 'running', 'the tour to start in the iframe')
+    // The visitor is scrolled down the page and has a field focused. The tour must leave both alone.
+    await page.evaluate(() => {
+      document.getElementById('mine').focus()
+      window.scrollTo(0, 640)
+    })
     const launcher = page.frames().find((fr) => fr.url().includes('/index.html'))
     const box = await launcher.evaluate(() => {
       const r = document.getElementById('app').getBoundingClientRect()
@@ -237,6 +245,10 @@ try {
     check(true, 'play carries on')
     await until(async () => (await pointer(f))?.on.length, 'the pointer in the small frame')
     await shot(page, 'iframe-640-pointer')
+    check(
+      await page.evaluate(() => window.scrollY === 640 && document.activeElement?.id === 'mine'),
+      'the tour leaves the page scroll position and focus alone'
+    )
     await send('bogus')
     check((await state(f)).demoState === 'running', 'an unknown message is ignored')
 

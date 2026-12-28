@@ -36,6 +36,13 @@ effect(() => {
 const mode = interactive ? 'interactive' : reduced ? 'still' : 'tour'
 document.documentElement.dataset.demo = mode
 
+if (!interactive) {
+  // The tour runs by itself inside the website's page. It must not take focus from the visitor or scroll
+  // the page around it, which focus() and scrollIntoView() do across a frame boundary.
+  HTMLElement.prototype.focus = function () {}
+  Element.prototype.scrollIntoView = function () {}
+}
+
 const root = document.getElementById('root')!
 const stage = document.createElement('div')
 Object.assign(stage.style, {

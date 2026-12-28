@@ -35,6 +35,7 @@ mead-site embeds it in a sandboxed iframe (`sandbox="allow-scripts"`, no `allow-
 
 - The page posts the strings `"pause"` and `"play"` to the iframe. The launcher passes them to the window, which holds the tour where it is on `pause` and goes on with `play`. Other messages are ignored. It sends nothing back.
 - With `prefers-reduced-motion` there is no loop. The tour runs once without delays behind a hidden window and the last frame stays: the Security view, both answers in the chat, the ring and tip on the vulnerable row.
+- In tour and still mode `focus()` and `scrollIntoView()` do nothing, because across a frame boundary they take focus from the visitor and scroll the site's page. `check.mjs` scrolls a host page and focuses a field of its own, and fails if the tour moves either.
 - A sandboxed page loads its module scripts with CORS, so the host must answer asset requests with `Access-Control-Allow-Origin: *` (Cloudflare Pages and GitHub Pages both do).
 - The page's `<html>` carries `data-demo` (`tour`, `still` or `interactive`), `data-demo-state` (`running` or `paused`) and `data-demo-loops`, and `window.__demo.calls` lists the fake methods called. Tests use them.
 
