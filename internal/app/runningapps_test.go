@@ -254,3 +254,30 @@ func TestOneCaskBrewWillNotReadDoesNotHideTheOthers(t *testing.T) {
 		t.Error("when every cask fails the error is reported")
 	}
 }
+
+func TestMeadIsNeverListedOrQuitByItself(t *testing.T) {
+	const meadProc = "/Applications/mead.app/Contents/MacOS/mead"
+	a, o := runningApp(t, firefoxProc, meadProc)
+	inner := a.running.info
+	a.running.info = func(ctx context.Context, names []string) ([]brew.BrewPackage, error) {
+		out, _ := inner(ctx, names)
+		for _, n := range names {
+			if n == "mead" {
+				out = append(out, brew.BrewPackage{Name: "mead", FullName: "dakilloth/mead/mead", IsCask: true, AppPaths: []string{"mead.app"}})
+			}
+		}
+		return out, nil
+	}
+	apps, err := a.RunningApps([]string{"mead", "firefox"})
+	if err != nil || len(apps) != 1 || apps[0].Cask != "firefox" {
+		t.Fatalf("apps = %+v, err %v", apps, err)
+	}
+	q := &politeQuitter{procs: o}
+	a.running.quitter = q
+	if _, err := a.QuitApps([]string{"mead", "firefox"}); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(q.asked, []string{"Firefox"}) {
+		t.Errorf("asked %v", q.asked)
+	}
+}

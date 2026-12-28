@@ -142,3 +142,23 @@ func TestWithoutAndStillCompareByPath(t *testing.T) {
 		t.Errorf("Still of nothing = %#v", got)
 	}
 }
+
+func TestMeadNeverListsOrQuitsItself(t *testing.T) {
+	old := ownExecutable
+	ownExecutable = func() (string, error) { return "/Applications/mead.app/Contents/MacOS/mead", nil }
+	defer func() { ownExecutable = old }()
+	procs := procs{"/Applications/mead.app/Contents/MacOS/mead", "/Applications/Other.app/Contents/MacOS/other"}
+	casks := []brew.BrewPackage{
+		{Name: "mead", FullName: "dakilloth/mead/mead", AppPaths: []string{"mead.app"}},
+		{Name: "renamed", AppPaths: []string{"mead.app"}},
+		{Name: "other", AppPaths: []string{"Other.app"}},
+	}
+	apps, err := Finder{Procs: procs, BundleID: func(context.Context, string) string { return "" }}.Find(context.Background(), casks)
+	if err != nil || len(apps) != 1 || apps[0].Cask != "other" {
+		t.Fatalf("apps = %+v, err %v", apps, err)
+	}
+	q := &recorder{}
+	if err := (Ask{Real: q}).Quit(context.Background(), App{Cask: "x", Path: "/Applications/mead.app"}); err != nil || len(q.asked) != 0 {
+		t.Errorf("asked itself to quit: %v %v", q.asked, err)
+	}
+}

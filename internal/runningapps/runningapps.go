@@ -121,6 +121,9 @@ func (f Finder) Find(ctx context.Context, casks []brew.BrewPackage) ([]App, erro
 	apps := []App{}
 	seen := map[string]bool{}
 	for _, c := range casks {
+		if isMeadCask(c) {
+			continue
+		}
 		for _, appPath := range c.AppPaths {
 			file := filepath.Base(appPath)
 			if !strings.HasSuffix(file, ".app") {
@@ -128,7 +131,7 @@ func (f Finder) Find(ctx context.Context, casks []brew.BrewPackage) ([]App, erro
 			}
 			for _, dir := range f.dirs() {
 				bundle := filepath.Join(dir, file)
-				if seen[bundle] || !isOpen(lower, bundle) {
+				if seen[bundle] || IsSelf(App{Path: bundle}) || !isOpen(lower, bundle) {
 					continue
 				}
 				seen[bundle] = true
@@ -164,11 +167,35 @@ func isOpen(lowerProcs []string, bundle string) bool {
 	return false
 }
 
+// ownExecutable is how mead finds out where it runs from. Tests replace it.
+var ownExecutable = os.Executable
+
+// isMeadCask says whether a cask is mead itself. mead never lists or quits
+// itself: its own upgrade already relaunches it (RestartApp).
+func isMeadCask(c brew.BrewPackage) bool {
+	return c.Name == "mead" || c.FullName == "mead" || strings.HasSuffix(c.FullName, "/mead")
+}
+
+// IsSelf says whether an app is the running mead, by its bundle path.
+func IsSelf(app App) bool {
+	exe, err := ownExecutable()
+	if err != nil {
+		return false
+	}
+	if i := strings.Index(exe, ".app/"); i >= 0 {
+		return strings.EqualFold(app.Path, exe[:i+4])
+	}
+	return false
+}
+
 // Ask is a Quitter wrapper that asks nothing in dry run, and says so instead.
 type Ask struct{ Real Quitter }
 
 // Quit asks the app to quit, unless dry run is on.
 func (a Ask) Quit(ctx context.Context, app App) error {
+	if IsSelf(app) || app.Cask == "mead" {
+		return nil
+	}
 	if dryrun.Skip("ask " + app.Name + " to quit") {
 		return nil
 	}
