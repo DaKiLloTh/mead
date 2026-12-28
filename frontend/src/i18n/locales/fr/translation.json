@@ -908,7 +908,27 @@
     "previewLookupsDescription": "Avant d'installer quelque chose, mead interroge le registre de Homebrew (ghcr.io) et, pour les apps, le serveur de téléchargement de l'app, pour connaître sa taille. Chaque requête nomme le paquet concerné et porte votre adresse IP, comme toute requête. Rien d'autre n'est envoyé. Sans cela, l'aperçu n'affiche que les tailles données par Homebrew.",
     "previewLookupsToggle": "Rechercher les tailles de téléchargement avant d'installer",
     "screenContextTitle": "Montrer mon écran à Meadow",
-    "screenContextBody": "À chaque message, Meadow reçoit une courte description de ce qui est à l'écran : la vue, le paquet sélectionné, une boîte de dialogue ouverte, le texte des erreurs visibles et les filtres actifs. Rien de ce qui n'est pas à l'écran n'est envoyé, et vos notes et étiquettes seulement si elles sont visibles. La pastille au-dessus du champ de message montre exactement ce qu'il voit."
+    "screenContextBody": "À chaque message, Meadow reçoit une courte description de ce qui est à l'écran : la vue, le paquet sélectionné, une boîte de dialogue ouverte, le texte des erreurs visibles et les filtres actifs. Rien de ce qui n'est pas à l'écran n'est envoyé, et vos notes et étiquettes seulement si elles sont visibles. La pastille au-dessus du champ de message montre exactement ce qu'il voit.",
+    "githubTokenTitle": "Jeton d'accès GitHub (facultatif)",
+    "githubTokenDescription": "GitHub n'autorise que 60 requêtes par heure depuis un réseau qui ne s'identifie pas, ce qui est vite atteint sur un réseau partagé ou de bureau. Un jeton porte cette limite à 5 000. mead s'en sert pour récupérer les notes de version et le donne à Homebrew sous le nom HOMEBREW_GITHUB_API_TOKEN pour les commandes qu'il lance. Le Terminal n'est pas modifié.",
+    "githubTokenHelp": "Créez sur GitHub un jeton à granularité fine sans aucune permission. Il sert seulement à vous identifier, il ne peut donc rien lire ni modifier.",
+    "githubTokenLabel": "Jeton d'accès GitHub",
+    "githubTokenSave": "Enregistrer le jeton",
+    "githubTokenTest": "Tester le jeton",
+    "githubTokenRemove": "Supprimer le jeton",
+    "githubTokenReplace": "Remplacer le jeton",
+    "githubTokenRemoveTitle": "Supprimer le jeton GitHub ?",
+    "githubTokenRemoveBody": "mead le supprime de votre trousseau et recommence à interroger GitHub sans jeton. Votre jeton sur GitHub reste valide tant que vous ne l'y supprimez pas.",
+    "githubTokenSaved": "Enregistré dans votre trousseau. Se termine par {{last4}}.",
+    "githubTokenSavedNoEnd": "Enregistré dans votre trousseau.",
+    "githubTokenNone": "Aucun jeton enregistré. mead interroge GitHub sans jeton.",
+    "githubTokenTesting": "Interrogation de GitHub…",
+    "githubTokenResultAccepted": "GitHub accepte ce jeton. Il autorise {{limit}} requêtes par heure, il en reste {{remaining}} et le compteur repart à {{time}}.",
+    "githubTokenResultAcceptedNoTime": "GitHub accepte ce jeton. Il autorise {{limit}} requêtes par heure, il en reste {{remaining}}.",
+    "githubTokenResultAnonymous": "Sans jeton, GitHub autorise {{limit}} requêtes par heure depuis ce réseau. Il en reste {{remaining}} et le compteur repart à {{time}}.",
+    "githubTokenResultAnonymousNoTime": "Sans jeton, GitHub autorise {{limit}} requêtes par heure depuis ce réseau, il en reste {{remaining}}.",
+    "githubTokenError": "Le jeton n'a pas fonctionné",
+    "githubTokenNetwork": "Le jeton va à api.github.com pour les notes de version, et aux hôtes que Homebrew contacte déjà quand mead lance brew. Il n'est jamais écrit dans les fichiers de mead, brew.env, les journaux ou le diagnostic copié."
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
@@ -1193,7 +1213,11 @@
     "openOnGitHub": "En savoir plus sur GitHub",
     "openHomepage": "Ouvrir la page d'accueil",
     "toggle": "Nouveautés de {{name}}",
-    "toggleTitle": "Nouveautés"
+    "toggleTitle": "Nouveautés",
+    "rateLimited": "GitHub limite pour l'instant les requêtes de ce réseau, les notes de version ne peuvent donc pas être récupérées.",
+    "rateLimitedAddToken": "Un jeton d'accès GitHub relève la limite.",
+    "rateLimitedSettings": "Ajouter un jeton dans les Réglages",
+    "rateLimitedWithToken": "Le quota de votre jeton est épuisé pour l'instant. Réessayez plus tard."
   },
   "discover": {
     "title": "Découvrir",
@@ -1931,5 +1955,19 @@
     "confirmPyenv": "Avec pyenv, elle ajoute aussi des raccourcis python3 et pip3 dans le dossier bin de chaque Python de Homebrew.",
     "confirmLabel": "Synchroniser avec {{name}}",
     "done": "Synchronisé avec {{name}}."
+  },
+  "diagnostics": {
+    "button": "Copier le diagnostic",
+    "title": "Diagnostic pour un rapport de bogue Homebrew",
+    "intro": "Homebrew demande brew config, brew doctor et la sortie de la commande qui a échoué. Voici ce que mead a rassemblé sur ce Mac avec des commandes en lecture seule. Votre nom, votre dossier personnel, le nom du Mac, les adresses e-mail et les jetons ont été retirés. Relisez-le avant de le partager.",
+    "nothingSent": "Rien n'est envoyé. « Copier » place le texte dans le presse-papiers. « Ouvrir un ticket Homebrew » ouvre seulement le formulaire de Homebrew dans votre navigateur, et mead n'y colle rien.",
+    "previewLabel": "Texte du diagnostic",
+    "gathering": "Collecte du diagnostic…",
+    "failed": "Impossible de collecter le diagnostic",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le à la main.",
+    "openIssue": "Ouvrir un ticket Homebrew",
+    "openIssueLabel": "Ouvrir un ticket Homebrew dans le navigateur"
   }
 }

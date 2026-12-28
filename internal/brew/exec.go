@@ -13,16 +13,29 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"mead/internal/dryrun"
 	"mead/internal/procgroup"
+	"mead/internal/redact"
 )
 
+// githubTokenEnv is the variable Homebrew reads a GitHub token from.
+const githubTokenEnv = "HOMEBREW_GITHUB_API_TOKEN"
+
+// baseEnv is the environment brew runs in. When the user saved a GitHub token
+// in mead, brew gets it as HOMEBREW_GITHUB_API_TOKEN, and only in this process
+// environment: it is never written to a file.
 func baseEnv() []string {
-	return append([]string{}, os.Environ()...)
+	env := append([]string{}, os.Environ()...)
+	if t := redact.Secret(); t != "" {
+		env = slices.DeleteFunc(env, func(kv string) bool { return strings.HasPrefix(kv, githubTokenEnv+"=") })
+		env = append(env, githubTokenEnv+"="+t)
+	}
+	return env
 }
 
 // namePattern restricts package/tap/service names accepted from the frontend
@@ -259,7 +272,7 @@ func runBrewWithEnv(ctx context.Context, env []string, args ...string) (string, 
 		if msg == "" {
 			msg = err.Error()
 		}
-		return stdout.String(), errors.New(msg)
+		return stdout.String(), errors.New(redact.Scrub(msg))
 	}
 	return stdout.String(), nil
 }

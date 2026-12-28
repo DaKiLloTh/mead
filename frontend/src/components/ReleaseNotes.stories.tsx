@@ -76,9 +76,43 @@ export const NotOnGitHub: Story = {
   },
 }
 
-export const RateLimited: Story = {
+export const FetchFailed: Story = {
   parameters: { backend: { 'app.App.ReleaseNotes': fails('GitHub has limited requests from this Mac for now') } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText(/limited requests/)).toBeVisible()
+    await expect(await canvas.findByText(/Couldn't get the release notes.*limited requests/)).toBeVisible()
+  },
+}
+
+export const RateLimited: Story = {
+  parameters: {
+    backend: {
+      'app.App.ReleaseNotes': () => ({
+        repo: 'example/node',
+        url: 'https://github.com/example/node/releases',
+        releases: [],
+        rateLimited: true,
+      }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId('release-notes-limited')).toHaveTextContent(
+      /limited requests.*raises the limit/
+    )
+    await expect(canvas.getByRole('button', { name: 'Add a token in Settings' })).toBeVisible()
+    await expect(canvas.getByRole('link', { name: /Read more on GitHub/ })).toBeVisible()
+  },
+}
+
+/** With a token already saved, there is nothing to add: it just says to try later. */
+export const RateLimitedWithAToken: Story = {
+  parameters: {
+    backend: {
+      'app.App.ReleaseNotes': () => ({ repo: 'example/node', url: 'u', releases: [], rateLimited: true }),
+      'app.App.GitHubTokenStatus': () => ({ saved: true, last4: 'ab12' }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/Try again later/)).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Add a token in Settings' })).toBeNull()
   },
 }

@@ -14,3 +14,7 @@ func IsIntelMac(goos, goarch string, translated bool) bool {
 func RunningOnIntelMac() bool {
 	return IsIntelMac(runtime.GOOS, runtime.GOARCH, processTranslated())
 }
+
+// UnderRosetta reports whether this process is an Intel program that Rosetta 2
+// is running on an Apple Silicon Mac.
+func UnderRosetta() bool { return processTranslated() }

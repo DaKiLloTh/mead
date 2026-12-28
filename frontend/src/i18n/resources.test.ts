@@ -162,6 +162,7 @@ describe('en translation resource file', () => {
       'confirmDialog',
       'commandPalette',
       'doctor',
+      'diagnostics',
       'renamed',
       'keptBrewfile',
       'releaseNotes',

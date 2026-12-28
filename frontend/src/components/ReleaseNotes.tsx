@@ -4,6 +4,7 @@ import { api, ReleaseNotes as Notes } from '../lib/api'
 import ExternalLink from './ExternalLink'
 import LoadingRow from './LoadingRow'
 import { ExternalLinkIcon } from './Icons'
+import { requestView } from '../context/NavigationSignal'
 
 /** "2026-12-02T10:00:00Z" as a short date, or '' when it can't be read. */
 export function releaseDate(iso: string, locale?: string): string {
@@ -22,12 +23,22 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
   const { t, i18n } = useTranslation()
   const notes = useSignal<Notes | null>(null)
   const error = useSignal<string | null>(null)
+  // Whether a GitHub token is saved, known once GitHub has limited the requests.
+  const hasToken = useSignal(false)
 
   useSignalEffect(() =>
     untracked(() => {
       api
         .releaseNotes(name, isCask)
-        .then((n) => (notes.value = n))
+        .then((n) => {
+          notes.value = n
+          if (n.rateLimited) {
+            api
+              .githubTokenStatus()
+              .then((s) => (hasToken.value = s.saved))
+              .catch(() => {})
+          }
+        })
         .catch((e) => (error.value = String(e)))
     })
   )
@@ -49,6 +60,19 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
         </>
       ) : !n ? (
         <LoadingRow bee={false}>{t('releaseNotes.loading')}</LoadingRow>
+      ) : n.rateLimited ? (
+        <>
+          <p className="text-base-content" data-testid="release-notes-limited">
+            {t('releaseNotes.rateLimited')}{' '}
+            {hasToken.value ? t('releaseNotes.rateLimitedWithToken') : t('releaseNotes.rateLimitedAddToken')}
+          </p>
+          {!hasToken.value && (
+            <button type="button" className="btn btn-sm" onClick={() => requestView('settings')}>
+              {t('releaseNotes.rateLimitedSettings')}
+            </button>
+          )}
+          {more}
+        </>
       ) : n.releases.length === 0 ? (
         <>
           <p className="text-base-content/70">{n.repo ? t('releaseNotes.none') : t('releaseNotes.notOnGitHub')}</p>

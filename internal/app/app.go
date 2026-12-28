@@ -122,6 +122,11 @@ type App struct {
 
 	// snapshots keeps dated Brewfile snapshots (see snapshots.go).
 	snapshots snapshotState
+
+	// token is the optional GitHub token (see githubtoken.go).
+	token tokenState
+	// diag is what the bug report text is made from (see diagnostics.go).
+	diag diagState
 }
 
 // jobRunner is the part of the job manager the upgrade calls use.
@@ -171,6 +176,8 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 	if dryrun.Enabled() {
 		log.Println("dry run is on: commands that change Homebrew, the App Store, services or this Mac are logged, not run")
 	}
+	a.useStubbedGitHub()
+	a.loadGitHubToken()
 	a.notify = newNotifier(ctx, a.openNotification)
 	a.startMenuBar(ctx)
 	a.startVulnWatch(ctx)
@@ -751,7 +758,9 @@ func (a *App) Doctor() string {
 // matched to its check with a fix where one is safe. It waits for brew
 // doctor, which takes a little while.
 func (a *App) DoctorWarnings() ([]brew.DoctorWarning, error) {
-	return brew.Doctor(a.ctx)
+	warnings, err := brew.Doctor(a.ctx)
+	a.rememberDoctor(warnings, err)
+	return warnings, err
 }
 
 // doctorFixArgs is the brew command for a doctor fix. Only these two exist:

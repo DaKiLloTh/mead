@@ -880,7 +880,27 @@
     "previewLookupsDescription": "安裝前，mead 會向 Homebrew 的登錄庫（ghcr.io）查詢大小，對於 App 則向 App 自己的下載伺服器查詢。每個請求都會帶上相關套件的名稱和您的 IP 位址，與任何請求一樣。不會傳送其他內容。關閉後，預覽只顯示 Homebrew 提供的大小。",
     "previewLookupsToggle": "安裝前查詢下載大小",
     "screenContextTitle": "向 Meadow 顯示我的螢幕",
-    "screenContextBody": "每則訊息都會附上螢幕上內容的簡短描述：目前檢視、所選套件、開啟的對話框、可見的錯誤文字與啟用的篩選。不會傳送螢幕之外的內容，備註與標籤只有在可見時才會包含。訊息框上方的標籤會準確顯示它能看到什麼。"
+    "screenContextBody": "每則訊息都會附上螢幕上內容的簡短描述：目前檢視、所選套件、開啟的對話框、可見的錯誤文字與啟用的篩選。不會傳送螢幕之外的內容，備註與標籤只有在可見時才會包含。訊息框上方的標籤會準確顯示它能看到什麼。",
+    "githubTokenTitle": "GitHub 存取權杖（選填）",
+    "githubTokenDescription": "GitHub 對不表明身分的網路每小時只允許 60 次請求，在共用網路或辦公室網路中很容易用完。使用權杖後上限為 5000 次。mead 用它取得發行說明，並在 mead 執行的指令中以 HOMEBREW_GITHUB_API_TOKEN 的形式交給 Homebrew。終端機不受影響。",
+    "githubTokenHelp": "在 GitHub 上建立一個不授予任何權限的細粒度權杖。它只用來表明身分，因此不能讀取或修改任何內容。",
+    "githubTokenLabel": "GitHub 存取權杖",
+    "githubTokenSave": "儲存權杖",
+    "githubTokenTest": "測試權杖",
+    "githubTokenRemove": "移除權杖",
+    "githubTokenReplace": "取代權杖",
+    "githubTokenRemoveTitle": "要移除 GitHub 權杖嗎？",
+    "githubTokenRemoveBody": "mead 會把它從鑰匙圈中刪除，並恢復為不帶權杖存取 GitHub。你在 GitHub 上的權杖在你到那裡刪除之前仍然有效。",
+    "githubTokenSaved": "已儲存在鑰匙圈中。結尾為 {{last4}}。",
+    "githubTokenSavedNoEnd": "已儲存在鑰匙圈中。",
+    "githubTokenNone": "尚未儲存權杖。mead 不帶權杖存取 GitHub。",
+    "githubTokenTesting": "正在詢問 GitHub…",
+    "githubTokenResultAccepted": "GitHub 接受此權杖。每小時允許 {{limit}} 次請求，還剩 {{remaining}} 次，計數將在 {{time}} 重新開始。",
+    "githubTokenResultAcceptedNoTime": "GitHub 接受此權杖。每小時允許 {{limit}} 次請求，還剩 {{remaining}} 次。",
+    "githubTokenResultAnonymous": "沒有權杖時，GitHub 對這個網路每小時允許 {{limit}} 次請求。還剩 {{remaining}} 次，計數將在 {{time}} 重新開始。",
+    "githubTokenResultAnonymousNoTime": "沒有權杖時，GitHub 對這個網路每小時允許 {{limit}} 次請求，還剩 {{remaining}} 次。",
+    "githubTokenError": "權杖無法使用",
+    "githubTokenNetwork": "權杖會傳送到 api.github.com 以取得發行說明，在 mead 執行 brew 時也會傳送到 Homebrew 本來就會連線的主機。它絕不會寫入 mead 的檔案、brew.env、記錄或你拷貝的診斷資訊。"
   },
   "packageDetail": {
     "closeAriaLabel": "關閉",
@@ -1162,7 +1182,11 @@
     "openOnGitHub": "在 GitHub 上了解更多",
     "openHomepage": "開啟首頁",
     "toggle": "{{name}} 的新內容",
-    "toggleTitle": "新內容"
+    "toggleTitle": "新內容",
+    "rateLimited": "GitHub 暫時限制了這個網路的請求，因此無法取得發行說明。",
+    "rateLimitedAddToken": "GitHub 存取權杖可以提高上限。",
+    "rateLimitedSettings": "在設定中加入權杖",
+    "rateLimitedWithToken": "你的權杖額度暫時用完了，請稍後再試。"
   },
   "discover": {
     "title": "探索",
@@ -1900,5 +1924,19 @@
     "confirmPyenv": "對於 pyenv，它還會在每個 Homebrew Python 自己的 bin 資料夾裡加入 python3 和 pip3 捷徑。",
     "confirmLabel": "與 {{name}} 同步",
     "done": "已與 {{name}} 同步。"
+  },
+  "diagnostics": {
+    "button": "複製診斷資訊",
+    "title": "用於 Homebrew 錯誤回報的診斷資訊",
+    "intro": "Homebrew 需要 brew config、brew doctor 以及失敗指令的輸出。以下內容是 mead 在這台 Mac 上用唯讀指令收集的。你的姓名、家目錄、Mac 的名稱、電子郵件地址和權杖已被移除。分享之前請先看一遍。",
+    "nothingSent": "不會上傳任何內容。「拷貝」會把文字放進剪貼簿。「開啟 Homebrew Issue」只會在瀏覽器中開啟 Homebrew 的 Issue 表單，mead 不會往裡面貼上任何內容。",
+    "previewLabel": "診斷資訊文字",
+    "gathering": "正在收集診斷資訊…",
+    "failed": "無法收集診斷資訊",
+    "copy": "拷貝",
+    "copied": "已拷貝",
+    "copyFailed": "無法拷貝。請選取文字後手動拷貝。",
+    "openIssue": "開啟 Homebrew Issue",
+    "openIssueLabel": "在瀏覽器中開啟 Homebrew Issue"
   }
 }

@@ -908,7 +908,27 @@
     "previewLookupsDescription": "Prima di installare qualcosa, mead chiede al registro di Homebrew (ghcr.io) e, per le app, al server di download dell'app quanto è grande. Ogni richiesta indica il pacchetto interessato e porta il tuo indirizzo IP, come ogni richiesta. Non viene inviato altro. Senza questa opzione, l'anteprima mostra solo le dimensioni date da Homebrew.",
     "previewLookupsToggle": "Cerca le dimensioni dei download prima di installare",
     "screenContextTitle": "Mostra il mio schermo a Meadow",
-    "screenContextBody": "A ogni messaggio Meadow riceve una breve descrizione di ciò che è sullo schermo: la vista, il pacchetto selezionato, una finestra aperta, il testo degli errori visibili e i filtri attivi. Non viene inviato nulla che non sia visibile, e le tue note e i tag solo se sono visibili. Il chip sopra il campo del messaggio mostra esattamente cosa vede."
+    "screenContextBody": "A ogni messaggio Meadow riceve una breve descrizione di ciò che è sullo schermo: la vista, il pacchetto selezionato, una finestra aperta, il testo degli errori visibili e i filtri attivi. Non viene inviato nulla che non sia visibile, e le tue note e i tag solo se sono visibili. Il chip sopra il campo del messaggio mostra esattamente cosa vede.",
+    "githubTokenTitle": "Token di accesso GitHub (facoltativo)",
+    "githubTokenDescription": "GitHub consente solo 60 richieste all'ora da una rete che non si identifica, limite facile da raggiungere su una rete condivisa o d'ufficio. Un token lo porta a 5.000. mead lo usa per scaricare le note di rilascio e lo passa a Homebrew come HOMEBREW_GITHUB_API_TOKEN nei comandi che esegue. Il Terminale non cambia.",
+    "githubTokenHelp": "Crea su GitHub un token granulare senza alcun permesso. Deve solo identificarti, quindi non può leggere né modificare nulla.",
+    "githubTokenLabel": "Token di accesso GitHub",
+    "githubTokenSave": "Salva token",
+    "githubTokenTest": "Prova token",
+    "githubTokenRemove": "Rimuovi token",
+    "githubTokenReplace": "Sostituisci token",
+    "githubTokenRemoveTitle": "Rimuovere il token GitHub?",
+    "githubTokenRemoveBody": "mead lo elimina dal tuo portachiavi e torna a interrogare GitHub senza token. Il tuo token su GitHub resta valido finché non lo elimini lì.",
+    "githubTokenSaved": "Salvato nel portachiavi. Termina con {{last4}}.",
+    "githubTokenSavedNoEnd": "Salvato nel portachiavi.",
+    "githubTokenNone": "Nessun token salvato. mead interroga GitHub senza token.",
+    "githubTokenTesting": "Interrogazione di GitHub…",
+    "githubTokenResultAccepted": "GitHub accetta questo token. Consente {{limit}} richieste all'ora, ne restano {{remaining}} e il conteggio riparte alle {{time}}.",
+    "githubTokenResultAcceptedNoTime": "GitHub accetta questo token. Consente {{limit}} richieste all'ora e ne restano {{remaining}}.",
+    "githubTokenResultAnonymous": "Senza token GitHub consente {{limit}} richieste all'ora da questa rete. Ne restano {{remaining}} e il conteggio riparte alle {{time}}.",
+    "githubTokenResultAnonymousNoTime": "Senza token GitHub consente {{limit}} richieste all'ora da questa rete e ne restano {{remaining}}.",
+    "githubTokenError": "Il token non ha funzionato",
+    "githubTokenNetwork": "Il token va a api.github.com per le note di rilascio e agli host che Homebrew già contatta quando mead esegue brew. Non viene mai scritto nei file di mead, in brew.env, nei log o nella diagnostica copiata."
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",
@@ -1193,7 +1213,11 @@
     "openOnGitHub": "Leggi di più su GitHub",
     "openHomepage": "Apri la home page",
     "toggle": "Novità di {{name}}",
-    "toggleTitle": "Novità"
+    "toggleTitle": "Novità",
+    "rateLimited": "GitHub ha limitato per ora le richieste da questa rete, quindi le note di rilascio non possono essere scaricate.",
+    "rateLimitedAddToken": "Un token di accesso GitHub alza il limite.",
+    "rateLimitedSettings": "Aggiungi un token nelle Impostazioni",
+    "rateLimitedWithToken": "La quota del tuo token è esaurita per ora. Riprova più tardi."
   },
   "discover": {
     "title": "Scopri",
@@ -1931,5 +1955,19 @@
     "confirmPyenv": "Con pyenv aggiunge anche le scorciatoie python3 e pip3 nella cartella bin di ogni Python di Homebrew.",
     "confirmLabel": "Sincronizza con {{name}}",
     "done": "Sincronizzato con {{name}}."
+  },
+  "diagnostics": {
+    "button": "Copia diagnostica",
+    "title": "Diagnostica per una segnalazione di bug di Homebrew",
+    "intro": "Homebrew chiede brew config, brew doctor e l'output del comando che è fallito. Questo è ciò che mead ha raccolto su questo Mac con comandi di sola lettura. Nome, cartella home, nome del Mac, indirizzi email e token sono stati rimossi. Leggilo prima di condividerlo.",
+    "nothingSent": "Non viene caricato nulla. Copia mette il testo negli appunti. «Apri una issue di Homebrew» apre solo il modulo di Homebrew nel browser, e mead non vi incolla nulla.",
+    "previewLabel": "Testo della diagnostica",
+    "gathering": "Raccolta della diagnostica…",
+    "failed": "Impossibile raccogliere la diagnostica",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare. Seleziona il testo e copialo a mano.",
+    "openIssue": "Apri una issue di Homebrew",
+    "openIssueLabel": "Apri una issue di Homebrew nel browser"
   }
 }

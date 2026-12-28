@@ -104,6 +104,26 @@ export const fakeTrust = {
 }
 
 /** For a call that should fail: rejects the way a Wails-bound method does. */
+export const fakeDiagnostics = {
+  issueUrl: 'https://github.com/Homebrew/brew/issues/new/choose',
+  text: [
+    'Made by mead on this Mac. Nothing was sent anywhere.',
+    '',
+    '### System',
+    'mead: 3.5.0',
+    'macOS: 15.2 (arm64)',
+    'Chip: Apple M2',
+    '',
+    '### brew config',
+    'HOMEBREW_VERSION: 5.0.3',
+    'HOMEBREW_CACHE: ~/Library/Caches/Homebrew',
+    'HOMEBREW_GITHUB_API_TOKEN: set',
+    '',
+    '### brew doctor',
+    'Not run in this session. Run it from Maintenance > Doctor in mead, or run `brew doctor` in Terminal, then copy this again.',
+  ].join('\n'),
+}
+
 export const fails = (message: string) => () => Promise.reject(new Error(message))
 
 /** What opening a bundle from an Intel Mac shows on an Apple silicon one. */
@@ -313,6 +333,16 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.PreviewInstallVulns': (names: unknown) =>
     Object.fromEntries((names as string[]).map((n) => [n, { state: 'checked', open: 0, patched: 0 }])),
   'app.App.CancelInstallPreview': () => undefined,
+  'app.App.GitHubTokenStatus': () => ({ saved: false, last4: '' }),
+  'app.App.SaveGitHubToken': () => ({ saved: true, last4: 'abcd' }),
+  'app.App.RemoveGitHubToken': () => ({ saved: false, last4: '' }),
+  'app.App.TestGitHubToken': (...args: unknown[]) => ({
+    limit: args[0] ? 5000 : 60,
+    remaining: args[0] ? 4998 : 57,
+    resets: '2026-12-28T15:30:00Z',
+    authenticated: !!args[0],
+  }),
+  'app.App.Diagnostics': () => fakeDiagnostics,
   'app.App.PreviewLookupsEnabled': () => true,
   'app.App.SetPreviewLookupsEnabled': () => null,
   'app.App.DiscoverEnabled': () => true,

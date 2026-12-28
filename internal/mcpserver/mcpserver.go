@@ -18,6 +18,7 @@ import (
 	"mead/internal/cleanup"
 	"mead/internal/installpreview"
 	"mead/internal/move"
+	"mead/internal/redact"
 	"mead/internal/releasenotes"
 	"mead/internal/setupcheck"
 	"os"
@@ -358,14 +359,16 @@ type queryArgs struct {
 
 type none struct{}
 
-// asJSON is a tool's answer, for assistants that read text.
+// asJSON is a tool's answer, for assistants that read text. Whatever it holds,
+// the GitHub token the user saved in mead (and anything shaped like one) never
+// leaves in it.
 func asJSON(v any) (*mcp.CallToolResult, any, error) {
 	raw, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return nil, nil, err
 	}
 	home, _ := os.UserHomeDir()
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: tildeHome(string(raw), home)}}}, nil, nil
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: tildeHome(redact.Scrub(string(raw)), home)}}}, nil, nil
 }
 
 // tildeHome writes the home folder as ~, so answers don't carry the user's

@@ -20,6 +20,7 @@ import AssistantsSetting from '../components/AssistantsSetting'
 import ChatSetting from '../components/ChatSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 import MirrorSettings from '../components/MirrorSettings'
+import GitHubTokenSetting from '../components/GitHubTokenSetting'
 import PageTitle from '../components/PageTitle'
 
 // Language names in a language picker are conventionally shown in their own
@@ -218,6 +219,7 @@ export default function Settings() {
         <DiscoverSetting />
         <VulnWatchSetting />
         <PreviewLookupsSetting />
+        <GitHubTokenSetting />
         <AssistantsSetting />
         <ChatSetting />
       </Group>

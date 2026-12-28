@@ -23,6 +23,7 @@ import (
 
 	"mead/internal/brew"
 	"mead/internal/dryrun"
+	"mead/internal/redact"
 )
 
 const (
@@ -219,7 +220,7 @@ func (jm *Manager) failDone(id string, onDone func(success bool), errMsg string)
 	if onDone != nil {
 		onDone(false)
 	}
-	jm.finish(DoneEvent{ID: id, Success: false, ExitCode: -1, Error: errMsg})
+	jm.finish(DoneEvent{ID: id, Success: false, ExitCode: -1, Error: redact.Scrub(errMsg)})
 }
 
 // Start launches `brew <args...>` in the background, streaming its combined
@@ -394,7 +395,7 @@ func (jm *Manager) pipePTY(wg *sync.WaitGroup, id string, r io.Reader) {
 		if n > 0 {
 			jm.touch(id)
 			for _, line := range splitPTYChunk(buf[:n]) {
-				jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: "stdout"})
+				jm.emit(eventJobOutput, OutputEvent{ID: id, Line: redact.Scrub(line), Stream: "stdout"})
 			}
 		}
 		if err != nil {
@@ -456,6 +457,9 @@ func resolveOsascript() (string, error) {
 	return p, nil
 }
 
+// commandLine is the command a brew job runs, for a bug report.
+func commandLine(args []string) string { return redact.Scrub("brew " + strings.Join(args, " ")) }
+
 func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet bool, env []string, onDone func(success bool), args ...string) string {
 	id := newJobID()
 	lane := ""
@@ -463,7 +467,7 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		lane = target.lane(args)
 	}
 	run := func() { jm.launch(target, id, lenient, env, onDone, args) }
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet}, ChangeInfo{Cmds: [][]string{args}}, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet, Command: commandLine(args)}, ChangeInfo{Cmds: [][]string{args}}, run) {
 		run()
 	}
 	return id
@@ -571,7 +575,7 @@ func (jm *Manager) pipeCapturing(wg *sync.WaitGroup, id, stream string, r io.Rea
 		if capture != nil {
 			capture.add(line)
 		}
-		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: stream})
+		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: redact.Scrub(line), Stream: stream})
 	}
 }
 

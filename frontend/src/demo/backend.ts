@@ -82,6 +82,28 @@ const doctorWarnings = [
   },
 ]
 
+const demoDiagnostics = [
+  'Made by mead on this Mac. Nothing was sent anywhere.',
+  '',
+  '### System',
+  'mead: 3.5.0',
+  'macOS: 15.2 (arm64)',
+  'Chip: Apple M2',
+  'Rosetta 2: no',
+  '',
+  '### Homebrew',
+  'Homebrew 7.0.21',
+  '',
+  '### brew config',
+  'HOMEBREW_VERSION: 7.0.21',
+  'HOMEBREW_PREFIX: /opt/homebrew',
+  'HOMEBREW_CACHE: ~/Library/Caches/Homebrew',
+  'macOS: 15.2-arm64',
+  '',
+  '### brew doctor',
+  'Not run in this session. Run it from Maintenance > Doctor in mead, or run `brew doctor` in Terminal, then copy this again.',
+].join('\n')
+
 const reads: Record<string, Fake> = {
   AnalyticsEnabled: () => false,
   AssistantActivity: () => [],
@@ -450,6 +472,18 @@ const reads: Record<string, Fake> = {
   }),
   PreviewLookupsEnabled: () => false,
   Config: () => 'HOMEBREW_VERSION: 7.0.21',
+  // The demo keeps no token. Testing one answers with made-up numbers and asks GitHub nothing.
+  GitHubTokenStatus: () => ({ saved: false, last4: '' }),
+  TestGitHubToken: (token: string) => ({
+    limit: token ? 5000 : 60,
+    remaining: token ? 4998 : 57,
+    resets: new Date(Date.now() + 40 * 60_000).toISOString(),
+    authenticated: !!token,
+  }),
+  Diagnostics: () => ({
+    text: demoDiagnostics,
+    issueUrl: 'https://github.com/Homebrew/brew/issues/new/choose',
+  }),
   CopyText: () => true,
   CancelJob: () => false,
   RunJobNext: () => false,
@@ -484,6 +518,8 @@ const silent = [
 
 // Would change something in the real app.
 const changing = [
+  'SaveGitHubToken',
+  'RemoveGitHubToken',
   'AddToBrewfile',
   'StartArmMove',
   'SyncVersionManager',
