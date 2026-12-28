@@ -35,6 +35,7 @@ const (
 	snapshotTimeout = 40 * time.Second
 	// snapshotHold is the longest a job waits for what is installed to be read.
 	snapshotHold = 10 * time.Second
+
 	restoreTitle = "Restore snapshot"
 )
 
@@ -46,6 +47,8 @@ type snapshotState struct {
 	source func(ctx context.Context) (string, []brew.BrewPackage, error)
 	// plan replaces how a Brewfile is planned against this Mac, in tests.
 	plan func(ctx context.Context, b *move.Bundle) (move.Plan, error)
+	// hold replaces snapshotHold, in tests.
+	hold time.Duration
 	// wg counts snapshots being taken in the background.
 	wg sync.WaitGroup
 	// now replaces the clock, in tests.
@@ -100,10 +103,11 @@ func (a *App) snapshotSource(ctx context.Context, ready func(ok bool)) (string, 
 		dump <- dumped{text, err}
 	}()
 	pkgs, err := brew.ListInstalled(ctx)
-	if ready != nil {
-		ready(err == nil)
-	}
 	d := <-dump
+	// Both reads are done, so what is installed has been seen in full.
+	if ready != nil {
+		ready(err == nil && d.err == nil)
+	}
 	if err != nil {
 		return "", nil, err
 	}
@@ -186,6 +190,9 @@ func (a *App) takeSnapshot(ctx context.Context, reason string, ready func(ok boo
 	if err != nil {
 		return nil, err
 	}
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	a.snapshots.mu.Lock()
 	defer a.snapshots.mu.Unlock()
 	_, keep := a.store.Snapshots()
@@ -225,9 +232,10 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 	if last := snapshots.Latest(dir); last != nil && a.snapshotNow().Sub(last.Taken) < every {
 		return false
 	}
-	// The snapshot is taken in the background. The job starts as soon as what
-	// is installed has been read (about a second), not when the files are
-	// written, and a snapshot that fails only logs.
+	// The job starts once what is installed has been read in full (a second or
+	// two), not when the files are written. A snapshot that fails only logs. If
+	// reading takes longer than snapshotHold the job starts anyway and the
+	// snapshot is dropped, so one that might include the change is never saved.
 	ready := make(chan bool, 1)
 	signal := func(ok bool) {
 		select {
@@ -235,10 +243,10 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 		default:
 		}
 	}
+	ctx, cancel := context.WithTimeout(a.previewContext(), snapshotTimeout)
 	a.snapshots.wg.Add(1)
 	go func() {
 		defer a.snapshots.wg.Done()
-		ctx, cancel := context.WithTimeout(a.previewContext(), snapshotTimeout)
 		defer cancel()
 		if _, err := a.takeSnapshot(ctx, reason, signal); err != nil {
 			log.Printf("snapshot before %q: %v", title, err)
@@ -248,9 +256,17 @@ func (a *App) autoSnapshot(title string, _ [][]string) bool {
 	select {
 	case ok := <-ready:
 		return ok
-	case <-time.After(snapshotHold):
+	case <-time.After(a.snapshotHold()):
+		cancel()
 		return false
 	}
+}
+
+func (a *App) snapshotHold() time.Duration {
+	if a.snapshots.hold > 0 {
+		return a.snapshots.hold
+	}
+	return snapshotHold
 }
 
 // DeleteSnapshot removes a snapshot.

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -476,5 +477,48 @@ func TestAutoSnapshotDoesNotHoldUpTheJobOrBreakIt(t *testing.T) {
 	s.snapshots.wg.Wait()
 	if l, _ := s.Snapshots(); len(l) != 0 {
 		t.Errorf("list = %+v", l)
+	}
+}
+
+func TestAutoSnapshotHoldsTheJobUntilTheReadIsDone(t *testing.T) {
+	s := newSnapApp(t)
+	var mu sync.Mutex
+	var order []string
+	note := func(what string) { mu.Lock(); order = append(order, what); mu.Unlock() }
+	s.snapshots.source = func(context.Context) (string, []brew.BrewPackage, error) {
+		time.Sleep(300 * time.Millisecond)
+		note("read done")
+		return s.dump, s.pkgs, nil
+	}
+	if !s.autoSnapshot("Install a", nil) {
+		t.Fatal("no snapshot")
+	}
+	note("job starts")
+	s.snapshots.wg.Wait()
+	if len(order) != 2 || order[0] != "read done" || order[1] != "job starts" {
+		t.Errorf("order = %v", order)
+	}
+	if l, _ := s.Snapshots(); len(l) != 1 {
+		t.Errorf("list = %+v", l)
+	}
+}
+
+func TestAutoSnapshotTakingTooLongStartsTheJobAndDropsTheSnapshot(t *testing.T) {
+	s := newSnapApp(t)
+	s.snapshots.hold = 50 * time.Millisecond
+	s.snapshots.source = func(context.Context) (string, []brew.BrewPackage, error) {
+		time.Sleep(400 * time.Millisecond)
+		return s.dump, s.pkgs, nil
+	}
+	start := time.Now()
+	if s.autoSnapshot("Install a", nil) {
+		t.Error("a snapshot that took too long was reported as on its way")
+	}
+	if time.Since(start) > 300*time.Millisecond {
+		t.Error("the job was held past the cap")
+	}
+	s.snapshots.wg.Wait()
+	if l, _ := s.Snapshots(); len(l) != 0 {
+		t.Errorf("a snapshot that may include the change was saved: %+v", l)
 	}
 }
