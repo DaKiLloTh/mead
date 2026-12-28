@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.2.2](https://github.com/DaKiLloTh/mead/compare/v3.2.1...v3.2.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* a Meadow turn that calls scan_project can't stall ([#496](https://github.com/DaKiLloTh/mead/issues/496)) ([fb7e6ae](https://github.com/DaKiLloTh/mead/commit/fb7e6ae9e6dfb364a3a2ac877ce461cb17f63ee7))
+* say why an upgrade is waiting on macOS ([#494](https://github.com/DaKiLloTh/mead/issues/494)) ([258e36d](https://github.com/DaKiLloTh/mead/commit/258e36da4692a3629d90bdd2d24d5d822f51e999))
+* version manager names, toast stacking and a flaky story ([#492](https://github.com/DaKiLloTh/mead/issues/492)) ([a2a7c2d](https://github.com/DaKiLloTh/mead/commit/a2a7c2dc4c4f1c4d38e5e5fa825461b79ff4ca46))
+
 ## [3.2.1](https://github.com/DaKiLloTh/mead/compare/v3.2.0...v3.2.1) (2026-12-28)
 
 
