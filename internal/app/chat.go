@@ -14,6 +14,7 @@ import (
 
 	"mead/internal/assistant"
 	"mead/internal/brew"
+	"mead/internal/houserules"
 	"mead/internal/jobs"
 	"mead/internal/mcpserver"
 	"mead/internal/store"
@@ -60,6 +61,13 @@ func (a *App) chatManager() *assistant.Manager {
 	c := &a.chat
 	c.once.Do(func() {
 		o := assistant.Options{Version: mcpserver.AppVersion(), Emit: c.emit, Dirs: c.dirs, MCP: c.mcp, Dir: c.dir, Home: c.home}
+		o.Rules = func() []string {
+			rules, on := a.store.HouseRules()
+			if !on {
+				return nil
+			}
+			return rules
+		}
 		o.Custom = func() []assistant.Agent {
 			var list []assistant.Agent
 			for _, c := range a.store.CustomAgents() {
@@ -150,6 +158,34 @@ func (a *App) SetChatSettings(s ChatSettings) error {
 		m.Stop()
 	}
 	return a.store.SetAssistant(s.Enabled, s.Agent)
+}
+
+// HouseRules is the user's list of preferences for Meadow (docs/assistant.md,
+// "House rules").
+type HouseRules struct {
+	Rules []string `json:"rules"`
+	// On is false when the user turned the rules off without deleting them.
+	On bool `json:"on"`
+	// MaxRules and MaxLength are the limits, so Settings shows the same ones.
+	MaxRules  int `json:"maxRules"`
+	MaxLength int `json:"maxLength"`
+}
+
+// HouseRules is the list and whether it is in use.
+func (a *App) HouseRules() HouseRules {
+	rules, on := a.store.HouseRules()
+	return HouseRules{Rules: rules, On: on, MaxRules: houserules.MaxRules, MaxLength: houserules.MaxLength}
+}
+
+// SetHouseRules saves the list and the switch. The rules go to an assistant as
+// text at the start of each new conversation. They never approve anything,
+// widen what an assistant may use or skip a confirm: nothing here is read by
+// the code that approves changes.
+func (a *App) SetHouseRules(rules []string, on bool) (HouseRules, error) {
+	if err := a.store.SetHouseRules(rules, on); err != nil {
+		return HouseRules{}, err
+	}
+	return a.HouseRules(), nil
 }
 
 // AssistantAgents lists the assistants installed on this Mac that mead can chat with.

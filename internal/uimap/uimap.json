@@ -878,6 +878,13 @@
     "needs": "Meadow turned on"
   },
   {
+    "id": "settings-house-rules",
+    "view": "settings",
+    "labelKey": "settings.houseRulesTitle",
+    "label": "House rules",
+    "does": "Short preferences for how you want Homebrew handled, which Meadow reads at the start of every new conversation. Add, edit or delete up to 20 rules, or switch them off. They can only restrict: they never approve a change or widen what an assistant may do."
+  },
+  {
     "id": "settings-data",
     "view": "settings",
     "labelKey": "settings.dataTitle",

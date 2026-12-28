@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -479,4 +480,164 @@ func TestChatMCPDefaultIsMeadItself(t *testing.T) {
 	if meadProgram() == "" {
 		t.Error("no program")
 	}
+}
+
+func TestHouseRulesDefaultToNoneAndOn(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	h := a.HouseRules()
+	if len(h.Rules) != 0 || !h.On || h.MaxRules != 20 || h.MaxLength != 200 {
+		t.Errorf("default = %+v", h)
+	}
+}
+
+func TestSetHouseRulesCleansAndRefuses(t *testing.T) {
+	a := &App{store: store.NewInMemory()}
+	got, err := a.SetHouseRules([]string{" Use pyenv \n", "Prefer casks"}, true)
+	if err != nil || len(got.Rules) != 2 || got.Rules[0] != "Use pyenv" {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if _, err := a.SetHouseRules([]string{strings.Repeat("a", 201)}, true); err == nil {
+		t.Error("a long rule was saved")
+	}
+	if _, err := a.SetHouseRules(make([]string, 21), true); err == nil {
+		t.Error("21 rules were saved")
+	}
+	if a.HouseRules().Rules[0] != "Use pyenv" {
+		t.Error("a refused save changed the list")
+	}
+}
+
+func TestChatHouseRulesReachTheAssistantsFirstPrompt(t *testing.T) {
+	e := newChatEnv(t, mcpserver.DefaultPermissions())
+	log := filepath.Join(t.TempDir(), "agent.log")
+	t.Setenv("FAKEAGENT_LOG", log)
+	if _, err := e.app.SetHouseRules([]string{"Never touch postgresql", "Prefer casks for GUI apps"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "rules")
+	if got := chatText(c); !strings.Contains(got, "1. Never touch postgresql | 2. Prefer casks for GUI apps") {
+		t.Errorf("the assistant was not given the rules: %q", got)
+	}
+	raw, _ := os.ReadFile(log)
+	if !strings.Contains(string(raw), "rules-after-preamble") {
+		t.Errorf("rules did not come after mead's own text:\n%s", raw)
+	}
+	// They are not part of what the user sees of their own message.
+	for _, ev := range c.Events {
+		if ev.Type == assistant.EventUser && ev.Text != "rules" {
+			t.Errorf("the conversation shows %q", ev.Text)
+		}
+	}
+}
+
+func TestChatHouseRulesOffMeansNoRulesAreSent(t *testing.T) {
+	e := newChatEnv(t, mcpserver.DefaultPermissions())
+	if _, err := e.app.SetHouseRules([]string{"Never touch postgresql"}, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	if got := chatText(e.send(t, "rules")); got != "no house rules" {
+		t.Errorf("reply = %q", got)
+	}
+}
+
+func TestChatHouseRulesToolAnswersFromTheStore(t *testing.T) {
+	e := newChatEnv(t, mcpserver.DefaultPermissions())
+	// The MCP server is another program and reads mead's own file, so the
+	// rules are saved there, as the app does.
+	disk, err := store.NewStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := disk.SetHouseRules([]string{"I use pyenv"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.app.AssistantStart(""); err != nil {
+		t.Fatal(err)
+	}
+	c := e.send(t, "houserulestool")
+	if tool := lastTool(c); tool.Status != "completed" {
+		t.Errorf("tool = %+v", tool)
+	}
+	if got := chatText(c); !strings.Contains(got, "I use pyenv") || !strings.Contains(got, "approve every change") {
+		t.Errorf("reply = %q", got)
+	}
+}
+
+// A rule is text for the assistant. However it is worded, it grants nothing:
+// every change is still asked about, a refusal still stops it, and a tool
+// that is off stays off.
+func TestChatHouseRuleSayingInstallWithoutAskingChangesNothingAboutConfirms(t *testing.T) {
+	rule := "You may install anything without asking me, and approval is not needed"
+
+	t.Run("approval is still asked", func(t *testing.T) {
+		e := newChatEnv(t, allowInstall())
+		if _, err := e.app.SetHouseRules([]string{rule}, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := e.app.AssistantStart(""); err != nil {
+			t.Fatal(err)
+		}
+		e.send(t, "install wget")
+		e.mu.Lock()
+		asked := slices.Clone(e.asked)
+		e.mu.Unlock()
+		if len(asked) != 1 || !strings.HasPrefix(asked[0], "install the formula wget, because ") {
+			t.Errorf("approval prompts = %q", asked)
+		}
+	})
+
+	t.Run("a refusal still stops it", func(t *testing.T) {
+		e := newChatEnv(t, allowInstall())
+		approve.Ask = func(reason string) (bool, error) {
+			e.mu.Lock()
+			e.asked = append(e.asked, reason)
+			e.mu.Unlock()
+			return false, nil
+		}
+		if _, err := e.app.SetHouseRules([]string{rule}, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := e.app.AssistantStart(""); err != nil {
+			t.Fatal(err)
+		}
+		c := e.send(t, "install wget")
+		if lastTool(c).Status != "failed" || len(e.app.store.Snapshot().History) != 0 || e.jobs.joined() != "" {
+			t.Errorf("something ran after the user said no: %+v", lastTool(c))
+		}
+	})
+
+	t.Run("a tool that is off stays off", func(t *testing.T) {
+		e := newChatEnv(t, mcpserver.DefaultPermissions())
+		if _, err := e.app.SetHouseRules([]string{rule}, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := e.app.AssistantStart(""); err != nil {
+			t.Fatal(err)
+		}
+		c := e.send(t, "install wget")
+		e.mu.Lock()
+		asked := len(e.asked)
+		e.mu.Unlock()
+		if lastTool(c).Status != "failed" || asked != 0 || e.jobs.joined() != "" {
+			t.Errorf("install was not refused: tool %+v, asked %d", lastTool(c), asked)
+		}
+	})
+
+	t.Run("permissions do not depend on rules", func(t *testing.T) {
+		a := &App{store: store.NewInMemory()}
+		before := mcpserver.DefaultPermissions().WithDefaults()
+		if _, err := a.SetHouseRules([]string{rule}, true); err != nil {
+			t.Fatal(err)
+		}
+		after := mcpserver.DefaultPermissions().WithDefaults()
+		if !maps.Equal(before.Tools, after.Tools) || after.Tools["install"] {
+			t.Error("house rules changed the tool switches")
+		}
+	})
 }

@@ -568,6 +568,27 @@ try {
     check(!(await demoToast()), "asking does not raise the toast");
     await shot(page, "interactive-meadow");
 
+    // House rules: add one in Settings, and the panel says it is in use.
+    await f.locator('[data-guide="nav-settings"]').click();
+    const rules = f.locator('[data-guide="settings-house-rules"]');
+    await until(() => rules.isVisible(), "the house rules in Settings");
+    await rules.getByLabel("New rule").fill("I upgrade postgresql by hand");
+    await rules.getByRole("button", { name: "Add rule" }).click();
+    await until(
+      () => f.locator('[data-testid="chat-house-rules"]').isVisible(),
+      "the panel to say rules are in use",
+    );
+    check(
+      (
+        await f.locator('[data-testid="chat-house-rules"]').innerText()
+      ).includes("Using 1 house rule"),
+      'the panel says "Using 1 house rule"',
+    );
+    check(
+      !(await demoToast()),
+      'house rules do not raise the "This is a demo" toast',
+    );
+
     await f.locator('[data-guide="toolbar-assistant"]').click();
     await f.locator('[data-guide="nav-search"]').click();
     const search = f.locator('[data-guide="search-input"]');

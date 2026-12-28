@@ -807,7 +807,8 @@
       "check_mac_outlook": "Perspectives pour ce Mac (Intel et anciens macOS)",
       "scan_project": "Lire un dossier de projet (privé : désactivé tant que vous ne l'activez pas)",
       "list_snapshots": "Lister les instantanés de ce qui était installé",
-      "diff_snapshot": "Comparer un instantané avec l'état actuel"
+      "diff_snapshot": "Comparer un instantané avec l'état actuel",
+      "house_rules": "Lire tes règles de la maison"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",
@@ -928,7 +929,30 @@
     "githubTokenResultAnonymous": "Sans jeton, GitHub autorise {{limit}} requêtes par heure depuis ce réseau. Il en reste {{remaining}} et le compteur repart à {{time}}.",
     "githubTokenResultAnonymousNoTime": "Sans jeton, GitHub autorise {{limit}} requêtes par heure depuis ce réseau, il en reste {{remaining}}.",
     "githubTokenError": "Le jeton n'a pas fonctionné",
-    "githubTokenNetwork": "Le jeton va à api.github.com pour les notes de version, et aux hôtes que Homebrew contacte déjà quand mead lance brew. Il n'est jamais écrit dans les fichiers de mead, brew.env, les journaux ou le diagnostic copié."
+    "githubTokenNetwork": "Le jeton va à api.github.com pour les notes de version, et aux hôtes que Homebrew contacte déjà quand mead lance brew. Il n'est jamais écrit dans les fichiers de mead, brew.env, les journaux ou le diagnostic copié.",
+    "houseRulesTitle": "Règles de la maison",
+    "houseRulesIntro": "De courtes préférences que Meadow suit dans chaque nouvelle conversation, comme « J'utilise pyenv, ne propose jamais brew python pour les projets ». Elles ne peuvent que rendre Meadow plus prudent. Elles n'approuvent rien et ne donnent aucun accès de plus, et chaque changement te demande toujours d'abord.",
+    "houseRulesPrivacy": "Les règles restent sur ce Mac. Elles partent chez le fournisseur de l'assistant avec le reste de la conversation, et vers tout assistant que tu connectes toi-même et qui utilise l'outil house_rules. Les modifier touche les nouvelles conversations, pas celle en cours.",
+    "houseRulesEnabled": "Utiliser les règles de la maison",
+    "houseRulesLabel": "Nouvelle règle",
+    "houseRulesPlaceholder": "Par exemple : je mets postgresql à jour à la main, ne le propose jamais",
+    "houseRulesAdd": "Ajouter la règle",
+    "houseRulesCount": "{{count}} règles sur {{max}}",
+    "houseRulesChars": "{{used}} caractères sur {{max}}",
+    "houseRulesEdit": "Modifier",
+    "houseRulesDelete": "Supprimer",
+    "houseRulesSave": "Enregistrer",
+    "houseRulesCancel": "Annuler",
+    "houseRulesEmpty": "Aucune règle pour l'instant. Écris les tiennes ou pars d'une suggestion.",
+    "houseRulesSuggestions": "Suggestions",
+    "houseRulesSuggestion1": "J'utilise pyenv pour les projets Python, ne propose donc pas brew python pour eux.",
+    "houseRulesSuggestion2": "Ne mets pas postgresql à jour. Je le fais à la main.",
+    "houseRulesSuggestion3": "Préfère les casks aux formules pour les apps avec une fenêtre.",
+    "houseRulesSuggestion4": "Demande-moi avant de proposer un paquet d'un tap que je n'ai pas ajouté.",
+    "houseRulesAddSuggestion": "Ajouter cette règle",
+    "houseRulesFull": "C'est le maximum de règles ({{max}}). Supprime-en une pour en ajouter une autre.",
+    "houseRulesHint": "Une règle est une demande. Pour que mead retienne quelque chose, épingle le paquet ou reporte sa mise à jour : mead les applique lui-même.",
+    "houseRulesFailed": "Impossible d'enregistrer les règles"
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
@@ -1316,7 +1340,10 @@
     "attachVuln": "la vulnérabilité de {{name}}",
     "attachOutdated": "la mise à jour de {{name}}",
     "attachSetup": "une vérification de la configuration",
-    "askSetup": "Que signifie cette vérification de la configuration sur mon Mac, et que dois-je faire ?"
+    "askSetup": "Que signifie cette vérification de la configuration sur mon Mac, et que dois-je faire ?",
+    "houseRulesEdit": "Modifier les règles de la maison",
+    "houseRulesUsing_one": "{{count}} règle de la maison utilisée",
+    "houseRulesUsing_other": "{{count}} règles de la maison utilisées"
   },
   "deprecation": {
     "titleDeprecated": "Obsolète",

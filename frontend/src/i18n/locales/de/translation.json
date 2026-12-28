@@ -793,7 +793,8 @@
       "check_mac_outlook": "Ausblick für diesen Mac (Intel und ältere macOS)",
       "scan_project": "Projektordner lesen (privat: aus, bis Sie es einschalten)",
       "list_snapshots": "Schnappschüsse des Installierten auflisten",
-      "diff_snapshot": "Einen Schnappschuss mit jetzt vergleichen"
+      "diff_snapshot": "Einen Schnappschuss mit jetzt vergleichen",
+      "house_rules": "Deine Hausregeln lesen"
     },
     "assistantsApproveHint": "Jede Änderung wartet auf dich: mead bittet dich, sie mit Touch ID oder deinem Passwort zu bestätigen, und sagt, welcher Assistent gefragt hat.",
     "assistantsActivityTitle": "Was Assistenten gefragt haben",
@@ -914,7 +915,30 @@
     "githubTokenResultAnonymous": "Ohne Token erlaubt GitHub {{limit}} Anfragen pro Stunde aus diesem Netzwerk. {{remaining}} sind übrig, um {{time}} beginnt die Zählung neu.",
     "githubTokenResultAnonymousNoTime": "Ohne Token erlaubt GitHub {{limit}} Anfragen pro Stunde aus diesem Netzwerk, {{remaining}} sind übrig.",
     "githubTokenError": "Das Token hat nicht funktioniert",
-    "githubTokenNetwork": "Das Token geht für Release Notes an api.github.com und, wenn mead brew ausführt, an die Hosts, die Homebrew ohnehin kontaktiert. Es wird nie in Dateien von mead, brew.env, Protokolle oder die kopierte Diagnose geschrieben."
+    "githubTokenNetwork": "Das Token geht für Release Notes an api.github.com und, wenn mead brew ausführt, an die Hosts, die Homebrew ohnehin kontaktiert. Es wird nie in Dateien von mead, brew.env, Protokolle oder die kopierte Diagnose geschrieben.",
+    "houseRulesTitle": "Hausregeln",
+    "houseRulesIntro": "Kurze Vorlieben, denen Meadow in jedem neuen Gespräch folgt, etwa „Ich nutze pyenv, schlage also nie brew python für Projekte vor“. Sie können Meadow nur vorsichtiger machen. Sie genehmigen nichts und geben keinen zusätzlichen Zugriff, und jede Änderung fragt dich weiterhin zuerst.",
+    "houseRulesPrivacy": "Die Regeln bleiben auf diesem Mac. Sie gehen mit dem Rest des Gesprächs an den Anbieter des Assistenten und an jeden Assistenten, den du selbst verbindest und der das Werkzeug house_rules nutzt. Änderungen gelten für neue Gespräche, nicht für ein laufendes.",
+    "houseRulesEnabled": "Hausregeln verwenden",
+    "houseRulesLabel": "Neue Regel",
+    "houseRulesPlaceholder": "Zum Beispiel: Ich aktualisiere postgresql von Hand, schlage es nie vor",
+    "houseRulesAdd": "Regel hinzufügen",
+    "houseRulesCount": "{{count}} von {{max}} Regeln",
+    "houseRulesChars": "{{used}} von {{max}} Zeichen",
+    "houseRulesEdit": "Bearbeiten",
+    "houseRulesDelete": "Löschen",
+    "houseRulesSave": "Speichern",
+    "houseRulesCancel": "Abbrechen",
+    "houseRulesEmpty": "Noch keine Regeln. Schreibe eigene oder beginne mit einem Vorschlag.",
+    "houseRulesSuggestions": "Vorschläge",
+    "houseRulesSuggestion1": "Ich nutze pyenv für Python-Projekte, also schlage brew python dafür nicht vor.",
+    "houseRulesSuggestion2": "Aktualisiere postgresql nicht. Das mache ich von Hand.",
+    "houseRulesSuggestion3": "Bevorzuge Casks gegenüber Formeln für Apps mit Fenster.",
+    "houseRulesSuggestion4": "Frag mich, bevor du ein Paket aus einem Tap vorschlägst, den ich nicht hinzugefügt habe.",
+    "houseRulesAddSuggestion": "Diese Regel hinzufügen",
+    "houseRulesFull": "Mehr Regeln ({{max}}) sind nicht möglich. Lösche eine, um eine neue hinzuzufügen.",
+    "houseRulesHint": "Eine Regel ist eine Bitte. Damit mead etwas zurückhält, hefte das Paket an oder verschiebe sein Update: Das setzt mead selbst durch.",
+    "houseRulesFailed": "Die Regeln konnten nicht gespeichert werden"
   },
   "packageDetail": {
     "closeAriaLabel": "Schließen",
@@ -1301,7 +1325,10 @@
     "attachVuln": "die Schwachstelle in {{name}}",
     "attachOutdated": "das Update für {{name}}",
     "attachSetup": "eine Einrichtungsprüfung",
-    "askSetup": "Was bedeutet diese Einrichtungsprüfung auf meinem Mac, und was sollte ich tun?"
+    "askSetup": "Was bedeutet diese Einrichtungsprüfung auf meinem Mac, und was sollte ich tun?",
+    "houseRulesEdit": "Hausregeln bearbeiten",
+    "houseRulesUsing_one": "{{count}} Hausregel in Gebrauch",
+    "houseRulesUsing_other": "{{count}} Hausregeln in Gebrauch"
   },
   "deprecation": {
     "titleDeprecated": "Veraltet",

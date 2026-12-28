@@ -20,6 +20,7 @@ import {
   screenSharingSignal,
   screenViewSignal,
 } from '../context/ScreenContextSignal'
+import { resetHouseRulesForTests } from '../context/HouseRulesSignal'
 import { projectSetupSignal, resetProjectSetupForTests } from '../context/ProjectSetupSignal'
 import { fakeProjectPlan, fakeProjectPreview } from '../test/projectFixtures'
 import { expectNoA11yViolations } from '../test/axe'
@@ -478,5 +479,44 @@ export const SetUpAProjectButton: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: /Set up a project…/ }))
     await expect(await canvas.findByRole('heading', { name: 'Set up web-app', level: 3 })).toBeVisible()
     await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const UsingHouseRules: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetHouseRulesForTests()
+  },
+  parameters: {
+    backend: {
+      'app.App.HouseRules': () => ({
+        rules: ['Never upgrade postgresql', 'Prefer casks', 'I use pyenv'],
+        on: true,
+        maxRules: 20,
+        maxLength: 200,
+      }),
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const note = await canvas.findByTestId('chat-house-rules')
+    await expect(note).toHaveTextContent('Using 3 house rules')
+    await expect(within(note).getByRole('button', { name: 'Edit house rules' })).toBeEnabled()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const HouseRulesOffAreNotMentioned: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetHouseRulesForTests()
+  },
+  parameters: {
+    backend: {
+      'app.App.HouseRules': () => ({ rules: ['Never upgrade postgresql'], on: false, maxRules: 20, maxLength: 200 }),
+    },
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByTestId('chat-context')
+    await expect(canvas.queryByTestId('chat-house-rules')).toBeNull()
   },
 }

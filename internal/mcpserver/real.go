@@ -35,6 +35,9 @@ type Real struct {
 	// UserData reads mead's data afresh, so the answers follow what the user
 	// has done in the app since the assistant started this server.
 	UserData func() store.UserData
+	// Rules reads the user's house rules, and whether they are on. Blank means
+	// mead's own data. Tests replace it.
+	Rules func() ([]string, bool)
 	// SnapshotDir is the folder of snapshots. Blank means mead's own.
 	SnapshotDir string
 	// DumpBrewfile and ListPackages replace `brew bundle dump` and the list

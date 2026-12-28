@@ -793,7 +793,8 @@
       "check_mac_outlook": "Mac outlook (Intel and older macOS)",
       "scan_project": "Read a project folder (private: off until you turn it on)",
       "list_snapshots": "List snapshots of what was installed",
-      "diff_snapshot": "Compare a snapshot with now"
+      "diff_snapshot": "Compare a snapshot with now",
+      "house_rules": "Read your house rules"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
@@ -914,7 +915,30 @@
     "githubTokenResultAnonymous": "Without a token GitHub allows {{limit}} requests an hour from this network. {{remaining}} are left, and the count starts again at {{time}}.",
     "githubTokenResultAnonymousNoTime": "Without a token GitHub allows {{limit}} requests an hour from this network, and {{remaining}} are left.",
     "githubTokenError": "The token didn't work",
-    "githubTokenNetwork": "The token goes to api.github.com for release notes, and to the hosts Homebrew already contacts when mead runs brew. It is never written to mead's files, brew.env, logs or the diagnostics you copy."
+    "githubTokenNetwork": "The token goes to api.github.com for release notes, and to the hosts Homebrew already contacts when mead runs brew. It is never written to mead's files, brew.env, logs or the diagnostics you copy.",
+    "houseRulesTitle": "House rules",
+    "houseRulesIntro": "Short preferences Meadow follows in every new conversation, such as \"I use pyenv, so never suggest brew python for projects\". They can only make Meadow more careful. They can't approve anything or give it more access, and every change still asks you first.",
+    "houseRulesPrivacy": "Rules are kept on this Mac. They go to the assistant's provider with the rest of the conversation, and to any assistant you connect yourself that uses the house_rules tool. Changing them affects new conversations, not one already going.",
+    "houseRulesEnabled": "Use house rules",
+    "houseRulesLabel": "New rule",
+    "houseRulesPlaceholder": "For example: I upgrade postgresql by hand, never suggest it",
+    "houseRulesAdd": "Add rule",
+    "houseRulesCount": "{{count}} of {{max}} rules",
+    "houseRulesChars": "{{used}} of {{max}} characters",
+    "houseRulesEdit": "Edit",
+    "houseRulesDelete": "Delete",
+    "houseRulesSave": "Save",
+    "houseRulesCancel": "Cancel",
+    "houseRulesEmpty": "No rules yet. Write your own, or start from a suggestion.",
+    "houseRulesSuggestions": "Suggestions",
+    "houseRulesSuggestion1": "I use pyenv for Python projects, so don't suggest brew python for them.",
+    "houseRulesSuggestion2": "Don't upgrade postgresql. I upgrade it by hand.",
+    "houseRulesSuggestion3": "Prefer casks over formulae for apps with a window.",
+    "houseRulesSuggestion4": "Ask me before suggesting a package from a tap I haven't added.",
+    "houseRulesAddSuggestion": "Add this rule",
+    "houseRulesFull": "That is the most rules there can be ({{max}}). Delete one to add another.",
+    "houseRulesHint": "A rule is a request. To make mead hold something back, pin the package or snooze its update: mead enforces those itself.",
+    "houseRulesFailed": "Couldn't save the rules"
   },
   "packageDetail": {
     "closeAriaLabel": "Close",
@@ -1301,7 +1325,10 @@
     "attachVuln": "the {{name}} vulnerability",
     "attachOutdated": "the {{name}} update",
     "attachSetup": "a setup check",
-    "askSetup": "What does this setup check mean on my Mac, and what should I do about it?"
+    "askSetup": "What does this setup check mean on my Mac, and what should I do about it?",
+    "houseRulesEdit": "Edit house rules",
+    "houseRulesUsing_one": "Using {{count}} house rule",
+    "houseRulesUsing_other": "Using {{count}} house rules"
   },
   "deprecation": {
     "titleDeprecated": "Deprecated",

@@ -14,6 +14,8 @@
 //	mcpperm        asks to use a mead tool, and reports the answer
 //	fs             asks to read a file, and reports the answer
 //	terminal       asks to run a command, and reports the answer
+//	houserulestool calls mead's house_rules tool over MCP
+//	rules          says the house rules it was given in its first prompt, and whether they came after mead's own instructions
 //	slow           waits for a cancel, then ends the turn as cancelled
 //	stubborn       ignores cancel for ever
 //	fail           answers the prompt with an error
@@ -222,6 +224,16 @@ func prompt(m msg) {
 	if strings.Contains(in, "You are the assistant inside mead") {
 		logLine("preamble")
 	}
+	rules := ""
+	if i := strings.Index(in, "<house_rules>\n"); i >= 0 {
+		if j := strings.Index(in, "</house_rules>"); j > i {
+			rules = strings.ReplaceAll(strings.TrimSpace(in[i+len("<house_rules>\n"):j]), "\n", " | ")
+			logLine("rules " + rules)
+			if p := strings.Index(in, "You are the assistant inside mead"); p >= 0 && p < i {
+				logLine("rules-after-preamble")
+			}
+		}
+	}
 	if i := strings.Index(in, "<screen>\n"); i >= 0 {
 		if j := strings.Index(in, "\n</screen>"); j > i {
 			logLine("screen " + strings.ReplaceAll(in[i+len("<screen>\n"):j], "\n", " | "))
@@ -244,6 +256,15 @@ func prompt(m msg) {
 		n, _ := strconv.Atoi(arg)
 		for i := 0; i < n; i++ {
 			text("tok ")
+		}
+		end(m, "end_turn")
+	case "houserulestool":
+		toolWith(m, "house_rules", "", map[string]any{})
+	case "rules":
+		if rules == "" {
+			text("no house rules")
+		} else {
+			text("house rules: " + rules)
 		}
 		end(m, "end_turn")
 	case "search", "install":

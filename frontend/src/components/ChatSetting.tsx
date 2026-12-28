@@ -23,6 +23,7 @@ import { ACP_AGENTS_URL, CLAUDE_ACP_URL } from './AssistantPanel'
 import CustomAssistantDialog from './CustomAssistantDialog'
 import ErrorAlert from './ErrorAlert'
 import ExternalLink from './ExternalLink'
+import HouseRules from './HouseRules'
 
 /** Where the assistant came from, in the picker. */
 function useAgentLabel() {
@@ -219,6 +220,7 @@ export default function ChatSetting() {
             </ul>
           </div>
         )}
+        <HouseRules />
         {chatSettingsErrorSignal.value && (
           <ErrorAlert
             title={t('settings.chatFailed')}

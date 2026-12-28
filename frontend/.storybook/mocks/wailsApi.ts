@@ -400,6 +400,13 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.UntapCore': jobId,
   'app.App.InstallVersion': jobId,
   'app.App.CustomAssistants': () => [],
+  'app.App.HouseRules': () => ({ rules: [], on: true, maxRules: 20, maxLength: 200 }),
+  'app.App.SetHouseRules': (rules: unknown, on: unknown) => ({
+    rules: Array.isArray(rules) ? rules : [],
+    on: on !== false,
+    maxRules: 20,
+    maxLength: 200,
+  }),
   'app.App.AssistantInstallOptions': () => [
     { id: 'gemini', name: 'Gemini CLI', formula: 'gemini-cli' },
     { id: 'opencode', name: 'OpenCode', formula: 'opencode' },
@@ -455,6 +462,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
       'check_brewfile',
       'list_snapshots',
       'diff_snapshot',
+      'house_rules',
       'job_log',
       'release_notes',
       'homebrew_health',

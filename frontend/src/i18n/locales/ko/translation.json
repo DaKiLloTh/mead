@@ -793,7 +793,8 @@
       "check_mac_outlook": "이 Mac의 전망 (Intel 및 이전 macOS)",
       "scan_project": "프로젝트 폴더 읽기(비공개: 켜기 전까지 꺼짐)",
       "list_snapshots": "설치된 항목의 스냅샷 목록",
-      "diff_snapshot": "스냅샷을 지금과 비교"
+      "diff_snapshot": "스냅샷을 지금과 비교",
+      "house_rules": "하우스 룰 읽기"
     },
     "assistantsApproveHint": "모든 변경은 사용자를 기다립니다. mead가 Touch ID나 암호로 승인을 요청하고, 어떤 어시스턴트가 요청했는지 알려 줍니다.",
     "assistantsActivityTitle": "어시스턴트가 요청한 내용",
@@ -914,7 +915,30 @@
     "githubTokenResultAnonymous": "토큰이 없으면 GitHub는 이 네트워크에서 시간당 {{limit}}건을 허용합니다. {{remaining}}건이 남았으며 {{time}}에 다시 셉니다.",
     "githubTokenResultAnonymousNoTime": "토큰이 없으면 GitHub는 이 네트워크에서 시간당 {{limit}}건을 허용하며 {{remaining}}건이 남았습니다.",
     "githubTokenError": "토큰이 작동하지 않았습니다",
-    "githubTokenNetwork": "토큰은 릴리스 노트를 위해 api.github.com으로 전송되고, mead가 brew를 실행할 때는 Homebrew가 원래 접속하는 호스트로도 전달됩니다. mead의 파일, brew.env, 로그, 복사한 진단 정보에는 기록되지 않습니다."
+    "githubTokenNetwork": "토큰은 릴리스 노트를 위해 api.github.com으로 전송되고, mead가 brew를 실행할 때는 Homebrew가 원래 접속하는 호스트로도 전달됩니다. mead의 파일, brew.env, 로그, 복사한 진단 정보에는 기록되지 않습니다.",
+    "houseRulesTitle": "하우스 룰",
+    "houseRulesIntro": "Meadow가 모든 새 대화에서 따르는 짧은 선호입니다. 예를 들어 \"pyenv를 쓰니 프로젝트에 brew python을 제안하지 마\". Meadow를 더 신중하게 만들 수만 있습니다. 아무것도 승인하지 못하고 더 많은 접근 권한도 주지 못하며, 모든 변경은 여전히 먼저 사용자에게 묻습니다.",
+    "houseRulesPrivacy": "규칙은 이 Mac에 보관됩니다. 대화의 나머지와 함께 어시스턴트 제공자에게 전달되고, 직접 연결해 house_rules 도구를 쓰는 어시스턴트에게도 전달됩니다. 바꾸면 새 대화에 적용되며 진행 중인 대화에는 적용되지 않습니다.",
+    "houseRulesEnabled": "하우스 룰 사용",
+    "houseRulesLabel": "새 규칙",
+    "houseRulesPlaceholder": "예: postgresql은 직접 업그레이드하니 제안하지 마",
+    "houseRulesAdd": "규칙 추가",
+    "houseRulesCount": "규칙 {{count}}/{{max}}개",
+    "houseRulesChars": "{{used}}/{{max}}자",
+    "houseRulesEdit": "편집",
+    "houseRulesDelete": "삭제",
+    "houseRulesSave": "저장",
+    "houseRulesCancel": "취소",
+    "houseRulesEmpty": "아직 규칙이 없습니다. 직접 쓰거나 제안에서 시작하세요.",
+    "houseRulesSuggestions": "제안",
+    "houseRulesSuggestion1": "Python 프로젝트에는 pyenv를 쓰니 brew python을 제안하지 마.",
+    "houseRulesSuggestion2": "postgresql은 업그레이드하지 마. 내가 직접 해.",
+    "houseRulesSuggestion3": "창이 있는 앱은 formula보다 cask를 우선해.",
+    "houseRulesSuggestion4": "내가 추가하지 않은 tap의 패키지를 제안하기 전에 먼저 물어봐.",
+    "houseRulesAddSuggestion": "이 규칙 추가",
+    "houseRulesFull": "규칙은 최대 {{max}}개입니다. 다른 것을 추가하려면 하나를 삭제하세요.",
+    "houseRulesHint": "규칙은 부탁입니다. mead가 무언가를 막게 하려면 패키지를 고정하거나 업데이트를 미루세요. 그것은 mead가 직접 지킵니다.",
+    "houseRulesFailed": "규칙을 저장하지 못했습니다"
   },
   "packageDetail": {
     "closeAriaLabel": "닫기",
@@ -1300,7 +1324,9 @@
     "attachVuln": "{{name}} 취약점",
     "attachOutdated": "{{name}} 업데이트",
     "attachSetup": "설정 점검",
-    "askSetup": "이 설정 점검은 내 Mac에서 무엇을 뜻하고, 어떻게 해야 하나요?"
+    "askSetup": "이 설정 점검은 내 Mac에서 무엇을 뜻하고, 어떻게 해야 하나요?",
+    "houseRulesEdit": "하우스 룰 편집",
+    "houseRulesUsing_other": "하우스 룰 {{count}}개 사용 중"
   },
   "deprecation": {
     "titleDeprecated": "지원 중단",

@@ -15,6 +15,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"mead/internal/houserules"
 )
 
 // HistoryEntry records one completed brew action for the activity log.
@@ -63,6 +65,12 @@ type Settings struct {
 	AssistantOn bool `json:"assistantOn,omitempty"`
 	// AssistantAgent is the ID of the assistant they chose.
 	AssistantAgent string `json:"assistantAgent,omitempty"`
+	// HouseRules are the user's preferences for Meadow, added to the start of
+	// each new conversation (see internal/houserules). They only restrict.
+	HouseRules []string `json:"houseRules,omitempty"`
+	// HouseRulesOff keeps the rules but stops sending them. It is an "off"
+	// flag so rules are used as soon as they are added.
+	HouseRulesOff bool `json:"houseRulesOff,omitempty"`
 	// CustomAgents are assistants the user added themselves, next to the ones
 	// mead finds.
 	CustomAgents []CustomAgent `json:"customAgents,omitempty"`
@@ -609,6 +617,28 @@ func (s *Store) Assistant() (on bool, agent string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data.Settings.AssistantOn, s.data.Settings.AssistantAgent
+}
+
+// HouseRules is the user's list and whether it is in use. A file edited by
+// hand can't get past the limits: what can't be used is dropped.
+func (s *Store) HouseRules() (rules []string, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return houserules.Tidy(s.data.Settings.HouseRules), !s.data.Settings.HouseRulesOff
+}
+
+// SetHouseRules saves the list and whether it is in use. A list over the
+// limits, or with a bad rule, is refused and nothing changes.
+func (s *Store) SetHouseRules(rules []string, on bool) error {
+	clean, err := houserules.CleanAll(rules)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.HouseRules = clean
+	s.data.Settings.HouseRulesOff = !on
+	return s.saveLocked()
 }
 
 // CustomAgents are the assistants the user added.
