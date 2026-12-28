@@ -64,34 +64,13 @@ export const AllPosesDark: Story = {
   },
 }
 
-/**
- * The browser API can't emulate prefers-reduced-motion from a story (the real-app Playwright run does that),
- * so this checks the stylesheet stops the buzz and hero animation, leaving the still frame.
- */
-export const ReducedMotionStillFrame: Story = {
+/** Meadow is one still frame here: no wing or body animation, whatever the pose. */
+export const StillFrame: Story = {
   args: { pose: 'buzz' },
-  play: async () => {
-    const rules: string[] = []
-    const walk = (list: CSSRuleList) => {
-      for (const r of Array.from(list)) {
-        if (r instanceof CSSMediaRule && r.conditionText.includes('prefers-reduced-motion: reduce')) {
-          rules.push(
-            Array.from(r.cssRules)
-              .map((x) => x.cssText)
-              .join('\n')
-          )
-        } else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules)
-      }
-    }
-    for (const sheet of Array.from(document.styleSheets)) {
-      try {
-        walk(sheet.cssRules)
-      } catch {
-        // cross-origin sheet
-      }
-    }
-    const css = rules.join('\n')
-    await expect(css).toContain('.bee-all')
-    await expect(css).toMatch(/\.bee-wings \{ animation: auto .* !important/)
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg')!
+    await expect(getComputedStyle(svg.querySelector('.px-wings-up')!).animationName).toBe('none')
+    await expect(getComputedStyle(svg.querySelector('.px-all')!).animationName).toBe('none')
+    await expect(getComputedStyle(svg).imageRendering).toBe('pixelated')
   },
 }

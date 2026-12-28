@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect } from 'storybook/test'
-import PixelBee from './PixelBee'
+import PixelBee, { PixelMug } from './PixelBee'
 import { PIXEL_POSES } from '../lib/pixelBee'
 
 const meta: Meta<typeof PixelBee> = {
@@ -80,5 +80,50 @@ export const ReducedMotion: Story = {
         await expect(animation(svg.querySelector(sel)!)).toBe('none')
       }
     }
+  },
+}
+
+/** The logo form: one frame, wings raised, crisp edges, no animation. */
+export const Still: Story = {
+  args: { still: true, scale: 2 },
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg')!
+    await expect(svg.getAttribute('width')).toBe('32')
+    await expect(animation(svg.querySelector('.px-wings-up')!)).toBe('none')
+    await expect(animation(svg.querySelector('.px-all')!)).toBe('none')
+    await expect(getComputedStyle(svg.querySelector('.px-wings-up')!).visibility).toBe('visible')
+    await expect(getComputedStyle(svg).imageRendering).toBe('pixelated')
+  },
+}
+
+function MugSheet({ theme }: { theme: 'light' | 'dark' }) {
+  return (
+    <div data-theme={theme} className="flex items-end gap-6 p-4 bg-base-100 text-base-content">
+      {[1, 2, 8].map((s) => (
+        <PixelMug key={s} scale={s} />
+      ))}
+      <PixelBee still scale={1} />
+      <PixelBee still scale={2} />
+      <PixelBee still scale={8} />
+    </div>
+  )
+}
+
+/** The mug and Meadow at 1x, 2x and 8x on the light theme: the mug keeps its dark outline and its mead. */
+export const MugAndBeeLight: Story = {
+  render: () => <MugSheet theme="light" />,
+  play: async ({ canvasElement }) => {
+    const mug = canvasElement.querySelector('.pixel-mug')!
+    await expect(mug.querySelectorAll('rect.px-q').length).toBeGreaterThan(0)
+    await expect(getComputedStyle(mug.querySelector('.px-q')!).fill).toBe('rgb(255, 184, 31)')
+  },
+}
+
+/** The same on the dark theme: the outline switches to the muted cream so it holds against the page. */
+export const MugAndBeeDark: Story = {
+  render: () => <MugSheet theme="dark" />,
+  play: async ({ canvasElement }) => {
+    const mug = canvasElement.querySelector('.pixel-mug')!
+    await expect(getComputedStyle(mug.querySelector('.px-o')!).fill).toBe('rgb(187, 171, 142)')
   },
 }

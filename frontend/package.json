@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:demo": "tsc && vite build --config vite.demo.config.ts",
+    "icons": "node ../scripts/icons/build.mjs",
+    "icons:check": "node ../scripts/icons/build.mjs --check",
     "test:demo": "node ../scripts/demo/check.mjs",
     "preview": "vite preview",
     "test": "vitest run",
