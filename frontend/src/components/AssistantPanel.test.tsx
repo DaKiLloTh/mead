@@ -9,7 +9,7 @@ const m = vi.hoisted(() => ({
   api: {
     assistantAgents: vi.fn(),
     assistantStart: vi.fn(),
-    assistantSend: vi.fn(),
+    assistantAsk: vi.fn(),
     assistantCancel: vi.fn(),
     assistantChat: vi.fn(),
   },
@@ -40,7 +40,7 @@ beforeEach(() => {
   panelOpenSignal.value = true
   chatAgentsSignal.value = [claude]
   m.api.assistantAgents.mockResolvedValue([claude])
-  m.api.assistantSend.mockResolvedValue(undefined)
+  m.api.assistantAsk.mockResolvedValue(undefined)
   m.api.assistantCancel.mockResolvedValue(undefined)
   m.api.assistantStart.mockResolvedValue(undefined)
   m.api.assistantChat.mockResolvedValue({ state: 'ready', agent: 'claude', events: [] })
@@ -71,7 +71,7 @@ it('shows the starting state with sending held back', () => {
   const box = v.getByLabelText('assistant.inputLabel|Meadow') as HTMLTextAreaElement
   fireEvent.input(box, { target: { value: 'early' } })
   fireEvent.keyDown(box, { key: 'Enter' })
-  expect(m.api.assistantSend).not.toHaveBeenCalled()
+  expect(m.api.assistantAsk).not.toHaveBeenCalled()
   expect((v.getByText('assistant.send').closest('button') as HTMLButtonElement).disabled).toBe(true)
 })
 
@@ -79,7 +79,9 @@ it('offers starter prompts that send themselves', async () => {
   show([], 'ready')
   const v = render(<AssistantPanel />)
   fireEvent.click(v.getByText('assistant.starters.pdf'))
-  await waitFor(() => expect(m.api.assistantSend).toHaveBeenCalledWith('assistant.starters.pdf'))
+  await waitFor(() =>
+    expect(m.api.assistantAsk).toHaveBeenCalledWith('assistant.starters.pdf', expect.stringContaining('view:'))
+  )
 })
 
 it('sends on Enter, keeps a newline on Shift+Enter and clears the box', async () => {
@@ -88,9 +90,9 @@ it('sends on Enter, keeps a newline on Shift+Enter and clears the box', async ()
   const box = v.getByLabelText('assistant.inputLabel|Meadow') as HTMLTextAreaElement
   fireEvent.input(box, { target: { value: 'search wget' } })
   fireEvent.keyDown(box, { key: 'Enter', shiftKey: true })
-  expect(m.api.assistantSend).not.toHaveBeenCalled()
+  expect(m.api.assistantAsk).not.toHaveBeenCalled()
   fireEvent.keyDown(box, { key: 'Enter' })
-  await waitFor(() => expect(m.api.assistantSend).toHaveBeenCalledWith('search wget'))
+  await waitFor(() => expect(m.api.assistantAsk).toHaveBeenCalledWith('search wget', expect.stringContaining('view:')))
   await waitFor(() => expect(box.value).toBe(''))
 })
 
@@ -102,11 +104,11 @@ it('does not send while composing text or when blank', () => {
   fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
   fireEvent.input(box, { target: { value: '   ' } })
   fireEvent.keyDown(box, { key: 'Enter' })
-  expect(m.api.assistantSend).not.toHaveBeenCalled()
+  expect(m.api.assistantAsk).not.toHaveBeenCalled()
 })
 
 it('keeps the text and shows the reason when sending fails', async () => {
-  m.api.assistantSend.mockRejectedValue('not ready')
+  m.api.assistantAsk.mockRejectedValue('not ready')
   show([ev(1, { type: 'message', text: 'hi' })], 'ready')
   const v = render(<AssistantPanel />)
   const box = v.getByLabelText('assistant.inputLabel|Meadow') as HTMLTextAreaElement

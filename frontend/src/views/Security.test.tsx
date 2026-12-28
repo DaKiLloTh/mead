@@ -47,6 +47,7 @@ import { securityFocusSignal } from '../context/SecurityFocusSignal'
 import { initialVulnScanState, vulnScanSignal } from '../context/VulnScanSignal'
 import type { OutdatedPackage } from '../lib/api'
 import Security from './Security'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 const vuln = (id: string, severity: string, summary = '') => ({
   id,
@@ -317,5 +318,22 @@ describe('Security opened from a vulnerability notification', () => {
     vulnScanSignal.value = { ...initialVulnScanState, results: [result({ name: 'wget' })] }
     const view = render(<Security />)
     expect(view.getByText('security.focusNoneOpen:undefined')).toBeTruthy()
+  })
+})
+
+describe('Ask Meadow', () => {
+  it('is on each vulnerable row with its advisories, only while Meadow is on', async () => {
+    resetChatForTests()
+    const off = await scan([result({ name: 'libheif', open: [vuln('OSV-1', 'high', 'Heap overflow')] })])
+    expect(off.queryByRole('button', { name: /assistant.askAbout/ })).toBeNull()
+    cleanup()
+    chatEnabledSignal.value = true
+    const view = await scan([result({ name: 'libheif', open: [vuln('OSV-1', 'high', 'Heap overflow')] })])
+    fireEvent.click(view.getByRole('button', { name: /assistant.askAbout/ }))
+    expect(attachedSignal.value?.detail).toBe(
+      'vulnerable formula: libheif 1.0. Advisories: OSV-1 (high): Heap overflow'
+    )
+    expect(chatDraftSignal.value).toContain('assistant.askVuln')
+    resetChatForTests()
   })
 })

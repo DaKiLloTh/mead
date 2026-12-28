@@ -7,6 +7,7 @@ import { useConfirm } from '../context/ConfirmContext'
 import { servicesSignal, ensureServicesLoaded, loadServices } from '../context/ServicesSignal'
 import { bump, refreshSignal } from '../context/RefreshSignal'
 import ServiceDetails from '../components/ServiceDetails'
+import AskMeadowButton from '../components/AskMeadowButton'
 import { ChevronDownIcon, PlayIcon, RefreshIcon, SquareIcon } from '../components/Icons'
 import TableShell from '../components/TableShell'
 import LoadingRow from '../components/LoadingRow'
@@ -83,10 +84,22 @@ export default function Services() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-sm" disabled={cleaningUp.value} onClick={cleanup}>
+          <button
+            data-guide="services-cleanup"
+            type="button"
+            className="btn btn-sm"
+            disabled={cleaningUp.value}
+            onClick={cleanup}
+          >
             {cleaningUp.value && <span className="loading loading-spinner loading-xs" />} {t('services.cleanUpUnused')}
           </button>
-          <button type="button" className="btn btn-sm" disabled={loading} onClick={loadServices}>
+          <button
+            data-guide="services-refresh"
+            type="button"
+            className="btn btn-sm"
+            disabled={loading}
+            onClick={loadServices}
+          >
             <RefreshIcon className="size-4" /> {t('common.refresh')}
           </button>
         </div>
@@ -140,6 +153,16 @@ export default function Services() {
                     <td>
                       <span className={`badge badge-sm ${statusBadge(s.status)}`}>{s.status}</span>
                       {!s.running && !!s.exitCode && (
+                        <AskMeadowButton
+                          item={{
+                            label: t('assistant.attachService', { name: s.name }),
+                            detail: `service ${s.name}: status ${s.status}, last exit code ${s.exitCode}`,
+                          }}
+                          question={t('assistant.askService', { name: s.name })}
+                          className="mt-1"
+                        />
+                      )}
+                      {!s.running && !!s.exitCode && (
                         <button
                           type="button"
                           className="link link-error block text-xs mt-1"
@@ -157,6 +180,7 @@ export default function Services() {
                       <div className="flex justify-end gap-1">
                         {s.running ? (
                           <button
+                            data-guide="services-stop"
                             type="button"
                             className="btn btn-xs btn-ghost"
                             disabled={rowBusy.value === s.name}
@@ -167,6 +191,7 @@ export default function Services() {
                           </button>
                         ) : (
                           <button
+                            data-guide="services-start"
                             type="button"
                             className="btn btn-xs btn-ghost text-success"
                             disabled={rowBusy.value === s.name}
@@ -177,6 +202,7 @@ export default function Services() {
                           </button>
                         )}
                         <button
+                          data-guide="services-restart"
                           type="button"
                           className="btn btn-xs btn-ghost"
                           disabled={rowBusy.value === s.name}

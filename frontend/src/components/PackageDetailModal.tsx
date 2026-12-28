@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import DialogBackdrop from './DialogBackdrop'
+import { screenPackageSignal } from '../context/ScreenContextSignal'
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { Trans, useTranslation } from 'react-i18next'
 import { api, BrewPackage, PreInstallSecurityInfo, SecurityInfo } from '../lib/api'
@@ -79,6 +80,13 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   const { t } = useTranslation()
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
+  // Meadow can see which package is open (context/ScreenContextSignal.ts).
+  useSignalEffect(() => {
+    screenPackageSignal.value = { name: target.name, isCask: target.isCask }
+    return () => {
+      screenPackageSignal.value = null
+    }
+  })
   const uninstallWithElevation = useUninstall()
   const switchToReplacement = useSwitchToReplacement()
   const userData = useUserData()
@@ -446,6 +454,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
             </button>
           )}
           <button
+            data-guide="detail-close"
             type="button"
             className="btn btn-sm btn-circle btn-ghost"
             onClick={onClose}
@@ -609,6 +618,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
 
           <Tabs
             idBase="detail"
+            guide="detail-tabs"
             value={tab.value}
             onChange={(id) => {
               tab.value = id
@@ -920,17 +930,30 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
 
           <div className="modal-action flex-wrap">
             {!pkg.isCask && pkg.installed && (
-              <button type="button" className="btn" disabled={busy.value} onClick={doLinkToggle}>
+              <button
+                data-guide="detail-link"
+                type="button"
+                className="btn"
+                disabled={busy.value}
+                onClick={doLinkToggle}
+              >
                 <RefreshIcon className="size-4" /> {pkg.linked ? t('common.unlink') : t('common.link')}
               </button>
             )}
             {!pkg.isCask && pkg.installed && (
-              <button type="button" className="btn" disabled={busy.value} onClick={doKeepToggle}>
+              <button
+                data-guide="detail-keep"
+                type="button"
+                className="btn"
+                disabled={busy.value}
+                onClick={doKeepToggle}
+              >
                 {pkg.installedOnRequest ? t('packageDetail.unkeep') : t('packageDetail.keep')}
               </button>
             )}
             {pkg.installed && (
               <button
+                data-guide="detail-pin"
                 type="button"
                 className="btn"
                 disabled={busy.value}
@@ -941,21 +964,45 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
               </button>
             )}
             {pkg.installed && pkg.outdated && (
-              <button type="button" className="btn btn-warning" disabled={busy.value} onClick={doUpgrade}>
+              <button
+                data-guide="detail-upgrade"
+                type="button"
+                className="btn btn-warning"
+                disabled={busy.value}
+                onClick={doUpgrade}
+              >
                 <ArrowUpCircleIcon className="size-4" /> {t('common.upgrade')}
               </button>
             )}
             {pkg.installed && (
-              <button type="button" className="btn" disabled={busy.value} onClick={doReinstall}>
+              <button
+                data-guide="detail-reinstall"
+                type="button"
+                className="btn"
+                disabled={busy.value}
+                onClick={doReinstall}
+              >
                 <RefreshIcon className="size-4" /> {t('common.reinstall')}
               </button>
             )}
             {pkg.installed ? (
-              <button type="button" className="btn btn-error" disabled={busy.value} onClick={doUninstall}>
+              <button
+                data-guide="detail-uninstall"
+                type="button"
+                className="btn btn-error"
+                disabled={busy.value}
+                onClick={doUninstall}
+              >
                 <TrashIcon className="size-4" /> {t('common.uninstall')}
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" disabled={busy.value} onClick={doInstall}>
+              <button
+                data-guide="detail-install"
+                type="button"
+                className="btn btn-primary"
+                disabled={busy.value}
+                onClick={doInstall}
+              >
                 <DownloadIcon className="size-4" /> {t('common.install')}
               </button>
             )}

@@ -16,6 +16,7 @@ var ReadTools = []string{
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "plan_install", "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions",
 	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog, DescribeMoveBundle,
+	UIMap, UIOpenView, UIPoint,
 }
 
 // PrivateTools only look, but say more about the user than about Homebrew,

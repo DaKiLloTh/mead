@@ -198,6 +198,7 @@ export default function AppStore() {
           }
           actions={
             <button
+              data-guide="appstore-install-mas"
               type="button"
               className="btn btn-sm btn-primary"
               disabled={installingMas.value}
@@ -238,6 +239,7 @@ export default function AppStore() {
             </p>
             {outdated.length > 0 && (
               <button
+                data-guide="appstore-upgrade-all"
                 type="button"
                 className="btn btn-sm btn-primary"
                 disabled={upgradingAll.value}
@@ -263,6 +265,7 @@ export default function AppStore() {
             <label className="input input-sm flex-1">
               <SearchIcon className="size-4 opacity-50" />
               <input
+                data-guide="appstore-search"
                 type="search"
                 placeholder={t('appstore.searchPlaceholder')}
                 aria-label={t('appstore.searchPlaceholder')}
@@ -270,7 +273,12 @@ export default function AppStore() {
                 onInput={(e) => (query.value = e.currentTarget.value)}
               />
             </label>
-            <button type="submit" className="btn btn-sm btn-primary" disabled={searching.value || !query.value.trim()}>
+            <button
+              data-guide="appstore-search-button"
+              type="submit"
+              className="btn btn-sm btn-primary"
+              disabled={searching.value || !query.value.trim()}
+            >
               {searching.value ? <span className="loading loading-spinner loading-xs" /> : t('appstore.searchButton')}
             </button>
           </form>
@@ -283,7 +291,12 @@ export default function AppStore() {
             <div className="mb-6" data-testid="appstore-results">
               <div className="flex items-center justify-between mb-1">
                 <h2 className="font-semibold">{t('appstore.searchResultsTitle')}</h2>
-                <button type="button" className="btn btn-xs btn-ghost" onClick={() => (results.value = null)}>
+                <button
+                  data-guide="appstore-clear"
+                  type="button"
+                  className="btn btn-xs btn-ghost"
+                  onClick={() => (results.value = null)}
+                >
                   {t('appstore.clearResults')}
                 </button>
               </div>
@@ -308,6 +321,7 @@ export default function AppStore() {
                           <span className="badge badge-sm badge-ghost">{t('common.badgeInstalled')}</span>
                         ) : (
                           <button
+                            data-guide="appstore-row-install"
                             type="button"
                             className="btn btn-xs btn-primary"
                             disabled={rowBusy.value === r.id}
@@ -375,6 +389,7 @@ export default function AppStore() {
                       )}
                       {outdatedIds.has(app.id) && (
                         <button
+                          data-guide="appstore-row-upgrade"
                           type="button"
                           className="btn btn-xs btn-primary"
                           disabled={rowBusy.value === app.id}
@@ -388,6 +403,7 @@ export default function AppStore() {
                         </button>
                       )}
                       <button
+                        data-guide="appstore-row-uninstall"
                         type="button"
                         className="btn btn-xs btn-ghost btn-square text-error"
                         disabled={rowBusy.value === app.id}

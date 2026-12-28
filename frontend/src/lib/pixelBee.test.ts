@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bodyRows, GRID, PIXEL_POSES, runs, wingRows } from './pixelBee'
+import { bodyRows, GRID, PIXEL_PALETTE, PIXEL_POSES, pixelBeeSprite, runs, wingRows } from './pixelBee'
 
 describe('pixel bee art', () => {
   it.each(PIXEL_POSES)('%s is a 16 by 16 grid of known pixels', (pose) => {
@@ -46,5 +46,37 @@ describe('motion', () => {
     const block =
       /@media \(prefers-reduced-motion: reduce\) \{\s*\.pixel-bee \.px-all,[^}]*\.px-wings-up,[^}]*\.px-wings-down \{\s*animation: none !important;/
     expect(css).toMatch(block)
+  })
+})
+
+describe('pixel bee sprite export', () => {
+  it('has a colour for every pixel character in both themes', () => {
+    const used = new Set(
+      PIXEL_POSES.flatMap((p) => bodyRows(p).join('')).join('') + wingRows.up.join('') + wingRows.down.join('')
+    )
+    used.delete('.')
+    for (const theme of ['light', 'dark'] as const) {
+      for (const c of used)
+        expect(PIXEL_PALETTE[theme][c as keyof (typeof PIXEL_PALETTE)['light']]).toMatch(/^#[0-9a-f]{6}$/)
+    }
+  })
+
+  it('matches the colours in style.css', () => {
+    const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8')
+    for (const hex of [PIXEL_PALETTE.light.c, PIXEL_PALETTE.light.r, PIXEL_PALETTE.light.p]) expect(css).toContain(hex)
+    expect(css).toContain(PIXEL_PALETTE.light.g)
+    expect(css).toContain(PIXEL_PALETTE.light.h)
+    expect(css).toContain(PIXEL_PALETTE.dark.g)
+    expect(css).toContain(PIXEL_PALETTE.dark.h)
+    expect(css).toContain(PIXEL_PALETTE.dark.o)
+  })
+
+  it('bundles the grid, poses, wings and palette in one object', () => {
+    const sprite = pixelBeeSprite()
+    expect(sprite.grid).toBe(GRID)
+    expect(Object.keys(sprite.poses)).toEqual(PIXEL_POSES)
+    expect(sprite.poses.idle).toEqual(bodyRows('idle'))
+    expect(sprite.wings.up).toEqual(wingRows.up)
+    expect(sprite.palette).toBe(PIXEL_PALETTE)
   })
 })

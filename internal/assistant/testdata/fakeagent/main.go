@@ -4,6 +4,10 @@
 //	hello          a reply in two chunks
 //	search NAME    calls mead's search tool over MCP and reports what it got
 //	install NAME   calls mead's install tool over MCP and reports what it got
+//	uimap WORDS    calls ui_map over MCP
+//	uiopen VIEW    calls ui_open_view over MCP
+//	uipoint ID TIP calls ui_point over MCP (the tip is the rest of the line)
+//	uipointlater ID TIP waits 6 seconds, then calls ui_point (time to open a dialog first)
 //	plan           sends a plan
 //	permission     asks to run a command, and reports the answer
 //	mcpperm        asks to use a mead tool, and reports the answer
@@ -202,8 +206,15 @@ func prompt(m msg) {
 	if len(p.Prompt) > 0 {
 		in = p.Prompt[0].Text
 	}
-	if i := strings.LastIndex(in, "The user says:\n"); i >= 0 {
+	if strings.Contains(in, "You are the assistant inside mead") {
 		logLine("preamble")
+	}
+	if i := strings.Index(in, "<screen>\n"); i >= 0 {
+		if j := strings.Index(in, "\n</screen>"); j > i {
+			logLine("screen " + strings.ReplaceAll(in[i+len("<screen>\n"):j], "\n", " | "))
+		}
+	}
+	if i := strings.LastIndex(in, "The user says:\n"); i >= 0 {
 		in = in[i+len("The user says:\n"):]
 	}
 	logLine("prompt " + in)
@@ -221,6 +232,17 @@ func prompt(m msg) {
 		end(m, "end_turn")
 	case "search", "install":
 		tool(m, word, arg)
+	case "uimap":
+		toolWith(m, "ui_map", arg, map[string]any{"query": arg})
+	case "uiopen":
+		toolWith(m, "ui_open_view", arg, map[string]any{"view": arg})
+	case "uipoint":
+		id, tip, _ := strings.Cut(arg, " ")
+		toolWith(m, "ui_point", id, map[string]any{"id": id, "tip": tip})
+	case "uipointlater":
+		id, tip, _ := strings.Cut(arg, " ")
+		time.Sleep(6 * time.Second)
+		toolWith(m, "ui_point", id, map[string]any{"id": id, "tip": tip})
 	case "plan":
 		update(map[string]any{"sessionUpdate": "plan", "entries": []map[string]string{
 			{"content": "Look it up", "priority": "high", "status": "completed"},
@@ -280,12 +302,18 @@ func prompt(m msg) {
 
 // tool calls one of mead's tools over MCP, as an agent would, and reports it.
 func tool(m msg, name, pkg string) {
-	update(map[string]any{"sessionUpdate": "tool_call", "toolCallId": "t1", "title": name + " " + pkg, "kind": "other", "status": "pending"})
-	update(map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "in_progress"})
 	args := map[string]any{"query": pkg}
 	if name == "install" {
 		args = map[string]any{"name": pkg}
 	}
+	toolWith(m, name, pkg, args)
+}
+
+// toolWith calls one of mead's tools with the given arguments and reports
+// what came back.
+func toolWith(m msg, name, pkg string, args map[string]any) {
+	update(map[string]any{"sessionUpdate": "tool_call", "toolCallId": "t1", "title": name + " " + pkg, "kind": "other", "status": "pending"})
+	update(map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "in_progress"})
 	res, isErr, err := callMCP(name, args)
 	status := "completed"
 	if err != nil || isErr {

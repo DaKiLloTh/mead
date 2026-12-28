@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
     assistantAgents: vi.fn(),
     assistantStart: vi.fn(),
     assistantSend: vi.fn(),
+    assistantAsk: vi.fn(),
     assistantCancel: vi.fn(),
     assistantChat: vi.fn(),
     customAssistants: vi.fn(),
@@ -319,14 +320,14 @@ describe('the panel', () => {
 describe('sending', () => {
   it('sends trimmed text and ignores blanks', async () => {
     expect(await sendMessage('   ')).toBe(false)
-    expect(m.api.assistantSend).not.toHaveBeenCalled()
-    m.api.assistantSend.mockResolvedValue(undefined)
+    expect(m.api.assistantAsk).not.toHaveBeenCalled()
+    m.api.assistantAsk.mockResolvedValue(undefined)
     expect(await sendMessage(' search wget ')).toBe(true)
-    expect(m.api.assistantSend).toHaveBeenCalledWith('search wget')
+    expect(m.api.assistantAsk).toHaveBeenCalledWith('search wget', expect.stringContaining('view: '))
   })
 
   it('keeps the reason a send failed', async () => {
-    m.api.assistantSend.mockRejectedValue('not ready')
+    m.api.assistantAsk.mockRejectedValue('not ready')
     expect(await sendMessage('x')).toBe(false)
     expect(chatErrorSignal.value).toBe('not ready')
   })

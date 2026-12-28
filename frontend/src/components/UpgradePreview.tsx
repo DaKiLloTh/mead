@@ -107,7 +107,13 @@ export default function UpgradePreview({ greedy, onClose, onUpgrade }: Props) {
           <button type="button" className="btn" onClick={onClose}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="btn btn-primary" disabled={!p} onClick={onUpgrade}>
+          <button
+            data-guide="upgrade-preview-confirm"
+            type="button"
+            className="btn btn-primary"
+            disabled={!p}
+            onClick={onUpgrade}
+          >
             {t('common.upgrade')}
           </button>
         </div>

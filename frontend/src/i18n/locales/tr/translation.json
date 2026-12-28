@@ -115,9 +115,9 @@
     "statCasksInstalled": "Yüklü cask",
     "runDoctor": "Doctor'ı çalıştır",
     "healthTitle": "Durum",
-    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
+    "deprecatedTooltip": "Kaynakta kullanımdan kaldırıldı olarak işaretlenen formula/cask'ler",
     "deprecated": "Kullanımdan kaldırıldı",
-    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler. Her birinin nedenini ve yerine geçeni görmek için listeyi açın.",
+    "disabledTooltip": "Kaynakta devre dışı bırakılan formula/cask'ler",
     "disabled": "Devre dışı",
     "pinnedTooltip": "Sabitlenen formula'lar",
     "pinned": "Sabitlendi",
@@ -706,7 +706,10 @@
       "release_notes": "Sürüm notları",
       "describe_move_bundle": "Yeni Mac'e geçiş paketini okuma (özel: siz açana kadar kapalı)",
       "cleanup_suggestions": "Temizlik önerileri",
-      "plan_install": "Kurulum planı"
+      "plan_install": "Kurulum planı",
+      "ui_map": "mead’de neyin nerede olduğu",
+      "ui_open_view": "mead’de bir görünümü aç",
+      "ui_point": "mead’de bir denetimi göster"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -805,7 +808,9 @@
     "vulnWatchFailedTitle": "Bu ayar kaydedilemedi",
     "previewLookupsTitle": "Yükleme önizlemesi",
     "previewLookupsDescription": "Bir şey yüklemeden önce mead, boyutunu Homebrew'un kayıt defterine (ghcr.io) ve uygulamalar için uygulamanın kendi indirme sunucusuna sorar. Her istek ilgili paketin adını ve her istekte olduğu gibi IP adresini taşır. Başka hiçbir şey gönderilmez. Bu kapalıyken önizleme yalnızca Homebrew'un verdiği boyutları gösterir.",
-    "previewLookupsToggle": "Yüklemeden önce indirme boyutlarını sorgula"
+    "previewLookupsToggle": "Yüklemeden önce indirme boyutlarını sorgula",
+    "screenContextTitle": "Ekranımı Meadow’a göster",
+    "screenContextBody": "Her mesajla birlikte Meadow, ekranınızda olanların kısa bir tanımını alır: görünüm, seçili paket, açık iletişim kutusu, görünen hata metni ve etkin filtreler. Ekranda olmayan hiçbir şey gönderilmez; notlarınız ve etiketleriniz yalnızca görünüyorsa gönderilir. Mesaj kutusunun üstündeki çip, tam olarak neyi gördüğünü gösterir."
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -1141,7 +1146,28 @@
     "send": "Gönder",
     "stop": "Durdur",
     "privacy": "Konuşmanız {{provider}} sağlayıcısına gider. mead kendi başına hiçbir şey göndermez.",
-    "providerFallback": "asistanın sağlayıcısı"
+    "providerFallback": "asistanın sağlayıcısı",
+    "contextOn": "{{name}} şunu görüyor: {{what}}",
+    "contextOff": "{{name}} ekranınızı görmüyor",
+    "contextSwitch": "Ekranımı {{name}} ile paylaş",
+    "ctxView": "{{view}} görünümü",
+    "ctxPackage": "{{name}} seçildi",
+    "ctxDialog": "“{{name}}” iletişim kutusu",
+    "ctxErrors": "görünen hatalar: {{count}}",
+    "ask": "{{name}}’e sor",
+    "askAbout": "{{name}}’e {{what}} hakkında sor",
+    "attached": "{{what}} hakkında soruluyor",
+    "attachedRemove": "Kaldır",
+    "askJob": "“{{title}}” neden başarısız oldu ve nasıl düzeltirim?",
+    "askDoctor": "Bu doctor uyarısı ne anlama geliyor ve düzeltmeli miyim?",
+    "askService": "{{name}} hizmetinde neden hata var ve nasıl düzeltirim?",
+    "askVuln": "{{name}} içindeki güvenlik açığı ne kadar ciddi ve ne yapmalıyım?",
+    "askOutdated": "{{name}} {{to}} sürümünde ne değişti ve {{from}} sürümünden yükseltmek güvenli mi?",
+    "attachJob": "başarısız iş “{{title}}”",
+    "attachDoctor": "bir doctor uyarısı",
+    "attachService": "{{name}} hizmeti",
+    "attachVuln": "{{name}} güvenlik açığı",
+    "attachOutdated": "{{name}} güncellemesi"
   },
   "deprecation": {
     "titleDeprecated": "Kullanımdan kaldırıldı",
@@ -1280,7 +1306,11 @@
     "sources": "Kaynaklar:",
     "sourcePost": "Homebrew 7.0.0 duyurusu",
     "sourceTiers": "Homebrew destek seviyeleri",
-    "checkedOn": "Aralık 2026'da kontrol edildi."
+    "checkedOn": "Aralık 2026'da kontrol edildi.",
+    "providerFallback": "asistanın sağlayıcısı",
+    "ctxSearch": "arama “{{query}}”",
+    "ctxTab": "sekme: {{name}}",
+    "cursorDismiss": "İşaretçiyi kapat"
   },
   "cleanupSuggestions": {
     "title": "Temizlik önerileri",

@@ -53,6 +53,7 @@ export default function Applications() {
         <label className="input input-sm w-64">
           <SearchIcon className="size-4 opacity-50" />
           <input
+            data-guide="applications-filter"
             type="text"
             placeholder={t('applications.filterPlaceholder')}
             value={query.value}

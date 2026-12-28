@@ -15,6 +15,8 @@ interface TabsProps<T extends string> {
   panelId?: string
   /** Accessible name for the tab list, for when the page has more than one. */
   label?: string
+  /** Stable id for the guide (lib/guide.ts), so the assistant can point at these tabs. */
+  guide?: string
   /** daisyUI tab list classes, e.g. "tabs tabs-box tabs-sm w-fit mb-4". */
   className?: string
 }
@@ -34,6 +36,7 @@ export default function Tabs<T extends string>({
   label,
   className,
   panelId,
+  guide,
 }: TabsProps<T>) {
   function onKeyDown(e: KeyboardEvent) {
     const last = items.length - 1
@@ -53,7 +56,13 @@ export default function Tabs<T extends string>({
   }
 
   return (
-    <div role="tablist" aria-label={label} className={className ?? 'tabs tabs-box tabs-sm w-fit'} onKeyDown={onKeyDown}>
+    <div
+      role="tablist"
+      data-guide={guide}
+      aria-label={label}
+      className={className ?? 'tabs tabs-box tabs-sm w-fit'}
+      onKeyDown={onKeyDown}
+    >
       {items.map((it) => {
         const selected = it.id === value
         return (

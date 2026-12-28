@@ -869,3 +869,63 @@ body {
     animation: none !important;
   }
 }
+
+/*
+ * The guide cursor (components/GuideCursor.tsx): Meadow pointing at a control. A popover in the top layer, so it
+ * is above open dialogs. The ring is the app's 2px focus ring colour with a soft glow; the pulse is dropped with
+ * reduced motion, and so is the flight.
+ */
+.guide-cursor:popover-open,
+.guide-cursor {
+  position: fixed;
+  inset: 0;
+}
+.guide-ring {
+  position: fixed;
+  border-radius: 10px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+  box-shadow:
+    0 0 0 2px var(--color-base-100),
+    var(--glow);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-ring {
+    animation: guide-pulse 1.4s ease-in-out infinite;
+  }
+  .guide-bee-flying {
+    transition: transform 0.75s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+}
+@keyframes guide-pulse {
+  0%,
+  100% {
+    outline-offset: 0;
+    opacity: 1;
+  }
+  50% {
+    outline-offset: 5px;
+    opacity: 0.75;
+  }
+}
+.guide-bee {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.guide-tip {
+  position: fixed;
+  width: max-content;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--focus-ring);
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  pointer-events: none;
+}

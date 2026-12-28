@@ -69,9 +69,20 @@ function Panel({ title, onViewAll, className = '', children }: PanelProps) {
   )
 }
 
-function Stat({ label, value, onClick }: { label: string; value: ComponentChildren; onClick: () => void }) {
+function Stat({
+  label,
+  value,
+  onClick,
+  guide,
+}: {
+  label: string
+  value: ComponentChildren
+  onClick: () => void
+  guide?: string
+}) {
   return (
     <button
+      data-guide={guide}
       type="button"
       className="rounded-box border border-base-300 bg-base-200 shadow-card px-5 py-4 text-left cursor-pointer transition-colors hover:border-primary/60 hover:bg-surface-hi"
       onClick={onClick}
@@ -89,11 +100,13 @@ interface HealthRowProps {
   tone?: string
   title?: string
   onClick: () => void
+  guide?: string
 }
 
-function HealthRow({ label, value, tone = '', title, onClick }: HealthRowProps) {
+function HealthRow({ label, value, tone = '', title, onClick, guide }: HealthRowProps) {
   return (
     <button
+      data-guide={guide}
       type="button"
       className="w-full flex items-center justify-between gap-3 rounded-field px-2 py-1.5 -mx-2 box-content text-sm text-left cursor-pointer hover:bg-surface-hi"
       title={title}
@@ -239,10 +252,16 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             </div>
             {canUpgrade && (
               <div className="flex items-center gap-2">
-                <button type="button" className="btn btn-sm btn-outline" onClick={() => onNavigate('updates')}>
+                <button
+                  data-guide="dashboard-review"
+                  type="button"
+                  className="btn btn-sm btn-outline"
+                  onClick={() => onNavigate('updates')}
+                >
                   {t('dashboard.review')}
                 </button>
                 <button
+                  data-guide="dashboard-upgrade-all"
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={busy.value !== null}
@@ -258,6 +277,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             <label className="input w-full">
               <SearchIcon className="size-4 opacity-50" />
               <input
+                data-guide="dashboard-search"
                 type="search"
                 placeholder={t('dashboard.searchPlaceholder')}
                 aria-label={t('dashboard.searchPlaceholder')}
@@ -273,21 +293,25 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             label={t('dashboard.statFormulaeInstalled')}
             value={info.installedFormulaCount}
             onClick={() => onNavigateInstalled('formula')}
+            guide="dashboard-stat-formulae"
           />
           <Stat
             label={t('dashboard.statCasksInstalled')}
             value={info.installedCaskCount}
             onClick={() => onNavigateInstalled('cask')}
+            guide="dashboard-stat-casks"
           />
           <Stat
             label={t('dashboard.servicesRunning')}
             value={services.loading || services.error ? '\u2013' : running}
             onClick={() => onNavigate('services')}
+            guide="dashboard-stat-services"
           />
           <Stat
             label={t('maintenance.downloadCache')}
             value={cache.value?.sizeHuman ?? '\u2013'}
             onClick={() => onNavigate('maintenance')}
+            guide="dashboard-stat-cache"
           />
         </div>
 
@@ -354,6 +378,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
               <div className="flex items-center justify-between gap-3 py-1 text-sm">
                 {t('dashboard.vulnerable')}
                 <button
+                  data-guide="dashboard-scan"
                   type="button"
                   className="btn btn-sm btn-primary"
                   disabled={scan.busy !== null}
@@ -395,6 +420,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
             />
             <div className="mt-auto pt-3">
               <button
+                data-guide="dashboard-doctor"
                 type="button"
                 className="btn btn-sm btn-primary"
                 disabled={busy.value !== null}
@@ -419,7 +445,12 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
                 <p className="font-medium">{t('history.noActivity')}</p>
                 <p className="text-sm text-(--text-muted) max-w-xs">{t('dashboard.noActivityHint')}</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-1">
-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => onNavigate('search')}>
+                  <button
+                    data-guide="dashboard-first-search"
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => onNavigate('search')}
+                  >
                     {t('dashboard.searchPlaceholder')}
                   </button>
                   <button type="button" className="btn btn-sm btn-ghost" onClick={() => onNavigate('history')}>

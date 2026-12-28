@@ -93,3 +93,47 @@ export function runs(rows: string[]): Run[] {
   })
   return out
 }
+
+/**
+ * The colour of each pixel character, as plain hex, for places that have no stylesheet (a canvas, the website).
+ * These are what the `.pixel-bee .px-*` rules in style.css resolve to. The app itself uses the CSS variables.
+ */
+export const PIXEL_PALETTE = {
+  light: {
+    o: '#2a1a06',
+    g: '#ffa117',
+    h: '#ffd23d',
+    s: '#2a1a06',
+    w: '#91bec4',
+    e: '#ffffff',
+    p: '#2a1a06',
+    m: '#2a1a06',
+    c: '#f0764a',
+    r: '#d93a25',
+  },
+  dark: {
+    o: '#bbab8e',
+    g: '#ff9a14',
+    h: '#ffcb3d',
+    s: '#2a1a06',
+    w: '#a8eef4',
+    e: '#ffffff',
+    p: '#2a1a06',
+    m: '#2a1a06',
+    c: '#f0764a',
+    r: '#d93a25',
+  },
+} as const
+
+/**
+ * Everything needed to draw the bee anywhere: the grid size, the rows of each pose and wing frame, and the
+ * palette. Plain data, so the website can import this one file and draw the same pixels.
+ */
+export function pixelBeeSprite() {
+  return {
+    grid: GRID,
+    poses: Object.fromEntries(PIXEL_POSES.map((p) => [p, bodyRows(p)])) as Record<PixelPose, string[]>,
+    wings: wingRows,
+    palette: PIXEL_PALETTE,
+  }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen } from '@testing-library/preact'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -33,6 +33,7 @@ vi.mock('../context/JobsContext', async () => {
 vi.mock('../lib/api', () => ({ api: { sendJobInput: vi.fn(), gistLogs: vi.fn() } }))
 
 import JobConsole from './JobConsole'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 
 afterEach(cleanup)
@@ -73,6 +74,38 @@ describe('JobConsole', () => {
     const header = container.querySelector('[aria-expanded="true"]')!
     expect(header.querySelector('svg')).toBeTruthy()
     expect(header.textContent).not.toMatch(/[▾▴]/)
+  })
+
+  it('offers Ask Meadow on a failed job with its last lines, only while Meadow is on', () => {
+    const failed = {
+      id: 'j2',
+      title: 'Upgrade wget',
+      status: 'error',
+      exitCode: 1,
+      startedAt: 0,
+      endedAt: 1,
+      quiet: false,
+      interactive: false,
+      lines: [{ stream: 'stderr', text: 'Error: no space left' }],
+    }
+    mockJobs.value = [failed]
+    mockJobs.open = true
+    resetChatForTests()
+    const off = render(<JobConsole />)
+    expect(screen.queryByRole('button', { name: /assistant.ask/ })).toBeNull()
+    off.unmount()
+    chatEnabledSignal.value = true
+    render(<JobConsole />)
+    fireEvent.click(screen.getByRole('button', { name: /assistant.ask/ }))
+    expect(chatDraftSignal.value).toBe('assistant.askJob')
+    expect(attachedSignal.value?.detail).toContain('Error: no space left')
+    cleanup()
+    resetChatForTests()
+    mockJobs.value = [{ ...failed, status: 'success' }]
+    chatEnabledSignal.value = true
+    render(<JobConsole />)
+    expect(screen.queryByRole('button', { name: /assistant.ask/ })).toBeNull()
+    resetChatForTests()
   })
 
   it('exposes the output as a log and gives every job state a text label, not only a colour', () => {

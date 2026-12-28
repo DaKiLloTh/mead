@@ -10,6 +10,7 @@ export default function ChatButton() {
   const label = t('assistant.toolbarLabel', { name: ASSISTANT_NAME })
   return (
     <button
+      data-guide="toolbar-assistant"
       type="button"
       className={`btn btn-sm btn-square no-drag ${panelOpenSignal.value ? 'btn-primary' : 'btn-outline'}`}
       aria-label={label}

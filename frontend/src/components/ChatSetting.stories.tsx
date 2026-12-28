@@ -48,8 +48,14 @@ export const OffByDefault: Story = {
 export const On: Story = {
   parameters: { backend: { 'app.App.ChatSettings': () => ({ enabled: true, agent: 'gemini' }) } },
   play: async ({ canvas, canvasElement }) => {
-    await waitFor(async () => expect(await canvas.findByRole('checkbox')).toBeChecked())
+    await waitFor(async () => expect(await canvas.findByRole('checkbox', { name: 'Turn on Meadow' })).toBeChecked())
     await waitFor(async () => expect(await canvas.findByLabelText('Assistant')).toHaveValue('gemini'))
+    // What Meadow sees: on by default, with a line saying what that means, and a switch.
+    const screen = await canvas.findByRole('checkbox', { name: 'Show Meadow my screen' })
+    await expect(screen).toBeChecked()
+    await expect(canvas.getByTestId('screen-context-body')).toHaveTextContent('Nothing off screen is sent')
+    await userEvent.click(screen)
+    await expect(screen).not.toBeChecked()
     await expectNoA11yViolations(canvasElement)
   },
 }

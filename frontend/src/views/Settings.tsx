@@ -132,7 +132,7 @@ export default function Settings() {
 
       <Group title={t('settings.groupGeneral')}>
         <div className="card card-border bg-base-200 shadow-card">
-          <div className="card-body">
+          <div data-guide="settings-language" className="card-body">
             <h3 className="card-title text-[15px] font-semibold">{t('settings.languageTitle')}</h3>
             <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
             <select
@@ -155,7 +155,7 @@ export default function Settings() {
         </div>
 
         <div className="card card-border bg-base-200 shadow-card">
-          <div className="card-body">
+          <div data-guide="settings-text-size" className="card-body">
             <h3 className="card-title text-[15px] font-semibold">{t('settings.appearanceTitle')}</h3>
             <p className="text-sm text-base-content/70">{t('settings.appearanceDescription')}</p>
             <div className="join w-fit">
@@ -179,7 +179,7 @@ export default function Settings() {
       <Group title={t('settings.groupHomebrew')}>
         {capabilities.hasAppBundles && (
           <div className="card card-border bg-base-200 shadow-card">
-            <div className="card-body">
+            <div data-guide="settings-casks-dir" className="card-body">
               <h3 className="card-title text-[15px] font-semibold">{t('settings.casksTitle')}</h3>
               <p className="text-sm text-base-content/70">
                 <Trans
@@ -195,7 +195,12 @@ export default function Settings() {
                   value={appDir.value}
                   onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
                 />
-                <button type="button" className="btn btn-sm btn-primary" onClick={saveAppDir}>
+                <button
+                  data-guide="settings-casks-save"
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={saveAppDir}
+                >
                   {appDirSaved.value ? t('common.saved') : t('common.save')}
                 </button>
               </div>
@@ -219,7 +224,7 @@ export default function Settings() {
 
       <Group title={t('settings.groupData')}>
         <div className="card card-border bg-base-200 shadow-card">
-          <div className="card-body">
+          <div data-guide="settings-data" className="card-body">
             <h3 className="card-title text-[15px] font-semibold">{t('settings.dataTitle')}</h3>
             <p className="text-sm text-base-content/70">
               <Trans
@@ -248,7 +253,12 @@ export default function Settings() {
                 )}
                 {t('settings.importData')}
               </button>
-              <button type="button" className="btn btn-sm btn-error" onClick={clearAllData}>
+              <button
+                data-guide="settings-data-clear"
+                type="button"
+                className="btn btn-sm btn-error"
+                onClick={clearAllData}
+              >
                 {t('settings.clearAllData')}
               </button>
             </div>

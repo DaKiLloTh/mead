@@ -90,6 +90,8 @@ type App struct {
 	lookup   func(ctx context.Context, name string, isCask bool) (*brew.BrewPackage, error)
 	// chat is the chat with an AI assistant (see chat.go).
 	chat chatState
+	// ui is what assistants asked the window to show (see assistantui.go).
+	ui uiState
 	// runner stands in for the job manager in tests of the upgrade calls.
 	runner jobRunner
 }

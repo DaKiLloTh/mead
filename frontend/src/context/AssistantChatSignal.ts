@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
 import { api, type ChatAgent, type CustomAgent } from '../lib/api'
+import { screenForMessage } from './ScreenContextSignal'
 import { emptyChat, asState, reduceAll, reduceChat, type ChatEvent, type ChatModel } from '../lib/assistantChat'
 
 // The assistant chat (docs/assistant.md): Settings, the panel's open state and the conversation.
@@ -179,6 +180,12 @@ export function openPanel() {
 }
 
 /** Hides the panel. An answer still being written is stopped, so nothing goes on asking for approval unseen. */
+/** Shows the panel without starting an agent: for a scripted chat (context/GuideTour.ts) that has none. */
+export function openPanelWithoutAgent() {
+  if (!chatEnabledSignal.peek()) return
+  panelOpenSignal.value = true
+}
+
 export function closePanel() {
   panelOpenSignal.value = false
   if (chatSignal.peek().state === 'busy') cancelTurn()
@@ -189,12 +196,43 @@ export function togglePanel() {
   else openPanel()
 }
 
+/** What is typed in the panel's message box. Module state so "Ask Meadow" and the guide tour can fill it. */
+export const chatDraftSignal = signal('')
+
+/** An item the user chose to ask about ("Ask Meadow" on a failed job, a warning, an update). */
+export interface AskItem {
+  /** What it is, in the user's words, for the chip: "the failed job “Upgrade wget”". */
+  label: string
+  /** What the agent gets: the facts about it, in English. */
+  detail: string
+}
+export const attachedSignal = signal<AskItem | null>(null)
+
+/** The text sent ahead of a message: what is on screen if the user shares it, and the item they asked about. */
+export function contextForMessage(): string {
+  const parts: string[] = []
+  const screen = screenForMessage()
+  if (screen) parts.push(screen)
+  const item = attachedSignal.peek()
+  if (item) parts.push(`asking about: ${item.label}\n${item.detail}`)
+  return parts.join('\n')
+}
+
+/** Opens the panel with an item as context and a suggested question in the box (Meadow must be on). */
+export function askMeadow(item: AskItem, question: string) {
+  if (!chatEnabledSignal.peek()) return
+  attachedSignal.value = item
+  chatDraftSignal.value = question
+  openPanel()
+}
+
 export async function sendMessage(text: string) {
   const t = text.trim()
   if (!t) return false
   chatErrorSignal.value = null
   try {
-    await api.assistantSend(t)
+    await api.assistantAsk(t, contextForMessage())
+    attachedSignal.value = null
     return true
   } catch (e) {
     chatErrorSignal.value = String(e)
@@ -216,4 +254,6 @@ export function resetChatForTests() {
   chatErrorSignal.value = null
   chatSettingsErrorSignal.value = null
   agentNameSignal.value = ''
+  chatDraftSignal.value = ''
+  attachedSignal.value = null
 }

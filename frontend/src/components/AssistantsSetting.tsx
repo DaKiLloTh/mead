@@ -98,7 +98,7 @@ export default function AssistantsSetting() {
 
   return (
     <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
+      <div data-guide="settings-assistants" className="card-body">
         <h3 className="card-title text-[15px] font-semibold">{t('settings.assistantsTitle')}</h3>
         <p className="text-sm text-base-content/70">{t('settings.assistantsDescription')}</p>
         {snippets.value.map((s) => (

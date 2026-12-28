@@ -118,9 +118,9 @@
     "statCasksInstalled": "Casks instalados",
     "runDoctor": "Executar doctor",
     "healthTitle": "Integridade",
-    "deprecatedTooltip": "Fórmulas/casks marcados como obsoletos na origem. Abra a lista para ver o motivo e o substituto de cada um.",
+    "deprecatedTooltip": "Fórmulas/casks marcados como obsoletos na origem",
     "deprecated": "Obsoletos",
-    "disabledTooltip": "Fórmulas/casks desativados na origem. Abra a lista para ver o motivo e o substituto de cada um.",
+    "disabledTooltip": "Fórmulas/casks desativados na origem",
     "disabled": "Desativados",
     "pinnedTooltip": "Fórmulas fixadas",
     "pinned": "Fixados",
@@ -720,7 +720,10 @@
       "release_notes": "Notas da versão",
       "describe_move_bundle": "Ler um pacote para mudar para um Mac novo (privado: desativado até você ativar)",
       "cleanup_suggestions": "Sugestões de limpeza",
-      "plan_install": "Plano de instalação"
+      "plan_install": "Plano de instalação",
+      "ui_map": "Onde as coisas estão no mead",
+      "ui_open_view": "Abrir uma visualização no mead",
+      "ui_point": "Apontar um controle no mead"
     },
     "assistantsApproveHint": "Toda mudança espera por você: o mead pede que você aprove com Touch ID ou sua senha, e diz qual assistente pediu.",
     "assistantsActivityTitle": "O que os assistentes pediram",
@@ -819,7 +822,9 @@
     "vulnWatchFailedTitle": "Não foi possível salvar esta configuração",
     "previewLookupsTitle": "Prévia da instalação",
     "previewLookupsDescription": "Antes de instalar algo, o mead pergunta o tamanho ao registro do Homebrew (ghcr.io) e, no caso de apps, ao servidor de download do próprio app. Cada requisição nomeia o pacote em questão e leva seu endereço IP, como qualquer requisição. Nada mais é enviado. Sem isso, a prévia mostra apenas os tamanhos informados pelo Homebrew.",
-    "previewLookupsToggle": "Consultar tamanhos de download antes de instalar"
+    "previewLookupsToggle": "Consultar tamanhos de download antes de instalar",
+    "screenContextTitle": "Mostrar minha tela ao Meadow",
+    "screenContextBody": "A cada mensagem, o Meadow recebe uma breve descrição do que está na sua tela: a visualização, o pacote selecionado, um diálogo aberto, o texto de erros visíveis e os filtros ativos. Nada fora da tela é enviado, e suas notas e tags só se estiverem visíveis. O chip acima da caixa de mensagem mostra exatamente o que ele vê."
   },
   "packageDetail": {
     "closeAriaLabel": "Fechar",
@@ -1156,7 +1161,28 @@
     "send": "Enviar",
     "stop": "Parar",
     "privacy": "Sua conversa vai para {{provider}}. O mead não envia nada por conta própria.",
-    "providerFallback": "o provedor do assistente"
+    "providerFallback": "o provedor do assistente",
+    "contextOn": "{{name}} vê: {{what}}",
+    "contextOff": "{{name}} não vê sua tela",
+    "contextSwitch": "Compartilhar minha tela com {{name}}",
+    "ctxView": "a visualização {{view}}",
+    "ctxPackage": "{{name}} selecionado",
+    "ctxDialog": "o diálogo “{{name}}”",
+    "ctxErrors": "erros visíveis: {{count}}",
+    "ask": "Perguntar ao {{name}}",
+    "askAbout": "Perguntar ao {{name}} sobre {{what}}",
+    "attached": "Perguntando sobre {{what}}",
+    "attachedRemove": "Remover",
+    "askJob": "Por que “{{title}}” falhou e como corrijo?",
+    "askDoctor": "O que significa este aviso do doctor e devo corrigi-lo?",
+    "askService": "Por que o serviço {{name}} tem um erro e como corrijo?",
+    "askVuln": "Qual a gravidade da vulnerabilidade em {{name}} e o que devo fazer?",
+    "askOutdated": "O que mudou em {{name}} {{to}} e é seguro atualizar de {{from}}?",
+    "attachJob": "o trabalho com falha “{{title}}”",
+    "attachDoctor": "um aviso do doctor",
+    "attachService": "o serviço {{name}}",
+    "attachVuln": "a vulnerabilidade de {{name}}",
+    "attachOutdated": "a atualização de {{name}}"
   },
   "deprecation": {
     "titleDeprecated": "Obsoleto",
@@ -1295,7 +1321,11 @@
     "sources": "Fontes:",
     "sourcePost": "Anúncio do Homebrew 7.0.0",
     "sourceTiers": "Níveis de suporte do Homebrew",
-    "checkedOn": "Verificado em dezembro de 2026."
+    "checkedOn": "Verificado em dezembro de 2026.",
+    "providerFallback": "o provedor do assistente",
+    "ctxSearch": "busca “{{query}}”",
+    "ctxTab": "aba: {{name}}",
+    "cursorDismiss": "Dispensar o ponteiro"
   },
   "cleanupSuggestions": {
     "title": "Sugestões de limpeza",

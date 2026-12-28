@@ -10,6 +10,7 @@ vi.mock('react-i18next', () => ({
 }))
 
 import DoctorWarnings from './DoctorWarnings'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 afterEach(cleanup)
 
@@ -50,5 +51,18 @@ describe('DoctorWarnings count', () => {
     expect(fresh.t('doctor.warnings', { count: 1 })).toBe('Homebrew found 1 problem')
     expect(fresh.t('doctor.warnings', { count: 2 })).toBe('Homebrew found 2 problems')
     expect(fresh.t('doctor.warnings', { count: 5, lng: 'ru' })).toBe('Homebrew нашёл 5 проблем')
+  })
+
+  it('offers Ask Meadow on a warning only while Meadow is on, with the warning attached', () => {
+    resetChatForTests()
+    render(<DoctorWarnings warnings={[known]} busy={false} onFix={() => {}} />)
+    expect(screen.queryByRole('button', { name: /assistant.ask/ })).toBeNull()
+    cleanup()
+    chatEnabledSignal.value = true
+    render(<DoctorWarnings warnings={[known]} busy={false} onFix={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: /assistant.ask/ }))
+    expect(chatDraftSignal.value).toBe('assistant.askDoctor')
+    expect(attachedSignal.value?.detail).toContain('Broken symlinks were found')
+    resetChatForTests()
   })
 })

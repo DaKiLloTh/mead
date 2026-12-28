@@ -112,9 +112,9 @@
     "statCasksInstalled": "インストール済みのCask",
     "runDoctor": "doctorを実行",
     "healthTitle": "ヘルスチェック",
-    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
+    "deprecatedTooltip": "アップストリームで非推奨になっているフォーミュラ/Cask",
     "deprecated": "非推奨",
-    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask。一覧を開くと、それぞれの理由と代替が分かります。",
+    "disabledTooltip": "アップストリームで無効になっているフォーミュラ/Cask",
     "disabled": "無効",
     "pinnedTooltip": "固定されているフォーミュラ",
     "pinned": "固定済み",
@@ -692,7 +692,10 @@
       "release_notes": "リリースノート",
       "describe_move_bundle": "新しいMacへの移行バンドルを読む(非公開: オンにするまでオフ)",
       "cleanup_suggestions": "クリーンアップの提案",
-      "plan_install": "インストール計画"
+      "plan_install": "インストール計画",
+      "ui_map": "meadのどこに何があるか",
+      "ui_open_view": "meadでビューを開く",
+      "ui_point": "meadのコントロールを指し示す"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -791,7 +794,9 @@
     "vulnWatchFailedTitle": "この設定を保存できませんでした",
     "previewLookupsTitle": "インストールのプレビュー",
     "previewLookupsDescription": "何かをインストールする前に、mead は Homebrew のレジストリ（ghcr.io）と、アプリの場合はそのアプリのダウンロードサーバに、サイズを問い合わせます。リクエストには対象のパッケージ名が含まれ、どのリクエストとも同じようにIPアドレスが伝わります。それ以外は送信されません。オフにすると、プレビューには Homebrew が示すサイズだけが表示されます。",
-    "previewLookupsToggle": "インストール前にダウンロードサイズを問い合わせる"
+    "previewLookupsToggle": "インストール前にダウンロードサイズを問い合わせる",
+    "screenContextTitle": "画面をMeadowに見せる",
+    "screenContextBody": "メッセージごとに、画面に表示されている内容（ビュー、選択中のパッケージ、開いているダイアログ、表示中のエラー文、有効なフィルター）の短い説明がMeadowに渡されます。画面に出ていないものは送られず、メモとタグは表示されている場合のみです。メッセージ欄の上のチップに、見えている内容がそのまま表示されます。"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -1125,7 +1130,28 @@
     "send": "送信",
     "stop": "停止",
     "privacy": "会話は{{provider}}に送られます。meadが自分から送信することはありません。",
-    "providerFallback": "アシスタントの提供元"
+    "providerFallback": "アシスタントの提供元",
+    "contextOn": "{{name}}に見えているもの: {{what}}",
+    "contextOff": "{{name}}はあなたの画面を見ていません",
+    "contextSwitch": "画面を{{name}}と共有する",
+    "ctxView": "{{view}}ビュー",
+    "ctxPackage": "{{name}}を選択中",
+    "ctxDialog": "「{{name}}」ダイアログ",
+    "ctxErrors": "表示中のエラー: {{count}}",
+    "ask": "{{name}}に質問",
+    "askAbout": "{{name}}に{{what}}について質問",
+    "attached": "{{what}}について質問中",
+    "attachedRemove": "削除",
+    "askJob": "「{{title}}」が失敗した理由と直し方を教えてください。",
+    "askDoctor": "このdoctorの警告の意味と、直すべきかを教えてください。",
+    "askService": "{{name}}サービスにエラーがあるのはなぜですか。どう直しますか。",
+    "askVuln": "{{name}}の脆弱性はどのくらい深刻ですか。何をすべきですか。",
+    "askOutdated": "{{name}} {{to}}で何が変わりましたか。{{from}}からアップグレードしても安全ですか。",
+    "attachJob": "失敗したジョブ「{{title}}」",
+    "attachDoctor": "doctorの警告",
+    "attachService": "{{name}}サービス",
+    "attachVuln": "{{name}}の脆弱性",
+    "attachOutdated": "{{name}}のアップデート"
   },
   "deprecation": {
     "titleDeprecated": "非推奨",
@@ -1264,7 +1290,11 @@
     "sources": "出典:",
     "sourcePost": "Homebrew 7.0.0の発表",
     "sourceTiers": "Homebrewのサポートティア",
-    "checkedOn": "2026年12月に確認。"
+    "checkedOn": "2026年12月に確認。",
+    "providerFallback": "アシスタントの提供元",
+    "ctxSearch": "検索「{{query}}」",
+    "ctxTab": "タブ: {{name}}",
+    "cursorDismiss": "ポインターを閉じる"
   },
   "cleanupSuggestions": {
     "title": "クリーンアップの提案",

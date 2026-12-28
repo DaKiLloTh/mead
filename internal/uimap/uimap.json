@@ -1,0 +1,951 @@
+[
+  {
+    "id": "nav-dashboard",
+    "view": "shell",
+    "labelKey": "nav.items.dashboard",
+    "label": "Dashboard",
+    "does": "Sidebar item that opens the Dashboard. Home: updates waiting, health, and what changed lately."
+  },
+  {
+    "id": "nav-installed",
+    "view": "shell",
+    "labelKey": "nav.items.installed",
+    "label": "Installed",
+    "does": "Sidebar item that opens Installed. Every formula and cask on this Mac, with filters, pin, upgrade and uninstall."
+  },
+  {
+    "id": "nav-search",
+    "view": "shell",
+    "labelKey": "nav.items.search",
+    "label": "Search",
+    "does": "Sidebar item that opens Search. Find formulae and casks to install."
+  },
+  {
+    "id": "nav-discover",
+    "view": "shell",
+    "labelKey": "nav.items.discover",
+    "label": "Discover",
+    "does": "Sidebar item that opens Discover. What is popular on Homebrew right now."
+  },
+  {
+    "id": "nav-collections",
+    "view": "shell",
+    "labelKey": "nav.items.collections",
+    "label": "Collections",
+    "does": "Sidebar item that opens Collections. Ready-made sets of packages, such as web development or video."
+  },
+  {
+    "id": "nav-updates",
+    "view": "shell",
+    "labelKey": "nav.items.updates",
+    "label": "Updates",
+    "does": "Sidebar item that opens Updates. Outdated packages, with release notes, snooze and Upgrade all."
+  },
+  {
+    "id": "nav-applications",
+    "view": "shell",
+    "labelKey": "nav.items.applications",
+    "label": "Applications",
+    "does": "Sidebar item that opens Applications. The apps installed as casks, as an icon grid."
+  },
+  {
+    "id": "nav-taps",
+    "view": "shell",
+    "labelKey": "nav.items.taps",
+    "label": "Taps",
+    "does": "Sidebar item that opens Taps. Add, trust and remove third-party package sources (taps)."
+  },
+  {
+    "id": "nav-services",
+    "view": "shell",
+    "labelKey": "nav.items.services",
+    "label": "Services",
+    "does": "Sidebar item that opens Services. Background services: start, stop, restart and read their logs."
+  },
+  {
+    "id": "nav-adopt",
+    "view": "shell",
+    "labelKey": "nav.items.adopt",
+    "label": "Adopt apps",
+    "does": "Sidebar item that opens Adopt. Find apps already in Applications that Homebrew can manage."
+  },
+  {
+    "id": "nav-appstore",
+    "view": "shell",
+    "labelKey": "nav.items.appstore",
+    "label": "App Store",
+    "does": "Sidebar item that opens App Store. Mac App Store apps, through the mas tool."
+  },
+  {
+    "id": "nav-security",
+    "view": "shell",
+    "labelKey": "nav.items.security",
+    "label": "Security",
+    "does": "Sidebar item that opens Security. Known vulnerabilities, duplicate versions and missing dependencies."
+  },
+  {
+    "id": "nav-maintenance",
+    "view": "shell",
+    "labelKey": "nav.items.maintenance",
+    "label": "Maintenance",
+    "does": "Sidebar item that opens Maintenance. Doctor, cleanup, leftovers, Brewfile export and import, repair."
+  },
+  {
+    "id": "nav-history",
+    "view": "shell",
+    "labelKey": "nav.items.history",
+    "label": "History",
+    "does": "Sidebar item that opens History. What mead installed, upgraded or removed, with undo for upgrades."
+  },
+  {
+    "id": "nav-settings",
+    "view": "shell",
+    "labelKey": "nav.items.settings",
+    "label": "Settings",
+    "does": "Sidebar item that opens Settings. Language, text size, Homebrew options, privacy, AI assistants and your data."
+  },
+  {
+    "id": "nav-assistant",
+    "view": "shell",
+    "labelKey": "assistant.toolbarLabel",
+    "label": "Chat with Meadow",
+    "does": "Sidebar item that opens or closes the Meadow chat panel (macOS).",
+    "needs": "Meadow turned on, on a Mac"
+  },
+  {
+    "id": "toolbar-update",
+    "view": "shell",
+    "labelKey": "common.updateHomebrew",
+    "label": "Update Homebrew",
+    "does": "Runs brew update to refresh Homebrew's package list. It is in the window toolbar on a Mac.",
+    "needs": "Linux; on a Mac it is the toolbar button, which this guide cannot point at"
+  },
+  {
+    "id": "toolbar-assistant",
+    "view": "shell",
+    "labelKey": "assistant.toolbarLabel",
+    "label": "Chat with Meadow",
+    "does": "Toolbar button that opens or closes the Meadow chat panel.",
+    "needs": "Meadow turned on, not on a Mac"
+  },
+  {
+    "id": "command-palette",
+    "view": "shell",
+    "labelKey": "commandPalette.placeholder",
+    "label": "Jump to a view or an installed package…",
+    "does": "The jump box: type to go to a view or an installed package. Opens with Cmd+K (Ctrl+K elsewhere).",
+    "needs": "the palette open (Cmd+K)"
+  },
+  {
+    "id": "job-console",
+    "view": "shell",
+    "labelKey": "jobConsole.activity",
+    "label": "Activity",
+    "does": "The Activity bar at the bottom: shows running and finished jobs and their output.",
+    "needs": "a job has run since mead opened"
+  },
+  {
+    "id": "dashboard-upgrade-all",
+    "view": "dashboard",
+    "labelKey": "common.upgradeAll",
+    "label": "Upgrade all",
+    "does": "Upgrades every outdated package after the usual checks.",
+    "needs": "updates waiting"
+  },
+  {
+    "id": "dashboard-review",
+    "view": "dashboard",
+    "labelKey": "dashboard.review",
+    "label": "Review",
+    "does": "Opens Updates to review what would change.",
+    "needs": "updates waiting"
+  },
+  {
+    "id": "dashboard-search",
+    "view": "dashboard",
+    "labelKey": "dashboard.searchPlaceholder",
+    "label": "Find a package to install",
+    "does": "Search box that takes you to Search with your words."
+  },
+  {
+    "id": "dashboard-stat-formulae",
+    "view": "dashboard",
+    "labelKey": "dashboard.statFormulaeInstalled",
+    "label": "Formulae installed",
+    "does": "Count of installed formulae. Click to list them in Installed."
+  },
+  {
+    "id": "dashboard-stat-casks",
+    "view": "dashboard",
+    "labelKey": "dashboard.statCasksInstalled",
+    "label": "Casks installed",
+    "does": "Count of installed casks (apps). Click to list them in Installed."
+  },
+  {
+    "id": "dashboard-stat-services",
+    "view": "dashboard",
+    "labelKey": "dashboard.servicesRunning",
+    "label": "Services running",
+    "does": "Count of running background services. Click to open Services."
+  },
+  {
+    "id": "dashboard-stat-cache",
+    "view": "dashboard",
+    "labelKey": "maintenance.downloadCache",
+    "label": "Download cache",
+    "does": "Size of the download cache. Click to open Maintenance."
+  },
+  {
+    "id": "dashboard-scan",
+    "view": "dashboard",
+    "labelKey": "dashboard.scan",
+    "label": "Scan",
+    "does": "Checks installed formulae for known vulnerabilities.",
+    "needs": "no scan run yet"
+  },
+  {
+    "id": "dashboard-doctor",
+    "view": "dashboard",
+    "labelKey": "dashboard.runDoctor",
+    "label": "Run doctor",
+    "does": "Runs brew doctor and shows its warnings."
+  },
+  {
+    "id": "installed-filter",
+    "view": "installed",
+    "labelKey": "installed.filterPlaceholder",
+    "label": "Filter installed…",
+    "does": "Filter the list by package name."
+  },
+  {
+    "id": "installed-tabs",
+    "view": "installed",
+    "label": "Installed filter tabs",
+    "does": "Tabs that narrow the list: all, formulae, casks, outdated, favorites, deprecated, disabled, pinned."
+  },
+  {
+    "id": "installed-select-all",
+    "view": "installed",
+    "labelKey": "installed.selectAllRows",
+    "label": "Select all",
+    "does": "Checkbox that selects every row, for bulk upgrade, pin or uninstall.",
+    "needs": "installed packages listed"
+  },
+  {
+    "id": "installed-row-upgrade",
+    "view": "installed",
+    "labelKey": "installed.upgradeTooltip",
+    "label": "Upgrade",
+    "does": "Upgrades this one package.",
+    "needs": "an outdated package row"
+  },
+  {
+    "id": "installed-row-brewfile",
+    "view": "installed",
+    "labelKey": "keptBrewfile.addToBrewfile",
+    "label": "Add to Brewfile",
+    "does": "Adds the package to, or removes it from, your kept Brewfile.",
+    "needs": "a package row"
+  },
+  {
+    "id": "installed-row-pin",
+    "view": "installed",
+    "labelKey": "installed.pinTooltip",
+    "label": "Pin",
+    "does": "Pins the package at its version so upgrades skip it.",
+    "needs": "a package row"
+  },
+  {
+    "id": "installed-row-uninstall",
+    "view": "installed",
+    "labelKey": "installed.uninstallTooltip",
+    "label": "Uninstall",
+    "does": "Uninstalls the package, after a confirmation.",
+    "needs": "a package row"
+  },
+  {
+    "id": "search-input",
+    "view": "search",
+    "labelKey": "search.placeholder",
+    "label": "e.g. wget, visual-studio-code, postgresql…",
+    "does": "Type a package name or a command to search Homebrew."
+  },
+  {
+    "id": "search-desc",
+    "view": "search",
+    "labelKey": "search.searchDescLabel",
+    "label": "Search descriptions too",
+    "does": "Also match package descriptions, not only names."
+  },
+  {
+    "id": "search-sort",
+    "view": "search",
+    "labelKey": "search.sortLabel",
+    "label": "Sort",
+    "does": "Sort results by relevance or popularity."
+  },
+  {
+    "id": "search-tabs",
+    "view": "search",
+    "label": "Search result tabs",
+    "does": "Tabs that show all results, only formulae or only casks.",
+    "needs": "search results"
+  },
+  {
+    "id": "discover-turn-on",
+    "view": "discover",
+    "labelKey": "discover.turnOn",
+    "label": "Turn on",
+    "does": "Turns on Discover, which fetches Homebrew's public popularity numbers.",
+    "needs": "Discover turned off"
+  },
+  {
+    "id": "discover-list-tabs",
+    "view": "discover",
+    "labelKey": "discover.listLabel",
+    "label": "List",
+    "does": "Tabs for the popularity list (for example the last 30 days).",
+    "needs": "Discover turned on"
+  },
+  {
+    "id": "discover-kind-tabs",
+    "view": "discover",
+    "labelKey": "discover.kindLabel",
+    "label": "Type",
+    "does": "Tabs for formulae, casks or both.",
+    "needs": "Discover turned on"
+  },
+  {
+    "id": "collections-install",
+    "view": "collections",
+    "labelKey": "collections.installAll",
+    "label": "Install all",
+    "does": "Installs every package in a collection, after you approve.",
+    "needs": "a collection card"
+  },
+  {
+    "id": "updates-auto-casks",
+    "view": "updates",
+    "labelKey": "updates.includeAutoUpdatingCasks",
+    "label": "Include apps that update themselves",
+    "does": "Show casks that update themselves in the list."
+  },
+  {
+    "id": "updates-latest-casks",
+    "view": "updates",
+    "labelKey": "updates.includeLatestCasks",
+    "label": "Include apps marked latest",
+    "does": "Show casks that have no version number (\"latest\")."
+  },
+  {
+    "id": "updates-snoozed",
+    "view": "updates",
+    "labelKey": "updates.showSnoozed",
+    "label": "Show snoozed",
+    "does": "Switches between active updates and the ones you snoozed.",
+    "needs": "at least one snoozed update"
+  },
+  {
+    "id": "updates-preview",
+    "view": "updates",
+    "labelKey": "updates.preview",
+    "label": "Preview",
+    "does": "Shows what Upgrade all would do without changing anything.",
+    "needs": "updates waiting"
+  },
+  {
+    "id": "updates-upgrade-all",
+    "view": "updates",
+    "labelKey": "common.upgradeAll",
+    "label": "Upgrade all",
+    "does": "Upgrades every package in the list.",
+    "needs": "updates waiting"
+  },
+  {
+    "id": "updates-row-notes",
+    "view": "updates",
+    "labelKey": "releaseNotes.toggleTitle",
+    "label": "What's new",
+    "does": "Shows the release notes for this update.",
+    "needs": "an update row"
+  },
+  {
+    "id": "updates-row-snooze",
+    "view": "updates",
+    "labelKey": "updates.snoozeTooltip",
+    "label": "Snooze",
+    "does": "Snoozes this update for a day, a week or a month.",
+    "needs": "an update row"
+  },
+  {
+    "id": "updates-row-upgrade",
+    "view": "updates",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades this one package.",
+    "needs": "an update row"
+  },
+  {
+    "id": "applications-filter",
+    "view": "applications",
+    "labelKey": "applications.filterPlaceholder",
+    "label": "Filter applications…",
+    "does": "Filter the app grid by name."
+  },
+  {
+    "id": "taps-add-input",
+    "view": "taps",
+    "labelKey": "taps.addPlaceholder",
+    "label": "user/repo, e.g. homebrew/cask-fonts",
+    "does": "Name of the tap to add, such as user/repo."
+  },
+  {
+    "id": "taps-add-button",
+    "view": "taps",
+    "labelKey": "taps.addButton",
+    "label": "Add tap",
+    "does": "Adds the tap. Homebrew then trusts code from it, so mead asks first."
+  },
+  {
+    "id": "taps-address",
+    "view": "taps",
+    "labelKey": "taps.addressToggle",
+    "label": "It isn't on GitHub",
+    "does": "Add the tap from a custom address instead of GitHub."
+  },
+  {
+    "id": "taps-trust",
+    "view": "taps",
+    "labelKey": "taps.trustButton",
+    "label": "Trust",
+    "does": "Marks a tap as trusted so its packages show in Search.",
+    "needs": "a third-party tap"
+  },
+  {
+    "id": "taps-untap",
+    "view": "taps",
+    "labelKey": "taps.untapTooltip",
+    "label": "Untap",
+    "does": "Removes the tap.",
+    "needs": "a tap row"
+  },
+  {
+    "id": "services-cleanup",
+    "view": "services",
+    "labelKey": "services.cleanUpUnused",
+    "label": "Clean up unused",
+    "does": "Removes service definitions of packages that are gone."
+  },
+  {
+    "id": "services-refresh",
+    "view": "services",
+    "labelKey": "common.refresh",
+    "label": "Refresh",
+    "does": "Reloads the service list."
+  },
+  {
+    "id": "services-stop",
+    "view": "services",
+    "labelKey": "services.stopTooltip",
+    "label": "Stop",
+    "does": "Stops a running service.",
+    "needs": "a running service"
+  },
+  {
+    "id": "services-start",
+    "view": "services",
+    "labelKey": "services.startTooltip",
+    "label": "Start",
+    "does": "Starts a stopped service.",
+    "needs": "a stopped service"
+  },
+  {
+    "id": "services-restart",
+    "view": "services",
+    "labelKey": "services.restartTooltip",
+    "label": "Restart",
+    "does": "Restarts a service.",
+    "needs": "a service row"
+  },
+  {
+    "id": "adopt-scan",
+    "view": "adopt",
+    "labelKey": "adopt.scanButton",
+    "label": "Scan /Applications",
+    "does": "Scans /Applications for apps Homebrew has a cask for."
+  },
+  {
+    "id": "adopt-row-adopt",
+    "view": "adopt",
+    "labelKey": "adopt.adoptButton",
+    "label": "Adopt",
+    "does": "Lets Homebrew manage this app without reinstalling it.",
+    "needs": "a found app"
+  },
+  {
+    "id": "appstore-search",
+    "view": "appstore",
+    "labelKey": "appstore.searchPlaceholder",
+    "label": "Search the App Store",
+    "does": "Search the Mac App Store.",
+    "needs": "mas installed"
+  },
+  {
+    "id": "appstore-search-button",
+    "view": "appstore",
+    "labelKey": "appstore.searchButton",
+    "label": "Search",
+    "does": "Runs the App Store search.",
+    "needs": "mas installed"
+  },
+  {
+    "id": "appstore-clear",
+    "view": "appstore",
+    "labelKey": "appstore.clearResults",
+    "label": "Clear",
+    "does": "Clears the search results.",
+    "needs": "search results"
+  },
+  {
+    "id": "appstore-install-mas",
+    "view": "appstore",
+    "labelKey": "appstore.installMasButton",
+    "label": "brew install mas",
+    "does": "Installs the mas tool, which App Store features need.",
+    "needs": "mas missing"
+  },
+  {
+    "id": "appstore-upgrade-all",
+    "view": "appstore",
+    "labelKey": "common.upgradeAll",
+    "label": "Upgrade all",
+    "does": "Upgrades every outdated App Store app.",
+    "needs": "App Store updates waiting"
+  },
+  {
+    "id": "appstore-row-install",
+    "view": "appstore",
+    "labelKey": "common.install",
+    "label": "Install",
+    "does": "Installs this App Store app.",
+    "needs": "a search result"
+  },
+  {
+    "id": "appstore-row-upgrade",
+    "view": "appstore",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades this App Store app.",
+    "needs": "an outdated app"
+  },
+  {
+    "id": "appstore-row-uninstall",
+    "view": "appstore",
+    "labelKey": "appstore.uninstallTooltip",
+    "label": "Remove from this Mac",
+    "does": "Uninstalls this App Store app.",
+    "needs": "an installed app"
+  },
+  {
+    "id": "security-tabs",
+    "view": "security",
+    "label": "Security tabs",
+    "does": "Tabs for vulnerabilities, duplicate versions and missing dependencies."
+  },
+  {
+    "id": "security-scan",
+    "view": "security",
+    "labelKey": "security.scanFormulae",
+    "label": "Scan installed formulae",
+    "does": "Checks installed formulae against the public vulnerability database."
+  },
+  {
+    "id": "security-upgrade-vulnerable",
+    "view": "security",
+    "labelKey": "security.upgradeVulnerable",
+    "label": "Upgrade vulnerable packages",
+    "does": "Upgrades the vulnerable packages that have a fix.",
+    "needs": "a scan with vulnerabilities"
+  },
+  {
+    "id": "security-scan-duplicates",
+    "view": "security",
+    "labelKey": "security.scanDuplicates",
+    "label": "Scan for duplicates",
+    "does": "Finds packages installed in more than one version.",
+    "needs": "the Duplicates tab open"
+  },
+  {
+    "id": "security-scan-missing",
+    "view": "security",
+    "labelKey": "security.checkMissing",
+    "label": "Check for missing dependencies",
+    "does": "Finds packages missing a dependency.",
+    "needs": "the Missing deps tab open"
+  },
+  {
+    "id": "maintenance-tabs",
+    "view": "maintenance",
+    "label": "Maintenance tabs",
+    "does": "Tabs for Doctor, Cleanup, Leftovers, Brewfile and Repair."
+  },
+  {
+    "id": "maintenance-doctor",
+    "view": "maintenance",
+    "labelKey": "dashboard.runDoctor",
+    "label": "Run doctor",
+    "does": "Runs brew doctor and lists its warnings."
+  },
+  {
+    "id": "maintenance-clear-cache",
+    "view": "maintenance",
+    "labelKey": "maintenance.clearCacheButton",
+    "label": "Clear cache",
+    "does": "Deletes downloaded installers from the cache.",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-cleanup-preview",
+    "view": "maintenance",
+    "labelKey": "maintenance.previewDryRun",
+    "label": "Preview (dry run)",
+    "does": "Shows what cleanup would remove, without removing it.",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-cleanup",
+    "view": "maintenance",
+    "labelKey": "maintenance.cleanUpNow",
+    "label": "Clean up now",
+    "does": "Removes old versions and caches (brew cleanup).",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-orphans-preview",
+    "view": "maintenance",
+    "labelKey": "maintenance.previewOrphans",
+    "label": "Preview orphans",
+    "does": "Lists packages nothing needs any more, without removing them.",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-leftovers-scan",
+    "view": "maintenance",
+    "labelKey": "maintenance.scanLeftovers",
+    "label": "Scan for leftovers",
+    "does": "Looks for files left behind by apps you removed.",
+    "needs": "the Leftovers tab open"
+  },
+  {
+    "id": "maintenance-brewfile-export",
+    "view": "maintenance",
+    "labelKey": "maintenance.exportButton",
+    "label": "Export Brewfile…",
+    "does": "Saves a Brewfile of what you installed.",
+    "needs": "the Brewfile tab open"
+  },
+  {
+    "id": "maintenance-brewfile-import",
+    "view": "maintenance",
+    "labelKey": "maintenance.importButton",
+    "label": "Import Brewfile…",
+    "does": "Installs everything a Brewfile lists, after you approve.",
+    "needs": "a Brewfile chosen"
+  },
+  {
+    "id": "history-clear",
+    "view": "history",
+    "labelKey": "history.clearButton",
+    "label": "Clear",
+    "does": "Clears the history list.",
+    "needs": "history entries"
+  },
+  {
+    "id": "history-previous",
+    "view": "history",
+    "label": "Install the previous version",
+    "does": "Undo for an upgrade: installs the version from before it.",
+    "needs": "an upgrade entry"
+  },
+  {
+    "id": "settings-language",
+    "view": "settings",
+    "labelKey": "settings.languageTitle",
+    "label": "Language",
+    "does": "Choose the app language."
+  },
+  {
+    "id": "settings-text-size",
+    "view": "settings",
+    "labelKey": "settings.appearanceTitle",
+    "label": "Appearance",
+    "does": "Choose the text size."
+  },
+  {
+    "id": "settings-menu-bar",
+    "view": "settings",
+    "labelKey": "settings.menuBarTitle",
+    "label": "Menu bar",
+    "does": "Show an icon in the menu bar with the update count.",
+    "needs": "a Mac"
+  },
+  {
+    "id": "settings-casks-dir",
+    "view": "settings",
+    "labelKey": "settings.casksTitle",
+    "label": "Casks",
+    "does": "Where apps from casks are installed.",
+    "needs": "casks supported"
+  },
+  {
+    "id": "settings-homebrew",
+    "view": "settings",
+    "labelKey": "settings.groupHomebrew",
+    "label": "Homebrew",
+    "does": "Homebrew options such as auto-update and analytics."
+  },
+  {
+    "id": "settings-mirrors",
+    "view": "settings",
+    "labelKey": "settings.mirrorTitle",
+    "label": "Mirrors and proxy",
+    "does": "Use a mirror for downloads."
+  },
+  {
+    "id": "settings-cooloff",
+    "view": "settings",
+    "labelKey": "settings.coolOffTitle",
+    "label": "Wait before suggesting updates",
+    "does": "Wait a few days before offering new versions."
+  },
+  {
+    "id": "settings-analytics",
+    "view": "settings",
+    "labelKey": "settings.privacyTitle",
+    "label": "Privacy",
+    "does": "Turn Homebrew's own analytics on or off."
+  },
+  {
+    "id": "settings-discover",
+    "view": "settings",
+    "labelKey": "settings.discoverTitle",
+    "label": "Discover",
+    "does": "Turn the Discover view on or off."
+  },
+  {
+    "id": "settings-assistants",
+    "view": "settings",
+    "labelKey": "settings.assistantsTitle",
+    "label": "AI assistants",
+    "does": "What outside AI assistants (over MCP) may look at or change."
+  },
+  {
+    "id": "settings-chat",
+    "view": "settings",
+    "labelKey": "settings.chatTitle",
+    "label": "Chat with Meadow",
+    "does": "Turn the Meadow chat on, pick an assistant, and decide whether it sees your screen."
+  },
+  {
+    "id": "settings-screen-context",
+    "view": "settings",
+    "labelKey": "settings.screenContextTitle",
+    "label": "Show Meadow my screen",
+    "does": "Whether Meadow gets a short description of what is on your screen with each message.",
+    "needs": "Meadow turned on"
+  },
+  {
+    "id": "settings-data",
+    "view": "settings",
+    "labelKey": "settings.dataTitle",
+    "label": "Data",
+    "does": "Export, import or clear mead's own data (notes, tags, snoozes)."
+  },
+  {
+    "id": "detail-close",
+    "view": "dialog:package",
+    "labelKey": "packageDetail.closeAriaLabel",
+    "label": "Close",
+    "does": "Closes the package dialog.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-tabs",
+    "view": "dialog:package",
+    "label": "Package dialog tabs",
+    "does": "Tabs in the package dialog: overview, dependencies, files and more.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-link",
+    "view": "dialog:package",
+    "labelKey": "common.link",
+    "label": "Link",
+    "does": "Links or unlinks the formula into Homebrew's folders.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-keep",
+    "view": "dialog:package",
+    "labelKey": "packageDetail.keep",
+    "label": "Keep this package",
+    "does": "Marks a formula as one you want, so autoremove keeps it.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-pin",
+    "view": "dialog:package",
+    "labelKey": "common.pin",
+    "label": "Pin",
+    "does": "Pins or unpins the package.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-upgrade",
+    "view": "dialog:package",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades this package.",
+    "needs": "a package dialog open, outdated"
+  },
+  {
+    "id": "detail-reinstall",
+    "view": "dialog:package",
+    "labelKey": "common.reinstall",
+    "label": "Reinstall",
+    "does": "Reinstalls this package.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-uninstall",
+    "view": "dialog:package",
+    "labelKey": "common.uninstall",
+    "label": "Uninstall",
+    "does": "Uninstalls this package, after a confirmation.",
+    "needs": "a package dialog open"
+  },
+  {
+    "id": "detail-install",
+    "view": "dialog:package",
+    "labelKey": "common.install",
+    "label": "Install",
+    "does": "Installs this package.",
+    "needs": "a package dialog open, not installed"
+  },
+  {
+    "id": "upgrade-preview-confirm",
+    "view": "dialog:upgrade-preview",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Starts the upgrade after you saw the preview.",
+    "needs": "the upgrade preview open"
+  },
+  {
+    "id": "assistant-input",
+    "view": "panel:assistant",
+    "labelKey": "assistant.inputLabel",
+    "label": "Message to Meadow",
+    "does": "Where you type to Meadow.",
+    "needs": "the chat panel open"
+  },
+  {
+    "id": "assistant-send",
+    "view": "panel:assistant",
+    "labelKey": "assistant.send",
+    "label": "Send",
+    "does": "Sends your message to Meadow.",
+    "needs": "the chat panel open"
+  },
+  {
+    "id": "assistant-context",
+    "view": "panel:assistant",
+    "label": "What Meadow can see",
+    "does": "Shows what Meadow can see on your screen, with a switch to turn that off.",
+    "needs": "the chat panel open"
+  },
+  {
+    "id": "assistant-close",
+    "view": "panel:assistant",
+    "labelKey": "assistant.close",
+    "label": "Close Meadow",
+    "does": "Closes the chat panel.",
+    "needs": "the chat panel open"
+  },
+  {
+    "id": "dashboard-first-search",
+    "view": "dashboard",
+    "labelKey": "dashboard.searchPlaceholder",
+    "label": "Find a package to install",
+    "does": "Button shown when there is no activity yet: opens Search.",
+    "needs": "no activity yet"
+  },
+  {
+    "id": "installed-bulk-upgrade",
+    "view": "installed",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades every selected package.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "installed-bulk-pin",
+    "view": "installed",
+    "labelKey": "common.pin",
+    "label": "Pin",
+    "does": "Pins every selected package.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "installed-bulk-uninstall",
+    "view": "installed",
+    "labelKey": "common.uninstall",
+    "label": "Uninstall",
+    "does": "Uninstalls every selected package, after a confirmation.",
+    "needs": "rows selected"
+  },
+  {
+    "id": "maintenance-orphans-remove",
+    "view": "maintenance",
+    "labelKey": "maintenance.removeOrphanedDeps",
+    "label": "Remove orphaned dependencies",
+    "does": "Removes packages that were only installed as dependencies and are no longer needed.",
+    "needs": "the Cleanup tab open"
+  },
+  {
+    "id": "maintenance-leftovers-delete",
+    "view": "maintenance",
+    "label": "Remove selected leftovers",
+    "does": "Moves the selected leftover files to the Trash.",
+    "needs": "leftovers found and selected"
+  },
+  {
+    "id": "maintenance-brewfile-cleanup-remove",
+    "view": "maintenance",
+    "label": "Remove packages not in the Brewfile",
+    "does": "Uninstalls the packages that are not in your Brewfile, after you saw the list.",
+    "needs": "a Brewfile cleanup preview"
+  },
+  {
+    "id": "security-row-upgrade",
+    "view": "security",
+    "labelKey": "common.upgrade",
+    "label": "Upgrade",
+    "does": "Upgrades one vulnerable package to the fixed version.",
+    "needs": "a vulnerable package with a fix"
+  },
+  {
+    "id": "settings-casks-save",
+    "view": "settings",
+    "labelKey": "common.save",
+    "label": "Save",
+    "does": "Saves the app folder for casks.",
+    "needs": "casks supported"
+  },
+  {
+    "id": "settings-data-clear",
+    "view": "settings",
+    "labelKey": "settings.clearAllData",
+    "label": "Clear all local data",
+    "does": "Clears all of mead's own data, after a confirmation."
+  }
+]

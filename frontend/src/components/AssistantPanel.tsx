@@ -6,7 +6,9 @@ import {
   agentNameSignal,
   cancelTurn,
   chatAgentSignal,
+  attachedSignal,
   chatAgentsSignal,
+  chatDraftSignal,
   chatEnabledSignal,
   chatErrorSignal,
   chatSignal,
@@ -15,6 +17,15 @@ import {
   sendMessage,
   startChat,
 } from '../context/AssistantChatSignal'
+import {
+  captureScreen,
+  chipText,
+  screenFiltersSignal,
+  screenPackageSignal,
+  screenSharingSignal,
+  screenViewSignal,
+  setScreenSharing,
+} from '../context/ScreenContextSignal'
 import { lastIsBad, type ChatItem, type ChatTool, type PlanEntry } from '../lib/assistantChat'
 import { ASSISTANT_NAME } from '../lib/assistantName'
 import ChatMarkdown from './ChatMarkdown'
@@ -155,6 +166,46 @@ function announcement(items: ChatItem[]): string {
   return ''
 }
 
+/** What Meadow can see, in plain words, with the switch that turns it off. Also the item asked about. */
+function ContextChip() {
+  const { t } = useTranslation()
+  const sharing = screenSharingSignal.value
+  const attached = attachedSignal.value
+  void [screenViewSignal.value, screenPackageSignal.value, screenFiltersSignal.value]
+  // The view, package and filters are signals, so the words follow them. The dialog and errors are read from
+  // the page when the chip is drawn, which happens whenever the conversation or any of those changes.
+  const words = sharing ? chipText(captureScreen(), t) : ''
+  return (
+    <div className="space-y-1" data-guide="assistant-context" data-testid="chat-context">
+      {attached && (
+        <p
+          className="flex items-center gap-2 rounded-field border border-primary/50 bg-surface-hi px-2 py-1 text-xs"
+          data-testid="chat-attached"
+        >
+          <span className="min-w-0 flex-1">{t('assistant.attached', { what: attached.label })}</span>
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => (attachedSignal.value = null)}>
+            {t('assistant.attachedRemove')}
+          </button>
+        </p>
+      )}
+      <label className="flex items-center gap-2 text-xs text-base-content/70 cursor-pointer">
+        <input
+          type="checkbox"
+          className="toggle toggle-primary toggle-xs"
+          checked={sharing}
+          aria-label={t('assistant.contextSwitch', { name: ASSISTANT_NAME })}
+          onChange={(e) => setScreenSharing(e.currentTarget.checked)}
+        />
+        <span className="min-w-0 flex-1" data-testid="chat-context-text">
+          {sharing
+            ? t('assistant.contextOn', { name: ASSISTANT_NAME, what: words })
+            : t('assistant.contextOff', { name: ASSISTANT_NAME })}
+        </span>
+      </label>
+    </div>
+  )
+}
+
 /**
  * The chat with the assistant, as a panel beside the page. It follows chatSignal (context/AssistantChatSignal.ts).
  * Escape closes it, and focus goes back to whatever opened it.
@@ -162,7 +213,7 @@ function announcement(items: ChatItem[]): string {
 export default function AssistantPanel() {
   const { t } = useTranslation()
   const chat = chatSignal.value
-  const draft = useSignal('')
+  const draft = chatDraftSignal
   const live = useSignal('')
   const panelEl = useSignalRef<HTMLElement | null>(null)
   const inputEl = useSignalRef<HTMLTextAreaElement | null>(null)
@@ -346,6 +397,7 @@ export default function AssistantPanel() {
         </div>
         <button
           type="button"
+          data-guide="assistant-close"
           className="btn btn-ghost btn-sm btn-square"
           aria-label={t('assistant.close', { name: ASSISTANT_NAME })}
           onClick={closePanel}
@@ -387,9 +439,11 @@ export default function AssistantPanel() {
           void send(draft.value)
         }}
       >
+        {enabled && !noAgents && <ContextChip />}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputEl}
+            data-guide="assistant-input"
             rows={2}
             className="textarea textarea-sm flex-1 resize-none"
             aria-label={t('assistant.inputLabel', { name: ASSISTANT_NAME })}
@@ -404,7 +458,12 @@ export default function AssistantPanel() {
               <SquareIcon className="size-4" /> {t('assistant.stop')}
             </button>
           ) : (
-            <button type="submit" className="btn btn-sm btn-primary" disabled={!ready || draft.value.trim() === ''}>
+            <button
+              data-guide="assistant-send"
+              type="submit"
+              className="btn btn-sm btn-primary"
+              disabled={!ready || draft.value.trim() === ''}
+            >
               <ChatIcon className="size-4" /> {t('assistant.send')}
             </button>
           )}

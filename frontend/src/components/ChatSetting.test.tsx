@@ -182,3 +182,24 @@ it('keeps an assistant when the remove is declined', async () => {
   await waitFor(() => expect(m.confirm).toHaveBeenCalled())
   expect(m.api.removeAssistant).not.toHaveBeenCalled()
 })
+
+it('offers the screen switch only while Meadow is on, and it remembers the choice', async () => {
+  const { screenSharingSignal, resetScreenForTests } = await import('../context/ScreenContextSignal')
+  resetScreenForTests()
+  localStorage.clear()
+  const off = render(<ChatSetting />)
+  await off.findByRole('checkbox')
+  expect(off.queryByTestId('screen-context-body')).toBeNull()
+  off.unmount()
+
+  m.api.chatSettings.mockResolvedValue({ enabled: true, agent: 'claude' })
+  const on = render(<ChatSetting />)
+  const label = await on.findByText('settings.screenContextTitle|Meadow')
+  const sw = label.closest('label')!.querySelector('input') as HTMLInputElement
+  expect(sw.checked).toBe(true)
+  expect(on.getByTestId('screen-context-body').textContent).toBe('settings.screenContextBody|Meadow')
+  fireEvent.click(sw)
+  expect(screenSharingSignal.value).toBe(false)
+  expect(localStorage.getItem('meadowScreenContext')).toBe('off')
+  resetScreenForTests()
+})

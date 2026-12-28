@@ -76,6 +76,7 @@ vi.mock('../components/PackageDetailModal', () => ({
 }))
 
 import Installed from './Installed'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 const ok: Job = { status: 'success', lines: [] }
 const sudoFailure: Job = { status: 'error', lines: [{ text: 'sudo: a terminal is required to read the password' }] }
@@ -592,5 +593,24 @@ describe('Installed Brewfile button', () => {
     renderInstalled()
     fireEvent.click(within(row('wget')).getByLabelText('keptBrewfile.addToBrewfile'))
     await waitFor(() => expect(m.notify).toHaveBeenCalledWith('error', 'read-only'))
+  })
+})
+
+describe('Ask Meadow', () => {
+  it('is on outdated rows only, and only while Meadow is on', () => {
+    resetChatForTests()
+    show(pkg('wget', { outdated: true, installedVersion: '1.0' }), pkg('jq'))
+    const off = renderInstalled()
+    expect(screen.queryByRole('button', { name: /assistant.askAbout/ })).toBeNull()
+    off.unmount()
+    chatEnabledSignal.value = true
+    renderInstalled()
+    const buttons = screen.getAllByRole('button', { name: /assistant.askAbout/ })
+    expect(buttons).toHaveLength(1)
+    expect(row('wget').contains(buttons[0])).toBe(true)
+    fireEvent.click(buttons[0])
+    expect(attachedSignal.value?.detail).toBe('outdated formula: wget, installed 1.0')
+    expect(chatDraftSignal.value).toBe('assistant.askOutdated')
+    resetChatForTests()
   })
 })

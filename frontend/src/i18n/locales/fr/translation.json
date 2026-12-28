@@ -118,9 +118,9 @@
     "statCasksInstalled": "Casks installés",
     "runDoctor": "Lancer doctor",
     "healthTitle": "État de santé",
-    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
+    "deprecatedTooltip": "Formules/casks marqués comme dépréciés en amont",
     "deprecated": "Dépréciés",
-    "disabledTooltip": "Formules/casks désactivés en amont. Ouvrez la liste pour voir la raison et le remplacement de chacun.",
+    "disabledTooltip": "Formules/casks désactivés en amont",
     "disabled": "Désactivés",
     "pinnedTooltip": "Formules épinglées",
     "pinned": "Épinglés",
@@ -720,7 +720,10 @@
       "release_notes": "Notes de version",
       "describe_move_bundle": "Lire un lot pour passer à un nouveau Mac (privé : désactivé tant que vous ne l'activez pas)",
       "cleanup_suggestions": "Suggestions de nettoyage",
-      "plan_install": "Plan d'installation"
+      "plan_install": "Plan d'installation",
+      "ui_map": "Où se trouvent les choses dans mead",
+      "ui_open_view": "Ouvrir une vue dans mead",
+      "ui_point": "Pointer une commande dans mead"
     },
     "assistantsApproveHint": "Chaque changement vous attend : mead vous demande de l'approuver avec Touch ID ou votre mot de passe, et indique quel assistant l'a demandé.",
     "assistantsActivityTitle": "Ce que les assistants ont demandé",
@@ -819,7 +822,9 @@
     "vulnWatchFailedTitle": "Impossible d'enregistrer ce réglage",
     "previewLookupsTitle": "Aperçu d'installation",
     "previewLookupsDescription": "Avant d'installer quelque chose, mead interroge le registre de Homebrew (ghcr.io) et, pour les apps, le serveur de téléchargement de l'app, pour connaître sa taille. Chaque requête nomme le paquet concerné et porte votre adresse IP, comme toute requête. Rien d'autre n'est envoyé. Sans cela, l'aperçu n'affiche que les tailles données par Homebrew.",
-    "previewLookupsToggle": "Rechercher les tailles de téléchargement avant d'installer"
+    "previewLookupsToggle": "Rechercher les tailles de téléchargement avant d'installer",
+    "screenContextTitle": "Montrer mon écran à Meadow",
+    "screenContextBody": "À chaque message, Meadow reçoit une courte description de ce qui est à l'écran : la vue, le paquet sélectionné, une boîte de dialogue ouverte, le texte des erreurs visibles et les filtres actifs. Rien de ce qui n'est pas à l'écran n'est envoyé, et vos notes et étiquettes seulement si elles sont visibles. La pastille au-dessus du champ de message montre exactement ce qu'il voit."
   },
   "packageDetail": {
     "closeAriaLabel": "Fermer",
@@ -1156,7 +1161,28 @@
     "send": "Envoyer",
     "stop": "Arrêter",
     "privacy": "Votre conversation part chez {{provider}}. mead n'envoie rien lui-même.",
-    "providerFallback": "le fournisseur de l'assistant"
+    "providerFallback": "le fournisseur de l'assistant",
+    "contextOn": "{{name}} voit : {{what}}",
+    "contextOff": "{{name}} ne voit pas votre écran",
+    "contextSwitch": "Partager mon écran avec {{name}}",
+    "ctxView": "la vue {{view}}",
+    "ctxPackage": "{{name}} sélectionné",
+    "ctxDialog": "la boîte « {{name}} »",
+    "ctxErrors": "erreurs visibles : {{count}}",
+    "ask": "Demander à {{name}}",
+    "askAbout": "Demander à {{name}} à propos de {{what}}",
+    "attached": "Question sur {{what}}",
+    "attachedRemove": "Retirer",
+    "askJob": "Pourquoi « {{title}} » a-t-il échoué, et comment le corriger ?",
+    "askDoctor": "Que signifie cet avertissement de doctor, et dois-je le corriger ?",
+    "askService": "Pourquoi le service {{name}} a-t-il une erreur, et comment la corriger ?",
+    "askVuln": "Quelle est la gravité de la vulnérabilité de {{name}}, et que faire ?",
+    "askOutdated": "Qu'est-ce qui a changé dans {{name}} {{to}}, et la mise à niveau depuis {{from}} est-elle sûre ?",
+    "attachJob": "la tâche échouée « {{title}} »",
+    "attachDoctor": "un avertissement de doctor",
+    "attachService": "le service {{name}}",
+    "attachVuln": "la vulnérabilité de {{name}}",
+    "attachOutdated": "la mise à jour de {{name}}"
   },
   "deprecation": {
     "titleDeprecated": "Obsolète",
@@ -1295,7 +1321,11 @@
     "sources": "Sources :",
     "sourcePost": "Annonce de Homebrew 7.0.0",
     "sourceTiers": "Niveaux de support de Homebrew",
-    "checkedOn": "Vérifié en décembre 2026."
+    "checkedOn": "Vérifié en décembre 2026.",
+    "providerFallback": "le fournisseur de l'assistant",
+    "ctxSearch": "recherche « {{query}} »",
+    "ctxTab": "onglet : {{name}}",
+    "cursorDismiss": "Fermer le pointeur"
   },
   "cleanupSuggestions": {
     "title": "Suggestions de nettoyage",

@@ -27,6 +27,8 @@ type fake struct {
 	clients []string
 	last    ChangeRequest
 	planned []PackageRef
+	ui      []string
+	uiReply *UIAnswer
 	since   time.Time
 	until   time.Time
 
@@ -118,6 +120,14 @@ func (f *fake) JobLog(_ context.Context, count int, _ bool) (*JobLogAnswer, erro
 func (f *fake) Leftovers(context.Context) ([]Leftover, error) {
 	return []Leftover{{Name: "OldApp", Kind: "caches"}}, f.err
 }
+func (f *fake) UI(_ context.Context, action, target, tip string) (*UIAnswer, error) {
+	f.ui = append(f.ui, action+" "+target+" | "+tip)
+	if f.uiReply != nil {
+		return f.uiReply, f.err
+	}
+	return &UIAnswer{Done: true, Message: "shown"}, f.err
+}
+
 func (f *fake) CleanupSuggestions(context.Context) (*cleanup.Report, error) {
 	return &cleanup.Report{Suggestions: []cleanup.Suggestion{{Name: "oldtool", Reason: cleanup.ReasonUnused, SizeHuman: "1.5 KiB"}}, TotalHuman: "1.5 KiB"}, f.err
 }
@@ -194,7 +204,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze"
+	want := "list_collections make_brewfile check_brewfile describe_move_bundle release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_mac_outlook homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}

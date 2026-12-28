@@ -4,6 +4,7 @@ import AssistantPanel from './AssistantPanel'
 import {
   agentNameSignal,
   chatAgentSignal,
+  attachedSignal,
   chatAgentsSignal,
   chatEnabledSignal,
   chatErrorSignal,
@@ -12,6 +13,13 @@ import {
   resetChatForTests,
 } from '../context/AssistantChatSignal'
 import { reduceAll, type ChatEvent, type ChatState } from '../lib/assistantChat'
+import {
+  resetScreenForTests,
+  screenFiltersSignal,
+  screenPackageSignal,
+  screenSharingSignal,
+  screenViewSignal,
+} from '../context/ScreenContextSignal'
 import { expectNoA11yViolations } from '../test/axe'
 
 const claude = { id: 'claude', name: 'Claude Code', path: '/opt/homebrew/bin/claude-agent-acp', source: '' }
@@ -35,7 +43,7 @@ const meta: Meta<typeof AssistantPanel> = {
   parameters: {
     backend: {
       'app.App.AssistantAgents': () => [claude],
-      'app.App.AssistantSend': () => undefined,
+      'app.App.AssistantAsk': () => undefined,
       'app.App.AssistantCancel': () => undefined,
       'app.App.AssistantStart': () => undefined,
       'app.App.AssistantChat': () => ({ state: 'ready', agent: 'claude', events: [] }),
@@ -99,7 +107,7 @@ export const Empty: Story = {
 
 export const StarterSends: Story = {
   beforeEach: () => chat([], 'ready'),
-  parameters: { backend: { 'app.App.AssistantSend': fn() } },
+  parameters: { backend: { 'app.App.AssistantAsk': fn() } },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Is anything I have vulnerable?' }))
     await waitFor(() => expect(chatErrorSignal.value).toBeNull())
@@ -358,4 +366,50 @@ export const RichMarkdownDark: Story = {
       </div>
     ),
   ],
+}
+
+export const SeesTheScreen: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetScreenForTests()
+    screenViewSignal.value = 'installed'
+    screenPackageSignal.value = { name: 'wget', isCask: false }
+    screenFiltersSignal.value = { installed: ['tab: outdated'] }
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const text = await canvas.findByTestId('chat-context-text')
+    await expect(text).toHaveTextContent('Meadow can see: the Installed view, wget selected, tab: outdated')
+    await expect(canvas.getByRole('checkbox', { name: 'Share my screen with Meadow' })).toBeChecked()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const ScreenSharingOff: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetScreenForTests()
+    screenSharingSignal.value = false
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByTestId('chat-context-text')).toHaveTextContent("Meadow can't see your screen")
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Share my screen with Meadow' }))
+    await expect(canvas.getByTestId('chat-context-text')).toHaveTextContent('Meadow can see:')
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+export const AskedAboutAnItem: Story = {
+  beforeEach: () => {
+    chat([], 'ready')
+    resetScreenForTests()
+    attachedSignal.value = { label: 'the failed job \u201cUpgrade wget\u201d', detail: 'failed job: Upgrade wget' }
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByTestId('chat-attached')).toHaveTextContent(
+      'Asking about the failed job \u201cUpgrade wget\u201d'
+    )
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove' }))
+    await expect(attachedSignal.value).toBeNull()
+    await expectNoA11yViolations(canvasElement)
+  },
 }

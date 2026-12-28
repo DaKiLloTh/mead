@@ -7,6 +7,8 @@ import { api } from '../lib/api'
 import { untrustedTapIn } from '../lib/tapTrust'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
 import { tapsSignal } from '../context/TapsSignal'
+import AskMeadowButton from './AskMeadowButton'
+import { failedJobDetail } from '../lib/jobExcerpt'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons'
 import ExternalLink from './ExternalLink'
 import UntrustedTapNotice from './UntrustedTapNotice'
@@ -157,6 +159,7 @@ export default function JobConsole() {
     >
       <div className="flex items-center gap-2 px-3 h-10 shrink-0 text-sm">
         <button
+          data-guide="job-console"
           type="button"
           className="flex items-center gap-2 flex-1 min-w-0 h-full hover:bg-base-200 transition-colors -mx-3 px-3"
           onClick={() => setConsoleOpen(!consoleOpen)}
@@ -225,6 +228,15 @@ export default function JobConsole() {
                   <button type="button" className="btn btn-ghost btn-xs" onClick={() => cancelJob(selected.id)}>
                     {t('jobConsole.cancel')}
                   </button>
+                )}
+                {selected.status === 'error' && (
+                  <AskMeadowButton
+                    item={{
+                      label: t('assistant.attachJob', { title: selected.title }),
+                      detail: failedJobDetail(selected),
+                    }}
+                    question={t('assistant.askJob', { title: selected.title })}
+                  />
                 )}
                 {selected.status === 'error' && <GistLogsButton title={selected.title} />}
               </div>

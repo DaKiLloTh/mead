@@ -37,7 +37,7 @@ export default function CoolOffSetting() {
 
   return (
     <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
+      <div data-guide="settings-cooloff" className="card-body">
         <h3 className="card-title text-[15px] font-semibold">{t('settings.coolOffTitle')}</h3>
         <p className="text-sm text-base-content/70">{t('settings.coolOffDescription')}</p>
         <label className="flex items-center gap-3 w-fit">

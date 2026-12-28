@@ -37,7 +37,7 @@ export default function MenuBarSetting() {
 
   return (
     <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
+      <div data-guide="settings-menu-bar" className="card-body">
         <h3 className="card-title text-[15px] font-semibold">{t('settings.menuBarTitle')}</h3>
         <p className="text-sm text-base-content/70">{t('settings.menuBarDescription')}</p>
         <label className="label cursor-pointer w-fit gap-3">
