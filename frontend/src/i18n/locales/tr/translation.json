@@ -1601,5 +1601,9 @@
     "bundleList": "Brewfile içeriği",
     "config": "Homebrew yapılandırması",
     "installCommand": "Homebrew kurulum komutu"
+  },
+  "toasts": {
+    "label": "Bildirimler",
+    "more": "+{{count}} daha"
   }
 }

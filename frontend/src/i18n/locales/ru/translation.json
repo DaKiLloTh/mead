@@ -1641,5 +1641,9 @@
     "bundleList": "Содержимое Brewfile",
     "config": "Конфигурация Homebrew",
     "installCommand": "Команда установки Homebrew"
+  },
+  "toasts": {
+    "label": "Уведомления",
+    "more": "Ещё {{count}}"
   }
 }

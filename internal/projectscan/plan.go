@@ -191,7 +191,7 @@ func Build(res *Result, env Env) *Plan {
 	p := &Plan{
 		Name: res.Name, Path: res.Path, Files: res.Files, Skipped: res.Skipped, Items: []Item{},
 		Casks: res.Casks, Foreign: res.Foreign, HasBrewfile: res.HasBrewfile, HasDocker: res.HasDocker,
-		Truncated: res.Truncated, Managers: append([]string{}, env.Managers...),
+		Truncated: res.Truncated, Managers: displayManagers(env.Managers),
 	}
 	if p.Managers == nil {
 		p.Managers = []string{}
@@ -490,4 +490,16 @@ func explain(it Item, tool string) string {
 		return fmt.Sprintf("%s: found at %s, not from Homebrew. mead doesn't run it, so its version isn't known.", want, it.Path)
 	}
 	return fmt.Sprintf("%s: Homebrew has no formula for it.", want)
+}
+
+// displayManagers gives the managers by the name people know them by.
+func displayManagers(ids []string) []string {
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if n, ok := managerNames[id]; ok {
+			id = n
+		}
+		out = append(out, id)
+	}
+	return out
 }

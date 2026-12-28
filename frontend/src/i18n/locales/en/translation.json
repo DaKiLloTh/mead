@@ -1601,5 +1601,9 @@
     "bundleList": "Brewfile contents",
     "config": "Homebrew configuration",
     "installCommand": "Homebrew install command"
+  },
+  "toasts": {
+    "label": "Notifications",
+    "more": "+{{count}} more"
   }
 }

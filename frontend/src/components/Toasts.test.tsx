@@ -10,25 +10,79 @@ vi.mock('../context/JobsContext', () => ({ useJobs: () => ({ ...state.value, ...
 
 import Toasts from './Toasts'
 import { consoleHeightSignal } from '../context/ConsoleHeightSignal'
+import { chatEnabledSignal, panelOpenSignal } from '../context/AssistantChatSignal'
+import { projectSetupSignal } from '../context/ProjectSetupSignal'
+import { readFileSync } from 'node:fs'
 
 afterEach(() => {
   cleanup()
   consoleHeightSignal.value = 0
+  panelOpenSignal.value = false
+  chatEnabledSignal.value = false
+  projectSetupSignal.value = null
 })
 
 const toast = { id: '1', type: 'success', message: 'wget installed' }
 
+const css = readFileSync('src/style.css', 'utf8')
+
 describe('Toasts', () => {
-  it('is a polite live region that stays mounted so announcements are heard', () => {
+  it('is one named group that stays mounted, with a role on each toast', () => {
     state.value = { toasts: [] }
+    const empty = render(<Toasts />)
+    expect(empty.container.querySelectorAll('[role="group"][aria-label="toasts.label"]')).toHaveLength(1)
+    cleanup()
+    state.value = { toasts: [toast, { ...toast, id: '2', type: 'error' }] }
     const { container } = render(<Toasts />)
-    expect(container.querySelector('[aria-live="polite"]')).toBeTruthy()
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[role="alert"]')).toHaveLength(1)
+    expect(container.querySelector('[aria-live]')).toBeNull()
   })
 
   it('marks errors as alerts', () => {
     state.value = { toasts: [{ ...toast, type: 'error' }] }
     const { container } = render(<Toasts />)
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('wget installed')
+  })
+
+  it('shows at most three, newest on top, and counts the rest', () => {
+    state.value = {
+      toasts: ['a', 'b', 'c', 'd', 'e'].map((m, i) => ({ id: String(i), type: 'info', message: m })),
+    }
+    const { container } = render(<Toasts />)
+    const texts = [...container.querySelectorAll('.alert')].map((el) => el.textContent)
+    expect(texts).toEqual(['e', 'd', 'c'])
+    expect(container.textContent).toContain('toasts.more')
+  })
+
+  it('shows no count when everything fits', () => {
+    state.value = { toasts: [toast, { ...toast, id: '2' }, { ...toast, id: '3' }] }
+    const { container } = render(<Toasts />)
+    expect(container.querySelectorAll('.alert')).toHaveLength(3)
+    expect(container.textContent).not.toContain('toasts.more')
+  })
+
+  it.each([
+    ['chat on', () => ((chatEnabledSignal.value = true), (panelOpenSignal.value = true))],
+    ['project setup', () => ((projectSetupSignal.value = { path: '/x' } as never), (panelOpenSignal.value = true))],
+  ])('moves left of the Meadow panel when it is open (%s)', (_n, open) => {
+    state.value = { toasts: [toast] }
+    open()
+    const { container } = render(<Toasts />)
+    expect((container.querySelector('.toast') as HTMLElement).style.insetInlineEnd).toBe('24rem')
+  })
+
+  it('stays at the edge when the panel is closed or has nothing to show', () => {
+    state.value = { toasts: [toast] }
+    panelOpenSignal.value = true
+    const { container } = render(<Toasts />)
+    expect((container.querySelector('.toast') as HTMLElement).style.insetInlineEnd).toBe('0px')
+  })
+
+  it('only animates when motion is not reduced', () => {
+    const rule = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.toast-card \{[^}]*animation/)
+    expect(rule).toBeTruthy()
+    expect(css.replace(/@media[^{]*\{[^{}]*\{[^}]*\}\s*\}/g, '')).not.toMatch(/\.toast-card\s*\{[^}]*animation/)
   })
 
   it.each([

@@ -1585,5 +1585,9 @@
     "bundleList": "Brewfileの内容",
     "config": "Homebrewの設定",
     "installCommand": "Homebrewのインストールコマンド"
+  },
+  "toasts": {
+    "label": "通知",
+    "more": "他 {{count}} 件"
   }
 }

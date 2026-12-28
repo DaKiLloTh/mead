@@ -381,3 +381,28 @@ func TestFindCommand(t *testing.T) {
 		t.Errorf("found %q", got)
 	}
 }
+
+func TestLoadListsOnlyRealVersionManagers(t *testing.T) {
+	dir := repo(t, nodeRepo)
+	var shadows []setupcheck.Shadow
+	for _, id := range []string{"other", "system", "cargo", "macports", "otherBrew", "sdkman", "conda", "nvm"} {
+		shadows = append(shadows, setupcheck.Shadow{Source: id, Formulae: []string{"x"}})
+	}
+	src := Source{
+		Installed: func(context.Context) ([]brew.BrewPackage, error) { return nil, nil },
+		Formulae:  func(context.Context) ([]string, error) { return coreFormulae, nil },
+		Setup: func(context.Context) setupcheck.Report {
+			return setupcheck.Report{Prefix: "/opt/homebrew", Checks: []setupcheck.Check{{ID: setupcheck.CheckShadow, Shadows: shadows}}}
+		},
+		Home:   "/Users/none",
+		Find:   func(prefix, command string) string { return "" },
+		Exists: func(p string) bool { return false },
+	}
+	p, err := Load(context.Background(), dir, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(p.Managers, " "); got != "conda nvm SDKMAN" {
+		t.Errorf("managers = %q", got)
+	}
+}

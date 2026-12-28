@@ -88,6 +88,10 @@ export const Default: Story = {
   },
 }
 
+/** Held until the play function lets the late vulnerability check answer, so no timer decides what is on screen. */
+const noop = () => {}
+let releaseVulns: () => void = noop
+
 /** The vulnerability check comes after the rest, so the sizes show first. */
 export const VulnerabilitiesCheckedLater: Story = {
   args: { name: 'later' },
@@ -98,7 +102,7 @@ export const VulnerabilitiesCheckedLater: Story = {
           items: [previewItem('later', { vulns: { state: 'pending', open: 0, patched: 0 } })],
         }),
       'app.App.PreviewInstallVulns': async () => {
-        await new Promise((r) => setTimeout(r, 300))
+        await new Promise<void>((r) => (releaseVulns = r))
         return {
           later: { state: 'checked', open: 3, patched: 1, highest: 'critical', ids: ['CVE-1', 'CVE-2', 'CVE-3'] },
         }
@@ -107,9 +111,13 @@ export const VulnerabilitiesCheckedLater: Story = {
   },
   play: async ({ canvasElement }) => {
     const d = await opened(canvasElement)
-    await seen(d.findByText('Checking vulnerabilities'))
+    await seen(d.findByText('Checking vulnerabilities', {}, { timeout: 10000 }))
     await expect(d.getByRole('button', { name: 'Install' })).toBeEnabled()
-    await seen(d.findByText('Vulnerabilities: 3'))
+    // The check has been asked for by now; let it answer.
+    await waitFor(() => expect(releaseVulns).not.toBe(noop), { timeout: 10000 })
+    releaseVulns()
+    releaseVulns = noop
+    await seen(d.findByText('Vulnerabilities: 3', {}, { timeout: 10000 }))
     await expect(d.queryByText('Checking vulnerabilities')).toBeNull()
     await expectNoA11yViolations(dialog(canvasElement))
   },

@@ -64,6 +64,17 @@ var managerDirs = map[string]string{
 	".rvm": "rvm", ".tfenv": "tfenv", ".gvm": "gvm", ".local/share/mise": "mise", ".local/share/fnm": "fnm",
 }
 
+// shadowManagers maps the setup check's PATH group ids that are version
+// managers to the manager id used in the catalog. Groups such as "other",
+// "system", "cargo", "macports" and "otherBrew" are left out on purpose.
+var shadowManagers = map[string]string{
+	"pyenv": "pyenv", "asdf": "asdf", "nvm": "nvm", "rbenv": "rbenv", "nodenv": "nodenv",
+	"sdkman": "sdkman", "conda": "conda",
+}
+
+// managerNames are the names shown for managers whose id is not how they are written.
+var managerNames = map[string]string{"sdkman": "SDKMAN"}
+
 // managerPrograms are the managers that are programs on the PATH.
 var managerPrograms = []string{"mise", "asdf", "fnm", "volta", "pyenv", "rbenv", "nodenv", "rustup", "uv", "chruby", "jenv", "tfenv"}
 
@@ -99,7 +110,11 @@ func Load(ctx context.Context, path string, s Source) (*Plan, error) {
 		}
 		for _, sh := range c.Shadows {
 			env.Shadows = append(env.Shadows, Shadow{Source: sh.Source, Formulae: sh.Formulae})
-			managers[sh.Source] = true
+			// Only a real version manager counts. The other sources
+			// (system, other, cargo, MacPorts, another Homebrew) are not.
+			if name, ok := shadowManagers[sh.Source]; ok {
+				managers[name] = true
+			}
 		}
 	}
 	for dir, name := range managerDirs {
