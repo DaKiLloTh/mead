@@ -34,6 +34,7 @@ vi.mock('../context/RefreshSignal', async () => {
 
 import { loadServices } from '../context/ServicesSignal'
 import Services from './Services'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 const redis = { name: 'redis', status: 'started', running: true, pid: 42, registered: true, logPath: '/log/redis' }
 const nginx = { name: 'nginx', status: 'none', running: false, pid: 0, registered: false }
@@ -204,4 +205,19 @@ it('keeps the name column and hides User and PID below a container width', async
   expect(cols[2].className).toContain('hidden')
   expect(cols[3].className).toContain('hidden')
   expect(cols[1].className).not.toContain('hidden')
+})
+
+it('offers Ask Meadow only on a service that failed, and only while Meadow is on', async () => {
+  resetChatForTests()
+  await show(redis, pg)
+  expect(screen.queryByRole('button', { name: /assistant.askAbout/ })).toBeNull()
+  cleanup()
+  chatEnabledSignal.value = true
+  await show(redis, pg)
+  const buttons = screen.getAllByRole('button', { name: /assistant.askAbout/ })
+  expect(buttons).toHaveLength(1)
+  fireEvent.click(buttons[0])
+  expect(chatDraftSignal.value).toBe('assistant.askService:undefined')
+  expect(attachedSignal.value?.detail).toBe('service postgres: status error, last exit code 1')
+  resetChatForTests()
 })

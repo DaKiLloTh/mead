@@ -40,6 +40,7 @@ vi.mock('../context/OutdatedSignal', async () => {
 import Updates from './Updates'
 import { outdatedSignal } from '../context/OutdatedSignal'
 import { installedPackagesSignal } from '../context/InstalledPackagesSignal'
+import { attachedSignal, chatDraftSignal, chatEnabledSignal, resetChatForTests } from '../context/AssistantChatSignal'
 
 beforeEach(() => {
   cleanup()
@@ -190,4 +191,24 @@ it('says why an outdated package is deprecated, and what to use instead', () => 
   expect(notices[0].closest('tr')?.textContent).toContain('old-tool')
   expect(notices[0].textContent).toContain('deprecation.noticeDisabled')
   expect(notices[0].textContent).toContain('deprecation.noticeUse')
+})
+
+it('offers Ask Meadow on an outdated row only while Meadow is on', () => {
+  resetChatForTests()
+  outdatedSignal.value = {
+    items: [{ name: 'node', isCask: false, installedVersions: ['1'], currentVersion: '2', pinned: false }],
+    loading: false,
+    error: null,
+  } as never
+  const off = render(<Updates />)
+  expect(screen.queryByRole('button', { name: /assistant.askAbout/ })).toBeNull()
+  off.unmount()
+  chatEnabledSignal.value = true
+  render(<Updates />)
+  const buttons = screen.getAllByRole('button', { name: /assistant.askAbout/ })
+  expect(buttons.length).toBeGreaterThan(0)
+  fireEvent.click(buttons[0])
+  expect(chatDraftSignal.value).toBe('assistant.askOutdated')
+  expect(attachedSignal.value?.detail).toBe('outdated formula: node, installed 1, latest 2')
+  resetChatForTests()
 })
