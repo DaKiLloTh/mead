@@ -7,6 +7,9 @@ import { bump } from '../context/RefreshSignal'
 import { api, type CaskCheck, type CaskIssue } from '../lib/api'
 import ErrorAlert from './ErrorAlert'
 
+/** Whether a cask is really broken. A different version, or an app that updated itself to a new name, is only shown. */
+export const isBroken = (i: CaskIssue) => !i.skipped && i.kind !== 'version-differs' && i.kind !== 'renamed'
+
 /** Why a cask is listed, in words. */
 function reason(issue: CaskIssue, t: TFunction): string {
   switch (issue.kind) {
@@ -14,6 +17,11 @@ function reason(issue: CaskIssue, t: TFunction): string {
       return t('maintenance.casksMissingApp', { folder: issue.folder })
     case 'missing-pkg':
       return t('maintenance.casksMissingPkg')
+    case 'renamed':
+      return t('maintenance.casksRenamed', {
+        app: (issue.renamedTo ?? '').split('/').pop(),
+        version: issue.onDisk ? ` (${issue.onDisk})` : '',
+      })
     case 'incomplete':
       return t('maintenance.casksIncomplete')
     default:
@@ -105,7 +113,7 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
   const active = issues.filter((i) => !i.skipped)
   const skipped = issues.filter((i) => i.skipped)
   // Reinstalling puts a deleted app back. A different version on disk isn't a reason to.
-  const reinstallable = active.filter((i) => i.kind !== 'version-differs')
+  const reinstallable = active.filter((i) => isBroken(i))
   const off = disabled || busy.value
   return (
     <section className="rounded-box border border-base-300 bg-base-200 shadow-card p-4 space-y-3">
@@ -164,7 +172,7 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
                 >
                   {t('common.reinstall')}
                 </button>
-                {i.kind !== 'version-differs' && (
+                {isBroken(i) && (
                   <button
                     type="button"
                     className="btn btn-xs"

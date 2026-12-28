@@ -612,7 +612,8 @@
     "casksConfirmRemoveTitle": "{{name}}을(를) Homebrew에서 제거할까요?",
     "casksConfirmRemoveBody": "앱은 이미 없습니다. Homebrew의 기록을 제거합니다(brew uninstall --cask). 내 파일은 삭제되지 않습니다.",
     "casksConfirmRemoveSteps": "Cask 자체의 제거 단계가 실행됩니다:\n{{steps}}",
-    "casksForce": "강제로 하기(--force). 일반 제거가 실패했을 때만: Homebrew가 그 단계의 오류를 무시하고 Cask 폴더를 그래도 제거합니다."
+    "casksForce": "강제로 하기(--force). 일반 제거가 실패했을 때만: Homebrew가 그 단계의 오류를 무시하고 Cask 폴더를 그래도 제거합니다.",
+    "casksRenamed": "앱이 스스로 업데이트되며 이름이 바뀌었습니다: {{app}}{{version}}. Homebrew의 기록이 뒤처져 있지만 문제는 없습니다. 재설치하거나 업그레이드해서 맞추거나 그대로 두세요."
   },
   "history": {
     "title": "기록",

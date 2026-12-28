@@ -79,18 +79,19 @@ export const BrokenPackages: Story = {
   },
 }
 
-/** A cask whose app was deleted by hand, and one whose app is at another version. */
+/** A cask whose app was deleted by hand, one that updated itself to a new name, and one at another version. */
 export const BrokenCasks: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
     const list = await canvas.findByRole('list', { name: 'Find casks with a missing or half-updated app' })
     await expect(within(list).getByText('App not found in /Applications')).toBeVisible()
     await expect(within(list).getByText('/Applications/Firefox.app')).toBeVisible()
-    await expect(within(list).getByText(/The app is version 6.0, Homebrew installed 5.8.1/)).toBeVisible()
-    // A different version is only shown: there's nothing to remove.
+    await expect(within(list).getByText(/Updated itself to a new name: Alfred 6.app \(6.0\)/)).toBeVisible()
+    await expect(within(list).getByText(/The app is version 6.1, Homebrew installed 6.0/)).toBeVisible()
+    // A renamed app or a different version is only shown: there's nothing to remove.
     await expect(within(list).getAllByRole('button', { name: /^Remove entry / })).toHaveLength(1)
-    await expect(within(list).getAllByRole('button', { name: /^Reinstall / })).toHaveLength(2)
-    await expect(within(list).getAllByRole('button', { name: /^Skip / })).toHaveLength(2)
+    await expect(within(list).getAllByRole('button', { name: /^Reinstall / })).toHaveLength(3)
+    await expect(within(list).getAllByRole('button', { name: /^Skip / })).toHaveLength(3)
     await expectNoA11yViolations(canvasElement)
   },
 }

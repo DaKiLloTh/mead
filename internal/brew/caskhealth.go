@@ -20,6 +20,10 @@ const (
 	CaskMissingApp = "missing-app"
 	// CaskMissingPkg is a cask whose installer package left no receipt.
 	CaskMissingPkg = "missing-pkg"
+	// CaskRenamed is a cask whose app is gone from its old name but is there
+	// under a new one with the same bundle identifier: the app updated itself
+	// and changed its name. The Caskroom record is behind, which is harmless.
+	CaskRenamed = "renamed"
 	// CaskIncomplete is a Caskroom folder with no installed version in it,
 	// the leftover of an update or install that stopped part way.
 	CaskIncomplete = "incomplete"
@@ -38,6 +42,8 @@ type CaskIssue struct {
 	Missing []string `json:"missing"`
 	// Folder is where the first missing app was expected, for "not found in".
 	Folder string `json:"folder"`
+	// RenamedTo is the app that took its place, for CaskRenamed. OnDisk is its version.
+	RenamedTo string `json:"renamedTo,omitempty"`
 	// OnDisk and Expected are the two versions, for CaskVersionDiffers.
 	OnDisk   string `json:"onDisk,omitempty"`
 	Expected string `json:"expected,omitempty"`
@@ -60,7 +66,7 @@ type CaskCheck struct {
 func (c CaskCheck) Broken() int {
 	n := 0
 	for _, i := range c.Issues {
-		if !i.Skipped && i.Kind != CaskVersionDiffers {
+		if !i.Skipped && i.Kind != CaskVersionDiffers && i.Kind != CaskRenamed {
 			n++
 		}
 	}
@@ -73,6 +79,11 @@ type CaskCheckOptions struct {
 	AppDir string
 	// ReceiptsDir is where macOS keeps installer package receipts.
 	ReceiptsDir string
+	// ReadBundleID reads an app's CFBundleIdentifier. It must not run the app.
+	ReadBundleID func(appPath string) string
+	// AppDirs are the folders searched for an app that took a missing one's
+	// place. Empty is the app folder and /Applications.
+	AppDirs []string
 	// ReadVersion reads an app's own version. It must not run the app.
 	ReadVersion func(appPath string) string
 	// SelfUpdates names the casks that update themselves, whose app is
@@ -81,6 +92,51 @@ type CaskCheckOptions struct {
 	SelfUpdates func() map[string]bool
 	// Skipped names casks the person chose to ignore.
 	Skipped map[string]bool
+
+	finder *appFinder
+}
+
+// appFinder finds an app by bundle identifier. It reads each app's
+// Info.plist once, and only when a missing app made it necessary.
+type appFinder struct {
+	opt   CaskCheckOptions
+	byID  map[string]string
+	built bool
+}
+
+func (f *appFinder) find(ids []string) string {
+	if f.opt.ReadBundleID == nil || len(ids) == 0 {
+		return ""
+	}
+	if !f.built {
+		f.built = true
+		f.byID = map[string]string{}
+		dirs := f.opt.AppDirs
+		if len(dirs) == 0 {
+			dirs = []string{"/Applications"}
+			if f.opt.AppDir != "" {
+				dirs = append([]string{f.opt.AppDir}, dirs...)
+			}
+		}
+		for _, dir := range dirs {
+			entries, _ := os.ReadDir(dir)
+			for _, e := range entries {
+				if !strings.HasSuffix(e.Name(), ".app") {
+					continue
+				}
+				path := filepath.Join(dir, e.Name())
+				if id := f.opt.ReadBundleID(path); id != "" && f.byID[id] == "" {
+					f.byID[id] = path
+				}
+			}
+		}
+	}
+	for _, id := range ids {
+		if p := f.byID[id]; p != "" {
+			return p
+		}
+	}
+	return ""
 }
 
 // CaskroomPath is Homebrew's Caskroom folder.
@@ -107,11 +163,12 @@ func DefaultCaskCheckOptions(ctx context.Context, appDir string, skipped []strin
 		skip[s] = true
 	}
 	return CaskCheckOptions{
-		AppDir:      appDir,
-		ReceiptsDir: "/var/db/receipts",
-		ReadVersion: func(p string) string { return ReadInstalledAppVersion(ctx, p) },
-		SelfUpdates: func() map[string]bool { return selfUpdatingCasks(ctx) },
-		Skipped:     skip,
+		AppDir:       appDir,
+		ReceiptsDir:  "/var/db/receipts",
+		ReadVersion:  func(p string) string { return ReadInstalledAppVersion(ctx, p) },
+		ReadBundleID: func(p string) string { return ReadInstalledBundleID(ctx, p) },
+		SelfUpdates:  func() map[string]bool { return selfUpdatingCasks(ctx) },
+		Skipped:      skip,
 	}
 }
 
@@ -152,6 +209,7 @@ func CheckCaskroom(caskroom string, opt CaskCheckOptions) CaskCheck {
 		return out
 	}
 	var selfUpdates map[string]bool
+	opt.finder = &appFinder{opt: opt}
 	for _, e := range entries {
 		if strings.HasPrefix(e.Name(), ".") || !isDir(filepath.Join(caskroom, e.Name())) {
 			continue
@@ -350,6 +408,18 @@ func checkCask(name, dir string, opt CaskCheckOptions) *CaskIssue {
 		present = append(present, path)
 	}
 	if len(issue.Missing) > 0 {
+		// An app that updated itself and changed its name leaves the old one
+		// gone. The ids the cask quits at uninstall are its own.
+		if opt.finder != nil && len(present) == 0 {
+			if found := opt.finder.find(quitIDs(receipt, haveReceipt)); found != "" {
+				issue.Kind = CaskRenamed
+				issue.RenamedTo = found
+				if opt.ReadVersion != nil {
+					issue.OnDisk = opt.ReadVersion(found)
+				}
+				return issue
+			}
+		}
 		issue.Kind = CaskMissingApp
 		return issue
 	}
@@ -415,6 +485,23 @@ func sameVersion(onDisk, want string, strict bool) bool {
 		}
 	}
 	return strings.Contains(b, a) || strings.Contains(a, b)
+}
+
+// quitIDs are the bundle identifiers the cask's uninstall stanza quits.
+func quitIDs(r *caskReceipt, have bool) []string {
+	if !have {
+		return nil
+	}
+	var ids []string
+	for _, art := range r.UninstallArtifacts {
+		var stanzas []map[string]json.RawMessage
+		if raw, ok := art["uninstall"]; ok && json.Unmarshal(raw, &stanzas) == nil {
+			for _, st := range stanzas {
+				ids = append(ids, stringsOf(st["quit"])...)
+			}
+		}
+	}
+	return ids
 }
 
 // uninstallSteps lists what a cask's uninstall stanza does, from its receipt.

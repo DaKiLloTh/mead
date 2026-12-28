@@ -248,6 +248,7 @@ it('counts broken casks in the health panel, leaving out skipped ones and a diff
       caskIssue('zoom', { kind: 'incomplete' }),
       caskIssue('slack', { skipped: true }),
       caskIssue('alfred', { kind: 'version-differs' }),
+      caskIssue('raycast', { kind: 'renamed' }),
     ],
   })
   const view = show([pkg('node')])

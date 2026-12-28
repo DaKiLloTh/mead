@@ -302,3 +302,34 @@ func TestCheckCasksFailsWithoutBrew(t *testing.T) {
 		t.Error("no error when brew can't say where it is")
 	}
 }
+
+func TestCheckCaskroomAppThatUpdatedItselfToANewName(t *testing.T) {
+	f := newCaskFixture(t)
+	quit := `{"uninstall":[{"quit":["com.example.Alfred"]}]},`
+	f.app("alfred", "5.8.1", "Alfred 5.app", false, quit)
+	// The new app has the same bundle id under another name. Others don't match.
+	for _, n := range []string{"Alfred 6.app", "Other.app"} {
+		if err := os.MkdirAll(filepath.Join(f.apps, n), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ids := map[string]string{"Alfred 6.app": "com.example.Alfred", "Other.app": "com.example.Other"}
+	reads := 0
+	opts := func(o *CaskCheckOptions) {
+		o.ReadBundleID = func(p string) string { reads++; return ids[filepath.Base(p)] }
+		o.ReadVersion = func(p string) string { return map[string]string{"Alfred 6.app": "6.0"}[filepath.Base(p)] }
+	}
+	got := f.check(opts)
+	if !reflect.DeepEqual(kinds(got), map[string]string{"alfred": CaskRenamed}) {
+		t.Fatalf("got %+v", got)
+	}
+	i := got.Issues[0]
+	if i.RenamedTo != filepath.Join(f.apps, "Alfred 6.app") || i.OnDisk != "6.0" || got.Broken() != 0 {
+		t.Errorf("issue = %+v, broken %d", i, got.Broken())
+	}
+	// Without a matching bundle id it is a deleted app.
+	ids["Alfred 6.app"] = "com.example.Different"
+	if got := f.check(opts); kinds(got)["alfred"] != CaskMissingApp || got.Broken() != 1 {
+		t.Errorf("no match: %+v", got)
+	}
+}

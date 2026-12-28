@@ -612,7 +612,8 @@
     "casksConfirmRemoveTitle": "{{name}} Homebrew'dan kaldırılsın mı?",
     "casksConfirmRemoveBody": "Uygulama zaten yok. Bu, Homebrew'un kaydını kaldırır (brew uninstall --cask). Hiçbir dosyanız silinmez.",
     "casksConfirmRemoveSteps": "Cask'in kendi kaldırma adımları çalışacak:\n{{steps}}",
-    "casksForce": "Zorla (--force). Yalnızca normal kaldırma başarısız olduysa: Homebrew o adımlardaki hataları yok sayar ve cask klasörlerini yine de kaldırır."
+    "casksForce": "Zorla (--force). Yalnızca normal kaldırma başarısız olduysa: Homebrew o adımlardaki hataları yok sayar ve cask klasörlerini yine de kaldırır.",
+    "casksRenamed": "Kendini yeni bir adla güncelledi: {{app}}{{version}}. Homebrew'un kaydı geride kalmış, bunun zararı yok. Yetiştirmek için yeniden kurun ya da yükseltin, ya da olduğu gibi bırakın."
   },
   "history": {
     "title": "Geçmiş",

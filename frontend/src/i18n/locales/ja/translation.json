@@ -598,7 +598,8 @@
     "casksConfirmRemoveTitle": "{{name}}をHomebrewから削除しますか？",
     "casksConfirmRemoveBody": "アプリはすでにありません。Homebrewの記録を削除します(brew uninstall --cask)。あなたのファイルは削除されません。",
     "casksConfirmRemoveSteps": "Cask自身のアンインストール手順を実行します:\n{{steps}}",
-    "casksForce": "強制する(--force)。通常の削除に失敗した場合のみ。Homebrewはその手順のエラーを無視し、Caskのフォルダを削除します。"
+    "casksForce": "強制する(--force)。通常の削除に失敗した場合のみ。Homebrewはその手順のエラーを無視し、Caskのフォルダを削除します。",
+    "casksRenamed": "アプリ自身が更新され、名前が変わりました: {{app}}{{version}}。Homebrewの記録は古いままですが、問題ありません。再インストールかアップグレードで追いつくか、そのままにできます。"
   },
   "history": {
     "title": "履歴",

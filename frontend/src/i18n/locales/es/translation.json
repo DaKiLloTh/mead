@@ -612,7 +612,8 @@
     "casksConfirmRemoveTitle": "¿Quitar {{name}} de Homebrew?",
     "casksConfirmRemoveBody": "La app ya no está. Esto quita el registro de Homebrew (brew uninstall --cask). No se borra ningún archivo tuyo.",
     "casksConfirmRemoveSteps": "Se ejecutarán los pasos de desinstalación del propio cask:\n{{steps}}",
-    "casksForce": "Forzar (--force). Solo si quitarlo normalmente falló: Homebrew ignora los errores de esos pasos y quita las carpetas del cask de todos modos."
+    "casksForce": "Forzar (--force). Solo si quitarlo normalmente falló: Homebrew ignora los errores de esos pasos y quita las carpetas del cask de todos modos.",
+    "casksRenamed": "Se actualizó sola con otro nombre: {{app}}{{version}}. El registro de Homebrew va por detrás, sin problema. Reinstala o actualiza para ponerlo al día, o déjalo así."
   },
   "history": {
     "title": "Historial",

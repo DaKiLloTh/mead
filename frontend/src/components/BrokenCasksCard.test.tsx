@@ -74,6 +74,24 @@ it('words each kind of problem', async () => {
   expect(view.getAllByText('maintenance.casksRemove')).toHaveLength(2)
 })
 
+it('shows an app that updated itself to a new name softly, with no Remove entry', async () => {
+  const view = await show(
+    issue('alfred', {
+      kind: 'renamed',
+      missing: ['/Applications/Alfred 5.app'],
+      renamedTo: '/Applications/Alfred 6.app',
+      onDisk: '6.0',
+    }),
+    issue('other')
+  )
+  await view.findByText('maintenance.casksRenamed:Alfred 6.app: (6.0)')
+  expect(view.queryByLabelText('maintenance.casksRemove alfred')).toBeNull()
+  view.getByLabelText('common.reinstall alfred')
+  view.getByLabelText('maintenance.casksRemove other')
+  // It isn't counted: with one other broken cask there's no reinstall all.
+  expect(view.queryByText('maintenance.brokenReinstallAll')).toBeNull()
+})
+
 it('reinstalls after a confirm, then checks again', async () => {
   const view = await show(issue('firefox'))
   fireEvent.click(await view.findByLabelText('common.reinstall firefox'))

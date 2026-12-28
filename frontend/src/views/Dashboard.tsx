@@ -1,6 +1,7 @@
 import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useTranslation } from 'react-i18next'
+import { isBroken } from '../components/BrokenCasksCard'
 import { openRepairTab } from '../context/RepairSignal'
 import { api, type CacheInfo, type HistoryEntry, type OutdatedPackage } from '../lib/api'
 import { dashboardUpdates, serviceCounts, vulnerableCount } from '../lib/dashboard'
@@ -167,7 +168,7 @@ export default function Dashboard({ onNavigate, onNavigateInstalled, onSearch }:
         .catch(() => {})
       api
         .checkCasks()
-        .then((v) => (brokenCasks.value = v.issues.filter((i) => !i.skipped && i.kind !== 'version-differs').length))
+        .then((v) => (brokenCasks.value = v.issues.filter(isBroken).length))
         .catch(() => {})
     })
   })
