@@ -113,6 +113,9 @@ type App struct {
 
 	try     *trytool.Runner
 	tryOnce sync.Once
+
+	// snapshots keeps dated Brewfile snapshots (see snapshots.go).
+	snapshots snapshotState
 }
 
 // jobRunner is the part of the job manager the upgrade calls use.
@@ -141,6 +144,7 @@ func New(background bool) *App {
 	}
 	a := &App{jobs: jobs.NewManager(), store: st, discover: discover.NewClient(), background: background, window: windowState{dockHidden: background}}
 	a.jobs.OnDropped(a.recordDropped)
+	a.jobs.SetBeforeChange(a.autoSnapshot)
 	return a
 }
 

@@ -170,6 +170,7 @@ describe('en translation resource file', () => {
       'moveMac',
       'outlook',
       'setup',
+      'snapshots',
       'cleanupSuggestions',
       'installPreview',
       'tryTool',

@@ -237,3 +237,31 @@ export const collections = [
     ],
   },
 ]
+
+// Snapshots of what is installed, as the Maintenance view lists them. Invented, like the rest.
+export const snapshots = [
+  {
+    id: '20261227-091500',
+    taken: '2026-12-27T09:15:00Z',
+    reason: 'upgradeAll',
+    counts: { formulae: 9, casks: 6, taps: 1, mas: 0, vscode: 0, other: 0 },
+    change: { first: false, added: 1, removed: 0, updated: 4 },
+    bytes: 3100,
+  },
+  {
+    id: '20261223-180000',
+    taken: '2026-12-23T18:00:00Z',
+    reason: 'manual',
+    counts: { formulae: 8, casks: 6, taps: 1, mas: 0, vscode: 0, other: 0 },
+    change: { first: false, added: 0, removed: 1, updated: 0 },
+    bytes: 3000,
+  },
+  {
+    id: '20261218-100000',
+    taken: '2026-12-18T10:00:00Z',
+    reason: 'auto',
+    counts: { formulae: 9, casks: 6, taps: 1, mas: 0, vscode: 0, other: 0 },
+    change: { first: true, added: 0, removed: 0, updated: 0 },
+    bytes: 3000,
+  },
+]

@@ -207,25 +207,30 @@ func (a *App) planMoveFile(ctx context.Context, file string) (*move.Bundle, move
 	if err != nil {
 		return nil, move.Plan{}, err
 	}
+	plan, err := a.planMoveBundle(ctx, b)
+	return b, plan, err
+}
+
+// planMoveBundle works out what installing the bundle's Brewfile would do here.
+func (a *App) planMoveBundle(ctx context.Context, b *move.Bundle) (move.Plan, error) {
 	pkgs, err := brew.ListInstalled(ctx)
 	if err != nil {
-		return nil, move.Plan{}, err
+		return move.Plan{}, err
 	}
 	taps, err := brew.Taps(ctx)
 	if err != nil {
-		return nil, move.Plan{}, err
+		return move.Plan{}, err
 	}
 	names := make([]string, len(taps))
 	for i, t := range taps {
 		names[i] = t.Name
 	}
-	plan, err := planMove(b, moveInputs{
+	return planMove(b, moveInputs{
 		pkgs: pkgs, taps: names, mine: a.store.Snapshot(), arch: move.ThisArch(runtime.GOARCH),
 		avail: func(f, c []string) (map[string]brew.PackageAvailability, error) {
 			return brew.CheckAvailability(ctx, f, c)
 		},
 	})
-	return b, plan, err
 }
 
 // PreviewMoveBundle says what importing the bundle at file would do. It
@@ -302,14 +307,19 @@ const moveTitle = "Move to a new Mac"
 
 // startMoveInstall runs the plan's checked Brewfile as one job.
 func (a *App) startMoveInstall(plan move.Plan, upgrade bool) string {
+	return a.startPlanInstall(moveTitle, plan, upgrade)
+}
+
+// startPlanInstall runs a plan's checked Brewfile as one job with the title.
+func (a *App) startPlanInstall(title string, plan move.Plan, upgrade bool) string {
 	if len(plan.Install) == 0 && len(plan.Other) == 0 && len(plan.TapsToAdd) == 0 {
-		return a.jobs.Fail(moveTitle, "there is nothing to install")
+		return a.jobs.Fail(title, "there is nothing to install")
 	}
 	brewfile, err := writeMoveBrewfile(plan.InstallBrewfile)
 	if err != nil {
-		return a.jobs.Fail(moveTitle, err.Error())
+		return a.jobs.Fail(title, err.Error())
 	}
-	return a.jobs.Start(moveTitle, brew.BundleInstallArgs(brewfile, upgrade)...)
+	return a.jobs.Start(title, brew.BundleInstallArgs(brewfile, upgrade)...)
 }
 
 // FinishMoveBundle pins the packages and starts the services the bundle

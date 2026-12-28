@@ -11,6 +11,7 @@ import type * as move from '../../bindings/mead/internal/move/models'
 import type * as menus from '../../bindings/mead/internal/menus/models'
 import type * as releasenotes from '../../bindings/mead/internal/releasenotes/models'
 import type * as platform from '../../bindings/mead/internal/platform/models'
+import type * as snapshots from '../../bindings/mead/internal/snapshots/models'
 import type * as setupcheck from '../../bindings/mead/internal/setupcheck/models'
 import type * as security from '../../bindings/mead/internal/security/models'
 import type * as store from '../../bindings/mead/internal/store/models'
@@ -89,6 +90,12 @@ export type BrewfileDiff = Plain<brew.BrewfileDiff>
 export type BrewfileInfo = Plain<app.BrewfileInfo>
 export type MoveExportSummary = Plain<app.MoveExportSummary>
 export type MovePlan = Plain<move.Plan>
+export type SnapshotInfo = Plain<snapshots.Info>
+export type SnapshotDiff = Plain<snapshots.Diff>
+export type SnapshotItem = Plain<snapshots.Item>
+export type SnapshotUpdate = Plain<snapshots.Update>
+export type SnapshotRestore = Plain<app.SnapshotRestore>
+export type SnapshotSettings = Plain<app.SnapshotSettings>
 export type MoveSummary = Plain<move.Summary>
 export type PackageSize = Plain<brew.PackageSize>
 export type CleanupReport = Plain<cleanup.Report>
@@ -335,6 +342,18 @@ export const api = {
   mergeMoveData: (file: string) => App.MergeMoveData(file),
   importMoveBundle: (file: string, upgrade: boolean) => App.ImportMoveBundle(file, upgrade),
   finishMoveBundle: (file: string, pins: boolean, services: boolean) => App.FinishMoveBundle(file, pins, services),
+
+  // snapshots of what is installed
+  snapshots: () => App.Snapshots(),
+  snapshotSettings: () => App.SnapshotSettings(),
+  setSnapshotSettings: (auto: boolean, keep: number) => App.SetSnapshotSettings(auto, keep),
+  saveSnapshot: () => App.SaveSnapshot(),
+  deleteSnapshot: (id: string) => App.DeleteSnapshot(id),
+  snapshotDiff: (id: string) => App.SnapshotDiff(id),
+  previewSnapshotRestore: (id: string) => App.PreviewSnapshotRestore(id),
+  restoreSnapshot: (id: string) => App.RestoreSnapshot(id),
+  exportSnapshot: (id: string) => App.ExportSnapshot(id),
+  revealSnapshots: () => App.RevealSnapshots(),
 
   gistLogs: (name: string) => App.GistLogs(name),
 

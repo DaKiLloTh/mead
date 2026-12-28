@@ -7,7 +7,7 @@
 import { emitEvent } from './runtime'
 import * as fakeChat from './fakeChat'
 import * as fakeTry from './fakeTry'
-import { collections, outdated, packages, services, taps, trustList, vulnerabilities } from './data'
+import { collections, outdated, packages, services, snapshots, taps, trustList, vulnerabilities } from './data'
 
 type Fake = (...args: never[]) => unknown
 type Args = unknown[]
@@ -314,6 +314,49 @@ const reads: Record<string, Fake> = {
   SearchPopularity: () => ({}),
   ServiceEnv: () => ({ path: '~/.homebrew/services/env', text: '', exists: false }),
   ServiceLog: () => ({ text: '', truncated: false }),
+  Snapshots: () => snapshots,
+  SnapshotSettings: () => ({
+    dir: '/Users/sam/Library/Application Support/mead/snapshots',
+    auto: true,
+    keep: 30,
+    default: 30,
+    max: 365,
+    count: snapshots.length,
+    bytes: snapshots.reduce((n, s) => n + s.bytes, 0),
+  }),
+  SnapshotDiff: () => ({
+    info: snapshots[2],
+    added: [{ kind: 'cask', name: 'iterm2' }],
+    removed: [{ kind: 'brew', name: 'wget' }],
+    updated: [{ name: 'git', cask: false, from: '2.51.0', to: '2.52.0' }],
+    same: 14,
+  }),
+  PreviewSnapshotRestore: () => ({
+    info: snapshots[2],
+    plan: {
+      manifest: {
+        format: 1,
+        app: 'mead',
+        appVersion: '3.0.0',
+        createdAt: snapshots[2].taken,
+        arch: 'arm64',
+        hasData: false,
+      },
+      install: [{ name: 'wget', cask: false, tap: '' }],
+      present: [{ name: 'git', cask: false, tap: '' }],
+      skipped: [],
+      tapsToAdd: [],
+      tapsPresent: [],
+      other: [],
+      differentCpu: false,
+      pins: [],
+      services: [],
+      hasData: false,
+      merge: { favorites: 0, tags: 0, notes: 0, notesKept: 0, held: 0, settings: [] },
+    },
+    extra: [{ kind: 'cask', name: 'iterm2' }],
+    updated: [],
+  }),
   Services: () => services,
   SystemLocale: () => 'en-US',
   Taps: () => taps,
@@ -399,6 +442,7 @@ const silent = [
   'RevealPackage',
   'RevealServiceFile',
   'RevealServiceLog',
+  'RevealSnapshots',
   'SetUpdates',
   'ClearVulnAlerts',
   'SetMenuBar',
@@ -459,6 +503,11 @@ const changing = [
   'ResetHomebrew',
   'RunSetup',
   'SaveAssistant',
+  'SaveSnapshot',
+  'DeleteSnapshot',
+  'RestoreSnapshot',
+  'ExportSnapshot',
+  'SetSnapshotSettings',
   'ServiceKill',
   'ServiceRestart',
   'ServiceRun',

@@ -21,6 +21,7 @@ import (
 	"mead/internal/releasenotes"
 	"mead/internal/security"
 	"mead/internal/setupcheck"
+	"mead/internal/snapshots"
 	"mead/internal/store"
 	"mead/internal/trytool"
 )
@@ -32,6 +33,12 @@ type Real struct {
 	// UserData reads mead's data afresh, so the answers follow what the user
 	// has done in the app since the assistant started this server.
 	UserData func() store.UserData
+	// SnapshotDir is the folder of snapshots. Blank means mead's own.
+	SnapshotDir string
+	// DumpBrewfile and ListPackages replace `brew bundle dump` and the list
+	// of installed packages, in tests.
+	DumpBrewfile func(ctx context.Context) (string, error)
+	ListPackages func(ctx context.Context) ([]brew.BrewPackage, error)
 	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
 
@@ -110,6 +117,57 @@ func (r *Real) CheckBrewfile(ctx context.Context, text string) (*BrewfileCheck, 
 		names = append(names, t.Name)
 	}
 	return checkBrewfile(text, pkgs, names)
+}
+
+func (r *Real) snapshotDir() string {
+	if r.SnapshotDir != "" {
+		return r.SnapshotDir
+	}
+	return snapshots.DefaultDir()
+}
+
+// Snapshots lists mead's snapshots of what is installed. It reads files only.
+func (r *Real) Snapshots(context.Context) ([]SnapshotRef, error) {
+	return snapshotRefs(snapshots.List(r.snapshotDir())), nil
+}
+
+// DiffSnapshot compares a snapshot with what is installed now.
+func (r *Real) DiffSnapshot(ctx context.Context, id string) (*SnapshotDiffAnswer, error) {
+	dir := r.snapshotDir()
+	if id == "" {
+		latest := snapshots.Latest(dir)
+		if latest == nil {
+			return nil, errors.New("there are no snapshots yet. The user can save one in mead, under Maintenance, Snapshots")
+		}
+		id = latest.ID
+	}
+	snap, err := snapshots.Get(dir, id)
+	if err != nil {
+		return nil, err
+	}
+	dump := r.DumpBrewfile
+	if dump == nil {
+		dump = func(ctx context.Context) (string, error) {
+			args, err := brew.BundleDumpArgs(nil)
+			if err != nil {
+				return "", err
+			}
+			return brew.RunBrew(ctx, args...)
+		}
+	}
+	text, err := dump(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list := r.ListPackages
+	if list == nil {
+		list = brew.ListInstalled
+	}
+	pkgs, err := list(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return snapshotAnswer(snapshots.CompareNow(snap, text, pkgs)), nil
 }
 
 // DescribeMoveBundle reads a bundle the assistant names. Only an absolute path

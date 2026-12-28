@@ -42,7 +42,7 @@ func (jm *Manager) StartSequence(title string, onDone func(success bool), cmds .
 		}
 		jm.succeedDone(id, onDone)
 	}
-	if jm.submit(lane, id, StartEvent{ID: id, Title: title}, run) {
+	if jm.submit(lane, id, StartEvent{ID: id, Title: title}, cmds, run) {
 		go run()
 	}
 	return id

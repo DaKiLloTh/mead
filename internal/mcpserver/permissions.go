@@ -15,7 +15,7 @@ var ReadTools = []string{
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "check_casks", "trust_list", "check_mac_outlook", "check_setup", "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
 	"plan_upgrade", "plan_install", ProposeTry, "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions",
-	"list_collections", "make_brewfile", "check_brewfile", "release_notes", JobLog, DescribeMoveBundle, ScanProject,
+	"list_collections", "make_brewfile", "check_brewfile", ListSnapshots, DiffSnapshot, "release_notes", JobLog, DescribeMoveBundle, ScanProject,
 	UIMap, UIOpenView, UIPoint,
 }
 
@@ -30,6 +30,13 @@ var PrivateTools = []string{"list_leftovers", "cleanup_suggestions", JobLog, Des
 
 // ChangeTools change the Mac. They're off unless the user turns them on.
 var ChangeTools = []string{"install", "upgrade", "uninstall", "reinstall", RestartService, InstallVersion, SetNote, SetTags, Snooze, Unsnooze}
+
+// ListSnapshots and DiffSnapshot read the dated snapshots mead keeps of what
+// is installed. Restoring one is never an assistant tool: it asks the user.
+const (
+	ListSnapshots = "list_snapshots"
+	DiffSnapshot  = "diff_snapshot"
+)
 
 // JobLog is the read tool that needs the running app, because only it has
 // seen the jobs.

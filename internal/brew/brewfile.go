@@ -429,3 +429,7 @@ func WriteBrewfileAtomic(file, content string) error {
 	}
 	return os.Rename(tmp.Name(), file)
 }
+
+// NormalBrewfileName is a Brewfile name in the form two names are compared in:
+// lowercase, without an official tap prefix.
+func NormalBrewfileName(name string) string { return normalBrewfileName(name) }

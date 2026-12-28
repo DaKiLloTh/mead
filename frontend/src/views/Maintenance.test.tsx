@@ -50,6 +50,7 @@ vi.mock('../lib/api', () => ({ api: m.api }))
 vi.mock('../components/RepairTab', () => ({ default: () => <div>repairs</div> }))
 vi.mock('../components/MoveToNewMac', () => ({ default: () => <div>move to a new mac</div> }))
 vi.mock('../components/CleanupSuggestions', () => ({ default: () => <div>cleanup suggestions</div> }))
+vi.mock('../components/Snapshots', () => ({ default: () => <div>snapshots tab</div> }))
 vi.mock('../components/KeptBrewfile', () => ({ default: () => <div>kept brewfile</div> }))
 
 import { setupErrorSignal, setupReportSignal } from '../context/SetupSignal'
@@ -629,6 +630,15 @@ describe('Maintenance config tab', () => {
     openTab('Config')
     expect(screen.getByText('HOMEBREW_PREFIX: /opt/homebrew')).toBeTruthy()
     expect(m.api.config).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Maintenance snapshots tab', () => {
+  it('opens from its tab', () => {
+    render(<Maintenance />)
+    expect(screen.queryByText('snapshots tab')).toBeNull()
+    fireEvent.click(screen.getByText('maintenance.tabSnapshots'))
+    expect(screen.getByText('snapshots tab')).toBeTruthy()
   })
 })
 

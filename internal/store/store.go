@@ -83,6 +83,11 @@ type Settings struct {
 	// SkippedCasks are casks whose missing app the person chose to ignore,
 	// such as one on a drive that isn't plugged in.
 	SkippedCasks []string `json:"skippedCasks,omitempty"`
+	// SnapshotsOff stops mead saving a Brewfile snapshot before it changes
+	// packages. It is an "off" flag so that existing settings files keep them on.
+	SnapshotsOff bool `json:"snapshotsOff,omitempty"`
+	// SnapshotsKeep is how many snapshots to keep. 0 means the default.
+	SnapshotsKeep int `json:"snapshotsKeep,omitempty"`
 }
 
 // CustomAgent is an assistant program the user added in Settings: a program
@@ -496,6 +501,31 @@ func (s *Store) PreviewLookups() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return !s.data.Settings.PreviewLookupsOff
+}
+
+// SetSnapshots chooses whether mead snapshots on its own and how many it keeps.
+// A keep of 0 or less means the default.
+func (s *Store) SetSnapshots(auto bool, keep int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data.Settings.SnapshotsOff = !auto
+	s.data.Settings.SnapshotsKeep = max(keep, 0)
+	return s.saveLocked()
+}
+
+// Snapshots is whether mead snapshots on its own, and how many it keeps (0 for the default).
+func (s *Store) Snapshots() (auto bool, keep int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.data.Settings.SnapshotsOff, s.data.Settings.SnapshotsKeep
+}
+
+// Dir is the folder mead keeps its data in, or "" for a store with no file.
+func (s *Store) Dir() string {
+	if s.path == "" {
+		return ""
+	}
+	return filepath.Dir(s.path)
 }
 
 // SetCaskSkipped says whether the check for missing apps ignores a cask.
