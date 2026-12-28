@@ -25,6 +25,9 @@ type LogEntry struct {
 	Status   string `json:"status"`
 	ExitCode int    `json:"exitCode,omitempty"`
 	Error    string `json:"error,omitempty"`
+	// Waiting says, in a sentence, what a running job is waiting on while it
+	// prints nothing. Empty when it isn't waiting.
+	Waiting string `json:"waiting,omitempty"`
 	// Output is the last lines of what the job printed.
 	Output []string `json:"output"`
 	// Trimmed says earlier lines were dropped.
@@ -70,8 +73,13 @@ func (l *Log) Record(name string, data ...any) {
 				e.Trimmed = true
 			}
 		}
+	case WaitingEvent:
+		if e := l.find(ev.ID); e != nil && name == eventJobWaiting {
+			e.Waiting = waitingText(ev.Reason)
+		}
 	case DoneEvent:
 		if e := l.find(ev.ID); e != nil && name == eventJobDone {
+			e.Waiting = ""
 			e.Status, e.ExitCode, e.Error = "failed", ev.ExitCode, ev.Error
 			if ev.Success {
 				e.Status = "succeeded"

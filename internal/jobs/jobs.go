@@ -16,6 +16,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 
 	"github.com/creack/pty"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -58,6 +59,14 @@ type Manager struct {
 	// authorization dialog.
 	brewPath      func() (string, error)
 	osascriptPath func() (string, error)
+
+	// lastOut holds, for each running job, when it last printed (see
+	// watchWaiting). procs reads the process list. The timings are fields so
+	// tests can use short ones.
+	lastOut                 sync.Map
+	procs                   func(context.Context) ([]procInfo, error)
+	waitPoll                time.Duration
+	quietBefore, stuckAfter time.Duration
 }
 
 // NewManager creates an empty job Manager. Call setContext once the Wails
@@ -70,6 +79,10 @@ func NewManager() *Manager {
 		brewPath:      brew.ResolveBrewPath,
 		osascriptPath: resolveOsascript,
 		log:           NewLog(),
+		procs:         readProcs,
+		waitPoll:      waitPoll,
+		quietBefore:   quietBefore,
+		stuckAfter:    stuckAfter,
 	}
 	jm.emit = func(name string, data ...any) {
 		jm.count(name)
@@ -274,6 +287,7 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 
 	var pipes sync.WaitGroup
 	pipes.Add(2)
+	stopWatch := jm.watchWaiting(id, cmd.Process.Pid)
 	go jm.pipe(&pipes, id, "stdout", stdout)
 	go jm.pipe(&pipes, id, "stderr", stderr)
 
@@ -284,6 +298,7 @@ func (jm *Manager) StartMas(title string, args ...string) string {
 	go func() {
 		pipes.Wait()
 		err := cmd.Wait()
+		stopWatch()
 		// Closing the master unblocks pipePTY's Read once the child is gone.
 		_ = ptmx.Close()
 		ptyDone.Wait()
@@ -317,6 +332,7 @@ func (jm *Manager) pipePTY(wg *sync.WaitGroup, id string, r io.Reader) {
 	for {
 		n, err := r.Read(buf)
 		if n > 0 {
+			jm.touch(id)
 			for _, line := range splitPTYChunk(buf[:n]) {
 				jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: "stdout"})
 			}
@@ -400,6 +416,8 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 		cmd.Env = target.defaultEnv()
 	}
 	cmd.Stdin = nil
+	// Its own process group, so Cancel stops what brew started too.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
 	stdout, err1 := cmd.StdoutPipe()
 	stderr, err2 := cmd.StderrPipe()
@@ -418,6 +436,7 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 	jm.cmd[id] = cmd
 	jm.mu.Unlock()
 
+	stopWatch := jm.watchWaiting(id, cmd.Process.Pid)
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go jm.pipe(&wg, id, "stdout", stdout)
@@ -426,6 +445,7 @@ func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet 
 	go func() {
 		wg.Wait()
 		err := cmd.Wait()
+		stopWatch()
 
 		jm.mu.Lock()
 		delete(jm.cmd, id)
@@ -479,6 +499,7 @@ func (jm *Manager) pipeCapturing(wg *sync.WaitGroup, id, stream string, r io.Rea
 		if line == "" {
 			continue
 		}
+		jm.touch(id)
 		if capture != nil {
 			capture.add(line)
 		}
@@ -494,7 +515,7 @@ func (jm *Manager) Cancel(id string) bool {
 	if !ok || cmd.Process == nil {
 		return false
 	}
-	_ = cmd.Process.Kill()
+	killGroup(cmd)
 	return true
 }
 

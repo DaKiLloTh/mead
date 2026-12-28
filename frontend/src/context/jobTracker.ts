@@ -44,6 +44,20 @@ export interface JobState {
    * without guessing from its output text.
    */
   interactive: boolean
+  /**
+   * What a running job that has printed nothing for a while is waiting on,
+   * found by the backend from the job's process tree. Cleared when the job
+   * prints again or finishes. Absent when it isn't waiting.
+   */
+  waiting?: WaitReason
+}
+
+/** The reasons the backend gives for a quiet job (internal/jobs/waiting.go). */
+export type WaitReason = 'diskImage' | 'diskImageStuck' | 'password'
+
+export interface JobWaitingPayload {
+  id: string
+  reason: WaitReason | ''
 }
 
 export type ToastType = 'success' | 'error' | 'info'
@@ -123,7 +137,17 @@ export class JobTracker {
   handleOutput = (payload: JobOutputPayload): void => {
     this.setJobs(
       this.jobs.map((j) =>
-        j.id === payload.id ? { ...j, lines: [...j.lines, { stream: payload.stream, text: payload.line }] } : j
+        j.id === payload.id
+          ? { ...j, waiting: undefined, lines: [...j.lines, { stream: payload.stream, text: payload.line }] }
+          : j
+      )
+    )
+  }
+
+  handleWaiting = (payload: JobWaitingPayload): void => {
+    this.setJobs(
+      this.jobs.map((j) =>
+        j.id === payload.id && j.status === 'running' ? { ...j, waiting: payload.reason || undefined } : j
       )
     )
   }
@@ -137,6 +161,7 @@ export class JobTracker {
             exitCode: payload.exitCode,
             error: payload.error,
             endedAt: this.now(),
+            waiting: undefined,
           }
         : j
     )

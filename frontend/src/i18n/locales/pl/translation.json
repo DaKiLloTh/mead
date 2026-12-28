@@ -975,7 +975,11 @@
     "notifyFailed": "Nie powiodło się. Kliknij, aby zobaczyć, co poszło nie tak.",
     "statusSuccess": "Zakończono pomyślnie",
     "statusFailed": "Niepowodzenie",
-    "outputLabel": "Dane wyjściowe zadania"
+    "outputLabel": "Dane wyjściowe zadania",
+    "waitingLabel": "Dlaczego to trwa",
+    "waitDiskImage": "Pobieranie się zakończyło, a macOS otwiera obraz dysku. W dużej aplikacji może to chwilę potrwać albo okno macOS czeka na Ciebie: poszukaj okna dotyczącego obrazu dysku, na przykład z umową licencyjną lub pytaniem o bezpieczeństwo.",
+    "waitDiskImageStuck": "macOS otwiera obraz dysku od ponad minuty i może nie odpowiadać w sprawie swoich dysków. Pobrany plik jest w porządku. Anuluj to zadanie, uruchom Maca ponownie i spróbuj jeszcze raz. Ukończone pobieranie zostanie użyte ponownie.",
+    "waitPassword": "Może czekać na Ciebie prośba o hasło, być może za innym oknem. Poszukaj okna macOS z prośbą o hasło."
   },
   "confirmDialog": {
     "cancel": "Anuluj",

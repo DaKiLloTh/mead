@@ -937,7 +937,11 @@
     "notifyFailed": "Fehlgeschlagen. Klicke, um zu sehen, was schiefgelaufen ist.",
     "statusSuccess": "Erfolgreich",
     "statusFailed": "Fehlgeschlagen",
-    "outputLabel": "Ausgabe des Auftrags"
+    "outputLabel": "Ausgabe des Auftrags",
+    "waitingLabel": "Warum das so lange dauert",
+    "waitDiskImage": "Der Download ist fertig und macOS öffnet das Disk-Image. Bei einer großen App kann das dauern, oder ein macOS-Fenster wartet auf dich: Such nach einem Dialog zum Disk-Image, etwa einer Lizenzvereinbarung oder einer Sicherheitsabfrage.",
+    "waitDiskImageStuck": "macOS öffnet das Disk-Image seit über einer Minute und antwortet möglicherweise nicht mehr zu seinen Laufwerken. Der Download ist in Ordnung. Brich diesen Auftrag ab, starte den Mac neu und versuche es erneut. Der fertige Download wird wiederverwendet.",
+    "waitPassword": "Möglicherweise wartet eine Passwortabfrage auf dich, vielleicht hinter einem anderen Fenster. Such nach einem macOS-Fenster, das nach deinem Passwort fragt."
   },
   "confirmDialog": {
     "cancel": "Abbrechen",

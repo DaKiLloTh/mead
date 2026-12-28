@@ -937,7 +937,11 @@
     "notifyFailed": "Başarısız oldu. Neyin ters gittiğini görmek için tıklayın.",
     "statusSuccess": "Başarılı",
     "statusFailed": "Başarısız",
-    "outputLabel": "İş çıktısı"
+    "outputLabel": "İş çıktısı",
+    "waitingLabel": "Neden uzun sürüyor",
+    "waitDiskImage": "İndirme bitti ve macOS disk görüntüsünü açıyor. Büyük bir uygulamada bu biraz sürebilir ya da bir macOS penceresi sizi bekliyor olabilir: lisans sözleşmesi veya güvenlik sorusu gibi disk görüntüsüyle ilgili bir pencere arayın.",
+    "waitDiskImageStuck": "macOS disk görüntüsünü bir dakikadan uzun süredir açıyor ve disklerine yanıt vermiyor olabilir. İndirme sorunsuz. Bu işi iptal edin, Mac'i yeniden başlatın ve tekrar deneyin. Tamamlanan indirme yeniden kullanılır.",
+    "waitPassword": "Sizi bir parola istemi bekliyor olabilir, belki başka bir pencerenin arkasında. Parolanızı isteyen bir macOS penceresi arayın."
   },
   "confirmDialog": {
     "cancel": "İptal",

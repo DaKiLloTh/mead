@@ -937,7 +937,11 @@
     "notifyFailed": "Failed. Click to see what went wrong.",
     "statusSuccess": "Succeeded",
     "statusFailed": "Failed",
-    "outputLabel": "Job output"
+    "outputLabel": "Job output",
+    "waitingLabel": "Why this is taking a while",
+    "waitDiskImage": "The download is done and macOS is opening the disk image. This can take a while for a large app, or a macOS window may be waiting for you: check for a dialog about the disk image, such as a license agreement or a security prompt.",
+    "waitDiskImageStuck": "macOS has been opening the disk image for over a minute and may not be answering about its disks. The download is fine. Cancel this job, restart your Mac and try again. The finished download is reused.",
+    "waitPassword": "A password prompt may be waiting for you, perhaps behind another window. Check for a macOS window asking for your password."
   },
   "confirmDialog": {
     "cancel": "Cancel",

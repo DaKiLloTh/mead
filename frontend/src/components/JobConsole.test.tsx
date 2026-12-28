@@ -43,6 +43,46 @@ describe('JobConsole', () => {
     expect(() => render(<JobConsole />)).not.toThrow()
   })
 
+  it('says why a quiet running job is waiting, and only while it is running', () => {
+    const job = {
+      id: 'j1',
+      title: 'Upgrade some-app',
+      status: 'running',
+      startedAt: 0,
+      quiet: false,
+      interactive: false,
+      lines: [{ stream: 'stdout', text: '==> Fetching downloads for: some-app' }],
+      waiting: 'diskImage',
+    }
+    mockJobs.open = true
+    mockJobs.value = [job]
+    const { container, unmount } = render(<JobConsole />)
+    const note = screen.getByRole('status')
+    expect(note.textContent).toContain('jobConsole.waitDiskImage')
+    expect(note.getAttribute('data-waiting')).toBe('diskImage')
+    unmount()
+
+    mockJobs.value = [{ ...job, waiting: 'diskImageStuck' }]
+    render(<JobConsole />)
+    expect(screen.getByRole('status').textContent).toContain('jobConsole.waitDiskImageStuck')
+    cleanup()
+
+    mockJobs.value = [{ ...job, waiting: 'password' }]
+    render(<JobConsole />)
+    expect(screen.getByRole('status').textContent).toContain('jobConsole.waitPassword')
+    cleanup()
+
+    mockJobs.value = [{ ...job, waiting: undefined }]
+    render(<JobConsole />)
+    expect(screen.queryByRole('status')).toBeNull()
+    cleanup()
+
+    mockJobs.value = [{ ...job, status: 'error', endedAt: 1, waiting: 'diskImage' }]
+    const again = render(<JobConsole />)
+    expect(again.container.querySelector('[data-waiting]')).toBeNull()
+    expect(container).toBeTruthy()
+  })
+
   it('keeps brew spacing, marks errors and uses icons for close and collapse', () => {
     mockJobs.value = [
       {

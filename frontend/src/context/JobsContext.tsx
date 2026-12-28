@@ -87,6 +87,7 @@ export function startJobEvents() {
   eventsStarted = true
   Events.On('job:start', (event) => tracker.handleStart(event.data))
   Events.On('job:output', (event) => tracker.handleOutput(event.data))
+  Events.On('job:waiting', (event) => tracker.handleWaiting(event.data))
   Events.On('job:done', (event) => tracker.handleDone(event.data))
   // The user clicked a job's notification.
   Events.On('job:show', (event) => {

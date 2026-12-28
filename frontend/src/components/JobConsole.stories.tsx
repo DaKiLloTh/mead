@@ -95,7 +95,25 @@ const columnsJob: JobState = {
   ],
 }
 
+// brew has printed nothing for a while and its process tree holds hdiutil.
+const waitingJob = (waiting: NonNullable<JobState['waiting']>): JobState => ({
+  id: 'upgrade-some-app',
+  title: 'Upgrade some-app',
+  status: 'running',
+  startedAt: Date.now() - 40_000,
+  quiet: false,
+  interactive: false,
+  waiting,
+  lines: [
+    { stream: 'stdout', text: '==> Would upgrade 1 requested outdated package' },
+    { stream: 'stdout', text: '==> Fetching downloads for: some-app' },
+  ],
+})
+
 const scenarios = {
+  waitingDiskImage: [waitingJob('diskImage')],
+  waitingDiskImageStuck: [waitingJob('diskImageStuck')],
+  waitingPassword: [waitingJob('password')],
   columns: [columnsJob],
   empty: [],
   running: [runningJob],
@@ -162,6 +180,47 @@ export const Collapsed: Story = {
 
 export const AwaitingPassword: Story = {
   args: { scenario: 'awaitingPassword' },
+}
+
+/** A quiet job says why, in words, with a label for screen readers. */
+export const WaitingOnDiskImage: Story = {
+  args: { scenario: 'waitingDiskImage' },
+  play: async ({ canvas }) => {
+    const note = await canvas.findByRole('status')
+    await expect(note).toHaveTextContent('macOS is opening the disk image')
+    await expect(note).toHaveTextContent('check for a dialog')
+    await expect(note).toHaveTextContent('Why this is taking a while')
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeVisible()
+  },
+}
+
+export const WaitingOnDiskImageStuck: Story = {
+  args: { scenario: 'waitingDiskImageStuck' },
+  play: async ({ canvas }) => {
+    const note = await canvas.findByRole('status')
+    await expect(note).toHaveTextContent('The download is fine')
+    await expect(note).toHaveTextContent('restart your Mac')
+    await expect(note).not.toHaveTextContent('Time Machine')
+  },
+}
+
+export const WaitingOnPassword: Story = {
+  args: { scenario: 'waitingPassword' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('status')).toHaveTextContent('asking for your password')
+  },
+}
+
+/** The note is plain text on the console's own surface, at 4.5:1 or better. */
+export const WaitingNoteIsReadable: Story = {
+  args: { scenario: 'waitingDiskImage' },
+  play: async ({ canvas }) => {
+    const note = await canvas.findByRole('status')
+    const bg = getComputedStyle(note).backgroundColor
+    const parentBg = getComputedStyle(note.parentElement!).backgroundColor
+    // the note's own fill is translucent, so compare against the opaque surface behind it
+    await expect(ratio(getComputedStyle(note).color, bg.includes('rgba') ? parentBg : bg)).toBeGreaterThanOrEqual(4.5)
+  },
 }
 
 export const UntrustedTap: Story = {

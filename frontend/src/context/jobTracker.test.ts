@@ -174,6 +174,46 @@ describe('interactive jobs', () => {
   })
 })
 
+describe('waiting jobs', () => {
+  const last = (snaps: JobState[][]) => snaps.at(-1)![0]
+
+  it('records why a quiet job is waiting, then clears it when the job prints again', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'j', title: 'Upgrade some-app' })
+    tracker.handleOutput({ id: 'j', line: '==> Fetching downloads', stream: 'stdout' })
+
+    tracker.handleWaiting({ id: 'j', reason: 'diskImage' })
+    expect(last(jobsSnapshots).waiting).toBe('diskImage')
+    tracker.handleWaiting({ id: 'j', reason: 'diskImageStuck' })
+    expect(last(jobsSnapshots).waiting).toBe('diskImageStuck')
+
+    tracker.handleOutput({ id: 'j', line: '==> Installing Cask', stream: 'stdout' })
+    expect(last(jobsSnapshots).waiting).toBeUndefined()
+  })
+
+  it('clears when the backend says it is no longer waiting, and when the job finishes', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'j', title: 'Upgrade some-app' })
+    tracker.handleWaiting({ id: 'j', reason: 'password' })
+    tracker.handleWaiting({ id: 'j', reason: '' })
+    expect(last(jobsSnapshots).waiting).toBeUndefined()
+
+    tracker.handleWaiting({ id: 'j', reason: 'diskImage' })
+    tracker.handleDone({ id: 'j', success: false, exitCode: -1 })
+    expect(last(jobsSnapshots).waiting).toBeUndefined()
+    // a late event for a finished job changes nothing
+    tracker.handleWaiting({ id: 'j', reason: 'diskImage' })
+    expect(last(jobsSnapshots).waiting).toBeUndefined()
+  })
+
+  it('ignores a job it does not know', () => {
+    const { tracker, jobsSnapshots } = makeTracker()
+    tracker.handleStart({ id: 'a', title: 'A' })
+    tracker.handleWaiting({ id: 'zzz', reason: 'diskImage' })
+    expect(last(jobsSnapshots).waiting).toBeUndefined()
+  })
+})
+
 // Reproduces the shape of the ORIGINAL (pre-fix) resolver bookkeeping in
 // JobsContext.tsx: the resolver was registered only *after* `action()`
 // resolved, with no fallback check for a job that had already reached a

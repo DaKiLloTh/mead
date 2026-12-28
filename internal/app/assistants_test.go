@@ -744,3 +744,22 @@ func TestAssistantUpgradeRecordsVersions(t *testing.T) {
 		t.Errorf("history = %+v", h)
 	}
 }
+
+func TestAssistantJobLogSaysWhatARunningJobIsWaitingOn(t *testing.T) {
+	p := allowInstall()
+	p.Tools[mcpserver.JobLog] = true
+	e := newAssistantEnv(t, p)
+	e.app.jobs = jobs.NewManager()
+	l := e.app.jobs.Log()
+	l.Record("job:start", jobs.StartEvent{ID: "j", Title: "Upgrade some-app"})
+	l.Record("job:waiting", jobs.WaitingEvent{ID: "j", Reason: jobs.WaitDiskImage})
+	res := e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
+	if len(res.Jobs) != 1 || !strings.Contains(res.Jobs[0].Waiting, "opening the disk image") {
+		t.Fatalf("waiting: %+v", res.Jobs)
+	}
+	l.Record("job:waiting", jobs.WaitingEvent{ID: "j", Reason: ""})
+	res = e.app.assistantChange(context.Background(), mcpserver.ChangeRequest{Action: mcpserver.JobLog})
+	if res.Jobs[0].Waiting != "" {
+		t.Errorf("no longer waiting, got %q", res.Jobs[0].Waiting)
+	}
+}
