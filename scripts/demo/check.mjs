@@ -113,7 +113,9 @@ const chatText = (f) => f.evaluate(() => document.querySelector('#assistant-pane
 async function landed(f, id) {
   const rec = await f.evaluate(() => document.documentElement.dataset.demoLanded ?? '')
   const hit = rec.split(';').find((e) => e.startsWith(id + '|'))
-  return hit ? { on: [id], tip: hit.slice(id.length + 1) } : null
+  if (!hit) return null
+  const seen = await f.evaluate((i) => window.__demoLanded?.[i] ?? { chat: '', page: '' }, id)
+  return { on: [id], tip: hit.slice(id.length + 1), chat: seen.chat, page: seen.page }
 }
 
 async function pointer(f) {
@@ -152,7 +154,7 @@ try {
 
     const first = await until(() => landed(f, 'updates-upgrade-all'), 'the pointer on Upgrade all', 60000)
     check(true, `the pointer lands on updates-upgrade-all, tip "${first.tip}"`)
-    const text1 = await chatText(f)
+    const text1 = first.chat
     check(
       text1.includes('How do I update everything?') && text1.includes('Upgrade all'),
       'Meadow was asked and answered about updating'
@@ -161,13 +163,13 @@ try {
 
     const second = await until(() => landed(f, 'security-row-upgrade'), 'the pointer on the vulnerable rows', 60000)
     check(true, `the pointer lands on security-row-upgrade, tip "${second.tip}"`)
-    const text2 = await chatText(f)
+    const text2 = second.chat
     check(
       text2.includes('Is anything I have vulnerable?') && text2.includes('openssl@3'),
       'Meadow was asked and answered about vulnerabilities'
     )
     check(
-      await f.evaluate(() => document.body.innerText.includes('CVE-2026-31337')),
+      second.page.includes('CVE-2026-31337'),
       'the Security view shows the vulnerability rows'
     )
     await shot(page, 'tour-2-security')
@@ -395,7 +397,7 @@ try {
     const hit = f.getByText('ripgrep', { exact: true }).first()
     await until(() => hit.isVisible(), 'the ripgrep result')
     await hit.click()
-    await f.getByRole('dialog', { name: 'ripgrep', exact: true }).getByRole('button', { name: 'Try it' }).click()
+    await f.getByRole('dialog', { name: 'ripgrep', exact: true }).getByRole('button', { name: 'Try it', exact: true }).click()
     const dialog = f.getByRole('dialog', { name: 'Try ripgrep' })
     await until(() => dialog.isVisible(), 'the Try it dialog')
     const command = dialog.getByRole('combobox', { name: 'Command' })

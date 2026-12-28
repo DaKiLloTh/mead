@@ -104,6 +104,13 @@ void initI18n().finally(() => {
             const tip = document.querySelector('[data-testid="guide-tip"]')?.textContent ?? ''
             document.documentElement.dataset.demoLanded =
               (document.documentElement.dataset.demoLanded ?? '') + `${p.id}|${tip};`
+            // What was on screen at that moment, so a slow test checks the step it saw land.
+            const w = window as unknown as { __demoLanded?: Record<string, { chat: string; page: string }> }
+            w.__demoLanded = w.__demoLanded ?? {}
+            w.__demoLanded[p.id] ??= {
+              chat: document.querySelector<HTMLElement>('#assistant-panel')?.innerText ?? '',
+              page: document.body.innerText,
+            }
           }
         }
       }, 50)
