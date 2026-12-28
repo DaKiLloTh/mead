@@ -1694,7 +1694,10 @@
   },
   "toasts": {
     "label": "通知",
-    "more": "还有 {{count}} 条"
+    "more": "还有 {{count}} 条",
+    "jobDone": "{{title}}已完成",
+    "jobFailed": "{{title}}失败",
+    "jobFailedWith": "{{title}}失败：{{error}}"
   },
   "snapshots": {
     "title": "快照",

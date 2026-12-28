@@ -390,3 +390,13 @@ describe('Russian navigation labels', () => {
     expect(ru.discover.title).toBe(ru.nav.items.discover)
   })
 })
+
+describe('copy style', () => {
+  it('has no em-dash in any locale', () => {
+    const dir = path.join(path.dirname(enPath), '..')
+    for (const locale of readdirSync(dir)) {
+      const text = readFileSync(path.join(dir, locale, 'translation.json'), 'utf8')
+      expect(text.includes('\u2014'), `${locale} has an em-dash`).toBe(false)
+    }
+  })
+})

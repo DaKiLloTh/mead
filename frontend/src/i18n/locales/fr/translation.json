@@ -1725,7 +1725,10 @@
   },
   "toasts": {
     "label": "Notifications",
-    "more": "+{{count}} de plus"
+    "more": "+{{count}} de plus",
+    "jobDone": "{{title}} terminé",
+    "jobFailed": "{{title}} a échoué",
+    "jobFailedWith": "{{title}} a échoué : {{error}}"
   },
   "snapshots": {
     "title": "Instantanés",

@@ -75,6 +75,12 @@ const tracker = new JobTracker({
   ownJobsOnly: thisWindow.kind !== 'main',
   onJobsChange: (next) => (jobsSignal.value = next),
   onNotify: (type, message) => pushToast(type, message),
+  describeResult: (title, success, error) =>
+    success
+      ? i18n.t('toasts.jobDone', { title })
+      : error
+        ? i18n.t('toasts.jobFailedWith', { title, error })
+        : i18n.t('toasts.jobFailed', { title }),
   onJobStarted: showJob,
   onJobDone: notifyJobDone,
 })

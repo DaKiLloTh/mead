@@ -104,6 +104,8 @@ export interface JobTrackerCallbacks {
   /** Called synchronously whenever the tracked job list changes, so a host (the jobs signal store) can mirror it. */
   onJobsChange: (jobs: JobState[]) => void
   onNotify: (type: ToastType, message: string) => void
+  /** Words the finished-job toast. Defaults to English; the app passes the translated one. */
+  describeResult?: (title: string, success: boolean, error?: string) => string
   /** Called when a job that isn't quiet finishes. */
   onJobDone?: (job: JobState) => void
   /** Called when a new job starts (e.g. to auto-select it / open a console). */
@@ -115,6 +117,11 @@ export interface JobTrackerCallbacks {
   ownJobsOnly?: boolean
   /** Injectable clock, primarily for tests. */
   now?: () => number
+}
+
+function describeResultEnglish(title: string, success: boolean, error?: string): string {
+  if (success) return `${title} finished`
+  return error ? `${title} failed: ${error}` : `${title} failed`
 }
 
 export class JobTracker {
@@ -231,10 +238,8 @@ export class JobTracker {
     this.callbacks.onJobDone?.(job)
     if (this.callbacks.ownJobsOnly && !resolve) return
 
-    this.callbacks.onNotify(
-      payload.success ? 'success' : 'error',
-      payload.success ? `${job.title} — done` : `${job.title} — failed${payload.error ? `: ${payload.error}` : ''}`
-    )
+    const describe = this.callbacks.describeResult ?? describeResultEnglish
+    this.callbacks.onNotify(payload.success ? 'success' : 'error', describe(job.title, payload.success, payload.error))
   }
 
   /**
