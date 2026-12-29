@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.0](https://github.com/DaKiLloTh/mead/compare/v3.6.0...v3.7.0) (2026-12-29)
+
+
+### Features
+
+* Remove entry for a renamed cask ([#552](https://github.com/DaKiLloTh/mead/issues/552)) ([e233e4a](https://github.com/DaKiLloTh/mead/commit/e233e4a017d0b4ee471628175c927705d88bb28e))
+
 ## [3.6.0](https://github.com/DaKiLloTh/mead/compare/v3.5.0...v3.6.0) (2026-12-28)
 
 
