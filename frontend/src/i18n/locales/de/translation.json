@@ -666,8 +666,15 @@
     "casksConfirmRemoveBody": "Die App ist schon weg. Das entfernt Homebrews Eintrag dazu (brew uninstall --cask). Keine Ihrer Dateien wird gelöscht.",
     "casksConfirmRemoveSteps": "Die eigenen Deinstallationsschritte des Casks laufen:\n{{steps}}",
     "casksForce": "Erzwingen (--force). Nur wenn das normale Entfernen scheiterte: Homebrew ignoriert dann Fehler dieser Schritte und entfernt die Ordner des Casks trotzdem.",
-    "casksRenamed": "Hat sich selbst unter neuem Namen aktualisiert: {{app}}{{version}}. Homebrews Eintrag hinkt hinterher, das schadet nicht. Neu installieren oder aktualisieren holt ihn nach, oder einfach so lassen.",
-    "tabSnapshots": "Schnappschüsse"
+    "casksRenamed": "Hat sich selbst unter neuem Namen aktualisiert: {{app}}{{version}}. Homebrews Eintrag hinkt hinterher, das schadet nicht.",
+    "tabSnapshots": "Schnappschüsse",
+    "casksOptionReinstall": "Homebrew verwaltet die App wieder",
+    "casksOptionRemove": "App behalten, Homebrew vergisst sie",
+    "casksOptionSkip": "Lassen",
+    "casksCaughtUp": "Homebrews Cask steht jetzt bei {{version}}, wie die App auf dem Mac.",
+    "casksEntryBlocked": "Eintrag entfernen wird nicht angeboten: Homebrews Ordner dafür enthält {{file}}, also mehr als seinen Eintrag.",
+    "casksEntryConfirmTitle": "Homebrews Eintrag für {{name}} entfernen?",
+    "casksEntryConfirmBody": "Homebrew führt {{name}} nicht mehr auf. {{app}} bleibt, wie es ist, und aktualisiert sich weiter selbst. Sonst ändert sich nichts.\n\nUm den Cask zurückzuholen, nutze in der Suche Neu installieren."
   },
   "history": {
     "title": "Verlauf",

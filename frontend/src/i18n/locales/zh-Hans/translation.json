@@ -652,8 +652,15 @@
     "casksConfirmRemoveBody": "应用已经不在了。这会移除 Homebrew 对它的记录（brew uninstall --cask）。不会删除你的任何文件。",
     "casksConfirmRemoveSteps": "将运行该 Cask 自带的卸载步骤：\n{{steps}}",
     "casksForce": "强制（--force）。仅在正常移除失败时使用：Homebrew 会忽略这些步骤的错误，并仍然移除该 Cask 的文件夹。",
-    "casksRenamed": "应用自行更新并改了名字：{{app}}{{version}}。Homebrew 的记录落后了，但没有影响。可以重新安装或升级来跟上，也可以不管。",
-    "tabSnapshots": "快照"
+    "casksRenamed": "应用自行更新并改了名字：{{app}}{{version}}。Homebrew 的记录落后了，但没有影响。",
+    "tabSnapshots": "快照",
+    "casksOptionReinstall": "Homebrew 重新管理这个应用",
+    "casksOptionRemove": "保留应用，Homebrew 忘掉它",
+    "casksOptionSkip": "不处理",
+    "casksCaughtUp": "Homebrew 的 cask 现在是 {{version}}，与磁盘上的应用一致。",
+    "casksEntryBlocked": "不提供移除条目：Homebrew 的文件夹里有 {{file}}，不只是记录。",
+    "casksEntryConfirmTitle": "移除 Homebrew 中 {{name}} 的条目？",
+    "casksEntryConfirmBody": "Homebrew 不再列出 {{name}}。{{app}} 保持原样，继续自行更新。其他都不变。\n\n要找回这个 cask，请在搜索中使用重新安装。"
   },
   "history": {
     "title": "历史记录",

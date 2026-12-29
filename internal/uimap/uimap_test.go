@@ -76,6 +76,7 @@ func TestNewerScreensCanBePointedAt(t *testing.T) {
 		"casks-check":               "maintenance",
 		"casks-row-reinstall":       "maintenance",
 		"casks-row-remove":          "maintenance",
+		"casks-row-remove-entry":    "maintenance",
 		"casks-row-skip":            "maintenance",
 		"install-options":           "dialog:install-preview",
 		"install-command":           "dialog:install-preview",

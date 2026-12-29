@@ -112,10 +112,10 @@ export const BrokenCasks: Story = {
     const list = await canvas.findByRole('list', { name: 'Find casks with a missing or half-updated app' })
     await expect(within(list).getByText('App not found in /Applications')).toBeVisible()
     await expect(within(list).getByText('/Applications/Firefox.app')).toBeVisible()
-    await expect(within(list).getByText(/Updated itself to a new name: Alfred 6.app \(6.0\)/)).toBeVisible()
+    await expect(within(list).getByText(/Updated itself to a new name: Alfred 6.app \(6.0.3\)/)).toBeVisible()
     await expect(within(list).getByText(/The app is version 6.1, Homebrew installed 6.0/)).toBeVisible()
-    // A renamed app or a different version is only shown: there's nothing to remove.
-    await expect(within(list).getAllByRole('button', { name: /^Remove entry / })).toHaveLength(1)
+    // A different version is only shown: there's nothing to remove. A renamed app can have its entry removed.
+    await expect(within(list).getAllByRole('button', { name: /^Remove entry / })).toHaveLength(2)
     await expect(within(list).getAllByRole('button', { name: /^Reinstall / })).toHaveLength(3)
     await expect(within(list).getAllByRole('button', { name: /^Skip / })).toHaveLength(3)
     await expectNoA11yViolations(canvasElement)
@@ -129,6 +129,82 @@ export const RemoveACaskEntry: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Remove entry firefox' }))
     // Storybook's confirm agrees by itself, and the check runs again afterwards.
     await expect(await canvas.findByRole('button', { name: 'Remove entry firefox' })).toBeEnabled()
+  },
+}
+
+const renamedIssue = {
+  name: 'alfred',
+  kind: 'renamed',
+  version: '5.8.1,2349',
+  missing: ['/Applications/Alfred 5.app'],
+  folder: '/Applications',
+  renamedTo: '/Applications/Alfred 6.app',
+  onDisk: '6.0.3',
+  uninstallSteps: [],
+  skipped: false,
+  caskMatches: false,
+  canRemoveEntry: true,
+}
+
+/**
+ * An app that updated itself under a new name: Reinstall, Remove entry and Skip
+ * are the same kind of button, each with one line, and none is suggested. The
+ * cask has caught up, and the page says so as a fact.
+ */
+export const RenamedCaskChoices: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    const list = await canvas.findByRole('list', { name: 'Find casks with a missing or half-updated app' })
+    await expect(
+      within(list).getByText(/Homebrew's cask is now at 6.0.3,2410, the same as the app on disk/)
+    ).toBeVisible()
+    const buttons = ['Reinstall alfred', 'Remove entry alfred', 'Skip alfred'].map((name) =>
+      within(list).getByRole('button', { name })
+    )
+    // Equal buttons: none is primary, and they share one style.
+    for (const b of buttons) {
+      await expect(b).toBeEnabled()
+      await expect(b).not.toHaveClass('btn-primary')
+      await expect(b).toHaveClass('btn', 'btn-xs')
+      await expect(b).not.toHaveClass('btn-ghost')
+    }
+    await expect(within(list).getByText('Homebrew manages the app again')).toBeVisible()
+    await expect(within(list).getByText('Keep the app, Homebrew forgets it')).toBeVisible()
+    await expect(within(list).getByText('Leave it')).toBeVisible()
+    await expectNoA11yViolations(canvasElement)
+  },
+}
+
+/** Remove entry asks first (the mock confirm agrees), runs as a job, and the check runs again. */
+export const RemoveARenamedCaskEntry: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Remove entry alfred' }))
+    await expect(await canvas.findByRole('button', { name: 'Remove entry alfred' })).toBeEnabled()
+  },
+}
+
+/** Homebrew's folder holds a real file, so Remove entry isn't offered and the page says why. */
+export const RenamedCaskWithARealFile: Story = {
+  parameters: {
+    backend: {
+      'app.App.CheckCasks': () => ({
+        checked: 14,
+        issues: [{ ...renamedIssue, canRemoveEntry: false, entryBlocker: '5.8.1,2349/Alfred Installer.pkg' }],
+      }),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Repair' }))
+    const list = await canvas.findByRole('list', { name: 'Find casks with a missing or half-updated app' })
+    await expect(
+      within(list).getByText(/holds 5.8.1,2349\/Alfred Installer.pkg, which is more than its record/)
+    ).toBeVisible()
+    await expect(within(list).queryByRole('button', { name: 'Remove entry alfred' })).toBeNull()
+    await expect(within(list).getByRole('button', { name: 'Reinstall alfred' })).toBeVisible()
+    await expect(within(list).getByRole('button', { name: 'Skip alfred' })).toBeVisible()
+    // The cask is behind the app here, so nothing is said about it catching up.
+    await expect(within(list).queryByText(/the same as the app on disk/)).toBeNull()
   },
 }
 

@@ -49,6 +49,9 @@ type ChangeInfo struct {
 	// the kind the caller gave the job, not read from its title or commands
 	// (with packages snoozed, Upgrade all names the rest).
 	UpgradeAll bool
+	// Snapshot asks for the snapshot even though no brew command changes
+	// packages, for a job that removes Homebrew's record of one itself.
+	Snapshot bool
 }
 
 // hookState is a job that has a before-change hook to wait for. It lets Cancel
@@ -126,7 +129,7 @@ func touchesPackages(cmds [][]string) bool {
 // A job cancelled while the hook runs, or before it starts, never runs.
 func (jm *Manager) withBefore(id string, info ChangeInfo, run func()) (func(), bool) {
 	hook := jm.queue.before
-	if hook == nil || !touchesPackages(info.Cmds) {
+	if hook == nil || (!info.Snapshot && !touchesPackages(info.Cmds)) {
 		return run, false
 	}
 	ctx, cancel := context.WithCancel(context.Background())

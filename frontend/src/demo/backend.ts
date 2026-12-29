@@ -580,6 +580,7 @@ const changing = [
   'Reinstall',
   'ReinstallWith',
   'RemoveAssistant',
+  'RemoveCaskEntry',
   'RemoveEntryFromBrewfile',
   'RemoveFromBrewfile',
   'RemoveQuarantine',

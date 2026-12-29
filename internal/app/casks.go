@@ -24,19 +24,83 @@ func (a *App) CheckCasks() (brew.CaskCheck, error) {
 	})
 }
 
+// TestCaskroomEnv names a folder holding a fake Caskroom and Applications
+// folder (<dir>/Caskroom, <dir>/Applications, <dir>/receipts), which the check
+// and Remove entry use in place of Homebrew's. It lets a test drive the real
+// app against casks it made up, so nothing real is read or removed. Like
+// MEAD_DRY_RUN, only the server build and go test honour it.
+const TestCaskroomEnv = "MEAD_TEST_CASKROOM"
+
+// caskroomRoot is the Caskroom the check reads and Remove entry changes.
+func (a *App) caskroomRoot(ctx context.Context) (string, error) {
+	if a.caskroom != "" {
+		return a.caskroom, nil
+	}
+	if dir := os.Getenv(TestCaskroomEnv); dryrun.Honoured() && filepath.IsAbs(dir) {
+		return filepath.Join(filepath.Clean(dir), "Caskroom"), nil
+	}
+	return brew.CaskroomPath(ctx)
+}
+
 func (a *App) checkCasks(ctx context.Context) (brew.CaskCheck, error) {
-	root := a.caskroom
-	if root == "" {
-		var err error
-		if root, err = brew.CaskroomPath(ctx); err != nil {
-			return brew.CaskCheck{}, err
-		}
+	root, err := a.caskroomRoot(ctx)
+	if err != nil {
+		return brew.CaskCheck{}, err
 	}
 	opt := brew.DefaultCaskCheckOptions(ctx, a.store.CaskAppDir(), a.store.SkippedCasks())
+	if dir := os.Getenv(TestCaskroomEnv); a.caskroom == "" && dryrun.Honoured() && filepath.IsAbs(dir) {
+		dir = filepath.Clean(dir)
+		opt.AppDir, opt.AppDirs = filepath.Join(dir, "Applications"), []string{filepath.Join(dir, "Applications")}
+		opt.ReceiptsDir = filepath.Join(dir, "receipts")
+	}
 	if a.caskCheckOptions != nil {
 		a.caskCheckOptions(&opt)
 	}
 	return brew.CheckCaskroom(root, opt), nil
+}
+
+// RemoveCaskEntry removes Homebrew's record of a cask whose app updated itself
+// under a new name, and nothing else. The app stays where it is and keeps its
+// own updates, and brew isn't run, so the cask's uninstall steps don't. It
+// removes Caskroom/<name> only when that folder holds nothing but Homebrew's
+// own record (.metadata and symlinks), and only for a cask the check still
+// finds renamed. It runs as a job, after a snapshot of what is installed.
+func (a *App) RemoveCaskEntry(name string) string {
+	title := "Remove Homebrew's entry for " + name
+	if err := brew.ValidName(name); err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	ctx, cancel := context.WithTimeout(a.previewContext(), 45*time.Second)
+	defer cancel()
+	res, err := a.checkCasks(ctx)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	var issue *brew.CaskIssue
+	for i := range res.Issues {
+		if res.Issues[i].Name == name {
+			issue = &res.Issues[i]
+		}
+	}
+	switch {
+	case issue == nil || issue.Kind != brew.CaskRenamed:
+		return a.jobs.Fail(title, name+" is no longer a cask whose app was renamed, so nothing was removed.")
+	case !issue.CanRemoveEntry:
+		return a.jobs.Fail(title, name+" has "+issue.EntryBlocker+" in Homebrew's folder, which is more than its record, so nothing was removed.")
+	}
+	root, err := a.caskroomRoot(ctx)
+	if err != nil {
+		return a.jobs.Fail(title, err.Error())
+	}
+	dir := filepath.Join(root, name)
+	return a.jobs.StartTask(title, "remove "+dir, "remove the Caskroom entry for "+name, a.record("remove entry", name, true),
+		func(out func(string)) error {
+			if err := brew.RemoveCaskEntry(root, name); err != nil {
+				return err
+			}
+			out("Removed " + dir + ". " + issue.RenamedTo + " was not touched.")
+			return nil
+		})
 }
 
 // SetCaskSkipped makes the check ignore a cask, or look at it again. For an

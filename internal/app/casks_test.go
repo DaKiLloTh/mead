@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"mead/internal/brew"
+	"mead/internal/jobs"
 	"mead/internal/store"
 )
 
@@ -241,5 +242,129 @@ func TestOpenTerminalWithReportsAFailure(t *testing.T) {
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 	if err := openTerminalWith("rg"); err == nil {
 		t.Error("a failed open wasn't reported")
+	}
+}
+
+// renamedCask puts an app that updated itself to a new name in the fake app
+// folder, with the cask's record laid out as Homebrew does.
+func renamedCask(t *testing.T, a *App, caskroom, apps string) string {
+	t.Helper()
+	addCask(t, caskroom, apps, "alfred", "Alfred 5.app", false)
+	receipt := `{"source":{"bundle_short_version":"1.0"},"uninstall_artifacts":[{"uninstall":[{"quit":["com.example.Alfred"]}]},{"app":["Alfred 5.app"]}]}`
+	if err := os.WriteFile(filepath.Join(caskroom, "alfred", ".metadata", "INSTALL_RECEIPT.json"), []byte(receipt), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(apps, "Alfred 6.app"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	prev := a.caskCheckOptions
+	a.caskCheckOptions = func(o *brew.CaskCheckOptions) {
+		prev(o)
+		o.ReadBundleID = func(string) string { return "com.example.Alfred" }
+		o.ReadVersion = func(string) string { return "6.0.3" }
+		o.ReadCaskVersion = func(string) string { return "6.0.3" }
+	}
+	return filepath.Join(caskroom, "alfred")
+}
+
+func removeEntryApp(t *testing.T) (*App, *jobEvents, string, string) {
+	t.Helper()
+	a, caskroom, apps := caskApp(t)
+	_, ev, _ := dryRunApp(t)
+	jm := jobs.NewManagerWithTools(
+		func() (string, error) { return "/nonexistent/brew", nil },
+		func() (string, error) { return "/nonexistent/mas", nil },
+		ev.emit)
+	a.jobs = jm
+	return a, ev, caskroom, apps
+}
+
+func TestRemoveCaskEntryRemovesOnlyHomebrewsRecord(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "")
+	a, ev, caskroom, apps := removeEntryApp(t)
+	entry := renamedCask(t, a, caskroom, apps)
+	got, _ := a.checkCasks(t.Context())
+	if len(got.Issues) != 1 || got.Issues[0].Kind != brew.CaskRenamed || !got.Issues[0].CanRemoveEntry || !got.Issues[0].CaskMatches {
+		t.Fatalf("check = %+v", got)
+	}
+	a.RemoveCaskEntry("alfred")
+	ev.wait(t, 1)
+	if d := ev.done[0]; !d.Success {
+		t.Fatalf("done = %+v, output %s", d, ev.joined())
+	}
+	if _, err := os.Lstat(entry); !os.IsNotExist(err) {
+		t.Errorf("the entry is still there: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(apps, "Alfred 6.app")); err != nil {
+		t.Errorf("the app was touched: %v", err)
+	}
+	if after, _ := a.checkCasks(t.Context()); len(after.Issues) != 0 || after.Checked != 0 {
+		t.Errorf("the check still lists it: %+v", after)
+	}
+	h := a.store.Snapshot().History
+	if len(h) != 1 || h[0].Action != "remove entry" || h[0].Name != "alfred" || !h[0].Success {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestRemoveCaskEntryDryRunLogsAndKeepsTheRecord(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "1")
+	a, ev, caskroom, apps := removeEntryApp(t)
+	entry := renamedCask(t, a, caskroom, apps)
+	a.RemoveCaskEntry("alfred")
+	ev.wait(t, 1)
+	if !strings.Contains(ev.joined(), "dry run: would remove the Caskroom entry for alfred") {
+		t.Errorf("output = %q", ev.joined())
+	}
+	if _, err := os.Lstat(entry); err != nil {
+		t.Errorf("a dry run removed the entry: %v", err)
+	}
+}
+
+func TestRemoveCaskEntryRefusesWhatItShouldNot(t *testing.T) {
+	t.Setenv("MEAD_DRY_RUN", "")
+	a, ev, caskroom, apps := removeEntryApp(t)
+	entry := renamedCask(t, a, caskroom, apps)
+	// A real file in the version folder, such as an installer package.
+	pkg := filepath.Join(entry, "1.0", "Setup.pkg")
+	if err := os.WriteFile(pkg, []byte("pkg"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := a.checkCasks(t.Context())
+	if i := got.Issues[0]; i.CanRemoveEntry || i.EntryBlocker != filepath.Join("1.0", "Setup.pkg") {
+		t.Fatalf("issue = %+v", i)
+	}
+	// A cask whose app is missing, not renamed.
+	addCask(t, caskroom, apps, "firefox", "Firefox.app", false)
+	// A name that isn't one.
+	for i, name := range []string{"alfred", "firefox", "../etc", "nothing"} {
+		a.RemoveCaskEntry(name)
+		ev.wait(t, i+1)
+		if d := ev.done[i]; d.Success || d.Error == "" {
+			t.Errorf("%s: done = %+v", name, d)
+		}
+	}
+	for _, p := range []string{pkg, filepath.Join(caskroom, "firefox")} {
+		if _, err := os.Lstat(p); err != nil {
+			t.Errorf("%s went: %v", p, err)
+		}
+	}
+	if h := a.store.Snapshot().History; len(h) != 0 {
+		t.Errorf("history = %+v", h)
+	}
+}
+
+func TestTestCaskroomEnvPointsTheCheckAtAFakeCaskroom(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv(TestCaskroomEnv, dir)
+	// A cask whose app is gone, in the fake Caskroom and fake Applications.
+	addCask(t, filepath.Join(dir, "Caskroom"), filepath.Join(dir, "Applications"), "firefox", "Firefox.app", false)
+	a := &App{store: store.NewInMemory()}
+	got, err := a.checkCasks(t.Context())
+	if err != nil || got.Checked != 1 || len(got.Issues) != 1 || got.Issues[0].Name != "firefox" {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if want := filepath.Join(dir, "Applications", "Firefox.app"); got.Issues[0].Missing[0] != want {
+		t.Errorf("looked for %v, want %s", got.Issues[0].Missing, want)
 	}
 }

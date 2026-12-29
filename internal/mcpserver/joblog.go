@@ -197,7 +197,7 @@ const auditPrompt = `Audit the Homebrew side of this Mac with mead, and give me 
 2. Write the report with a short heading for each check, most serious first:
    - Vulnerabilities: each affected package, its advisories and whether an update fixes it.
    - Broken packages: which library each is missing.
-   - Casks: apps deleted by hand or left half updated, and whether to reinstall or remove each.
+   - Casks: apps deleted by hand or left half updated, and whether to reinstall or remove each. For a renamed app, say what the options are and leave the choice to the user.
    - Doctor warnings: say which matter and which are usually harmless.
    - Disk use: the largest packages, and what cleaning up would free.
    - Leftovers: what's left behind by apps that were removed.

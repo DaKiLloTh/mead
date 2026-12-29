@@ -666,8 +666,15 @@
     "casksConfirmRemoveBody": "Uygulama zaten yok. Bu, Homebrew'un kaydını kaldırır (brew uninstall --cask). Hiçbir dosyanız silinmez.",
     "casksConfirmRemoveSteps": "Cask'in kendi kaldırma adımları çalışacak:\n{{steps}}",
     "casksForce": "Zorla (--force). Yalnızca normal kaldırma başarısız olduysa: Homebrew o adımlardaki hataları yok sayar ve cask klasörlerini yine de kaldırır.",
-    "casksRenamed": "Kendini yeni bir adla güncelledi: {{app}}{{version}}. Homebrew'un kaydı geride kalmış, bunun zararı yok. Yetiştirmek için yeniden kurun ya da yükseltin, ya da olduğu gibi bırakın.",
-    "tabSnapshots": "Anlık görüntüler"
+    "casksRenamed": "Kendini yeni bir adla güncelledi: {{app}}{{version}}. Homebrew'un kaydı geride kalmış, bunun zararı yok.",
+    "tabSnapshots": "Anlık görüntüler",
+    "casksOptionReinstall": "Homebrew uygulamayı yeniden yönetir",
+    "casksOptionRemove": "Uygulama kalır, Homebrew unutur",
+    "casksOptionSkip": "Olduğu gibi bırak",
+    "casksCaughtUp": "Homebrew'un cask'i artık {{version}} sürümünde, diskteki uygulamayla aynı.",
+    "casksEntryBlocked": "Kaydı kaldır sunulmuyor: Homebrew'un klasöründe kayıttan fazlası olan {{file}} var.",
+    "casksEntryConfirmTitle": "{{name}} için Homebrew kaydı kaldırılsın mı?",
+    "casksEntryConfirmBody": "Homebrew {{name}} uygulamasını listelemeyi bırakır. {{app}} olduğu gibi kalır ve kendi güncellemelerini almaya devam eder. Başka hiçbir şey değişmez.\n\nCask'i geri getirmek için Aramadan Yeniden kur'u kullanın."
   },
   "history": {
     "title": "Geçmiş",
