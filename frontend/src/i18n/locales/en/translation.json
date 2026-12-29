@@ -666,8 +666,15 @@
     "casksConfirmRemoveBody": "The app is already gone. This removes Homebrew's record of it (brew uninstall --cask). None of your files are deleted.",
     "casksConfirmRemoveSteps": "The cask's own uninstall steps will run:\n{{steps}}",
     "casksForce": "Force it (--force). Only if removing it normally failed: Homebrew then ignores errors from those steps and removes the cask's folders anyway.",
-    "casksRenamed": "Updated itself to a new name: {{app}}{{version}}. Homebrew's record is behind, which does no harm. Reinstall or upgrade it to catch up, or leave it.",
-    "tabSnapshots": "Snapshots"
+    "casksRenamed": "Updated itself to a new name: {{app}}{{version}}. Homebrew's record is behind, which does no harm.",
+    "tabSnapshots": "Snapshots",
+    "casksOptionReinstall": "Homebrew manages the app again",
+    "casksOptionRemove": "Keep the app, Homebrew forgets it",
+    "casksOptionSkip": "Leave it",
+    "casksCaughtUp": "Homebrew's cask is now at {{version}}, the same as the app on disk.",
+    "casksEntryBlocked": "Remove entry isn't offered: Homebrew's folder for it holds {{file}}, which is more than its record.",
+    "casksEntryConfirmTitle": "Remove Homebrew's entry for {{name}}?",
+    "casksEntryConfirmBody": "Homebrew stops listing {{name}}. {{app}} stays as it is and keeps its own updates. Nothing else changes.\n\nTo bring the cask back, use Reinstall from Search."
   },
   "history": {
     "title": "History",

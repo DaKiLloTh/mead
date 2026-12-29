@@ -680,8 +680,15 @@
     "casksConfirmRemoveBody": "O app já não existe. Isto remove o registro do Homebrew (brew uninstall --cask). Nenhum arquivo seu é apagado.",
     "casksConfirmRemoveSteps": "Os passos de desinstalação do próprio cask vão rodar:\n{{steps}}",
     "casksForce": "Forçar (--force). Só se a remoção normal falhou: o Homebrew ignora os erros desses passos e remove as pastas do cask mesmo assim.",
-    "casksRenamed": "Atualizou-se sozinho com outro nome: {{app}}{{version}}. O registro do Homebrew está atrasado, sem problema. Reinstale ou atualize para alinhar, ou deixe como está.",
-    "tabSnapshots": "Instantâneos"
+    "casksRenamed": "Atualizou-se sozinho com outro nome: {{app}}{{version}}. O registro do Homebrew está atrasado, sem problema.",
+    "tabSnapshots": "Instantâneos",
+    "casksOptionReinstall": "O Homebrew volta a gerenciar o app",
+    "casksOptionRemove": "Mantém o app, o Homebrew o esquece",
+    "casksOptionSkip": "Deixar",
+    "casksCaughtUp": "O cask do Homebrew agora está na {{version}}, igual ao app no disco.",
+    "casksEntryBlocked": "Remover entrada não é oferecido: a pasta do Homebrew contém {{file}}, mais que o registro.",
+    "casksEntryConfirmTitle": "Remover a entrada do Homebrew para {{name}}?",
+    "casksEntryConfirmBody": "O Homebrew deixa de listar {{name}}. {{app}} fica como está e mantém as próprias atualizações. Nada mais muda.\n\nPara trazer o cask de volta, use Reinstalar na busca."
   },
   "history": {
     "title": "Histórico",

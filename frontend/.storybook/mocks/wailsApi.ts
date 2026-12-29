@@ -511,6 +511,7 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.SetupChecklistSeen': () => true,
   'app.App.MarkSetupChecklistSeen': () => undefined,
   'app.App.BrokenPackages': () => [{ name: 'ffmpeg', missing: ['/opt/homebrew/opt/x265/lib/libx265.215.dylib'] }],
+  'app.App.RemoveCaskEntry': jobId,
   'app.App.CheckCasks': () => ({
     checked: 14,
     issues: [
@@ -530,7 +531,10 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
         missing: ['/Applications/Alfred 5.app'],
         folder: '/Applications',
         renamedTo: '/Applications/Alfred 6.app',
-        onDisk: '6.0',
+        onDisk: '6.0.3',
+        caskVersion: '6.0.3,2410',
+        caskMatches: true,
+        canRemoveEntry: true,
         uninstallSteps: [],
         skipped: false,
       },

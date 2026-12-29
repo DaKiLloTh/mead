@@ -10,6 +10,9 @@ import ErrorAlert from './ErrorAlert'
 /** Whether a cask is really broken. A different version, or an app that updated itself to a new name, is only shown. */
 export const isBroken = (i: CaskIssue) => !i.skipped && i.kind !== 'version-differs' && i.kind !== 'renamed'
 
+/** The name of the app that took a renamed cask's place, such as "Alfred 6.app". */
+const appName = (issue: CaskIssue) => (issue.renamedTo ?? '').split('/').pop() ?? ''
+
 /** Why a cask is listed, in words. */
 function reason(issue: CaskIssue, t: TFunction): string {
   switch (issue.kind) {
@@ -19,7 +22,7 @@ function reason(issue: CaskIssue, t: TFunction): string {
       return t('maintenance.casksMissingPkg')
     case 'renamed':
       return t('maintenance.casksRenamed', {
-        app: (issue.renamedTo ?? '').split('/').pop(),
+        app: appName(issue),
         version: issue.onDisk ? ` (${issue.onDisk})` : '',
       })
     case 'incomplete':
@@ -100,6 +103,23 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
     await check()
   }
 
+  async function removeEntry(issue: CaskIssue) {
+    const { ok } = await confirm({
+      title: t('maintenance.casksEntryConfirmTitle', { name: issue.name }),
+      body: t('maintenance.casksEntryConfirmBody', { name: issue.name, app: appName(issue) }),
+      confirmLabel: t('maintenance.casksRemove'),
+    })
+    if (!ok) return
+    busy.value = true
+    try {
+      await runAction(() => api.removeCaskEntry(issue.name))
+      bump()
+    } finally {
+      busy.value = false
+    }
+    await check()
+  }
+
   async function skip(issue: CaskIssue, on: boolean) {
     try {
       await api.setCaskSkipped(issue.name, on)
@@ -168,41 +188,51 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
                   </div>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  data-guide="casks-row-reinstall"
-                  type="button"
-                  className="btn btn-xs"
-                  disabled={off}
-                  aria-label={`${t('common.reinstall')} ${i.name}`}
-                  onClick={() => void reinstall([i])}
-                >
-                  {t('common.reinstall')}
-                </button>
-                {isBroken(i) && (
+              {i.kind === 'renamed' ? (
+                <RenamedChoices
+                  issue={i}
+                  off={off}
+                  onReinstall={() => void reinstall([i])}
+                  onRemove={() => void removeEntry(i)}
+                  onSkip={() => void skip(i, true)}
+                />
+              ) : (
+                <div className="flex flex-wrap gap-2">
                   <button
-                    data-guide="casks-row-remove"
+                    data-guide="casks-row-reinstall"
                     type="button"
                     className="btn btn-xs"
                     disabled={off}
-                    aria-label={`${t('maintenance.casksRemove')} ${i.name}`}
-                    onClick={() => void remove(i)}
+                    aria-label={`${t('common.reinstall')} ${i.name}`}
+                    onClick={() => void reinstall([i])}
                   >
-                    {t('maintenance.casksRemove')}
+                    {t('common.reinstall')}
                   </button>
-                )}
-                <button
-                  data-guide="casks-row-skip"
-                  type="button"
-                  className="btn btn-xs btn-ghost"
-                  disabled={off}
-                  aria-label={`${t('maintenance.casksSkip')} ${i.name}`}
-                  title={t('maintenance.casksSkipHint')}
-                  onClick={() => void skip(i, true)}
-                >
-                  {t('maintenance.casksSkip')}
-                </button>
-              </div>
+                  {isBroken(i) && (
+                    <button
+                      data-guide="casks-row-remove"
+                      type="button"
+                      className="btn btn-xs"
+                      disabled={off}
+                      aria-label={`${t('maintenance.casksRemove')} ${i.name}`}
+                      onClick={() => void remove(i)}
+                    >
+                      {t('maintenance.casksRemove')}
+                    </button>
+                  )}
+                  <button
+                    data-guide="casks-row-skip"
+                    type="button"
+                    className="btn btn-xs btn-ghost"
+                    disabled={off}
+                    aria-label={`${t('maintenance.casksSkip')} ${i.name}`}
+                    title={t('maintenance.casksSkipHint')}
+                    onClick={() => void skip(i, true)}
+                  >
+                    {t('maintenance.casksSkip')}
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -231,5 +261,81 @@ export default function BrokenCasksCard({ disabled }: { disabled: boolean }) {
         </details>
       )}
     </section>
+  )
+}
+
+/**
+ * What to do about an app that updated itself under a new name. The three
+ * choices look the same and each says in one line what it does, so the person
+ * picks: nothing is suggested.
+ */
+function RenamedChoices({
+  issue,
+  off,
+  onReinstall,
+  onRemove,
+  onSkip,
+}: {
+  issue: CaskIssue
+  off: boolean
+  onReinstall: () => void
+  onRemove: () => void
+  onSkip: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex w-full flex-col gap-2">
+      {issue.caskMatches && (
+        <div className="text-xs">{t('maintenance.casksCaughtUp', { version: issue.caskVersion })}</div>
+      )}
+      {!issue.canRemoveEntry && issue.entryBlocker && (
+        <div className="text-xs text-base-content/70">
+          {t('maintenance.casksEntryBlocked', { file: issue.entryBlocker })}
+        </div>
+      )}
+      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <li className="flex max-w-56 flex-col items-start gap-1">
+          <button
+            data-guide="casks-row-reinstall"
+            type="button"
+            className="btn btn-xs"
+            disabled={off}
+            aria-label={`${t('common.reinstall')} ${issue.name}`}
+            onClick={onReinstall}
+          >
+            {t('common.reinstall')}
+          </button>
+          <span className="text-xs text-base-content/70">{t('maintenance.casksOptionReinstall')}</span>
+        </li>
+        {issue.canRemoveEntry && (
+          <li className="flex max-w-56 flex-col items-start gap-1">
+            <button
+              data-guide="casks-row-remove-entry"
+              type="button"
+              className="btn btn-xs"
+              disabled={off}
+              aria-label={`${t('maintenance.casksRemove')} ${issue.name}`}
+              onClick={onRemove}
+            >
+              {t('maintenance.casksRemove')}
+            </button>
+            <span className="text-xs text-base-content/70">{t('maintenance.casksOptionRemove')}</span>
+          </li>
+        )}
+        <li className="flex max-w-56 flex-col items-start gap-1">
+          <button
+            data-guide="casks-row-skip"
+            type="button"
+            className="btn btn-xs"
+            disabled={off}
+            aria-label={`${t('maintenance.casksSkip')} ${issue.name}`}
+            onClick={onSkip}
+          >
+            {t('maintenance.casksSkip')}
+          </button>
+          <span className="text-xs text-base-content/70">{t('maintenance.casksOptionSkip')}</span>
+        </li>
+      </ul>
+    </div>
   )
 }

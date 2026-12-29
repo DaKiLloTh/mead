@@ -698,8 +698,15 @@
     "casksConfirmRemoveBody": "Приложения уже нет. Это удалит запись Homebrew о нём (brew uninstall --cask). Ваши файлы не удаляются.",
     "casksConfirmRemoveSteps": "Выполнятся собственные шаги удаления этого cask:\n{{steps}}",
     "casksForce": "Принудительно (--force). Только если обычное удаление не удалось: Homebrew проигнорирует ошибки этих шагов и всё равно удалит папки cask.",
-    "casksRenamed": "Обновилось само и сменило имя: {{app}}{{version}}. Запись Homebrew отстаёт, это не вредит. Переустановите или обновите, чтобы догнать, или оставьте как есть.",
-    "tabSnapshots": "Снимки"
+    "casksRenamed": "Обновилось само и сменило имя: {{app}}{{version}}. Запись Homebrew отстаёт, это не вредит.",
+    "tabSnapshots": "Снимки",
+    "casksOptionReinstall": "Homebrew снова управляет приложением",
+    "casksOptionRemove": "Приложение остаётся, Homebrew его забывает",
+    "casksOptionSkip": "Оставить",
+    "casksCaughtUp": "Cask в Homebrew теперь версии {{version}}, как и приложение на диске.",
+    "casksEntryBlocked": "Удаление записи недоступно: в папке Homebrew лежит {{file}}, а это больше, чем запись.",
+    "casksEntryConfirmTitle": "Удалить запись Homebrew о {{name}}?",
+    "casksEntryConfirmBody": "Homebrew перестанет показывать {{name}}. {{app}} остаётся как есть и обновляется сам. Больше ничего не меняется.\n\nЧтобы вернуть cask, используйте «Переустановить» в поиске."
   },
   "history": {
     "title": "История",

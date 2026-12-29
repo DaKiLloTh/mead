@@ -666,8 +666,15 @@
     "casksConfirmRemoveBody": "앱은 이미 없습니다. Homebrew의 기록을 제거합니다(brew uninstall --cask). 내 파일은 삭제되지 않습니다.",
     "casksConfirmRemoveSteps": "Cask 자체의 제거 단계가 실행됩니다:\n{{steps}}",
     "casksForce": "강제로 하기(--force). 일반 제거가 실패했을 때만: Homebrew가 그 단계의 오류를 무시하고 Cask 폴더를 그래도 제거합니다.",
-    "casksRenamed": "앱이 스스로 업데이트되며 이름이 바뀌었습니다: {{app}}{{version}}. Homebrew의 기록이 뒤처져 있지만 문제는 없습니다. 재설치하거나 업그레이드해서 맞추거나 그대로 두세요.",
-    "tabSnapshots": "스냅샷"
+    "casksRenamed": "앱이 스스로 업데이트되며 이름이 바뀌었습니다: {{app}}{{version}}. Homebrew의 기록이 뒤처져 있지만 문제는 없습니다.",
+    "tabSnapshots": "스냅샷",
+    "casksOptionReinstall": "Homebrew가 앱을 다시 관리합니다",
+    "casksOptionRemove": "앱은 두고 Homebrew는 잊습니다",
+    "casksOptionSkip": "그대로 둡니다",
+    "casksCaughtUp": "Homebrew의 cask는 이제 {{version}}으로, 디스크의 앱과 같습니다.",
+    "casksEntryBlocked": "항목 제거는 제공되지 않습니다: Homebrew의 폴더에 기록 외에 {{file}}이(가) 있습니다.",
+    "casksEntryConfirmTitle": "{{name}}의 Homebrew 항목을 제거할까요?",
+    "casksEntryConfirmBody": "Homebrew가 {{name}}을(를) 더 이상 목록에 표시하지 않습니다. {{app}}은(는) 그대로 남고 자체 업데이트를 계속합니다. 다른 것은 바뀌지 않습니다.\n\ncask를 되살리려면 검색에서 재설치를 사용하세요."
   },
   "history": {
     "title": "기록",

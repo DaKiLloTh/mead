@@ -8,7 +8,13 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 const m = vi.hoisted(() => ({
-  api: { checkCasks: vi.fn(), reinstall: vi.fn(), uninstall: vi.fn(), setCaskSkipped: vi.fn() },
+  api: {
+    checkCasks: vi.fn(),
+    removeCaskEntry: vi.fn(),
+    reinstall: vi.fn(),
+    uninstall: vi.fn(),
+    setCaskSkipped: vi.fn(),
+  },
   confirm: vi.fn(),
   bump: vi.fn(),
 }))
@@ -38,6 +44,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   m.confirm.mockResolvedValue({ ok: true, checked: [false] })
   m.api.reinstall.mockResolvedValue('job')
+  m.api.removeCaskEntry.mockResolvedValue('job')
   m.api.uninstall.mockResolvedValue('job')
   m.api.setCaskSkipped.mockResolvedValue(undefined)
 })
@@ -74,22 +81,86 @@ it('words each kind of problem', async () => {
   expect(view.getAllByText('maintenance.casksRemove')).toHaveLength(2)
 })
 
-it('shows an app that updated itself to a new name softly, with no Remove entry', async () => {
-  const view = await show(
-    issue('alfred', {
-      kind: 'renamed',
-      missing: ['/Applications/Alfred 5.app'],
-      renamedTo: '/Applications/Alfred 6.app',
-      onDisk: '6.0',
-    }),
-    issue('other')
-  )
+const renamed = (over = {}) =>
+  issue('alfred', {
+    kind: 'renamed',
+    missing: ['/Applications/Alfred 5.app'],
+    renamedTo: '/Applications/Alfred 6.app',
+    onDisk: '6.0',
+    canRemoveEntry: true,
+    caskMatches: false,
+    ...over,
+  })
+
+it('offers an app that updated itself to a new name three equal choices, each with one line', async () => {
+  const view = await show(renamed(), issue('other'))
   await view.findByText('maintenance.casksRenamed:Alfred 6.app: (6.0)')
+  const reinstall = view.getByLabelText('common.reinstall alfred')
+  const remove = view.getByLabelText('maintenance.casksRemove alfred')
+  const skip = view.getByLabelText('maintenance.casksSkip alfred')
+  for (const b of [reinstall, remove, skip]) {
+    expect(b.className).toBe('btn btn-xs')
+  }
+  view.getByText('maintenance.casksOptionReinstall')
+  view.getByText('maintenance.casksOptionRemove')
+  view.getByText('maintenance.casksOptionSkip')
+  // The broken one keeps its own buttons, and the renamed one isn't counted for reinstall all.
+  view.getByLabelText('maintenance.casksRemove other')
+  expect(view.queryByText('maintenance.brokenReinstallAll')).toBeNull()
+  // Nothing is said about the cask catching up when it hasn't.
+  expect(view.queryByText(/maintenance.casksCaughtUp/)).toBeNull()
+})
+
+it('says plainly when the cask now matches the version on disk', async () => {
+  const view = await show(renamed({ caskMatches: true, caskVersion: '6.0,2410' }))
+  await view.findByText('maintenance.casksCaughtUp:6.0,2410')
+})
+
+it('does not offer Remove entry when Homebrew keeps a real file, and says which', async () => {
+  const view = await show(renamed({ canRemoveEntry: false, entryBlocker: '5.8.1/Setup.pkg' }))
+  await view.findByText('maintenance.casksEntryBlocked:5.8.1/Setup.pkg')
   expect(view.queryByLabelText('maintenance.casksRemove alfred')).toBeNull()
   view.getByLabelText('common.reinstall alfred')
-  view.getByLabelText('maintenance.casksRemove other')
-  // It isn't counted: with one other broken cask there's no reinstall all.
-  expect(view.queryByText('maintenance.brokenReinstallAll')).toBeNull()
+  view.getByLabelText('maintenance.casksSkip alfred')
+})
+
+it('removes only the entry of a renamed cask, after a confirm that says the app stays', async () => {
+  const view = await show(renamed())
+  fireEvent.click(await view.findByLabelText('maintenance.casksRemove alfred'))
+  await waitFor(() => expect(m.api.removeCaskEntry).toHaveBeenCalledExactlyOnceWith('alfred'))
+  const opts = m.confirm.mock.calls[0][0]
+  expect(opts.title).toBe('maintenance.casksEntryConfirmTitle:alfred')
+  expect(opts.body).toBe('maintenance.casksEntryConfirmBody:alfred:Alfred 6.app')
+  expect(opts.danger).toBeUndefined()
+  expect(opts.checkboxes).toBeUndefined()
+  // It never runs brew uninstall.
+  expect(m.api.uninstall).not.toHaveBeenCalled()
+  expect(m.bump).toHaveBeenCalledOnce()
+  await waitFor(() => expect(m.api.checkCasks).toHaveBeenCalledTimes(2))
+})
+
+it('removes no entry when the confirm is cancelled', async () => {
+  m.confirm.mockResolvedValue({ ok: false, checked: [] })
+  const view = await show(renamed())
+  fireEvent.click(await view.findByLabelText('maintenance.casksRemove alfred'))
+  await waitFor(() => expect(m.confirm).toHaveBeenCalled())
+  expect(m.api.removeCaskEntry).not.toHaveBeenCalled()
+})
+
+it('reinstalls and skips a renamed cask like any other', async () => {
+  const view = await show(renamed())
+  fireEvent.click(await view.findByLabelText('common.reinstall alfred'))
+  await waitFor(() => expect(m.api.reinstall).toHaveBeenCalledExactlyOnceWith('alfred', true))
+  fireEvent.click(await view.findByLabelText('maintenance.casksSkip alfred'))
+  await waitFor(() => expect(m.api.setCaskSkipped).toHaveBeenCalledWith('alfred', true))
+})
+
+it('turns the renamed cask choices off while another job runs', async () => {
+  m.api.checkCasks.mockResolvedValue(result(renamed()))
+  const view = render(<BrokenCasksCard disabled />)
+  for (const label of ['common.reinstall alfred', 'maintenance.casksRemove alfred', 'maintenance.casksSkip alfred']) {
+    expect(((await view.findByLabelText(label)) as HTMLButtonElement).disabled).toBe(true)
+  }
 })
 
 it('reinstalls after a confirm, then checks again', async () => {

@@ -261,6 +261,7 @@ export const api = {
   diagnostics: (jobId: string) => App.Diagnostics(jobId),
   brokenPackages: (names: string[]) => App.BrokenPackages(names),
   checkCasks: () => App.CheckCasks(),
+  removeCaskEntry: (name: string) => App.RemoveCaskEntry(name),
   setCaskSkipped: (name: string, skip: boolean) => App.SetCaskSkipped(name, skip),
   formulaCommands: (name: string) => App.FormulaCommands(name),
   openCommandInTerminal: (name: string, command: string) => App.OpenCommandInTerminal(name, command),

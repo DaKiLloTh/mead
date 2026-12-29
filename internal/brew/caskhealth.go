@@ -47,6 +47,16 @@ type CaskIssue struct {
 	// OnDisk and Expected are the two versions, for CaskVersionDiffers.
 	OnDisk   string `json:"onDisk,omitempty"`
 	Expected string `json:"expected,omitempty"`
+	// CaskVersion is the version Homebrew's cask is at now, for CaskRenamed,
+	// and CaskMatches says it is the version on disk: the cask has caught up
+	// with the app. Both are empty when it couldn't be read.
+	CaskVersion string `json:"caskVersion,omitempty"`
+	CaskMatches bool   `json:"caskMatches"`
+	// CanRemoveEntry is true, for CaskRenamed, when the cask's Caskroom folder
+	// holds only Homebrew's record (.metadata and symlinks), so removing it
+	// loses nothing. EntryBlocker is otherwise the file that says why not.
+	CanRemoveEntry bool   `json:"canRemoveEntry"`
+	EntryBlocker   string `json:"entryBlocker,omitempty"`
 	// UninstallSteps are what the cask's own uninstall stanza would do,
 	// such as "launchctl: com.x.helper". Removing the entry runs them, so
 	// they're shown before it is forced.
@@ -86,6 +96,9 @@ type CaskCheckOptions struct {
 	AppDirs []string
 	// ReadVersion reads an app's own version. It must not run the app.
 	ReadVersion func(appPath string) string
+	// ReadCaskVersion reads the version Homebrew's cask is at now. It is called
+	// only for a renamed cask, and must not install or update anything.
+	ReadCaskVersion func(name string) string
 	// SelfUpdates names the casks that update themselves, whose app is
 	// expected to be newer than Homebrew's record. Called at most once, and
 	// only when an app's version differs.
@@ -167,8 +180,15 @@ func DefaultCaskCheckOptions(ctx context.Context, appDir string, skipped []strin
 		ReceiptsDir:  "/var/db/receipts",
 		ReadVersion:  func(p string) string { return ReadInstalledAppVersion(ctx, p) },
 		ReadBundleID: func(p string) string { return ReadInstalledBundleID(ctx, p) },
-		SelfUpdates:  func() map[string]bool { return selfUpdatingCasks(ctx) },
-		Skipped:      skip,
+		ReadCaskVersion: func(name string) string {
+			p, err := GetInfo(ctx, name, true)
+			if err != nil || p == nil {
+				return ""
+			}
+			return p.Version
+		},
+		SelfUpdates: func() map[string]bool { return selfUpdatingCasks(ctx) },
+		Skipped:     skip,
 	}
 }
 
@@ -417,6 +437,13 @@ func checkCask(name, dir string, opt CaskCheckOptions) *CaskIssue {
 				if opt.ReadVersion != nil {
 					issue.OnDisk = opt.ReadVersion(found)
 				}
+				if opt.ReadCaskVersion != nil {
+					issue.CaskVersion = opt.ReadCaskVersion(name)
+					issue.CaskMatches = issue.CaskVersion != "" && issue.OnDisk != "" &&
+						sameVersion(issue.OnDisk, issue.CaskVersion, false)
+				}
+				issue.EntryBlocker, _ = CaskEntryBlocker(filepath.Dir(dir), name)
+				issue.CanRemoveEntry = issue.EntryBlocker == ""
 				return issue
 			}
 		}

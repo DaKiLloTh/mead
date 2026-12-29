@@ -761,6 +761,14 @@
     "needs": "the Repair tab open and a cask whose app is gone"
   },
   {
+    "id": "casks-row-remove-entry",
+    "view": "maintenance",
+    "labelKey": "maintenance.casksRemove",
+    "label": "Remove entry",
+    "does": "On the Repair tab, for a cask whose app updated itself under a new name: deletes only Homebrew's record of the cask (its Caskroom folder) as a job after a snapshot, after a confirm. The app is not touched and brew uninstall doesn't run. Offered only when that folder holds nothing but Homebrew's metadata and symlinks.",
+    "needs": "the Repair tab open and a renamed cask whose Caskroom folder holds only Homebrew's record"
+  },
+  {
     "id": "casks-row-skip",
     "view": "maintenance",
     "labelKey": "maintenance.casksSkip",

@@ -698,8 +698,15 @@
     "casksConfirmRemoveBody": "Aplikacji już nie ma. To usuwa zapis Homebrew o niej (brew uninstall --cask). Żaden Twój plik nie zostanie skasowany.",
     "casksConfirmRemoveSteps": "Wykonają się własne kroki odinstalowania caska:\n{{steps}}",
     "casksForce": "Wymuś (--force). Tylko gdy zwykłe usunięcie się nie powiodło: Homebrew zignoruje błędy tych kroków i i tak usunie foldery caska.",
-    "casksRenamed": "Zaktualizowała się sama i zmieniła nazwę: {{app}}{{version}}. Zapis Homebrew jest w tyle, co nie szkodzi. Zainstaluj ponownie lub zaktualizuj, aby go nadrobić, albo zostaw.",
-    "tabSnapshots": "Migawki"
+    "casksRenamed": "Zaktualizowała się sama i zmieniła nazwę: {{app}}{{version}}. Zapis Homebrew jest w tyle, co nie szkodzi.",
+    "tabSnapshots": "Migawki",
+    "casksOptionReinstall": "Homebrew znów zarządza aplikacją",
+    "casksOptionRemove": "Aplikacja zostaje, Homebrew o niej zapomina",
+    "casksOptionSkip": "Zostaw",
+    "casksCaughtUp": "Cask Homebrew ma teraz wersję {{version}}, taką jak aplikacja na dysku.",
+    "casksEntryBlocked": "Usuń wpis nie jest dostępne: folder Homebrew zawiera {{file}}, czyli więcej niż sam zapis.",
+    "casksEntryConfirmTitle": "Usunąć wpis Homebrew dla {{name}}?",
+    "casksEntryConfirmBody": "Homebrew przestaje wymieniać {{name}}. {{app}} zostaje bez zmian i aktualizuje się sama. Nic innego się nie zmienia.\n\nAby przywrócić cask, użyj Zainstaluj ponownie w wyszukiwarce."
   },
   "history": {
     "title": "Historia",
