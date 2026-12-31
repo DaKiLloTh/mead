@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { bump } from '../context/RefreshSignal'
 import ErrorAlert from './ErrorAlert'
+import SettingCard from './SettingCard'
 
 /** The waits on offer, in days. 0 is off. Matches cooloff.Choices in Go. */
 export const COOL_OFF_CHOICES = [0, 1, 3, 7, 14]
@@ -36,29 +37,30 @@ export default function CoolOffSetting() {
   }
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-cooloff" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.coolOffTitle')}</h3>
-        <p className="text-sm text-base-content/70">{t('settings.coolOffDescription')}</p>
-        <label className="flex items-center gap-3 w-fit">
-          <span className="text-sm">{t('settings.coolOffLabel')}</span>
-          <select
-            className="select select-sm w-fit"
-            value={days.value ?? 0}
-            disabled={days.value === null}
-            onChange={(e) => void choose(Number(e.currentTarget.value))}
-          >
-            {COOL_OFF_CHOICES.map((n) => (
-              <option key={n} value={n} selected={n === (days.value ?? 0)}>
-                {n === 0 ? t('settings.coolOffOff') : t('settings.coolOffDays', { count: n })}
-              </option>
-            ))}
-          </select>
-        </label>
-        {error.value && (
-          <ErrorAlert title={t('settings.coolOffFailedTitle')} message={error.value} className="text-sm" bee={false} />
-        )}
-      </div>
-    </div>
+    <SettingCard
+      guide="settings-cooloff"
+      title={t('settings.coolOffTitle')}
+      help={t('settings.coolOffHelp')}
+      info={t('settings.coolOffDescription')}
+    >
+      <label className="flex items-center gap-3 w-fit">
+        <span className="text-sm">{t('settings.coolOffLabel')}</span>
+        <select
+          className="select select-sm w-fit"
+          value={days.value ?? 0}
+          disabled={days.value === null}
+          onChange={(e) => void choose(Number(e.currentTarget.value))}
+        >
+          {COOL_OFF_CHOICES.map((n) => (
+            <option key={n} value={n} selected={n === (days.value ?? 0)}>
+              {n === 0 ? t('settings.coolOffOff') : t('settings.coolOffDays', { count: n })}
+            </option>
+          ))}
+        </select>
+      </label>
+      {error.value && (
+        <ErrorAlert title={t('settings.coolOffFailedTitle')} message={error.value} className="text-sm" bee={false} />
+      )}
+    </SettingCard>
   )
 }

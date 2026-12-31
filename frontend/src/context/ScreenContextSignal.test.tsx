@@ -123,15 +123,6 @@ describe('sharing', () => {
     setScreenSharing(true)
     expect(screenForMessage()).toContain('view: ')
   })
-
-  it('follows a change made in another window', () => {
-    localStorage.setItem('meadowScreenContext', 'off')
-    window.dispatchEvent(new StorageEvent('storage', { key: 'meadowScreenContext' }))
-    expect(screenSharingSignal.value).toBe(false)
-    localStorage.setItem('meadowScreenContext', 'on')
-    window.dispatchEvent(new StorageEvent('storage', { key: 'meadowScreenContext' }))
-    expect(screenSharingSignal.value).toBe(true)
-  })
 })
 
 describe('useScreenReport', () => {

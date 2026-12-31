@@ -16,7 +16,6 @@ vi.mock('@wailsio/runtime', () => ({
   Window: { SetTitle: m.setTitle, Close: m.close, Name: async () => 'x' },
 }))
 vi.mock('react-i18next', () => ({ Trans: () => null, useTranslation: () => ({ t: (key: string) => key }) }))
-vi.mock('../views/Settings', () => ({ default: () => <p>the settings</p> }))
 vi.mock('./PackageIcon', () => ({ default: () => null }))
 vi.mock('../lib/api', async (original) => {
   const never = () => new Promise(() => {})
@@ -43,12 +42,6 @@ beforeEach(() => {
   m.getInfo.mockResolvedValue({ name: 'wget', fullName: 'wget', isCask: false, dependencies: [], linked: true })
 })
 afterEach(cleanup)
-
-it('shows Settings under its own title', async () => {
-  render(<SmallWindow view={{ kind: 'settings' }} />)
-  expect(screen.getByText('the settings')).toBeTruthy()
-  await vi.waitFor(() => expect(m.setTitle).toHaveBeenCalledWith('app.viewTitles.settings'))
-})
 
 it('shows a package with no dialog round it, and reloads it when something changes', async () => {
   const { container } = render(<SmallWindow view={{ kind: 'package', name: 'wget', isCask: false }} />)

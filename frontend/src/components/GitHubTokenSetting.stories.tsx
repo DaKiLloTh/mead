@@ -16,12 +16,13 @@ const saved = { 'app.App.GitHubTokenStatus': () => ({ saved: true, last4: 'ab12'
 
 /** Nothing saved: an empty field, and nothing to test until something is typed. */
 export const Empty: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText(/No token saved/)).toBeVisible()
     await expect(canvas.getByLabelText('GitHub access token')).toHaveValue('')
     await expect(canvas.getByLabelText('GitHub access token')).toHaveAttribute('type', 'password')
     await expect(canvas.getByRole('button', { name: 'Save token' })).toBeDisabled()
     await expect(canvas.getByRole('button', { name: 'Test token' })).toBeDisabled()
+    await userEvent.click(canvas.getByRole('button', { name: /^More info/ }))
     await expect(canvas.getByText(/never written to mead's files/)).toBeVisible()
   },
 }

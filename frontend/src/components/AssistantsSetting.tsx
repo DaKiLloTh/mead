@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type AssistantSetup } from '../lib/api'
 import AssistantActivity from './AssistantActivity'
 import ErrorAlert from './ErrorAlert'
+import SettingCard from './SettingCard'
 
 type Permissions = AssistantSetup['permissions']
 
@@ -97,70 +98,71 @@ export default function AssistantsSetting() {
   )
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-assistants" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.assistantsTitle')}</h3>
-        <p className="text-sm text-base-content/70">{t('settings.assistantsDescription')}</p>
-        {snippets.value.map((s) => (
-          <div key={s.id}>
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-xs font-medium text-base-content/60">{s.label}</span>
-              <button type="button" className="btn btn-xs btn-ghost" onClick={() => copy(s.id, s.text)}>
-                {copied.value === s.id ? t('settings.assistantsCopied') : t('settings.assistantsCopy')}
-              </button>
-            </div>
-            <pre className="bg-base-300 rounded-box p-2 text-xs font-mono whitespace-pre-wrap break-all select-text">
-              {s.text}
-            </pre>
+    <SettingCard
+      guide="settings-assistants"
+      title={t('settings.assistantsTitle')}
+      help={t('settings.assistantsHelp')}
+      info={t('settings.assistantsDescription')}
+    >
+      {snippets.value.map((s) => (
+        <div key={s.id}>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-medium text-base-content/60">{s.label}</span>
+            <button type="button" className="btn btn-xs btn-ghost" onClick={() => copy(s.id, s.text)}>
+              {copied.value === s.id ? t('settings.assistantsCopied') : t('settings.assistantsCopy')}
+            </button>
           </div>
-        ))}
-        {setup.value && p && (
-          <div className="space-y-3 mt-1">
-            {toggle('enabled', t('settings.assistantsEnabled'), p.enabled, (on) => void save({ enabled: on }))}
-            <fieldset className={p.enabled ? '' : 'opacity-50'}>
-              <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
-                {t('settings.assistantsSeeTitle')}
-              </legend>
-              {setup.value.readTools.map((tool) =>
-                toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, false), (on) => setTool(tool, on))
-              )}
-              {toggle(
-                'shareNotes',
-                t('settings.assistantsShareNotes'),
-                p.shareNotes,
-                (on) => void save({ shareNotes: on }),
-                t('settings.assistantsShareNotesHint')
-              )}
-            </fieldset>
-            <fieldset className={p.enabled ? '' : 'opacity-50'}>
-              <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
-                {t('settings.assistantsChangeTitle')}
-              </legend>
-              {setup.value.changeTools.map((tool) =>
-                toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, true), (on) => setTool(tool, on))
-              )}
-              {toggle(
-                'otherTaps',
-                t('settings.assistantsOtherTaps'),
-                p.otherTaps,
-                (on) => void save({ otherTaps: on }),
-                t('settings.assistantsOtherTapsHint')
-              )}
-              <p className="text-xs text-base-content/50 mt-1">{t('settings.assistantsApproveHint')}</p>
-            </fieldset>
-            <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
-            {(setup.value?.homebrewServer?.length ?? 0) > 0 && (
-              <div role="alert" className="alert alert-warning alert-soft text-sm">
-                {t('settings.assistantsHomebrewServer', { assistants: setup.value!.homebrewServer.join(', ') })}
-              </div>
+          <pre className="bg-base-300 rounded-box p-2 text-xs font-mono whitespace-pre-wrap break-all select-text">
+            {s.text}
+          </pre>
+        </div>
+      ))}
+      {setup.value && p && (
+        <div className="space-y-3 mt-1">
+          {toggle('enabled', t('settings.assistantsEnabled'), p.enabled, (on) => void save({ enabled: on }))}
+          <fieldset className={p.enabled ? '' : 'opacity-50'}>
+            <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
+              {t('settings.assistantsSeeTitle')}
+            </legend>
+            {setup.value.readTools.map((tool) =>
+              toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, false), (on) => setTool(tool, on))
             )}
-            <AssistantActivity />
-          </div>
-        )}
-        {error.value && (
-          <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" bee={false} />
-        )}
-      </div>
-    </div>
+            {toggle(
+              'shareNotes',
+              t('settings.assistantsShareNotes'),
+              p.shareNotes,
+              (on) => void save({ shareNotes: on }),
+              t('settings.assistantsShareNotesHint')
+            )}
+          </fieldset>
+          <fieldset className={p.enabled ? '' : 'opacity-50'}>
+            <legend className="text-xs font-medium uppercase text-base-content/60 mb-1">
+              {t('settings.assistantsChangeTitle')}
+            </legend>
+            {setup.value.changeTools.map((tool) =>
+              toggle(tool, t(`settings.assistantsTool.${tool}`), toolOn(p, tool, true), (on) => setTool(tool, on))
+            )}
+            {toggle(
+              'otherTaps',
+              t('settings.assistantsOtherTaps'),
+              p.otherTaps,
+              (on) => void save({ otherTaps: on }),
+              t('settings.assistantsOtherTapsHint')
+            )}
+            <p className="text-xs text-base-content/50 mt-1">{t('settings.assistantsApproveHint')}</p>
+          </fieldset>
+          <p className="text-xs text-base-content/50">{t('settings.assistantsReconnectHint')}</p>
+          {(setup.value?.homebrewServer?.length ?? 0) > 0 && (
+            <div role="alert" className="alert alert-warning alert-soft text-sm">
+              {t('settings.assistantsHomebrewServer', { assistants: setup.value!.homebrewServer.join(', ') })}
+            </div>
+          )}
+          <AssistantActivity />
+        </div>
+      )}
+      {error.value && (
+        <ErrorAlert title={t('settings.assistantsFailed')} message={error.value} className="text-sm" bee={false} />
+      )}
+    </SettingCard>
   )
 }

@@ -1,6 +1,6 @@
 import { computed, signal } from '@preact/signals'
 import { api, type HouseRules } from '../lib/api'
-import { requestView } from './NavigationSignal'
+import { showSetting } from './SettingsSignal'
 
 // Meadow's house rules (docs/assistant.md, "House rules"): the user's short preferences, kept by the Go side
 // and put in front of an assistant at the start of each new conversation. They only restrict.
@@ -14,9 +14,6 @@ export const houseRulesInUseSignal = computed(() => {
   const h = houseRulesSignal.value
   return h.on ? h.rules.length : 0
 })
-/** Counts requests to bring the rules in Settings into view (the link in the chat). */
-export const houseRulesFocusSignal = signal(0)
-
 /** Counts saves, so a load that was answered after a save doesn't put the old list back. */
 let saves = 0
 
@@ -44,14 +41,12 @@ export async function saveHouseRules(rules: string[], on: boolean) {
   }
 }
 
-/** Opens Settings and brings the house rules into view. */
+/** Opens Settings at the house rules. */
 export function showHouseRules() {
-  requestView('settings')
-  houseRulesFocusSignal.value++
+  showSetting('settings-house-rules')
 }
 
 export function resetHouseRulesForTests() {
   houseRulesSignal.value = empty
   houseRulesErrorSignal.value = null
-  houseRulesFocusSignal.value = 0
 }

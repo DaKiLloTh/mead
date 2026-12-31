@@ -4,7 +4,7 @@ import { api, ReleaseNotes as Notes } from '../lib/api'
 import ExternalLink from './ExternalLink'
 import LoadingRow from './LoadingRow'
 import { ExternalLinkIcon } from './Icons'
-import { requestView } from '../context/NavigationSignal'
+import { showSetting } from '../context/SettingsSignal'
 
 /** "2026-12-02T10:00:00Z" as a short date, or '' when it can't be read. */
 export function releaseDate(iso: string, locale?: string): string {
@@ -67,7 +67,7 @@ export default function ReleaseNotes({ name, isCask }: { name: string; isCask: b
             {hasToken.value ? t('releaseNotes.rateLimitedWithToken') : t('releaseNotes.rateLimitedAddToken')}
           </p>
           {!hasToken.value && (
-            <button type="button" className="btn btn-sm" onClick={() => requestView('settings')}>
+            <button type="button" className="btn btn-sm" onClick={() => showSetting('settings-github-token')}>
               {t('releaseNotes.rateLimitedSettings')}
             </button>
           )}

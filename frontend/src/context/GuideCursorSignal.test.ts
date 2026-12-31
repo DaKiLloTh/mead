@@ -26,6 +26,7 @@ import {
 import { viewRequestSignal } from './NavigationSignal'
 import { chatEnabledSignal, panelOpenSignal, resetChatForTests } from './AssistantChatSignal'
 import { resetScreenForTests, screenViewSignal } from './ScreenContextSignal'
+import { resetSettingsForTests, settingsTabSignal } from './SettingsSignal'
 
 function addGuide(id: string) {
   const el = document.createElement('button')
@@ -167,6 +168,16 @@ describe('pointAt', () => {
     await pointAt('nav-installed', 'here')
     expect(click).not.toHaveBeenCalled()
     expect(document.activeElement).not.toBe(el)
+  })
+})
+
+describe('pointing into Settings', () => {
+  it('shows the tab the control is on', async () => {
+    resetSettingsForTests()
+    screenViewSignal.value = 'settings'
+    addGuide('settings-mirrors')
+    expect((await pointAt('settings-mirrors', 'here')).ok).toBe(true)
+    expect(settingsTabSignal.value).toBe('advanced')
   })
 })
 

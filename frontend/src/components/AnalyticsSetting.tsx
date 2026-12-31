@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useJobs } from '../context/JobsContext'
 import ErrorAlert from './ErrorAlert'
+import SettingCard from './SettingCard'
 
 // Settings card for Homebrew's own analytics, which only matter when the user
 // runs brew in a terminal. mead turns them off for its own commands.
@@ -36,35 +37,35 @@ export default function AnalyticsSetting() {
   }
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-analytics" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.privacyTitle')}</h3>
-        <p className="text-sm text-base-content/70">
-          <Trans i18nKey="settings.privacyDescription" components={{ path: <span className="font-mono" /> } as any} />
-        </p>
-        {enabled.value === null ? (
-          !error.value && (
-            <div className="flex items-center gap-2 text-base-content/60 text-sm py-1">
-              <span className="loading loading-spinner loading-xs" /> {t('settings.checking')}
-            </div>
-          )
-        ) : (
-          <label className="label cursor-pointer w-fit gap-3 whitespace-normal">
-            <input
-              type="checkbox"
-              className="toggle toggle-primary toggle-sm"
-              checked={enabled.value}
-              disabled={busy.value}
-              onChange={(e) => void toggle(e.currentTarget.checked)}
-            />
-            <span className="text-sm">{t('settings.analyticsToggle')}</span>
-          </label>
-        )}
-        {blocked.value && <p className="text-xs text-base-content/60">{t('settings.analyticsBlocked')}</p>}
-        {error.value && (
-          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
-        )}
-      </div>
-    </div>
+    <SettingCard
+      guide="settings-analytics"
+      title={t('settings.privacyTitle')}
+      help={
+        <Trans i18nKey="settings.privacyDescription" components={{ path: <span className="font-mono" /> } as any} />
+      }
+    >
+      {enabled.value === null ? (
+        !error.value && (
+          <div className="flex items-center gap-2 text-base-content/60 text-sm py-1">
+            <span className="loading loading-spinner loading-xs" /> {t('settings.checking')}
+          </div>
+        )
+      ) : (
+        <label className="label cursor-pointer w-fit gap-3 whitespace-normal">
+          <input
+            type="checkbox"
+            className="toggle toggle-primary toggle-sm"
+            checked={enabled.value}
+            disabled={busy.value}
+            onChange={(e) => void toggle(e.currentTarget.checked)}
+          />
+          <span className="text-sm">{t('settings.analyticsToggle')}</span>
+        </label>
+      )}
+      {blocked.value && <p className="text-xs text-base-content/60">{t('settings.analyticsBlocked')}</p>}
+      {error.value && (
+        <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
+      )}
+    </SettingCard>
   )
 }

@@ -1,6 +1,6 @@
-import { useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { untracked, useComputed, useSignal, useSignalEffect } from '@preact/signals'
+import { useSignalRef } from '@preact/signals/utils'
 import type { ComponentChildren } from 'preact'
-import { useId } from 'preact/hooks'
 import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { SIZES, textSizeSignal } from '../context/TextSizeSignal'
@@ -21,29 +21,21 @@ import ChatSetting from '../components/ChatSetting'
 import HomebrewSettings from '../components/HomebrewSettings'
 import MirrorSettings from '../components/MirrorSettings'
 import GitHubTokenSetting from '../components/GitHubTokenSetting'
+import HouseRules from '../components/HouseRules'
 import PageTitle from '../components/PageTitle'
-
-// Language names in a language picker are conventionally shown in their own
-// endonym (a French speaker sees "Français" whether the UI is currently in
-// English or French) rather than translated -- so this map is intentionally
-// separate from the i18n resource files. Extend it alongside `resources` in
-// i18n/index.ts as new locales are added.
-/** A titled group of setting cards. */
-function Group({ title, children }: { title: string; children: ComponentChildren }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="space-y-3">
-      <h2
-        id={id}
-        className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-(--text-primary)"
-      >
-        {title}
-        <span aria-hidden="true" className="h-px flex-1 bg-base-300" />
-      </h2>
-      <div className="grid gap-4">{children}</div>
-    </section>
-  )
-}
+import SettingCard from '../components/SettingCard'
+import SettingsSearch from '../components/SettingsSearch'
+import Tabs, { TabPanel } from '../components/Tabs'
+import { useScreenReport } from '../context/ScreenContextSignal'
+import {
+  SETTINGS_TABS,
+  setSettingsTab,
+  settingsTabSignal,
+  settingsTargetSignal,
+  type SettingsTab,
+} from '../context/SettingsSignal'
+import { guideEntry } from '../lib/guide'
+import { focusSetting } from '../lib/settingsFocus'
 
 export default function Settings() {
   const { t, i18n } = useTranslation()
@@ -61,6 +53,27 @@ export default function Settings() {
   const dataPath = useSignal('')
   const exportingData = useSignal(false)
   const importingData = useSignal(false)
+
+  const rootEl = useSignalRef<HTMLDivElement | null>(null)
+
+  useScreenReport('settings', () => [`tab: ${settingsTabSignal.value}`])
+
+  // Search and deep links name a setting: show its tab, then focus its control.
+  useSignalEffect(() => {
+    const target = settingsTargetSignal.value
+    const root = rootEl.value
+    if (!target || !root) return
+    return untracked(() => {
+      const tab = guideEntry(target.id)?.tab as SettingsTab | undefined
+      if (!tab) return
+      setSettingsTab(tab)
+      return focusSetting(root, target.id, () => {
+        if (settingsTargetSignal.peek() === target) settingsTargetSignal.value = null
+      })
+    })
+  })
+
+  const present = (id: string) => !!rootEl.peek()?.querySelector(`[data-guide="${id}"]`)
 
   useSignalEffect(() => {
     api
@@ -124,117 +137,120 @@ export default function Settings() {
     }
   }
 
+  const tab = settingsTabSignal.value
+  // Every tab's cards stay mounted, so what is typed survives a change of tab and search knows what there is.
+  const panel = (id: SettingsTab, children: ComponentChildren) => (
+    <div key={id} data-settings-tab={id} hidden={tab !== id} className="grid gap-4">
+      {children}
+    </div>
+  )
+
   return (
-    <div className="p-6 space-y-8">
+    <div ref={rootEl} className="p-6 space-y-4">
       <div>
         <PageTitle>{t('settings.title')}</PageTitle>
-        <p className="text-(--text-muted) text-sm">{t('settings.subtitle')}</p>
       </div>
-
-      <Group title={t('settings.groupGeneral')}>
-        <div className="card card-border bg-base-200 shadow-card">
-          <div data-guide="settings-language" className="card-body">
-            <h3 className="card-title text-[15px] font-semibold">{t('settings.languageTitle')}</h3>
-            <p className="text-sm text-base-content/70">{t('settings.languageDescription')}</p>
-            <select
-              aria-label={t('settings.languageTitle')}
-              className="select select-sm w-fit"
-              value={i18n.resolvedLanguage ?? i18n.language}
-              disabled={supportedLngs.length <= 1}
-              onChange={(e) => void i18n.changeLanguage(e.currentTarget.value)}
+      <SettingsSearch
+        present={present}
+        onChoose={(id) => (settingsTargetSignal.value = { id, n: (settingsTargetSignal.peek()?.n ?? 0) + 1 })}
+      />
+      <Tabs
+        idBase="settings"
+        label={t('settings.title')}
+        guide="settings-tabs"
+        className="tabs tabs-box tabs-sm w-fit max-w-full"
+        value={tab}
+        onChange={setSettingsTab}
+        items={SETTINGS_TABS.map((id) => ({ id, label: t(`settings.tabs.${id}`), guide: `settings-tab-${id}` }))}
+      />
+      <TabPanel idBase="settings" value={tab}>
+        {panel(
+          'general',
+          <>
+            <SettingCard
+              guide="settings-language"
+              title={t('settings.languageTitle')}
+              help={t('settings.languageHelp')}
             >
-              {supportedLngs.map((lng) => (
-                <option key={lng} value={lng}>
-                  {nativeLanguageName(lng)}
-                </option>
-              ))}
-            </select>
-            {supportedLngs.length <= 1 && (
-              <p className="text-xs text-base-content/50 mt-1">{t('settings.languageAutoHint')}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="card card-border bg-base-200 shadow-card">
-          <div data-guide="settings-text-size" className="card-body">
-            <h3 className="card-title text-[15px] font-semibold">{t('settings.appearanceTitle')}</h3>
-            <p className="text-sm text-base-content/70">{t('settings.appearanceDescription')}</p>
-            <div className="join w-fit">
-              {SIZES.map((s) => (
-                <button
-                  type="button"
-                  key={s.key}
-                  className={`btn btn-sm join-item ${textSizeSignal.value === s.key ? 'btn-primary' : ''}`}
-                  onClick={() => (textSizeSignal.value = s.key)}
-                >
-                  {t(s.labelKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <MenuBarSetting />
-      </Group>
-
-      <Group title={t('settings.groupHomebrew')}>
-        {capabilities.hasAppBundles && (
-          <div className="card card-border bg-base-200 shadow-card">
-            <div data-guide="settings-casks-dir" className="card-body">
-              <h3 className="card-title text-[15px] font-semibold">{t('settings.casksTitle')}</h3>
-              <p className="text-sm text-base-content/70">
+              <select
+                aria-label={t('settings.languageTitle')}
+                className="select select-sm w-fit"
+                value={i18n.resolvedLanguage ?? i18n.language}
+                disabled={supportedLngs.length <= 1}
+                onChange={(e) => void i18n.changeLanguage(e.currentTarget.value)}
+              >
+                {supportedLngs.map((lng) => (
+                  <option key={lng} value={lng}>
+                    {nativeLanguageName(lng)}
+                  </option>
+                ))}
+              </select>
+              {supportedLngs.length <= 1 && (
+                <p className="text-xs text-base-content/50 mt-1">{t('settings.languageAutoHint')}</p>
+              )}
+            </SettingCard>
+            <SettingCard
+              guide="settings-text-size"
+              title={t('settings.appearanceTitle')}
+              help={t('settings.appearanceHelp')}
+            >
+              <div className="join w-fit">
+                {SIZES.map((s) => (
+                  <button
+                    type="button"
+                    key={s.key}
+                    aria-pressed={textSizeSignal.value === s.key}
+                    className={`btn btn-sm join-item ${textSizeSignal.value === s.key ? 'btn-primary' : ''}`}
+                    onClick={() => (textSizeSignal.value = s.key)}
+                  >
+                    {t(s.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </SettingCard>
+            <MenuBarSetting />
+          </>
+        )}
+        {panel(
+          'updates',
+          <>
+            <CoolOffSetting />
+            <VulnWatchSetting />
+            <GitHubTokenSetting />
+          </>
+        )}
+        {panel(
+          'privacy',
+          <>
+            <AnalyticsSetting />
+            <DiscoverSetting />
+            <PreviewLookupsSetting />
+            <AssistantsSetting />
+          </>
+        )}
+        {panel(
+          'meadow',
+          <>
+            <ChatSetting />
+            <HouseRules />
+          </>
+        )}
+        {panel(
+          'data',
+          <SettingCard
+            guide="settings-data"
+            title={t('settings.dataTitle')}
+            help={t('settings.dataHelp')}
+            info={
+              <p className="break-words">
                 <Trans
-                  i18nKey="settings.casksDescription"
+                  i18nKey="settings.dataDescription"
+                  values={{ path: dataPath.value }}
                   components={{ path: <span className="font-mono" /> } as any}
                 />
               </p>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  className="input input-sm flex-1"
-                  placeholder={t('settings.appDirPlaceholder')}
-                  value={appDir.value}
-                  onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
-                />
-                <button
-                  data-guide="settings-casks-save"
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  onClick={saveAppDir}
-                >
-                  {appDirSaved.value ? t('common.saved') : t('common.save')}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <HomebrewSettings />
-        <MirrorSettings />
-        <CoolOffSetting />
-      </Group>
-
-      <Group title={t('settings.groupPrivacy')}>
-        <AnalyticsSetting />
-        <DiscoverSetting />
-        <VulnWatchSetting />
-        <PreviewLookupsSetting />
-        <GitHubTokenSetting />
-        <AssistantsSetting />
-        <ChatSetting />
-      </Group>
-
-      <Group title={t('settings.groupData')}>
-        <div className="card card-border bg-base-200 shadow-card">
-          <div data-guide="settings-data" className="card-body">
-            <h3 className="card-title text-[15px] font-semibold">{t('settings.dataTitle')}</h3>
-            <p className="text-sm text-base-content/70">
-              <Trans
-                i18nKey="settings.dataDescription"
-                values={{ path: dataPath.value }}
-                components={{ path: <span className="font-mono" /> } as any}
-              />
-            </p>
+            }
+          >
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-sm" onClick={() => api.revealLocalDataFile()}>
                 {capabilities.hasFinder ? t('settings.revealInFinder') : t('common.openFolder')}
@@ -264,9 +280,47 @@ export default function Settings() {
                 {t('settings.clearAllData')}
               </button>
             </div>
-          </div>
-        </div>
-      </Group>
+          </SettingCard>
+        )}
+        {panel(
+          'advanced',
+          <>
+            <HomebrewSettings />
+            {capabilities.hasAppBundles && (
+              <SettingCard
+                guide="settings-casks-dir"
+                title={t('settings.casksTitle')}
+                help={
+                  <Trans
+                    i18nKey="settings.casksDescription"
+                    components={{ path: <span className="font-mono" /> } as any}
+                  />
+                }
+              >
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    aria-label={t('settings.casksTitle')}
+                    className="input input-sm flex-1"
+                    placeholder={t('settings.appDirPlaceholder')}
+                    value={appDir.value}
+                    onInput={(e) => (appDirDraft.value = e.currentTarget.value)}
+                  />
+                  <button
+                    data-guide="settings-casks-save"
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={saveAppDir}
+                  >
+                    {appDirSaved.value ? t('common.saved') : t('common.save')}
+                  </button>
+                </div>
+              </SettingCard>
+            )}
+            <MirrorSettings />
+          </>
+        )}
+      </TabPanel>
     </div>
   )
 }

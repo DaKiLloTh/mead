@@ -6,7 +6,6 @@ vi.mock('./NavigationSignal', () => ({ requestView: m.requestView }))
 
 import {
   houseRulesErrorSignal,
-  houseRulesFocusSignal,
   houseRulesInUseSignal,
   houseRulesSignal,
   loadHouseRules,
@@ -14,6 +13,7 @@ import {
   saveHouseRules,
   showHouseRules,
 } from './HouseRulesSignal'
+import { settingsTargetSignal } from './SettingsSignal'
 
 const state = (rules: string[] | null, on = true) => ({ rules, on, maxRules: 20, maxLength: 200 })
 
@@ -66,11 +66,11 @@ it('shows why a save was refused and leaves the list alone', async () => {
   expect(houseRulesSignal.value.rules).toEqual(['kept'])
 })
 
-it('opens Settings and asks for the rules to be brought into view', () => {
+it('opens Settings at the house rules', () => {
   showHouseRules()
   showHouseRules()
   expect(m.requestView).toHaveBeenCalledWith('settings')
-  expect(houseRulesFocusSignal.value).toBe(2)
+  expect(settingsTargetSignal.value?.id).toBe('settings-house-rules')
 })
 
 it('does not let a load answered after a save put the old list back', async () => {

@@ -3,6 +3,8 @@ import type { ComponentChildren } from 'preact'
 export interface TabItem<T extends string> {
   id: T
   label: ComponentChildren
+  /** Guide id for this one tab. */
+  guide?: string
 }
 
 interface TabsProps<T extends string> {
@@ -71,6 +73,7 @@ export default function Tabs<T extends string>({
             type="button"
             role="tab"
             id={tabId(idBase, it.id)}
+            data-guide={it.guide}
             aria-selected={selected}
             aria-controls={panelId ?? `${idBase}-panel`}
             tabIndex={selected ? 0 : -1}

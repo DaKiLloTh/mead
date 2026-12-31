@@ -147,7 +147,6 @@ export const api = {
   setMenuBar: (items: MenuItem[]) => App.SetMenuBar(items),
   showContextMenu: (items: MenuItem[], x: number, y: number) => App.ShowContextMenu(items, x, y),
   notifyJobDone: (id: string, title: string, body: string) => App.NotifyJobDone(id, title, body),
-  openSettingsWindow: (title: string) => App.OpenSettingsWindow(title),
   openPackageWindow: (name: string, isCask: boolean) => App.OpenPackageWindow(name, isCask),
   setToolbar: (state: ToolbarState) => App.SetToolbar(state),
   listInstalled: () => App.ListInstalled(),

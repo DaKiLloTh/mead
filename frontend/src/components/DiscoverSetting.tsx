@@ -1,6 +1,7 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import SettingCard from './SettingCard'
 
 // Settings card for Discover's one network request (see internal/discover).
 export default function DiscoverSetting() {
@@ -33,21 +34,22 @@ export default function DiscoverSetting() {
   if (enabled.value === null) return null
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-discover" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.discoverTitle')}</h3>
-        <p className="text-sm text-base-content/70">{t('settings.discoverDescription')}</p>
-        <label className="label cursor-pointer w-fit gap-3">
-          <input
-            type="checkbox"
-            className="toggle toggle-primary toggle-sm"
-            checked={enabled.value}
-            disabled={busy.value}
-            onChange={(e) => void toggle(e.currentTarget.checked)}
-          />
-          <span className="text-sm">{t('settings.discoverToggle')}</span>
-        </label>
-      </div>
-    </div>
+    <SettingCard
+      guide="settings-discover"
+      title={t('settings.discoverTitle')}
+      help={t('settings.discoverHelp')}
+      info={t('settings.discoverDescription')}
+    >
+      <label className="label cursor-pointer w-fit gap-3">
+        <input
+          type="checkbox"
+          className="toggle toggle-primary toggle-sm"
+          checked={enabled.value}
+          disabled={busy.value}
+          onChange={(e) => void toggle(e.currentTarget.checked)}
+        />
+        <span className="text-sm">{t('settings.discoverToggle')}</span>
+      </label>
+    </SettingCard>
   )
 }

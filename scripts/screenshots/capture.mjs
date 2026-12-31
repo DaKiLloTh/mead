@@ -318,12 +318,28 @@ async function captureTheme(browser, theme, outDir) {
     }
   }
 
+  // Settings, on its General and Meadow tabs. Both only read.
+  try {
+    await clickNavItem(page, 'Settings')
+    for (const [tab, file] of [
+      ['General', 'settings'],
+      ['Meadow', 'settings-meadow'],
+    ]) {
+      await page.getByRole('tab', { name: tab, exact: true }).click()
+      await page.waitForTimeout(1_000)
+      await shoot(page, `${outDir}/${file}${suffix}.png`)
+    }
+  } catch (err) {
+    console.warn(`skipping Settings (${theme}): ${err.message}`)
+  }
+
   // The chat panel. It needs an assistant on the machine: the workflow builds the test agent
   // (internal/assistant/testdata/fakeagent) as claude-agent-acp and starts the server with MEAD_ASSISTANT_DIRS set to its folder,
   // so no real agent is ever started. In dry run without that variable nothing is detected. Without one the switch in
   // Settings stays off and this is skipped. Nothing here changes the Mac: it only asks to search.
   try {
     await clickNavItem(page, 'Settings')
+    await page.getByRole('tab', { name: 'Meadow', exact: true }).click()
     const sw = page.getByRole('checkbox', { name: 'Turn on Meadow', exact: true })
     await sw.waitFor({ timeout: 15_000 })
     await page.waitForTimeout(1_000)

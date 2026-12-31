@@ -102,7 +102,7 @@
     "view": "shell",
     "labelKey": "nav.items.settings",
     "label": "Settings",
-    "does": "Sidebar item that opens Settings. Language, text size, Homebrew options, privacy, AI assistants and your data."
+    "does": "Sidebar item that opens Settings. Its tabs are General, Updates, Privacy, Meadow, Data and Advanced."
   },
   {
     "id": "nav-assistant",
@@ -792,8 +792,87 @@
     "needs": "an upgrade entry"
   },
   {
+    "id": "settings-tabs",
+    "view": "settings",
+    "labelKey": "settings.title",
+    "label": "Settings",
+    "does": "Switches between the General, Updates, Privacy, Meadow, Data and Advanced tabs of Settings."
+  },
+  {
+    "id": "settings-search",
+    "view": "settings",
+    "labelKey": "settings.searchLabel",
+    "label": "Search settings",
+    "does": "Finds a setting on any tab and goes to it."
+  },
+  {
+    "id": "settings-tab-general",
+    "view": "settings",
+    "tab": "general",
+    "labelKey": "settings.tabs.general",
+    "label": "General",
+    "does": "Settings tab for language, text size and the menu bar."
+  },
+  {
+    "id": "settings-tab-updates",
+    "view": "settings",
+    "tab": "updates",
+    "labelKey": "settings.tabs.updates",
+    "label": "Updates",
+    "does": "Settings tab for waiting before updates, vulnerability notifications and the GitHub token."
+  },
+  {
+    "id": "settings-tab-privacy",
+    "view": "settings",
+    "tab": "privacy",
+    "labelKey": "settings.tabs.privacy",
+    "label": "Privacy",
+    "does": "Settings tab for what goes over the network and what outside AI assistants may do."
+  },
+  {
+    "id": "settings-tab-meadow",
+    "view": "settings",
+    "tab": "meadow",
+    "labelKey": "settings.tabs.meadow",
+    "label": "Meadow",
+    "does": "Settings tab for the Meadow chat, its assistant and house rules."
+  },
+  {
+    "id": "settings-tab-data",
+    "view": "settings",
+    "tab": "data",
+    "labelKey": "settings.tabs.data",
+    "label": "Data",
+    "does": "Settings tab for export, import or clear mead's own data."
+  },
+  {
+    "id": "settings-tab-advanced",
+    "view": "settings",
+    "tab": "advanced",
+    "labelKey": "settings.tabs.advanced",
+    "label": "Advanced",
+    "does": "Settings tab for Homebrew options, the cask app folder, mirrors and a proxy."
+  },
+  {
+    "id": "settings-vuln-watch",
+    "view": "settings",
+    "tab": "updates",
+    "labelKey": "settings.vulnWatchTitle",
+    "label": "Tell me about new vulnerabilities",
+    "does": "Notifications about new vulnerabilities in installed formulae, and how often to check."
+  },
+  {
+    "id": "settings-preview-lookups",
+    "view": "settings",
+    "tab": "privacy",
+    "labelKey": "settings.previewLookupsTitle",
+    "label": "Install preview",
+    "does": "Whether download sizes are looked up online before installing."
+  },
+  {
     "id": "settings-language",
     "view": "settings",
+    "tab": "general",
     "labelKey": "settings.languageTitle",
     "label": "Language",
     "does": "Choose the app language."
@@ -801,6 +880,7 @@
   {
     "id": "settings-text-size",
     "view": "settings",
+    "tab": "general",
     "labelKey": "settings.appearanceTitle",
     "label": "Appearance",
     "does": "Choose the text size."
@@ -808,6 +888,7 @@
   {
     "id": "settings-menu-bar",
     "view": "settings",
+    "tab": "general",
     "labelKey": "settings.menuBarTitle",
     "label": "Menu bar",
     "does": "Show an icon in the menu bar with the update count.",
@@ -816,6 +897,7 @@
   {
     "id": "settings-casks-dir",
     "view": "settings",
+    "tab": "advanced",
     "labelKey": "settings.casksTitle",
     "label": "Casks",
     "does": "Where apps from casks are installed.",
@@ -824,13 +906,15 @@
   {
     "id": "settings-homebrew",
     "view": "settings",
-    "labelKey": "settings.groupHomebrew",
+    "tab": "advanced",
+    "labelKey": "settings.homebrewTitle",
     "label": "Homebrew",
-    "does": "Homebrew options such as auto-update and analytics."
+    "does": "Homebrew options for cleaning up old versions and upgrading apps."
   },
   {
     "id": "settings-mirrors",
     "view": "settings",
+    "tab": "advanced",
     "labelKey": "settings.mirrorTitle",
     "label": "Mirrors and proxy",
     "does": "Use a mirror for downloads."
@@ -838,6 +922,7 @@
   {
     "id": "settings-github-token",
     "view": "settings",
+    "tab": "updates",
     "labelKey": "settings.githubTokenTitle",
     "label": "GitHub access token (optional)",
     "does": "Raise GitHub's request limit with a token kept in the Keychain."
@@ -845,6 +930,7 @@
   {
     "id": "settings-cooloff",
     "view": "settings",
+    "tab": "updates",
     "labelKey": "settings.coolOffTitle",
     "label": "Wait before suggesting updates",
     "does": "Wait a few days before offering new versions."
@@ -852,13 +938,15 @@
   {
     "id": "settings-analytics",
     "view": "settings",
+    "tab": "privacy",
     "labelKey": "settings.privacyTitle",
-    "label": "Privacy",
-    "does": "Turn Homebrew's own analytics on or off."
+    "label": "Homebrew analytics",
+    "does": "Turn Homebrew's analytics on or off for terminal use."
   },
   {
     "id": "settings-discover",
     "view": "settings",
+    "tab": "privacy",
     "labelKey": "settings.discoverTitle",
     "label": "Discover",
     "does": "Turn the Discover view on or off."
@@ -866,6 +954,7 @@
   {
     "id": "settings-assistants",
     "view": "settings",
+    "tab": "privacy",
     "labelKey": "settings.assistantsTitle",
     "label": "AI assistants",
     "does": "What outside AI assistants (over MCP) may look at or change."
@@ -873,6 +962,7 @@
   {
     "id": "settings-chat",
     "view": "settings",
+    "tab": "meadow",
     "labelKey": "settings.chatTitle",
     "label": "Chat with Meadow",
     "does": "Turn the Meadow chat on, pick an assistant, and decide whether it sees your screen."
@@ -880,6 +970,7 @@
   {
     "id": "settings-screen-context",
     "view": "settings",
+    "tab": "meadow",
     "labelKey": "settings.screenContextTitle",
     "label": "Show Meadow my screen",
     "does": "Whether Meadow gets a short description of what is on your screen with each message.",
@@ -888,6 +979,7 @@
   {
     "id": "settings-house-rules",
     "view": "settings",
+    "tab": "meadow",
     "labelKey": "settings.houseRulesTitle",
     "label": "House rules",
     "does": "Short preferences for how you want Homebrew handled, which Meadow reads at the start of every new conversation. Add, edit or delete up to 20 rules, or switch them off. They can only restrict: they never approve a change or widen what an assistant may do."
@@ -895,6 +987,7 @@
   {
     "id": "settings-data",
     "view": "settings",
+    "tab": "data",
     "labelKey": "settings.dataTitle",
     "label": "Data",
     "does": "Export, import or clear mead's own data (notes, tags, snoozes)."
@@ -1114,6 +1207,7 @@
   {
     "id": "settings-casks-save",
     "view": "settings",
+    "tab": "advanced",
     "labelKey": "common.save",
     "label": "Save",
     "does": "Saves the app folder for casks.",
@@ -1122,6 +1216,7 @@
   {
     "id": "settings-data-clear",
     "view": "settings",
+    "tab": "data",
     "labelKey": "settings.clearAllData",
     "label": "Clear all local data",
     "does": "Clears all of mead's own data, after a confirmation."

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
 import HouseRules from './HouseRules'
-import { resetHouseRulesForTests, showHouseRules } from '../context/HouseRulesSignal'
+import { resetHouseRulesForTests } from '../context/HouseRulesSignal'
 import { expectNoA11yViolations } from '../test/axe'
 
 const state = (rules: string[], on = true) => ({ rules, on, maxRules: 20, maxLength: 200 })
@@ -33,7 +33,7 @@ export default meta
 type Story = StoryObj<typeof HouseRules>
 
 export const Empty: Story = {
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas, userEvent, canvasElement }) => {
     await expect(await canvas.findByTestId('house-rules-empty')).toBeVisible()
     // Suggestions are offered, never pre-filled.
     await expect(canvas.queryAllByTestId('house-rule')).toHaveLength(0)
@@ -41,6 +41,7 @@ export const Empty: Story = {
     await expect(canvas.getByTestId('house-rules-suggestions')).toBeVisible()
     // It says where the rules go, and that they can only restrict.
     await expect(canvas.getByTestId('house-rules-privacy')).toHaveTextContent(/assistant's provider/)
+    await userEvent.click(canvas.getByRole('button', { name: /^More info/ }))
     await expect(canvas.getByText(/They can only make Meadow more careful/)).toBeVisible()
     await expectNoA11yViolations(canvasElement)
   },
@@ -162,13 +163,5 @@ export const RefusedSave: Story = {
     await expect(await canvas.findByText(/already a rule/)).toBeVisible()
     // What was typed is kept.
     await expect(input).toHaveValue('use pyenv')
-  },
-}
-
-export const BroughtIntoViewFromTheChat: Story = {
-  play: async ({ canvas }) => {
-    await canvas.findByTestId('house-rules-empty')
-    showHouseRules()
-    await waitFor(() => expect(canvas.getByTestId('house-rules')).toHaveFocus())
   },
 }

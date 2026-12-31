@@ -13,9 +13,10 @@ export default meta
 type Story = StoryObj<typeof CoolOffSetting>
 
 export const Off: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     const select = await canvas.findByRole('combobox')
     await waitFor(() => expect(select).toHaveValue('0'))
+    await userEvent.click(canvas.getByRole('button', { name: /^More info/ }))
     await expect(canvas.getByText(/never upgrades on its own/)).toBeVisible()
   },
 }

@@ -15,6 +15,7 @@ import {
   proxyError,
 } from '../lib/mirrors'
 import ErrorAlert from './ErrorAlert'
+import SettingCard from './SettingCard'
 
 type Settings = Awaited<ReturnType<typeof api.brewSettings>>
 
@@ -125,70 +126,75 @@ export default function MirrorSettings() {
   }
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-mirrors" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.mirrorTitle')}</h3>
-        <p className="text-sm text-base-content/70">
-          <Trans
-            i18nKey="settings.mirrorDescription"
-            values={{ path: settings.value?.path ?? 'brew.env' }}
-            components={{ path: <span className="font-mono" /> } as any}
-          />
-        </p>
-        <div role="alert" className="alert alert-warning alert-soft text-sm">
-          {t('settings.mirrorWarning')}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="text-sm" htmlFor="mirror-preset">
-            {t('settings.mirrorPreset')}
-          </label>
-          <select
-            id="mirror-preset"
-            className="select select-sm w-fit"
-            value={preset?.id ?? ''}
-            disabled={busy.value}
-            onChange={(e) => applyPreset(e.currentTarget.value)}
-          >
-            <option value="">
-              {preset || !MIRROR_FIELDS.some((f) => current(f)) ? t('settings.mirrorNone') : t('settings.mirrorCustom')}
+    <SettingCard
+      guide="settings-mirrors"
+      title={t('settings.mirrorTitle')}
+      help={t('settings.mirrorHelp')}
+      info={
+        <>
+          <p>
+            <Trans
+              i18nKey="settings.mirrorDescription"
+              values={{ path: settings.value?.path ?? 'brew.env' }}
+              components={{ path: <span className="font-mono" /> } as any}
+            />
+          </p>
+          <p>{t('settings.mirrorNote')}</p>
+        </>
+      }
+    >
+      <div role="alert" className="alert alert-warning alert-soft text-sm">
+        {t('settings.mirrorWarning')}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-sm" htmlFor="mirror-preset">
+          {t('settings.mirrorPreset')}
+        </label>
+        <select
+          id="mirror-preset"
+          className="select select-sm w-fit"
+          value={preset?.id ?? ''}
+          disabled={busy.value}
+          onChange={(e) => applyPreset(e.currentTarget.value)}
+        >
+          <option value="">
+            {preset || !MIRROR_FIELDS.some((f) => current(f)) ? t('settings.mirrorNone') : t('settings.mirrorCustom')}
+          </option>
+          {MIRROR_PRESETS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
             </option>
-            {MIRROR_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        {field(BOTTLE_DOMAIN, 'https://ghcr.io/v2/homebrew/core')}
-        {field(API_DOMAIN, 'https://formulae.brew.sh/api')}
-        {field(BREW_GIT_REMOTE, 'https://github.com/Homebrew/brew')}
-        {field(HTTPS_PROXY, 'http://127.0.0.1:7890')}
-        {field(ALL_PROXY, 'socks5://127.0.0.1:1080')}
-        <p className="text-xs text-base-content/60">{t('settings.mirrorNote')}</p>
-        {error.value && (
-          <ErrorAlert title={t('settings.mirrorFailedTitle')} message={error.value} className="text-sm" bee={false} />
-        )}
-        <div className="flex gap-2">
+          ))}
+        </select>
+      </div>
+      {field(BOTTLE_DOMAIN, 'https://ghcr.io/v2/homebrew/core')}
+      {field(API_DOMAIN, 'https://formulae.brew.sh/api')}
+      {field(BREW_GIT_REMOTE, 'https://github.com/Homebrew/brew')}
+      {field(HTTPS_PROXY, 'http://127.0.0.1:7890')}
+      {field(ALL_PROXY, 'socks5://127.0.0.1:1080')}
+      {error.value && (
+        <ErrorAlert title={t('settings.mirrorFailedTitle')} message={error.value} className="text-sm" bee={false} />
+      )}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="btn btn-sm btn-primary"
+          disabled={busy.value || dirty.length === 0 || anyInvalid}
+          onClick={() => void save()}
+        >
+          {t('common.save')}
+        </button>
+        {dirty.length > 0 && (
           <button
             type="button"
-            className="btn btn-sm btn-primary"
-            disabled={busy.value || dirty.length === 0 || anyInvalid}
-            onClick={() => void save()}
+            className="btn btn-sm btn-ghost"
+            disabled={busy.value}
+            onClick={() => (drafts.value = {})}
           >
-            {t('common.save')}
+            {t('common.cancel')}
           </button>
-          {dirty.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              disabled={busy.value}
-              onClick={() => (drafts.value = {})}
-            >
-              {t('common.cancel')}
-            </button>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </SettingCard>
   )
 }

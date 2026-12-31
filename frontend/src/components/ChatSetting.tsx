@@ -23,7 +23,7 @@ import { ACP_AGENTS_URL, CLAUDE_ACP_URL } from './AssistantPanel'
 import CustomAssistantDialog from './CustomAssistantDialog'
 import ErrorAlert from './ErrorAlert'
 import ExternalLink from './ExternalLink'
-import HouseRules from './HouseRules'
+import SettingCard, { InfoDisclosure } from './SettingCard'
 
 /** Where the assistant came from, in the picker. */
 function useAgentLabel() {
@@ -96,13 +96,18 @@ export default function ChatSetting() {
   )
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-chat" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.chatTitle', { name: ASSISTANT_NAME })}</h3>
-        <p className="text-sm text-base-content/70">{t('settings.chatDescription', { name: ASSISTANT_NAME })}</p>
-        <p className="text-sm text-base-content/70" data-testid="chat-privacy">
-          {t('settings.chatPrivacy')}
-        </p>
+    <>
+      <SettingCard
+        guide="settings-chat"
+        title={t('settings.chatTitle', { name: ASSISTANT_NAME })}
+        help={t('settings.chatHelp')}
+        info={
+          <>
+            <p>{t('settings.chatDescription', { name: ASSISTANT_NAME })}</p>
+            <p data-testid="chat-privacy">{t('settings.chatPrivacy')}</p>
+          </>
+        }
+      >
         <label className="grid grid-cols-[auto_1fr] items-center gap-x-3 py-1 cursor-pointer w-fit max-w-full">
           <input
             type="checkbox"
@@ -127,9 +132,10 @@ export default function ChatSetting() {
               />
               <span className="text-sm">{t('settings.screenContextTitle', { name: ASSISTANT_NAME })}</span>
             </label>
-            <p className="text-sm text-base-content/70" data-testid="screen-context-body">
-              {t('settings.screenContextBody', { name: ASSISTANT_NAME })}
-            </p>
+            <p className="text-sm text-base-content/70">{t('settings.screenContextHelp', { name: ASSISTANT_NAME })}</p>
+            <InfoDisclosure about={t('settings.screenContextTitle', { name: ASSISTANT_NAME })}>
+              <p data-testid="screen-context-body">{t('settings.screenContextBody', { name: ASSISTANT_NAME })}</p>
+            </InfoDisclosure>
           </div>
         )}
         {none ? (
@@ -191,7 +197,7 @@ export default function ChatSetting() {
         )}
         {custom.length > 0 && (
           <div className="space-y-1" data-testid="custom-assistants">
-            <h4 className="text-xs font-medium uppercase text-base-content/60">{t('settings.chatYours')}</h4>
+            <h3 className="text-xs font-medium uppercase text-base-content/60">{t('settings.chatYours')}</h3>
             <ul className="divide-y divide-base-300 rounded-box border border-base-300">
               {custom.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2 text-sm">
@@ -220,7 +226,6 @@ export default function ChatSetting() {
             </ul>
           </div>
         )}
-        <HouseRules />
         {chatSettingsErrorSignal.value && (
           <ErrorAlert
             title={t('settings.chatFailed')}
@@ -229,7 +234,7 @@ export default function ChatSetting() {
             bee={false}
           />
         )}
-      </div>
+      </SettingCard>
       {form.value && (
         <CustomAssistantDialog
           key={form.value.agent?.id ?? 'new'}
@@ -241,6 +246,6 @@ export default function ChatSetting() {
           }}
         />
       )}
-    </div>
+    </>
   )
 }

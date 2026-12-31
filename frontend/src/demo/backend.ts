@@ -514,7 +514,6 @@ const silent = [
   'NotifyJobDone',
   'OpenCaskApp',
   'OpenPackageWindow',
-  'OpenSettingsWindow',
   'RestartApp',
   'RevealLocalDataFile',
   'RevealPackage',

@@ -16,8 +16,6 @@ import (
 // they show, so asking for one that's already open can find it.
 const MainWindow = "main"
 
-const settingsWindow = "settings"
-
 // PageURL is the address a window loads. The language, text size and other
 // choices kept in local storage belong to the address they were saved from, and
 // mead 2.4 and earlier used wails://wails, where Wails 3 uses wails://localhost.
@@ -49,11 +47,6 @@ func packageWindow(name string, isCask bool) string {
 		return "package:cask:" + name
 	}
 	return "package:formula:" + name
-}
-
-// OpenSettingsWindow opens Settings in its own window, or brings it to the front.
-func (a *App) OpenSettingsWindow(title string) {
-	openWindow(settingsWindow, title, 672, 760, url.Values{"window": {settingsWindow}})
 }
 
 // OpenPackageWindow opens a package's details in their own window, or brings

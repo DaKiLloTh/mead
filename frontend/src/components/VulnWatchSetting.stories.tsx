@@ -15,12 +15,13 @@ type Story = StoryObj<typeof VulnWatchSetting>
 const on = (hours: number) => ({ 'app.App.VulnWatch': () => ({ on: true, hours, choices: [6, 12, 24, 168] }) })
 
 export const Off: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     const toggle = await canvas.findByRole('checkbox', { name: 'Notify me about new vulnerabilities' })
     await waitFor(() => expect(toggle).toBeEnabled())
     await expect(toggle).not.toBeChecked()
     await expect(canvas.queryByRole('combobox')).toBeNull()
     await expect(canvas.getByTestId('vuln-watch-privacy')).toHaveTextContent('sent to OSV.dev')
+    await userEvent.click(canvas.getByRole('button', { name: /^More info/ }))
     await expect(canvas.getByText(/never upgrades anything/)).toBeVisible()
   },
 }

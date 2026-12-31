@@ -1,6 +1,7 @@
 import { untracked, useSignal, useSignalEffect } from '@preact/signals'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import SettingCard from './SettingCard'
 
 // Settings card for the size lookups behind the install preview (see internal/installpreview).
 export default function PreviewLookupsSetting() {
@@ -33,21 +34,22 @@ export default function PreviewLookupsSetting() {
   if (enabled.value === null) return null
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">{t('settings.previewLookupsTitle')}</h3>
-        <p className="text-sm text-base-content/70">{t('settings.previewLookupsDescription')}</p>
-        <label className="label cursor-pointer w-fit gap-3">
-          <input
-            type="checkbox"
-            className="toggle toggle-primary toggle-sm"
-            checked={enabled.value}
-            disabled={busy.value}
-            onChange={(e) => void toggle(e.currentTarget.checked)}
-          />
-          <span className="text-sm">{t('settings.previewLookupsToggle')}</span>
-        </label>
-      </div>
-    </div>
+    <SettingCard
+      guide="settings-preview-lookups"
+      title={t('settings.previewLookupsTitle')}
+      help={t('settings.previewLookupsHelp')}
+      info={t('settings.previewLookupsDescription')}
+    >
+      <label className="label cursor-pointer w-fit gap-3">
+        <input
+          type="checkbox"
+          className="toggle toggle-primary toggle-sm"
+          checked={enabled.value}
+          disabled={busy.value}
+          onChange={(e) => void toggle(e.currentTarget.checked)}
+        />
+        <span className="text-sm">{t('settings.previewLookupsToggle')}</span>
+      </label>
+    </SettingCard>
   )
 }

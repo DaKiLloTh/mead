@@ -27,6 +27,8 @@ type Entry struct {
 	// View is the view it is in (dashboard, installed, ...), shell for what
 	// is always there, or dialog:NAME and panel:NAME for what has to be open.
 	View string `json:"view"`
+	// Tab is the Settings tab it is on.
+	Tab string `json:"tab,omitempty"`
 	// LabelKey is the translation key of its text, when it has one.
 	LabelKey string `json:"labelKey,omitempty"`
 	// Label is its English name, as the user sees it.
