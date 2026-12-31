@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.8.0](https://github.com/DaKiLloTh/mead/compare/v3.7.0...v3.8.0) (2026-12-31)
+
+
+### Features
+
+* Settings in tabs, with search ([#556](https://github.com/DaKiLloTh/mead/issues/556)) ([2f1857e](https://github.com/DaKiLloTh/mead/commit/2f1857eeb66a9b611d6e4abd15c5d6825cb3660f))
+
 ## [3.7.0](https://github.com/DaKiLloTh/mead/compare/v3.6.0...v3.7.0) (2026-12-29)
 
 
