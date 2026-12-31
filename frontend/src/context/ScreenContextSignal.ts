@@ -35,13 +35,6 @@ export function setScreenSharing(on: boolean) {
   }
 }
 
-// Settings is its own window on macOS, so a change made there reaches this one through storage.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_KEY) screenSharingSignal.value = readStored()
-  })
-}
-
 /**
  * A view reports what it filters while it is mounted: `useScreenReport('installed', () => [...])`. The list
  * is plain words such as `tab: outdated` and `search: "pdf"`. It is removed again when the view goes.

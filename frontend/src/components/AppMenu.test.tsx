@@ -35,6 +35,8 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('../lib/api', () => ({ api: { setMenuBar: (items: MenuItem[]) => setMenuBar(items), setMenuBarLabels } }))
 vi.mock('../lib/thisWindow', () => ({ thisWindow }))
+const showSetting = vi.hoisted(() => vi.fn())
+vi.mock('../context/SettingsSignal', () => ({ SHOW_SETTING_COMMAND: 'setting:', showSetting }))
 
 import AppMenu from './AppMenu'
 
@@ -92,7 +94,7 @@ it('runs each command', async () => {
   expect(focus).toHaveBeenCalledExactlyOnceWith('main')
   choose('go:settings')
   expect(onNavigate).toHaveBeenLastCalledWith('settings')
-  expect(focus).toHaveBeenCalledOnce() // Settings comes to the front itself
+  expect(focus).toHaveBeenCalledTimes(2)
   choose('refresh')
   expect(bump).toHaveBeenCalledOnce()
   choose('update')
@@ -101,6 +103,29 @@ it('runs each command', async () => {
   expect(openURL).toHaveBeenLastCalledWith('https://getmead.app')
   choose('report')
   expect(openURL).toHaveBeenLastCalledWith('https://github.com/DaKiLloTh/mead/issues')
+})
+
+it('shows the setting another window asks for', async () => {
+  await show()
+  choose('setting:settings-github-token')
+  expect(showSetting).toHaveBeenCalledExactlyOnceWith('settings-github-token')
+})
+
+it('opens Settings with Command or Control and comma where there is no menu bar', async () => {
+  await show(false)
+  const press = (init: KeyboardEventInit) => window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ...init }))
+  press({})
+  press({ metaKey: true, shiftKey: true })
+  expect(onNavigate).not.toHaveBeenCalled()
+  press({ metaKey: true })
+  press({ ctrlKey: true })
+  expect(onNavigate.mock.calls).toEqual([['settings'], ['settings']])
+})
+
+it('leaves the comma to the menu bar where there is one', async () => {
+  await show()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true }))
+  expect(onNavigate).not.toHaveBeenCalled()
 })
 
 it('changes the text size and stops at the largest', async () => {

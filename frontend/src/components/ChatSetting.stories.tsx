@@ -207,12 +207,3 @@ export const FailsToSave: Story = {
     await expectNoA11yViolations(canvasElement)
   },
 }
-
-export const HasHouseRules: Story = {
-  play: async ({ canvas, canvasElement }) => {
-    const rules = await canvas.findByTestId('house-rules')
-    await expect(rules).toBeVisible()
-    await expect(canvas.getByRole('group', { name: 'House rules' })).toBe(rules)
-    await expectNoA11yViolations(canvasElement)
-  },
-}

@@ -13,8 +13,8 @@ const tokenStatus = vi.fn()
 vi.mock('../lib/api', () => ({
   api: { releaseNotes: (...a: unknown[]) => releaseNotes(...a), githubTokenStatus: () => tokenStatus() },
 }))
-const requestView = vi.fn()
-vi.mock('../context/NavigationSignal', () => ({ requestView: (v: string) => requestView(v) }))
+const showSetting = vi.fn()
+vi.mock('../context/SettingsSignal', () => ({ showSetting: (id: string) => showSetting(id) }))
 vi.mock('@wailsio/runtime', () => ({ Browser: { OpenURL: vi.fn() } }))
 
 import ReleaseNotes, { releaseDate } from './ReleaseNotes'
@@ -31,7 +31,7 @@ const release = (over = {}) => ({
 beforeEach(() => {
   releaseNotes.mockReset()
   tokenStatus.mockReset()
-  requestView.mockReset()
+  showSetting.mockReset()
 })
 afterEach(cleanup)
 
@@ -107,7 +107,7 @@ describe('ReleaseNotes', () => {
     expect(note.textContent).toContain('releaseNotes.rateLimited')
     expect(note.textContent).toContain('releaseNotes.rateLimitedAddToken')
     fireEvent.click(screen.getByRole('button', { name: 'releaseNotes.rateLimitedSettings' }))
-    expect(requestView).toHaveBeenCalledExactlyOnceWith('settings')
+    expect(showSetting).toHaveBeenCalledExactlyOnceWith('settings-github-token')
     expect(screen.getByRole('link', { name: /releaseNotes.openOnGitHub/ })).toBeTruthy()
   })
 

@@ -142,11 +142,6 @@ export function startAssistantEvents() {
   Events.On('assistant:event', (e: { data: ChatEvent }) => onEvent(e.data))
   void loadChatSettings()
   void loadChat()
-  // On macOS Settings is its own window, so a change made there is picked up when this one is used again.
-  window.addEventListener('focus', () => {
-    void loadChatSettings()
-    void loadChat()
-  })
 }
 
 let starting: Promise<void> | null = null

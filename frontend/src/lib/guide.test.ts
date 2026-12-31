@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import en from '../i18n/locales/en/translation.json'
+import { SETTINGS_TABS } from '../context/SettingsSignal'
 import { guideEntries, guideEntry, guideLabelOf } from './guide'
 
 // The drift test. internal/uimap/uimap.json is the one list of ids; the code puts them on elements.
@@ -65,6 +66,10 @@ describe('the guide registry', () => {
     expect(nav).toContain('data-guide={`nav-${item.key}`}')
     const views = [...nav.matchAll(/key: '([a-z]+)', labelKey: 'nav\.items\./g)].map((m) => m[1])
     for (const v of views) inCode.add(`nav-${v}`)
+    // So do the Settings tabs.
+    const settings = text.find(({ f }) => f.endsWith('views/Settings.tsx'))?.t ?? ''
+    expect(settings).toContain('guide: `settings-tab-${id}`')
+    for (const tab of SETTINGS_TABS) inCode.add(`settings-tab-${tab}`)
     const missing = guideEntries.map((e) => e.id).filter((id) => !inCode.has(id))
     expect(missing, 'registry ids with no data-guide in the code').toEqual([])
   })
@@ -73,6 +78,14 @@ describe('the guide registry', () => {
     const known = new Set(guideEntries.map((e) => e.id))
     const unlisted = [...idsInCode()].filter((id) => !known.has(id))
     expect(unlisted, 'data-guide ids missing from internal/uimap/uimap.json').toEqual([])
+  })
+
+  it('puts every Settings entry on a tab, and only those', () => {
+    for (const e of guideEntries) {
+      if (e.view !== 'settings' || e.id === 'settings-tabs' || e.id === 'settings-search') {
+        expect(e.tab, e.id).toBeUndefined()
+      } else expect(SETTINGS_TABS, e.id).toContain(e.tab)
+    }
   })
 
   it('has a nav entry for every sidebar view', async () => {
@@ -169,7 +182,8 @@ describe('the guide registry', () => {
       }
       const code = reach(file)
       const idRe = new RegExp(`(?:data-guide|\\bguide)="${e.id}"`)
-      if (!idRe.test(code)) wrong.push(`${e.id}: not in ${file} or what it imports`)
+      const tab = e.id.startsWith('settings-tab-') && e.view === 'settings'
+      if (!tab && !idRe.test(code)) wrong.push(`${e.id}: not in ${file} or what it imports`)
     }
     expect(wrong).toEqual([])
   })

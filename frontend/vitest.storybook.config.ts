@@ -47,6 +47,13 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: [{ browser: 'chromium' }],
+      commands: {
+        // The themes follow the system, so a story that checks both has to set the browser's.
+        emulateColorScheme: async ({ page }, colorScheme: 'light' | 'dark') => {
+          // Reduced motion, so colours don't fade while they are being checked.
+          await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+        },
+      },
     },
   },
 })

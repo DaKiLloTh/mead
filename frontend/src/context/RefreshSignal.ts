@@ -26,7 +26,6 @@ export function bump() {
 /** bump() for this window only, when the change came from another one. */
 export function refreshHere() {
   refreshSignal.value++
-  if (thisWindow.kind === 'settings') return // it shows none of these
   refreshInstalledPackages()
   if (thisWindow.kind === 'package') return
   refreshSystemInfo()

@@ -11,7 +11,7 @@ const m = vi.hoisted(() => ({ api: { houseRules: vi.fn(), setHouseRules: vi.fn()
 vi.mock('../lib/api', () => ({ api: m.api }))
 
 import HouseRules from './HouseRules'
-import { houseRulesFocusSignal, resetHouseRulesForTests, showHouseRules } from '../context/HouseRulesSignal'
+import { resetHouseRulesForTests } from '../context/HouseRulesSignal'
 
 const state = (rules: string[], on = true) => ({ rules, on, maxRules: 20, maxLength: 200 })
 /** The Go side: whatever list it is given comes back. */
@@ -24,7 +24,6 @@ beforeEach(() => {
   resetHouseRulesForTests()
   m.api.houseRules.mockResolvedValue(state([]))
   echo()
-  Element.prototype.scrollIntoView = vi.fn()
 })
 afterEach(cleanup)
 
@@ -129,15 +128,6 @@ it('shows why a save was refused and keeps the text typed', async () => {
   fireEvent.click(r.getByRole('button', { name: /houseRulesAdd/ }))
   await r.findByText(/already a rule/)
   expect(input.value).toBe('x')
-})
-
-it('brings itself into view when the chat asks', async () => {
-  const r = render(<HouseRules />)
-  await r.findByTestId('house-rules-empty')
-  showHouseRules()
-  await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled())
-  expect(document.activeElement).toBe(r.getByTestId('house-rules'))
-  expect(houseRulesFocusSignal.value).toBe(1)
 })
 
 it('leaves what is typed in the box alone when a suggestion is added', async () => {

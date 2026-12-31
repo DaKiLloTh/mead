@@ -13,6 +13,7 @@ vi.mock('../lib/api', () => ({ api: { copyText: m.copyText } }))
 
 import FailExplainCard from './FailExplainCard'
 import { viewRequestSignal } from '../context/NavigationSignal'
+import { settingsTargetSignal } from '../context/SettingsSignal'
 import { privacyUrl, type FailExplanation } from '../lib/failExplain'
 
 afterEach(cleanup)
@@ -73,6 +74,7 @@ describe('FailExplainCard', () => {
     render(<FailExplainCard explanation={{ ...base, kind: 'rateLimit', action: 'openGitHubToken' }} />)
     fireEvent.click(screen.getByRole('button', { name: 'failExplain.openGitHubToken' }))
     expect((viewRequestSignal.value as { view: string } | null)?.view).toBe('settings')
+    expect(settingsTargetSignal.value?.id).toBe('settings-github-token')
   })
 
   it('goes to Security for an untrusted tap', () => {

@@ -27,7 +27,8 @@ vi.mock('../context/ProjectSetupSignal', async (orig) => ({
 }))
 
 import AssistantPanel from './AssistantPanel'
-import { houseRulesFocusSignal, resetHouseRulesForTests } from '../context/HouseRulesSignal'
+import { resetHouseRulesForTests } from '../context/HouseRulesSignal'
+import { settingsTargetSignal } from '../context/SettingsSignal'
 import { projectSetupSignal, resetProjectSetupForTests } from '../context/ProjectSetupSignal'
 import { fakeProjectPlan } from '../test/projectFixtures'
 import {
@@ -369,5 +370,5 @@ it('shows how many house rules are in use, with a link to edit them', async () =
   expect(note.textContent).toContain('assistant.houseRulesUsing')
   fireEvent.click(v.getByText('assistant.houseRulesEdit'))
   expect(m.requestView).toHaveBeenCalledWith('settings')
-  expect(houseRulesFocusSignal.value).toBe(1)
+  expect(settingsTargetSignal.value?.id).toBe('settings-house-rules')
 })

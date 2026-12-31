@@ -6,6 +6,7 @@ import { holdTime } from '../lib/guidePlace'
 import { openPanel } from './AssistantChatSignal'
 import { requestView } from './NavigationSignal'
 import { screenViewSignal } from './ScreenContextSignal'
+import { isSettingsTab, setSettingsTab } from './SettingsSignal'
 
 // The virtual cursor (components/GuideCursor.tsx): where Meadow is pointing. It only shows. It never
 // clicks, types or focuses anything, and the user does what the tip says.
@@ -104,6 +105,7 @@ export async function pointAt(id: string, tip = '', holdMs?: number): Promise<Po
   const entry = guideEntry(id)
   if (!entry) return { ok: false, message: `"${id}" isn't a known control. Use ui_map to find its id.` }
   if (isView(entry.view) && screenViewSignal.peek() !== entry.view) requestView(entry.view)
+  if (isSettingsTab(entry.tab)) setSettingsTab(entry.tab)
   if (entry.view === 'panel:assistant') openPanel()
   const el = await waitForElement(id)
   if (!el) {

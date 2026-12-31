@@ -10,6 +10,7 @@ import { api } from '../lib/api'
 import { buildAppMenu, viewForCommand } from '../lib/appMenu'
 import { parseLinkCommand, parseSecurityCommand, type LinkAction } from '../lib/deepLink'
 import { securityFocusSignal } from '../context/SecurityFocusSignal'
+import { SHOW_SETTING_COMMAND, showSetting } from '../context/SettingsSignal'
 import { thisWindow } from '../lib/thisWindow'
 import type { ViewKey } from './Sidebar'
 
@@ -83,6 +84,10 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, 
       onLink(link)
       return
     }
+    if (id.startsWith(SHOW_SETTING_COMMAND)) {
+      showSetting(id.slice(SHOW_SETTING_COMMAND.length))
+      return
+    }
     const focus = parseSecurityCommand(id)
     if (focus) {
       void Window.Get('main').Focus()
@@ -92,7 +97,7 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, 
     }
     const view = viewForCommand(id)
     // The menu bar also works from mead's other windows.
-    if (id === 'find' || (view && view !== 'settings')) void Window.Get('main').Focus()
+    if (id === 'find' || view) void Window.Get('main').Focus()
     if (view) onNavigate(view)
     else if (id === 'refresh') bump()
     else if (id === 'update') onUpdate()
@@ -105,6 +110,19 @@ export default function AppMenu({ updating, onUpdate, onUpgradeAll, onNavigate, 
   }
 
   useSignalEffect(() => Events.On('menu:command', (event) => run(event.data)))
+
+  // Where there is no menu bar to hold the shortcut (Linux, the browser build), Command or Control and comma
+  // still opens Settings.
+  useSignalEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== ',' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      if (capabilitiesSignal.peek().caps?.hasNativeMenus) return
+      e.preventDefault()
+      onNavigate('settings')
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
   // What the menu bar item opened this window for.
   useSignalEffect(() =>

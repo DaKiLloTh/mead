@@ -10,6 +10,8 @@ export interface GuideEntry {
   id: string
   /** A view key, "shell" (always there), "dialog:NAME" or "panel:NAME" (only while open). */
   view: string
+  /** For Settings: the tab it is on. */
+  tab?: string
   labelKey?: string
   label: string
   does: string

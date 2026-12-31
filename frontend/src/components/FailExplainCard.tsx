@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { explainText, privacyUrl, type FailExplanation } from '../lib/failExplain'
 import { formatBytes } from '../lib/format'
 import { requestView } from '../context/NavigationSignal'
+import { showSetting } from '../context/SettingsSignal'
 import CopyCommand from './CopyCommand'
 import ExternalLink from './ExternalLink'
 import { AlertIcon, ExternalLinkIcon, RefreshIcon } from './Icons'
@@ -46,7 +47,11 @@ export default function FailExplainCard({ explanation: x, onRetry }: Props) {
                 </button>
               )}
               {x.action === 'openGitHubToken' && (
-                <button type="button" className="btn btn-xs btn-primary" onClick={() => requestView('settings')}>
+                <button
+                  type="button"
+                  className="btn btn-xs btn-primary"
+                  onClick={() => showSetting('settings-github-token')}
+                >
                   {t('failExplain.openGitHubToken')}
                 </button>
               )}

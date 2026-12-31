@@ -399,6 +399,8 @@ export const defaultGoMocks: Record<string, (...args: unknown[]) => unknown> = {
   'app.App.TapCore': jobId,
   'app.App.UntapCore': jobId,
   'app.App.InstallVersion': jobId,
+  'app.App.ChatSettings': () => ({ enabled: false, agent: '' }),
+  'app.App.AssistantAgents': () => [],
   'app.App.CustomAssistants': () => [],
   'app.App.HouseRules': () => ({ rules: [], on: true, maxRules: 20, maxLength: 200 }),
   'app.App.SetHouseRules': (rules: unknown, on: unknown) => ({

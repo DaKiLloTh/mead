@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import { useCapabilities } from '../context/CapabilitiesSignal'
 import ErrorAlert from './ErrorAlert'
+import SettingCard from './SettingCard'
 
 type Settings = Awaited<ReturnType<typeof api.brewSettings>>
 type Setting = Settings['settings'][number]
@@ -100,48 +101,48 @@ export default function HomebrewSettings() {
   const days = find(CACHE_DAYS)
 
   return (
-    <div className="card card-border bg-base-200 shadow-card">
-      <div data-guide="settings-homebrew" className="card-body">
-        <h3 className="card-title text-[15px] font-semibold">Homebrew</h3>
-        <p className="text-sm text-base-content/70">
-          <Trans
-            i18nKey="settings.homebrewDescription"
-            values={{ path: settings.value?.path ?? 'brew.env' }}
-            components={{ path: <span className="font-mono" /> } as any}
-          />
-        </p>
-        {toggle(KEEP_OLD_VERSIONS, t('settings.homebrewKeepOldVersions'))}
-        {capabilities.hasAppBundles && toggle(DONT_QUIT_APPS, t('settings.homebrewDontQuitApps'))}
-        {days && (
-          <div className="space-y-0.5">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <label className="text-sm" htmlFor="homebrew-cache-days">
-                {t('settings.homebrewCacheDays')}
-              </label>
-              <input
-                id="homebrew-cache-days"
-                type="text"
-                inputMode="numeric"
-                className={`input input-sm w-20 ${daysInvalid.value ? 'input-error' : ''}`}
-                value={daysDraft.value ?? (days.value || DEFAULT_CACHE_DAYS)}
-                disabled={busy.value || days.lockedBy !== ''}
-                onInput={(e) => (daysDraft.value = e.currentTarget.value)}
-                onKeyDown={(e) => e.key === 'Enter' && daysDraft.value !== null && saveDays()}
-              />
-              {daysDraft.value !== null && (
-                <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={saveDays}>
-                  {t('common.save')}
-                </button>
-              )}
-              {note(days)}
-            </div>
-            {daysInvalid.value && <p className="text-xs text-error">{t('settings.homebrewDaysInvalid')}</p>}
+    <SettingCard
+      guide="settings-homebrew"
+      title={t('settings.homebrewTitle')}
+      help={
+        <Trans
+          i18nKey="settings.homebrewDescription"
+          values={{ path: settings.value?.path ?? 'brew.env' }}
+          components={{ path: <span className="font-mono" /> } as any}
+        />
+      }
+    >
+      {toggle(KEEP_OLD_VERSIONS, t('settings.homebrewKeepOldVersions'))}
+      {capabilities.hasAppBundles && toggle(DONT_QUIT_APPS, t('settings.homebrewDontQuitApps'))}
+      {days && (
+        <div className="space-y-0.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <label className="text-sm" htmlFor="homebrew-cache-days">
+              {t('settings.homebrewCacheDays')}
+            </label>
+            <input
+              id="homebrew-cache-days"
+              type="text"
+              inputMode="numeric"
+              className={`input input-sm w-20 ${daysInvalid.value ? 'input-error' : ''}`}
+              value={daysDraft.value ?? (days.value || DEFAULT_CACHE_DAYS)}
+              disabled={busy.value || days.lockedBy !== ''}
+              onInput={(e) => (daysDraft.value = e.currentTarget.value)}
+              onKeyDown={(e) => e.key === 'Enter' && daysDraft.value !== null && saveDays()}
+            />
+            {daysDraft.value !== null && (
+              <button type="button" className="btn btn-sm btn-primary" disabled={busy.value} onClick={saveDays}>
+                {t('common.save')}
+              </button>
+            )}
+            {note(days)}
           </div>
-        )}
-        {error.value && (
-          <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
-        )}
-      </div>
-    </div>
+          {daysInvalid.value && <p className="text-xs text-error">{t('settings.homebrewDaysInvalid')}</p>}
+        </div>
+      )}
+      {error.value && (
+        <ErrorAlert title={t('settings.homebrewFailedTitle')} message={error.value} className="text-sm" bee={false} />
+      )}
+    </SettingCard>
   )
 }

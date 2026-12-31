@@ -570,6 +570,30 @@ try {
 
     // House rules: add one in Settings, and the panel says it is in use.
     await f.locator('[data-guide="nav-settings"]').click();
+    // Settings is tabs: each shows its own sections, and search goes to one on another tab.
+    for (const [tab, section] of [
+      ["general", "settings-language"],
+      ["updates", "settings-cooloff"],
+      ["privacy", "settings-assistants"],
+      ["meadow", "settings-chat"],
+      ["data", "settings-data"],
+      ["advanced", "settings-mirrors"],
+    ]) {
+      await f.locator(`[data-guide="settings-tab-${tab}"]`).click();
+      await until(
+        () => f.locator(`[data-guide="${section}"]`).isVisible(),
+        `the ${tab} tab`,
+      );
+      await shot(page, `interactive-settings-${tab}`);
+    }
+    await f.getByRole("combobox", { name: "Search settings" }).fill("language");
+    await f.getByRole("option", { name: /Language/ }).click();
+    await until(
+      () => f.locator('[data-guide="settings-language"]').isVisible(),
+      "search to go to Language",
+    );
+    check(!(await demoToast()), "browsing Settings does not raise the toast");
+    await f.locator('[data-guide="settings-tab-meadow"]').click();
     const rules = f.locator('[data-guide="settings-house-rules"]');
     await until(() => rules.isVisible(), "the house rules in Settings");
     await rules.getByLabel("New rule").fill("I upgrade postgresql by hand");
@@ -812,10 +836,11 @@ try {
       .getByRole("button", { name: "Close", exact: true })
       .click();
     await f.locator('[data-guide="nav-settings"]').click();
+    await f.locator('[data-guide="settings-tab-updates"]').click();
     const card = f.locator('[data-guide="settings-github-token"]');
     await until(() => card.isVisible(), "the GitHub token card");
     await card
-      .getByLabel("GitHub access token")
+      .getByLabel("GitHub access token", { exact: true })
       .fill("github_pat_11DEMO0DEMO0DEMO0DEMO0_demo");
     await card.getByRole("button", { name: "Save token" }).click();
     await until(
