@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.9.0](https://github.com/DaKiLloTh/mead/compare/v3.8.0...v3.9.0) (2027-01-01)
+
+
+### Features
+
+* running apps before cask changes, and a Duplicates tab ([#542](https://github.com/DaKiLloTh/mead/issues/542)) ([231195a](https://github.com/DaKiLloTh/mead/commit/231195a8b499c24fe9b3cc0bd9ccff8a426d2c59))
+
+
+### Bug Fixes
+
+* screenshot captures fail loudly and show the right state ([#561](https://github.com/DaKiLloTh/mead/issues/561)) ([48013fd](https://github.com/DaKiLloTh/mead/commit/48013fd7f97f31f65644c81f5ba0540cbf20b754)), refs [#551](https://github.com/DaKiLloTh/mead/issues/551)
+
 ## [3.8.0](https://github.com/DaKiLloTh/mead/compare/v3.7.0...v3.8.0) (2026-12-31)
 
 
