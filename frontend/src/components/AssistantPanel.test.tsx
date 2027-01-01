@@ -340,6 +340,7 @@ it('shows the project card above the conversation, and not when there is none', 
       preview: null,
       previewLoading: false,
       previewError: '',
+      vulns: {},
       writeBrewfile: false,
       install: 'idle',
     }

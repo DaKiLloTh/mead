@@ -18,6 +18,7 @@ function card(over: Partial<ProjectSetup> = {}) {
     preview: fakeProjectPreview(),
     previewLoading: false,
     previewError: '',
+    vulns: {},
     writeBrewfile: false,
     install: 'idle',
     ...over,
@@ -34,6 +35,7 @@ const meta: Meta<typeof ProjectSetupCard> = {
       'app.App.PreviewProject': () => fakeProjectPreview(),
       'app.App.InstallProject': () => 'job-project',
       'app.App.CancelInstallPreview': () => undefined,
+      'app.App.PreviewInstallVulns': () => ({ pnpm: { state: 'checked', open: 2, patched: 0, highest: 'high' } }),
     },
   },
   decorators: [
@@ -61,6 +63,7 @@ export const Choose: Story = {
       preview: null,
       previewLoading: false,
       previewError: '',
+      vulns: {},
       writeBrewfile: false,
       install: 'idle',
     }
@@ -136,6 +139,21 @@ export const Untick: Story = {
     await expect(await canvas.findByRole('button', { name: 'Install selected (1)' })).toBeEnabled()
     await userEvent.click(canvas.getByRole('checkbox', { name: 'node' }))
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Install selected (0)' })).toBeDisabled())
+  },
+}
+
+/** Vulnerabilities are still being checked when the sizes arrive, then the answer replaces the notice. */
+export const VulnsArrive: Story = {
+  beforeEach: () => {
+    resetProjectSetupForTests()
+    const preview = fakeProjectPreview()
+    preview.items[1].vulns = { state: 'pending', open: 0, patched: 0 }
+    card({ preview, vulns: { pnpm: { state: 'checked', open: 2, patched: 0, highest: 'high' } } })
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('Vulnerabilities: 2')).toBeVisible()
+    await expect(canvas.queryByText('Checking vulnerabilities')).toBeNull()
+    await expectNoA11yViolations(canvasElement)
   },
 }
 

@@ -11,13 +11,21 @@
 // screenshots.yml): the Adopt and Maintenance steps below click buttons that
 // are read-only, but dry run makes sure a changed view can never alter this Mac.
 //
+// Every capture names something only that view shows, in the state it should be in, and checks it before each shot.
+// The script carries on after a failure so one run reports everything, then exits non-zero if any expected image
+// is missing. A picture of what was on screen is left in <outDir>/failed/ for each one that failed.
+//
 // Usage: node capture.mjs <serverUrl> <outDir>
-//   serverUrl  where mead is served, e.g. http://localhost:8080
+//   serverUrl  where mead is served, e.g. http://localhost:8080. It must run on this machine: the project-setup
+//              shot makes a folder here for the server to read.
 //   outDir     where to write the PNGs (converted to .webp separately --
 //              see screenshots.yml, since Playwright itself can't write webp)
+//
+// The assistant and Settings > Meadow shots need the test assistant (see screenshots.yml and README.md).
 
 import { chromium } from 'playwright'
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const [, , serverUrl, outDir] = process.argv
@@ -28,126 +36,234 @@ if (!serverUrl || !outDir) {
 }
 
 const VIEWPORT = { width: 1600, height: 1000 } // matches the existing screenshots in mead-site/assets/screenshots
+// Both are shot from the same page state, so the pair on the site always shows the same thing.
+const THEMES = ['dark', 'light']
 
-// Extra views for the site's feature pages: sidebar label, page heading,
-// file name, and an optional step that gets the view past its empty state.
-const EXTRA_VIEWS = [
-  { label: 'Updates', heading: 'Updates', file: 'updates' },
+// The views for the site: file name, sidebar label, page heading, and `ready`, which gets the view into the state
+// worth showing and returns a check. The check is run again before every shot. `optional` views only exist on some
+// Macs: when `optional` says this isn't one of them they are skipped, and any other failure still counts.
+const VIEWS = [
   {
-    label: 'Discover',
-    heading: 'Discover',
-    file: 'discover',
-    // The cards only exist once the list has loaded.
-    prepare: async (page) => {
-      await page.getByText('Loading', { exact: false }).first().waitFor({ state: 'hidden', timeout: 60_000 })
-      await page.locator('main button, main a').filter({ hasText: /Install|Installed/ }).first().waitFor({ timeout: 60_000 })
-    },
-  },
-  { label: 'Collections', heading: 'Collections', file: 'collections' },
-  {
-    label: 'Adopt apps',
-    heading: 'Adopt apps',
-    file: 'adopt',
-    prepare: async (page) => {
-      await page.getByRole('button', { name: /Scan/ }).click()
-      await page.waitForTimeout(15_000)
+    file: 'dashboard',
+    label: 'Dashboard',
+    heading: 'Dashboard',
+    ready: async (page) => {
+      // Wait for its real stats, not just the static heading, which is on screen while SystemInfo is still loading.
+      await page.getByText('Formulae installed').waitFor({ timeout: 30_000 })
+      // Services and the cache size load last, and show a dash until they do.
+      await page.waitForFunction(() => !/^\u2013$/m.test(document.querySelector('.space-y-4').innerText), null, {
+        timeout: 60_000,
+      })
+      return () => visible(page.getByText('Formulae installed'))
     },
   },
   {
-    label: 'Maintenance',
-    heading: 'Maintenance',
-    file: 'maintenance',
-    // The Cleanup tab opens on the cleanup suggestions, then lists the largest installed packages.
-    prepare: async (page) => {
-      await page.getByRole('tab', { name: 'Cleanup' }).click()
-      await page.waitForSelector('table tbody tr td', { timeout: 30_000 })
+    file: 'installed',
+    label: 'Installed',
+    heading: 'Installed',
+    // Real rows, not the empty table shell. The workflow installs more than this.
+    ready: (page) => hasRows(page, 5),
+  },
+  {
+    file: 'search',
+    label: 'Search',
+    heading: 'Search',
+    ready: async (page) => {
+      await searchFor(page, 'wget')
+      return () => visible(page.getByText('Internet file retriever').first())
     },
   },
   {
+    // The Try it panel, opened and left alone: pressing Run would run brew exec.
+    file: 'try-it',
+    label: 'Search',
+    heading: 'Search',
+    ready: async (page) => {
+      await searchFor(page, 'wget')
+      await page.getByRole('button', { name: 'Try it' }).first().click()
+      const dialog = page.getByRole('dialog', { name: /^Try / })
+      await dialog.getByText(/brew exec/).waitFor({ timeout: 30_000 })
+      return () => visible(dialog.getByText(/brew exec/))
+    },
+    after: async (page) => {
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog', { name: /^Try / }).waitFor({ state: 'hidden' })
+    },
+  },
+  {
+    file: 'security',
     label: 'Security',
     heading: 'Security',
+    ready: async (page) => {
+      await page.getByRole('button', { name: 'Scan installed formulae' }).click()
+      const result = page.getByText(/Scanned \d+ formulae/)
+      await result.waitFor({ timeout: 180_000 })
+      return () => visible(result)
+    },
+  },
+  {
+    file: 'updates',
+    label: 'Updates',
+    heading: 'Updates',
+    // The runner image always has something out of date.
+    ready: (page) => hasRows(page, 1),
+  },
+  {
+    file: 'discover',
+    label: 'Discover',
+    heading: 'Discover',
+    // The cards only exist once the list has loaded.
+    ready: async (page) => {
+      await page.getByText('Loading', { exact: false }).first().waitFor({ state: 'hidden', timeout: 60_000 })
+      const card = page.locator('main button, main a').filter({ hasText: /Install|Installed/ }).first()
+      await card.waitFor({ timeout: 60_000 })
+      return () => visible(card)
+    },
+  },
+  {
+    file: 'collections',
+    label: 'Collections',
+    heading: 'Collections',
+    ready: async (page) => {
+      const install = page.locator('main').getByRole('button', { name: 'Install all' }).first()
+      await install.waitFor({ timeout: 30_000 })
+      return () => visible(install)
+    },
+  },
+  {
+    file: 'adopt',
+    label: 'Adopt apps',
+    heading: 'Adopt apps',
+    // The workflow leaves a few hand-installed apps to find.
+    ready: async (page) => {
+      await page.locator('main').getByRole('button', { name: /Scan/ }).click()
+      const adopt = page.locator('main').getByRole('button', { name: 'Adopt', exact: true }).first()
+      await adopt.waitFor({ timeout: 90_000 })
+      return () => visible(adopt)
+    },
+  },
+  {
+    file: 'maintenance',
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    // The Cleanup tab opens on the cleanup suggestions, then lists the largest installed packages.
+    ready: async (page) => {
+      await page.getByRole('tab', { name: 'Cleanup' }).click()
+      return hasRows(page, 1)
+    },
+  },
+  {
     file: 'trust',
+    label: 'Security',
+    heading: 'Security',
     // The Trust tab lists what Homebrew trusts and the taps it is ignoring. It only reads.
-    prepare: async (page) => {
+    ready: async (page) => {
       await page.getByRole('tab', { name: 'Trust' }).click()
-      await page.getByRole('heading', { name: /^Trusted \(\d+\)$|Waiting for your decision/ }).first().waitFor({ timeout: 30_000 })
+      const list = page.getByRole('heading', { name: /^Trusted \([1-9]\d*\)$|Waiting for your decision/ }).first()
+      await list.waitFor({ timeout: 30_000 })
+      return () => visible(list)
     },
   },
   {
-    label: 'Maintenance',
-    heading: 'Maintenance',
     file: 'setup-checks',
+    label: 'Maintenance',
+    heading: 'Maintenance',
     // Doctor tab: the setup checks sit below the doctor. They read the account, the prefix, the PATH and the shell.
-    prepare: async (page) => {
+    ready: async (page) => {
       const region = page.getByRole('region', { name: 'Setup checks' })
-      await region.waitFor({ timeout: 30_000 })
-      await region.getByRole('button', { name: 'Check again' }).waitFor({ timeout: 30_000 })
+      const done = region.getByText(/Fine or skipped \(\d+\)/)
+      await done.waitFor({ timeout: 60_000 })
+      const again = region.getByRole('button', { name: 'Check again' })
+      await again.waitFor({ timeout: 60_000 })
       await region.scrollIntoViewIfNeeded()
+      return () => visible(again)
     },
   },
   {
-    label: 'Maintenance',
-    heading: 'Maintenance',
+    // nodenv, pyenv and rbenv linked to Homebrew's versions. The card only exists on a Mac that has one of them.
     file: 'version-managers',
-    // nodenv, pyenv and rbenv linked to Homebrew's versions. The card only exists on a Mac that has one
-    // of them, so on any other it is skipped with a warning.
-    prepare: async (page) => {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    optional: (page) => appears(page.locator('[data-guide="maintenance-version-managers"]')),
+    ready: async (page) => {
       const card = page.locator('[data-guide="maintenance-version-managers"]')
-      await card.waitFor({ timeout: 5_000 })
       await card.scrollIntoViewIfNeeded()
+      return () => visible(card)
     },
   },
   {
-    label: 'Maintenance',
-    heading: 'Maintenance',
+    // Moving an Intel Homebrew in /usr/local to Apple Silicon, with the plan open. Only Macs that still have one
+    // show it (set MEAD_INTEL_PREFIX to a folder with a Cellar to try it).
     file: 'intel-homebrew-move',
-    // Moving an Intel Homebrew in /usr/local to Apple Silicon, with the plan open. Only Macs that still have
-    // one show it (set MEAD_INTEL_PREFIX to a folder with a Cellar to try it), so it is skipped on the rest.
-    prepare: async (page) => {
+    label: 'Maintenance',
+    heading: 'Maintenance',
+    optional: (page) => appears(page.locator('[data-guide="maintenance-arm-move"]')),
+    ready: async (page) => {
       const card = page.locator('[data-guide="maintenance-arm-move"]')
-      await card.waitFor({ timeout: 5_000 })
       await card.getByRole('button', { name: 'Plan the move' }).click()
-      await card.getByText('Brewfile of what it has').waitFor({ timeout: 30_000 })
+      const plan = card.getByText('Brewfile of what it has')
+      await plan.waitFor({ timeout: 30_000 })
       await card.scrollIntoViewIfNeeded()
+      return () => visible(plan)
     },
   },
   {
+    // Dated snapshots of what is installed: the list with two snapshots in it, never the empty state.
+    file: 'snapshots',
     label: 'Maintenance',
     heading: 'Maintenance',
-    file: 'snapshots',
-    // Dated snapshots of what is installed: the list with two snapshots in it, never the empty state.
-    prepare: prepareSnapshots,
+    ready: async (page) => {
+      await prepareSnapshots(page)
+      return () => visible(page.getByText(/[1-9]\d* added/).first())
+    },
   },
   {
+    // The older snapshot compared with now, with the comparison open under the list.
+    file: 'snapshots-compare',
     label: 'Maintenance',
     heading: 'Maintenance',
-    file: 'snapshots-compare',
-    // The older snapshot compared with now, with the comparison open under the list.
-    prepare: async (page) => {
+    ready: async (page) => {
       await prepareSnapshots(page)
       await page.getByRole('button', { name: /^Compare the snapshot from/ }).last().click()
-      await page.getByRole('region', { name: /compared with now$/ }).getByText(/Since this snapshot/).waitFor({ timeout: 60_000 })
-      await page.getByRole('region', { name: /compared with now$/ }).scrollIntoViewIfNeeded()
+      const comparison = page.getByRole('region', { name: /compared with now$/ })
+      await comparison.getByText(/Since this snapshot/).waitFor({ timeout: 60_000 })
+      await comparison.scrollIntoViewIfNeeded()
+      return () => visible(comparison.getByText(/Added since this snapshot/))
     },
   },
   {
-    label: 'Maintenance',
-    heading: 'Maintenance',
     file: 'duplicates',
+    label: 'Maintenance',
+    heading: 'Maintenance',
     // What is installed twice on the machine taking the shots: the list, or the line saying nothing is.
-    prepare: async (page) => {
+    ready: async (page) => {
       await page.getByRole('tab', { name: 'Duplicates' }).click()
-      await page.getByText(/Nothing is installed twice|Duplicates found/).first().waitFor({ timeout: 60_000 })
+      const answer = page.getByText(/Nothing is installed twice|Duplicates found/).first()
+      await answer.waitFor({ timeout: 60_000 })
+      return () => visible(answer)
     },
   },
   {
+    file: 'move-to-new-mac',
     label: 'Maintenance',
     heading: 'Maintenance',
-    file: 'move-to-new-mac',
     // The export lists what a bundle for a new Mac holds, with counts from this Mac.
-    prepare: async (page) => {
+    ready: async (page) => {
       await page.getByRole('tab', { name: 'Move to a new Mac' }).click()
-      await page.getByText('Packages with tags').waitFor({ timeout: 30_000 })
+      const counts = page.getByText('Packages with tags')
+      await counts.waitFor({ timeout: 30_000 })
+      return () => visible(counts)
+    },
+  },
+  {
+    file: 'settings',
+    label: 'Settings',
+    heading: 'Settings',
+    ready: async (page) => {
+      await page.getByRole('tab', { name: 'General', exact: true }).click()
+      const card = page.locator('main').getByText('Appearance', { exact: true })
+      await card.waitFor({ timeout: 15_000 })
+      return () => visible(card)
     },
   },
 ]
@@ -175,19 +291,14 @@ async function prepareSnapshots(page) {
   }
   if (fresh) {
     const folder = await page.locator('span.font-mono.break-all').first().innerText()
-    try {
-      await ageOlderSnapshot(folder)
-      await page.reload({ waitUntil: 'networkidle' })
-      await page.getByRole('listitem').filter({ hasText: 'Maintenance' }).getByRole('button').click()
-      await page.getByRole('tab', { name: 'Snapshots' }).click()
-      await page.locator('tbody tr').nth(1).waitFor({ timeout: 30_000 })
-    } catch (err) {
-      console.warn(`snapshots: left the two snapshots as taken: ${err.message}`)
-    }
+    await ageOlderSnapshot(folder)
+    await page.reload({ waitUntil: 'networkidle' })
+    await clickNavItem(page, 'Maintenance')
+    await page.getByRole('tab', { name: 'Snapshots' }).click()
+    await page.locator('tbody tr').nth(1).waitFor({ timeout: 30_000 })
   }
-  await page.evaluate((shown) => {
-    for (const el of document.querySelectorAll('span.font-mono.break-all')) el.textContent = shown
-  }, SNAPSHOT_FOLDER_SHOWN)
+  // Applied by shoot() along with the other paths.
+  replacements.set(await page.locator('span.font-mono.break-all').first().innerText(), SNAPSHOT_FOLDER_SHOWN)
 }
 
 async function ageOlderSnapshot(folder) {
@@ -215,202 +326,294 @@ async function ageOlderSnapshot(folder) {
 
 async function clickNavItem(page, label) {
   // Sidebar items are buttons with plain text, not routed URLs (App.tsx
-  // keeps the current view in useState) -- clicking by visible text is how a
+  // keeps the current view in a signal) -- clicking by visible text is how a
   // person would navigate, and is what actually exists to click.
   await page.getByRole('listitem').filter({ hasText: label }).getByRole('button').click()
 }
 
-async function shoot(page, path) {
-  // A settle beat after any click/scan: signals data as "loaded" (a
-  // fetch resolving, a table appearing) rather than the CSS transition on
-  // it finishing, and a fixed pause is simpler than chasing every view's
-  // own transition duration for a one-off capture script.
-  await page.waitForTimeout(400)
-  // Never capture a view that is still loading: every loading row has a spinner.
-  await page
-    .waitForFunction(() => !document.querySelector('.loading-spinner'), null, { timeout: 20_000 })
-    .catch(() => console.warn(`${path}: a spinner is still showing, capturing it anyway`))
-  // Runner paths (/Users/runner/...) never show: any home folder reads as ~.
-  await page.evaluate(() => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      n.nodeValue = n.nodeValue.replace(/\/(?:Users|home)\/[^/\s]+/g, '~')
-    }
-  })
-  await page.screenshot({ path })
+// Throws unless the element is on screen now.
+async function visible(locator) {
+  await locator.waitFor({ state: 'visible', timeout: 5_000 })
 }
 
-async function captureTheme(browser, theme, outDir) {
-  const suffix = theme === 'light' ? '-light' : ''
-  const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: theme })
-  const page = await context.newPage()
+async function appears(locator) {
+  return locator.waitFor({ timeout: 15_000 }).then(
+    () => true,
+    () => false
+  )
+}
 
-  await page.goto(serverUrl, { waitUntil: 'networkidle' })
-  // CAPTURE_ONLY=snapshots (a file name from EXTRA_VIEWS) checks one view without the rest of the run.
-  const only = process.env.CAPTURE_ONLY
-  if (only) {
-    const checklist = page.getByRole('dialog', { name: 'A quick look at your Homebrew setup' })
-    if (await checklist.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
-      await page.keyboard.press('Escape')
-      await checklist.waitFor({ state: 'hidden' })
-    }
-    for (const v of EXTRA_VIEWS.filter((v) => v.file.startsWith(only))) {
-      await clickNavItem(page, v.label)
-      await page.getByRole('heading', { level: 1, name: v.heading }).waitFor({ timeout: 15_000 })
-      await v.prepare?.(page)
-      await shoot(page, `${outDir}/${v.file}${suffix}.png`)
-    }
-    await context.close()
-    return
+async function hasRows(page, min) {
+  const enough = (n) => document.querySelectorAll('main table tbody tr:has(td)').length >= n
+  await page.waitForFunction(enough, min, { timeout: 60_000 })
+  return async () => {
+    if (!(await page.evaluate(enough, min))) throw new Error(`fewer than ${min} table rows`)
   }
-  // Dashboard is the default view on load (App.tsx: useState<ViewKey>('dashboard')).
-  // Wait for its real stats, not just the static heading, which is on screen
-  // immediately while SystemInfo is still loading.
-  await page.getByText('Formulae installed').waitFor({ timeout: 30_000 })
-  // Services and the cache size load last, and show a dash until they do.
-  await page
-    .waitForFunction(() => !/^\u2013$/m.test(document.querySelector('.space-y-4').innerText), null, { timeout: 60_000 })
-    .catch(() => console.warn('dashboard: still loading, capturing it as it is'))
-  // The first-run checklist opens once when the setup checks find something. Close it so it doesn't cover the views.
+}
+
+async function searchFor(page, text) {
+  await page.getByPlaceholder(/./).first().fill(text)
+  // Search debounces and drops out-of-order responses (see Search.tsx); wait for a real result.
+  await page.locator('main').getByText(text, { exact: true }).first().waitFor({ timeout: 30_000 })
+}
+
+// The words the app shows while it is still working something out.
+const STILL_LOADING =
+  'Loading|Checking(…| vulnerabilities)|Working( it)? out|Working…|Scanning…|Looking (up sizes|for duplicates)'
+
+// Text to rewrite before a shot, so a temporary or runner folder never shows.
+const replacements = new Map()
+const written = new Set()
+const failures = []
+
+// Takes the dark and the light shot of what is on screen. `check` runs before each.
+async function shoot(page, file, check, themes = THEMES) {
+  for (const theme of themes) {
+    const name = `${file}${theme === 'light' ? '-light' : ''}`
+    await page.emulateMedia({ colorScheme: theme })
+    // A settle beat after any click or theme change, for the CSS transition on it.
+    await page.waitForTimeout(400)
+    // Never capture a view that is still loading: a spinner, a skeleton, or words saying that it is.
+    await page
+      .waitForFunction(
+        (words) =>
+          !document.querySelector('.loading-spinner, .skeleton') && !new RegExp(words).test(document.body.innerText),
+        STILL_LOADING,
+        { timeout: 60_000 }
+      )
+      .catch(() => {
+        throw new Error('still loading')
+      })
+    await check()
+    // Runner paths (/Users/runner/...) never show: any home folder reads as ~.
+    const wrong = await page.evaluate((pairs) => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        let text = n.nodeValue
+        for (const [from, to] of pairs) text = text.replaceAll(from, to)
+        text = text.replace(/\/(?:Users|home)\/[^/\s]+/g, '~')
+        if (text !== n.nodeValue) n.nodeValue = text
+      }
+      const error = [...document.querySelectorAll('[role=alert]')].find((el) => el.getClientRects().length)
+      if (error) return `an error is showing: ${error.innerText.replace(/\s+/g, ' ')}`
+      const shown = [document.body.innerText, ...[...document.querySelectorAll('input, textarea')].map((el) => el.value)]
+      const path = shown.join('\n').match(/(?:\/Users\/|\/home\/runner|\/var\/folders\/)\S*/)
+      return path ? `a private path is showing: ${path[0]}` : ''
+    }, [...replacements])
+    if (wrong) throw new Error(wrong)
+    await page.screenshot({ path: `${outDir}/${name}.png` })
+    written.add(name)
+  }
+}
+
+// Runs one capture. A failure is noted and the run carries on, so one run reports every broken view.
+async function capture(page, file, run) {
+  // CAPTURE_ONLY=snapshots (a file name) checks one view without the rest of the run.
+  const only = process.env.CAPTURE_ONLY
+  if (only && !file.startsWith(only)) return
+  console.log(`capturing ${file}...`)
+  try {
+    await run()
+  } catch (err) {
+    failures.push(`${file}: ${err.message.split('\n')[0]}`)
+    console.error(`FAILED ${file}: ${err.message}`)
+    await page.screenshot({ path: `${outDir}/failed/${file}.png` }).catch(() => {})
+    // Close whatever is open, so the next view can be reached.
+    await page.keyboard.press('Escape').catch(() => {})
+  }
+}
+
+async function openView(page, label, heading) {
+  await clickNavItem(page, label)
+  await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 15_000 })
+}
+
+// The first-run checklist opens once when the setup checks find something (the runner always has something).
+// It is captured in dark only, and closed so it doesn't cover the views.
+async function firstRunChecklist(page) {
   const checklist = page.getByRole('dialog', { name: 'A quick look at your Homebrew setup' })
+  await capture(page, 'setup-checklist', async () => {
+    await checklist.waitFor({ timeout: 30_000 })
+    await shoot(page, 'setup-checklist', () => visible(checklist.getByRole('button', { name: 'Check again' })), ['dark'])
+  })
   if (await checklist.waitFor({ timeout: 8_000 }).then(() => true, () => false)) {
-    await shoot(page, `${outDir}/setup-checklist${suffix}.png`)
     await page.keyboard.press('Escape')
     await checklist.waitFor({ state: 'hidden' })
   }
-  await shoot(page, `${outDir}/dashboard${suffix}.png`)
+}
 
-  await clickNavItem(page, 'Installed')
-  // Row content, not just the empty-table shell, so the screenshot shows real
-  // packages rather than a loading state.
-  await page.waitForSelector('table tbody tr td', { timeout: 30_000 })
-  await shoot(page, `${outDir}/installed${suffix}.png`)
-
-  await clickNavItem(page, 'Search')
-  await page.getByPlaceholder(/./).first().fill('wget')
-  // Search debounces and dedupes out-of-order responses (see Search.tsx); give
-  // it room to settle on a real result rather than an in-flight state.
-  await page.waitForSelector('text=/wget/i', { timeout: 30_000 })
-  await shoot(page, `${outDir}/search${suffix}.png`)
-
-  // The Try it panel, opened and left alone: pressing Run would run brew exec.
-  await page.getByRole('button', { name: 'Try it' }).first().click()
-  const tryDialog = page.getByRole('dialog', { name: /^Try / })
-  await tryDialog.waitFor()
-  await page.waitForTimeout(500) // the dialog fades in
-  await shoot(page, `${outDir}/try-it${suffix}.png`)
-  await page.keyboard.press('Escape')
-  await tryDialog.waitFor({ state: 'hidden' })
-
-  await clickNavItem(page, 'Security')
-  // Shows the results. If the scan is slow or fails, the page is still worth
-  // having as it is.
-  await page.getByRole('button', { name: 'Scan installed formulae' }).click()
-  await page
-    .getByText(/Scanned \d+ formulae/)
-    .waitFor({ timeout: 180_000 })
-    .catch(() => console.warn('security: no scan results, capturing the page without them'))
-  await shoot(page, `${outDir}/security${suffix}.png`)
-
-  // The site's feature pages show these too. Each waits for the view's own
-  // heading, then gives its data a few seconds to load, and a view that
-  // fails is skipped with a warning so the four core screenshots above still
-  // ship.
-  for (const { label, heading, file, prepare } of EXTRA_VIEWS) {
-    try {
-      await clickNavItem(page, label)
-      await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 15_000 })
-      await page.waitForTimeout(3_000)
-      if (prepare) await prepare(page)
-      await shoot(page, `${outDir}/${file}${suffix}.png`)
-    } catch (err) {
-      console.warn(`skipping ${label} (${theme}): ${err.message}`)
-    }
+// Turns Meadow on with the test assistant and adds two example house rules. It runs after the other views, so they
+// show mead as it comes, with Meadow off.
+async function turnOnMeadow(page) {
+  await openView(page, 'Settings', 'Settings')
+  await page.getByRole('tab', { name: 'Meadow', exact: true }).click()
+  const sw = page.getByRole('checkbox', { name: 'Turn on Meadow', exact: true })
+  await sw.waitFor({ timeout: 15_000 })
+  await page.waitForTimeout(1_000)
+  if (await sw.isDisabled()) throw new Error('no assistant program found (see MEAD_ASSISTANT_DIRS in README.md)')
+  if (!(await sw.isChecked())) await sw.click()
+  const rules = page.getByTestId('house-rule')
+  const suggestion = page.getByTestId('house-rules-suggestions').getByRole('button').first()
+  await suggestion.or(rules.nth(1)).first().waitFor({ timeout: 15_000 })
+  while ((await rules.count()) < 2) {
+    const before = await rules.count()
+    await suggestion.click()
+    await rules.nth(before).waitFor({ timeout: 15_000 })
   }
-
-  // Settings, on its General and Meadow tabs. Both only read.
-  try {
-    await clickNavItem(page, 'Settings')
-    for (const [tab, file] of [
-      ['General', 'settings'],
-      ['Meadow', 'settings-meadow'],
-    ]) {
-      await page.getByRole('tab', { name: tab, exact: true }).click()
-      await page.waitForTimeout(1_000)
-      await shoot(page, `${outDir}/${file}${suffix}.png`)
-    }
-  } catch (err) {
-    console.warn(`skipping Settings (${theme}): ${err.message}`)
+  return async () => {
+    if (!(await sw.isChecked())) throw new Error('Meadow is off')
+    if ((await rules.count()) !== 2) throw new Error(`expected 2 house rules, found ${await rules.count()}`)
+    const agent = await page.getByLabel('Assistant', { exact: true }).locator('option:checked').innerText()
+    if (!agent.includes('Claude')) throw new Error(`the assistant is "${agent}"`)
+    await visible(rules.first())
   }
+}
 
-  // The chat panel. It needs an assistant on the machine: the workflow builds the test agent
-  // (internal/assistant/testdata/fakeagent) as claude-agent-acp and starts the server with MEAD_ASSISTANT_DIRS set to its folder,
-  // so no real agent is ever started. In dry run without that variable nothing is detected. Without one the switch in
-  // Settings stays off and this is skipped. Nothing here changes the Mac: it only asks to search.
-  try {
-    await clickNavItem(page, 'Settings')
-    await page.getByRole('tab', { name: 'Meadow', exact: true }).click()
-    const sw = page.getByRole('checkbox', { name: 'Turn on Meadow', exact: true })
-    await sw.waitFor({ timeout: 15_000 })
-    await page.waitForTimeout(1_000)
-    if (await sw.isDisabled()) throw new Error('no assistant program found')
-    if (!(await sw.isChecked())) await sw.click()
-    await clickNavItem(page, 'Dashboard')
-    await page.getByRole('button', { name: 'Chat with Meadow' }).click()
-    const box = page.getByLabel('Message to Meadow')
-    // Send stays off until the assistant has started, and Enter before that does nothing.
-    const ask = async (text) => {
-      await box.fill(text)
-      await page.waitForSelector('[data-guide=assistant-send]:not([disabled])', { timeout: 30_000 })
-      await box.press('Enter')
-    }
-    // The second theme finds the conversation the first one started: the server keeps it.
+async function openPanel(page) {
+  const box = page.getByLabel('Message to Meadow')
+  if (await box.isVisible()) return
+  await openView(page, 'Dashboard', 'Dashboard')
+  await page.getByRole('button', { name: 'Chat with Meadow' }).click()
+  await box.waitFor({ timeout: 15_000 })
+}
+
+async function ask(page, text) {
+  const box = page.getByLabel('Message to Meadow')
+  await box.fill(text)
+  // Send stays off until the assistant has started, and Enter before that does nothing.
+  await page.waitForSelector('[data-guide=assistant-send]:not([disabled])', { timeout: 30_000 })
+  await box.press('Enter')
+}
+
+async function finishedAnswer(page, words) {
+  await page.getByText(words, { exact: false }).first().waitFor({ timeout: 30_000 })
+  await page.getByTestId('chat-busy').waitFor({ state: 'hidden', timeout: 30_000 })
+}
+
+// A made-up project for the setup card, with tools the runner doesn't have from Homebrew. Returns its folder.
+async function exampleProject() {
+  const dir = `${await realpath(await mkdtemp(`${tmpdir()}/mead-shots-`))}/example-app`
+  await mkdir(dir)
+  // Two tools, so the whole card fits the panel with its sizes and Install button.
+  await writeFile(`${dir}/.tool-versions`, 'nginx 1.27.3\nredis 7.4.1\n')
+  await writeFile(`${dir}/Makefile`, 'ping:\n\tredis-cli ping\n')
+  replacements.set(dir, '~/Code/example-app')
+  return dir
+}
+
+// The chat panel. The workflow builds the test agent (internal/assistant/testdata/fakeagent) as claude-agent-acp and
+// starts the server with MEAD_ASSISTANT_DIRS set to its folder, so no real agent is ever started, and in screenshot
+// mode (FAKEAGENT_SCREENSHOT) it answers like a real one. Nothing here changes the Mac: it only reads.
+async function captureMeadow(page) {
+  await capture(page, 'settings-meadow', async () => {
+    const check = await turnOnMeadow(page)
+    await shoot(page, 'settings-meadow', check)
+  })
+
+  await capture(page, 'assistant', async () => {
+    await openPanel(page)
     await page.waitForSelector('[data-testid=chat-empty], [data-testid=chat-tool]', { timeout: 30_000 })
     await page.waitForTimeout(2_000) // the empty state shows until the saved conversation has loaded
-    if (await page.getByTestId('chat-empty').count()) {
-      // The test agent runs in screenshot mode (FAKEAGENT_SCREENSHOT, see screenshots.yml). It answers this question in
-      // sentences with a short list, after one real search that shows as a tool row.
-      await ask('What do I need to work with PDFs?')
-      await page.getByTestId('chat-tool').first().waitFor({ timeout: 30_000 })
-      await page.waitForFunction(() => !document.querySelector('[data-testid=chat-busy]'), null, { timeout: 30_000 })
-      await page.getByText('start with qpdf', { exact: false }).first().waitFor({ timeout: 30_000 })
-    }
-    await shoot(page, `${outDir}/assistant${suffix}.png`)
-    // Meadow pointing at a control: the cursor flies from the panel to the Maintenance item and rings it.
-    // The test agent calls ui_point, which only shows the cursor; nothing is clicked. The second theme finds the first
-    // theme's conversation, so it asks a different question rather than repeating one.
-    await ask(theme === 'dark' ? 'How do I clean up old versions?' : 'Where do I clean up cached downloads?')
-    await page.getByTestId('guide-ring').waitFor({ timeout: 30_000 })
-    await page.waitForTimeout(1_200)
-    await shoot(page, `${outDir}/assistant-pointing${suffix}.png`)
-    // Setting up a project: the card reads this repository's own files (read only, nothing is installed).
-    // The folder chooser is native, so the path is typed.
-    await page.getByRole('button', { name: /Set up a project/ }).click()
-    await page.getByLabel("Or type the folder's path").fill(repoRoot)
-    await page.getByRole('button', { name: 'Scan', exact: true }).click()
-    await page.getByTestId('project-tool').first().waitFor({ timeout: 60_000 })
-    await page.getByTestId('project-totals').waitFor({ timeout: 60_000 }).catch(() => {})
-    await shoot(page, `${outDir}/assistant-project${suffix}.png`)
-    await page.keyboard.press('Escape')
-  } catch (err) {
-    console.warn(`skipping the assistant panel (${theme}): ${err.message}`)
-  }
+    // A conversation the server already has (a second run against it) is shown as it is.
+    if (await page.getByTestId('chat-empty').count()) await ask(page, 'What do I need to work with PDFs?')
+    await finishedAnswer(page, 'start with qpdf')
+    await shoot(page, 'assistant', () => visible(page.getByText('start with qpdf', { exact: false }).first()))
+  })
 
-  await context.close()
+  // Meadow pointing at a control: the cursor flies from the panel to the Maintenance item and rings it.
+  // The test agent calls ui_point, which only shows the cursor; nothing is clicked.
+  await capture(page, 'assistant-pointing', async () => {
+    await openPanel(page)
+    await ask(page, 'How do I clean up old versions?')
+    await page.getByTestId('guide-ring').waitFor({ timeout: 30_000 })
+    await finishedAnswer(page, 'I have marked it in the sidebar')
+    await page.waitForTimeout(800)
+    // The cursor goes away by itself after a few seconds, so both shots are checked for it.
+    await shoot(page, 'assistant-pointing', () => visible(page.getByTestId('guide-ring')))
+  })
+
+  // Setting up a project: the card reads a folder's own files (read only, nothing is installed).
+  // The folder chooser is native, so the path is typed.
+  await capture(page, 'assistant-project', async () => {
+    const folder = await exampleProject()
+    try {
+      await openPanel(page)
+      await page.getByTestId('guide-ring').waitFor({ state: 'hidden', timeout: 20_000 })
+      await page.locator('[data-guide=assistant-project]').click()
+      const card = page.getByTestId('project-card')
+      await card.getByLabel("Or type the folder's path").fill(folder)
+      await card.getByRole('button', { name: 'Scan', exact: true }).click()
+      const totals = card.getByTestId('project-totals')
+      await totals.waitFor({ timeout: 120_000 })
+      // The panel keeps the newest message in view; the card is above the conversation.
+      const panel = page.getByRole('region', { name: 'Conversation' })
+      await panel.evaluate((el) => (el.scrollTop = 0))
+      const install = card.locator('[data-guide=project-install]')
+      await shoot(page, 'assistant-project', async () => {
+        if ((await card.getByTestId('project-tool').count()) !== 2) throw new Error('the card does not list both tools')
+        if (!(await install.isEnabled())) throw new Error('nothing is ticked to install')
+        const view = await panel.boundingBox()
+        const title = await card.locator('h3').boundingBox()
+        const button = await install.boundingBox()
+        const sums = await totals.boundingBox()
+        if (!view || !title || !button || !sums || title.y < view.y || button.y + button.height > view.y + view.height)
+          throw new Error('the project card does not fit in the panel')
+      })
+    } finally {
+      await rm(folder.slice(0, -'/example-app'.length), { recursive: true, force: true })
+    }
+  })
+}
+
+// Every image a full run must produce. The optional views are left out.
+function expected() {
+  const pairs = [...VIEWS.filter((v) => !v.optional).map((v) => v.file)].concat(
+    'settings-meadow',
+    'assistant',
+    'assistant-pointing',
+    'assistant-project'
+  )
+  return ['setup-checklist', ...pairs.flatMap((file) => [file, `${file}-light`])]
 }
 
 async function main() {
-  await mkdir(outDir, { recursive: true })
+  await mkdir(`${outDir}/failed`, { recursive: true })
   const browser = await chromium.launch()
   try {
-    for (const theme of ['dark', 'light']) {
-      console.log(`capturing ${theme}...`)
-      await captureTheme(browser, theme, outDir)
+    const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: 'dark' })
+    const page = await context.newPage()
+    await page.goto(serverUrl, { waitUntil: 'networkidle' })
+    await firstRunChecklist(page)
+
+    for (const view of VIEWS) {
+      await capture(page, view.file, async () => {
+        await openView(page, view.label, view.heading)
+        if (view.optional && !(await view.optional(page))) {
+          console.log(`${view.file}: not on this Mac, skipped`)
+          return
+        }
+        const check = await view.ready(page)
+        await shoot(page, view.file, check)
+        await view.after?.(page)
+      })
     }
+
+    await captureMeadow(page)
   } finally {
     await browser.close()
   }
-  console.log(`wrote screenshots to ${outDir}`)
+
+  if (!process.env.CAPTURE_ONLY) {
+    for (const name of expected()) {
+      if (!written.has(name) && !failures.some((f) => f.startsWith(`${name.replace(/-light$/, '')}:`)))
+        failures.push(`${name}: no image was written`)
+    }
+  }
+  if (failures.length) {
+    console.error(`\n${failures.length} capture(s) failed:\n  ${failures.join('\n  ')}`)
+    process.exit(1)
+  }
+  console.log(`wrote ${written.size} screenshots to ${outDir}`)
 }
 
 main().catch((err) => {

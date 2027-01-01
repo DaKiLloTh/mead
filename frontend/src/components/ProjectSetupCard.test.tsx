@@ -21,6 +21,7 @@ const m = vi.hoisted(() => ({
     previewProject: vi.fn(),
     installProject: vi.fn(),
     cancelInstallPreview: vi.fn(),
+    previewInstallVulns: vi.fn(),
     copyText: vi.fn(),
   },
   runAction: vi.fn(),
@@ -141,6 +142,18 @@ it('shows sizes, trust badges and totals for what is ticked', async () => {
   // The dependency that comes along is counted.
   expect(v.getByText('installPreview.dependencies count=1')).toBeTruthy()
   expect(v.getAllByText('installPreview.badgeAttested').length).toBeGreaterThan(0)
+})
+
+it('stops saying it is checking vulnerabilities once the answer is in', async () => {
+  const preview = fakeProjectPreview()
+  preview.items[1].vulns = { state: 'pending', open: 0, patched: 0 }
+  m.api.previewProject.mockResolvedValue(preview)
+  let answer: (v: unknown) => void = () => {}
+  m.api.previewInstallVulns.mockReturnValue(new Promise((r) => (answer = r)))
+  const v = await ready()
+  expect(await v.findByText('installPreview.badgeVulnsChecking')).toBeTruthy()
+  await act(async () => answer({ pnpm: { state: 'checked', open: 0, patched: 0 } }))
+  expect(v.queryByText('installPreview.badgeVulnsChecking')).toBeNull()
 })
 
 it('asks for new sizes when a box is ticked or unticked, and the button counts what is ticked', async () => {

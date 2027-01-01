@@ -23,13 +23,24 @@ workflow at `.github/workflows/screenshots.yml`.
    artifact either way, so the images are recoverable even without the
    token.
 
-The last step captures the chat panel (`assistant.webp`). It needs an
+Last come the Meadow views: Settings > Meadow with two example house rules, the
+chat panel, Meadow pointing at a control, and the project-setup card for a small
+made-up project. Meadow is off for everything before them. They need an
 assistant, so the workflow builds the test agent
 (`internal/assistant/testdata/fakeagent`) as `claude-agent-acp` and starts the
 server with `MEAD_ASSISTANT_DIRS` set to its folder, which makes that the only
-place mead looks for assistants (in dry run without it, mead finds none). It answers from a script and never calls a model. The step
-is skipped with a warning when no assistant is found, for example when running
-the script against your own build.
+place mead looks for assistants (in dry run without it, mead finds none). It
+answers from a script and never calls a model.
+
+## When a view is wrong
+
+Each capture names something only that view shows, and checks it before each
+shot, along with: nothing still loading, no error showing, no private path. A
+capture that fails is reported, the others still run, and the script then exits
+non-zero. The workflow stops there, so nothing reaches mead-site, and uploads
+what it did capture as `screenshots-failed`, with a picture of each failed view
+in `failed/`. Only the version-managers and Intel-move cards are optional,
+because they exist only on Macs that have those things.
 
 ## Setup: the `MEAD_SITE_TOKEN` secret
 
@@ -55,15 +66,24 @@ wails3 task serve
 node capture.mjs http://localhost:8080 /tmp/mead-screenshots
 ```
 
+For the Meadow views, start the server the way the workflow does:
+
+```sh
+go build -o /tmp/fakeagent/claude-agent-acp ./internal/assistant/testdata/fakeagent
+FAKEAGENT_SCREENSHOT=1 MEAD_ASSISTANT_DIRS=/tmp/fakeagent wails3 task serve
+```
+
+`CAPTURE_ONLY=snapshots` (a file name) checks one view by itself. Your own Mac
+may not have what a view needs (an app to adopt, a trusted tap), and the script
+says so by failing that view.
+
 PNGs land in the given output directory; convert to webp with
 `cwebp -q 90 in.png -o out.webp` (`brew install webp`).
 
 ## Maintenance
 
-- If a view's layout changes such that the text/selector this script waits
-  on no longer exists, the workflow run fails loudly at that step rather
-  than silently capturing a broken screenshot -- update `capture.mjs`'s
-  waits to match.
+- If a view's layout changes such that the text/selector this script checks
+  no longer exists, that capture fails -- update `capture.mjs` to match.
 - The always-installed package list (`wget jq ripgrep fd bat htop`, in
   `screenshots.yml`) exists only so the Installed/Search/Dashboard views
   have real, non-sparse data to show regardless of what a given runner

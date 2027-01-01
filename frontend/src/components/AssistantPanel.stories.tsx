@@ -431,6 +431,7 @@ export const WithProjectCard: Story = {
       preview: fakeProjectPreview(),
       previewLoading: false,
       previewError: '',
+      vulns: {},
       writeBrewfile: false,
       install: 'idle',
     }
@@ -457,6 +458,7 @@ export const ProjectCardWithMeadowOff: Story = {
       preview: null,
       previewLoading: false,
       previewError: '',
+      vulns: {},
       writeBrewfile: false,
       install: 'idle',
     }

@@ -180,9 +180,9 @@ function ToolRow({ item, s }: { item: ProjectItem; s: ProjectSetup }) {
               ) : s.previewLoading ? (
                 <span className="ml-2 text-base-content/60">{t('projectSetup.sizesLoading')}</span>
               ) : null}
-              {pv && badgesFor(pv).length > 0 && (
+              {pv && badgesFor(pv, s.vulns).length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {badgesFor(pv).map((b) => (
+                  {badgesFor(pv, s.vulns).map((b) => (
                     <Badge key={b.id} badge={b} />
                   ))}
                 </div>
