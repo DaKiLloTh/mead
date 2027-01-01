@@ -231,8 +231,9 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The macOS app: vet, build, the tests of the packages that differ on macOS,
-  # and the Wails build.
+  # The macOS app: vet, build, tests and the Wails build. A pull request tests
+  # the packages that differ on macOS; master tests every package, so anything
+  # darwin-packages.sh misses shows up right after the merge.
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -260,14 +261,20 @@ jobs:
       - name: Go build
         run: go build ./...
 
-      - name: Go test (macOS packages)
+      - name: Go test
         shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
-          packages=$(scripts/ci/darwin-packages.sh)
+          if [ "$EVENT" = pull_request ]; then
+            packages=$(scripts/ci/darwin-packages.sh)
+          else
+            packages=./...
+          fi
           echo "$packages"
           scripts/ci/gotest.py -race -coverprofile=cover.out $packages
           {
-            echo '### Go coverage (macOS packages)'
+            echo '### Go coverage (macOS)'
             echo '```'
             go tool cover -func=cover.out | grep 'total:'
             echo '```'
