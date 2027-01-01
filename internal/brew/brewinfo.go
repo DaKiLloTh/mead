@@ -245,7 +245,34 @@ func caskToPackage(c map[string]any) BrewPackage {
 		p.Dependencies = append(p.Dependencies, mGetStringSlice(dependsOn, "cask")...)
 	}
 	p.Artifacts, p.AppPaths, p.ZapTrashPaths = parseCaskArtifacts(mGetArr(c, "artifacts"))
+	p.QuitBundleIDs = parseQuitBundleIDs(mGetArr(c, "artifacts"))
 	return p
+}
+
+// parseQuitBundleIDs reads the bundle identifiers named by the `quit` keys of a
+// cask's `uninstall` artifacts, such as "org.mozilla.firefox".
+func parseQuitBundleIDs(artifacts []any) []string {
+	var ids []string
+	for _, raw := range artifacts {
+		entry, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		list, ok := entry["uninstall"].([]any)
+		if !ok {
+			continue
+		}
+		for _, item := range list {
+			if m, ok := item.(map[string]any); ok {
+				for _, id := range interfaceStringSlice(m["quit"]) {
+					if id = strings.TrimSpace(id); id != "" && !slices.Contains(ids, id) {
+						ids = append(ids, id)
+					}
+				}
+			}
+		}
+	}
+	return ids
 }
 
 // parseCaskArtifacts turns brew's heterogeneous "artifacts" array into
@@ -1035,4 +1062,28 @@ func buildSystemInfo(base *SystemInfo, installed []BrewPackage, installedErr err
 	}
 	info.OutdatedCount = len(outdated)
 	return &info, nil
+}
+
+// CaskInfos reads what Homebrew knows about the named casks, in one call. A
+// name that isn't a cask is left out. It only reads.
+func CaskInfos(ctx context.Context, names []string) ([]BrewPackage, error) {
+	if len(names) == 0 {
+		return nil, nil
+	}
+	args := []string{"info", "--json=v2", "--cask"}
+	for _, n := range names {
+		if err := ValidName(n); err != nil {
+			return nil, err
+		}
+		args = append(args, n)
+	}
+	out, err := RunBrew(ctx, args...)
+	if err != nil {
+		return nil, err
+	}
+	pkgs, err := decodeInfoV2([]byte(out))
+	if err != nil {
+		return nil, err
+	}
+	return pkgs, nil
 }

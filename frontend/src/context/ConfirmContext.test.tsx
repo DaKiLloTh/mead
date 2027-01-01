@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+vi.mock('../components/PackageIcon', () => ({ default: () => null }))
 
 import { confirm, ConfirmDialog } from './ConfirmContext'
 
@@ -104,5 +105,59 @@ describe('confirm', () => {
     })
     fireEvent.click(screen.getByText('confirmDialog.cancel'))
     await vi.waitFor(() => expect(document.activeElement).toBe(opener))
+  })
+})
+
+describe('confirm with open apps', () => {
+  const apps = [
+    { cask: 'firefox', name: 'Firefox', path: '/Applications/Firefox.app', bundleId: '' },
+    { cask: 'slack', name: 'Slack', path: '/Applications/Slack.app', bundleId: '' },
+  ]
+
+  it('lists the apps and offers to quit them first', async () => {
+    render(<ConfirmDialog />)
+    let result: Promise<{ ok: boolean; checked: boolean[]; quit?: boolean }> | undefined
+    await act(async () => {
+      result = confirm({ title: 'Upgrade?', apps })
+    })
+    const list = screen.getByRole('list', { name: 'runningApps.listLabel', hidden: true })
+    expect(list.textContent).toContain('Firefox')
+    expect(list.textContent).toContain('Slack')
+    expect(screen.getAllByText('runningApps.open')).toHaveLength(2)
+    expect(screen.queryByText('confirmDialog.confirm')).toBeNull()
+    fireEvent.click(screen.getByText('runningApps.quitFirst'))
+    await expect(result).resolves.toEqual({ ok: true, checked: [], quit: true })
+  })
+
+  it('lets the person say they will quit them themselves', async () => {
+    render(<ConfirmDialog />)
+    let result: Promise<{ ok: boolean; checked: boolean[]; quit?: boolean }> | undefined
+    await act(async () => {
+      result = confirm({ title: 'Upgrade?', apps })
+    })
+    fireEvent.click(screen.getByText('runningApps.quitMyself'))
+    await expect(result).resolves.toEqual({ ok: true, checked: [], quit: false })
+  })
+
+  it('still cancels, and keeps a required tick in force for both choices', async () => {
+    render(<ConfirmDialog />)
+    let result: Promise<{ ok: boolean; checked: boolean[]; quit?: boolean }> | undefined
+    await act(async () => {
+      result = confirm({ title: 'Reset?', apps, checkboxes: [{ label: 'Delete', required: true }] })
+    })
+    expect(screen.getByText<HTMLButtonElement>('runningApps.quitFirst').disabled).toBe(true)
+    expect(screen.getByText<HTMLButtonElement>('runningApps.quitMyself').disabled).toBe(true)
+    fireEvent.click(screen.getByText('confirmDialog.cancel'))
+    await expect(result).resolves.toEqual({ ok: false, checked: [false] })
+  })
+
+  it('shows no list and the usual button when no app is open', async () => {
+    render(<ConfirmDialog />)
+    await act(async () => {
+      void confirm({ title: 'Upgrade?', apps: [], confirmLabel: 'Go' })
+    })
+    expect(screen.queryByRole('list', { hidden: true })).toBeNull()
+    expect(screen.getByText('Go')).toBeTruthy()
+    fireEvent.click(screen.getByText('confirmDialog.cancel'))
   })
 })

@@ -245,3 +245,24 @@ export const PanelOpen: Story = {
     await expectTablesReadable(canvasElement)
   },
 }
+
+const slack = { cask: 'slack', name: 'Slack', path: '/Applications/Slack.app', bundleId: 'com.tinyspeck.slackmacgap' }
+
+/** A cask whose app is open gets an "Open" marker, and the others do not. */
+export const OpenAppMarked: Story = {
+  parameters: {
+    backend: {
+      'app.App.Outdated': () => [
+        { name: 'slack', isCask: true, installedVersions: ['4.44.0'], currentVersion: '4.45.0', pinned: false },
+        { name: 'rectangle', isCask: true, installedVersions: ['0.87'], currentVersion: '0.88', pinned: false },
+        { name: 'node', isCask: false, installedVersions: ['24.1.0'], currentVersion: '24.2.0', pinned: false },
+      ],
+      'app.App.RunningApps': () => [slack],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Open')).toBeVisible()
+    await expect(canvas.getAllByText('Open')).toHaveLength(1)
+    await expect(canvas.getByText('Open').closest('tr')).toHaveTextContent('slack')
+  },
+}

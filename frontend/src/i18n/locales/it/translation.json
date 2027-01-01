@@ -134,7 +134,9 @@
     "review": "Rivedi",
     "noActivityHint": "Installazioni, aggiornamenti e rimozioni compariranno qui.",
     "brokenCasks": "Cask guasti",
-    "brokenCasksTooltip": "Cask la cui app manca o che un aggiornamento ha lasciato a metà"
+    "brokenCasksTooltip": "Cask la cui app manca o che un aggiornamento ha lasciato a metà",
+    "duplicates": "Installazioni duplicate",
+    "duplicatesTooltip": "Pacchetti e app installati due volte"
   },
   "installed": {
     "title": "Installati",
@@ -435,9 +437,8 @@
   },
   "security": {
     "title": "Sicurezza",
-    "subtitle": "Controlla ciò che hai installato per vulnerabilità, manomissioni, duplicati e dipendenze mancanti.",
+    "subtitle": "Controlla ciò che hai installato per vulnerabilità, manomissioni e dipendenze mancanti.",
     "tabVulnerabilities": "Vulnerabilità",
-    "tabDuplicates": "Duplicati",
     "tabMissingDeps": "Dipendenze mancanti",
     "vulnsDescription": "Controlla le formulae installate rispetto al database di avvisi di <a1>OSV.dev</a1>, tramite il comando \"brew vulns\" di Homebrew quando è disponibile. Al meglio delle possibilità: i cask non sono coperti e un'analisi pulita non garantisce che vada tutto bene, ma solo che non ci sia nulla di noto.",
     "scanFormulae": "Analizza le formulae installate",
@@ -467,12 +468,7 @@
     "severityMedium": "media",
     "severityLow": "bassa",
     "severityUnknown": "gravità sconosciuta",
-    "duplicatesDescription": "Segnala i nomi installati sia come formula sia come cask, di solito lo stesso strumento installato due volte.",
-    "scanDuplicates": "Cerca duplicati",
-    "noDuplicates": "Nessun duplicato trovato.",
     "colName": "Nome",
-    "colFormulaVersion": "Versione formula",
-    "colCaskVersion": "Versione cask",
     "missingDescription": "Controlla nelle formulae installate la presenza di una dipendenza che dovrebbe essere installata ma non lo è, di solito segno di un'installazione interrotta o di una dipendenza rimossa a mano.",
     "checkMissing": "Cerca dipendenze mancanti",
     "nothingMissing": "Non manca nulla.",
@@ -688,7 +684,8 @@
     "casksCaughtUp": "Il cask di Homebrew è ora alla {{version}}, come l'app sul disco.",
     "casksEntryBlocked": "Rimuovi voce non è proposto: la cartella di Homebrew contiene {{file}}, più del suo registro.",
     "casksEntryConfirmTitle": "Rimuovere la voce di Homebrew per {{name}}?",
-    "casksEntryConfirmBody": "Homebrew smette di elencare {{name}}. {{app}} resta com'è e mantiene i suoi aggiornamenti. Nient'altro cambia.\n\nPer riavere il cask, usa Reinstalla dalla ricerca."
+    "casksEntryConfirmBody": "Homebrew smette di elencare {{name}}. {{app}} resta com'è e mantiene i suoi aggiornamenti. Nient'altro cambia.\n\nPer riavere il cask, usa Reinstalla dalla ricerca.",
+    "tabDuplicates": "Duplicati"
   },
   "history": {
     "title": "Cronologia",
@@ -812,7 +809,8 @@
       "scan_project": "Leggere una cartella di progetto (privato: disattivato finché non lo attivi)",
       "list_snapshots": "Elenca le istantanee di ciò che era installato",
       "diff_snapshot": "Confronta un'istantanea con lo stato attuale",
-      "house_rules": "Leggi le tue regole di casa"
+      "house_rules": "Leggi le tue regole di casa",
+      "find_duplicates": "Installazioni duplicate"
     },
     "assistantsApproveHint": "Ogni modifica aspetta te: mead ti chiede di approvarla con Touch ID o la tua password, e dice quale assistente l'ha chiesta.",
     "assistantsActivityTitle": "Cosa hanno chiesto gli assistenti",
@@ -980,7 +978,8 @@
     "houseRulesHelp": "Preferenze che {{name}} segue nelle nuove conversazioni.",
     "dataHelp": "Preferiti, tag, note, posticipi e cronologia, salvati su questo Mac.",
     "mirrorHelp": "Scarica da un mirror o tramite un proxy.",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead elenca le app aperte e offre di chiuderle prima di un aggiornamento o di una rimozione."
   },
   "packageDetail": {
     "closeAriaLabel": "Chiudi",
@@ -2136,5 +2135,49 @@
       "cleaning": "Pulizia",
       "uninstalling": "Disinstallazione"
     }
+  },
+  "runningApps": {
+    "listLabel": "Aperte adesso",
+    "open": "Aperta",
+    "quitFirst": "Chiudile prima",
+    "quitMyself": "Le chiudo io",
+    "upgradeTitle": "Aggiornare {{name}}?",
+    "upgradeAllTitle": "Aggiornare tutto?",
+    "note": "Queste app sono aperte adesso. Se le chiudi prima, mead chiede a ciascuna di uscire, come scegliendo Esci dal suo menu. Un'app con lavoro non salvato ti chiede di salvare e nulla viene mai forzato. Se le chiudi tu, il processo annota nel log quelle ancora aperte.",
+    "stillOpenTitle": "Ancora aperta",
+    "stillOpenBody": "{{names}} non si è chiusa. Forse un'app ti sta chiedendo di salvare. Continuare comunque?",
+    "continueAnyway": "Continua comunque",
+    "openTooltip": "{{name}} è aperta adesso. L'aggiornamento la sostituisce, quindi scegli il momento giusto."
+  },
+  "duplicates": {
+    "title": "Installazioni duplicate",
+    "intro": "Ciò che è installato due volte, con lo spazio su disco di ogni copia. Scegli quale copia tenere e mead rimuove le altre dopo la tua conferma. I pacchetti passano dalla normale disinstallazione e una copia di app va nel Cestino.",
+    "scan": "Cerca di nuovo",
+    "scanning": "Ricerca dei duplicati…",
+    "none": "Niente è installato due volte.",
+    "found": "Duplicati trovati: {{count}}",
+    "reasonTwoTaps": "{{name}} è installato da più di un tap: {{taps}}.",
+    "reasonSameName": "Una formula e un cask si chiamano entrambi {{name}}.",
+    "reasonCommand": "Una formula e un cask forniscono entrambi il comando {{commands}}.",
+    "reasonManualCopy": "{{name}} viene da un cask e c'è un'altra copia in {{folders}}.",
+    "reasonVersioned": "{{names}} sono tutti collegati, quindi si contendono gli stessi comandi.",
+    "kind_formula": "Formula",
+    "kind_cask": "Cask",
+    "kind_app": "App",
+    "appStore": "App Store",
+    "linked": "Collegato",
+    "colCopy": "Copia",
+    "colType": "Tipo",
+    "colVersion": "Versione",
+    "colSize": "Dimensione",
+    "colAction": "Tieni",
+    "neededBy": "Necessario a {{names}}",
+    "keep": "Tieni questa",
+    "keepBlocked": "Un altro pacchetto ha bisogno di una delle altre copie, quindi non si può rimuovere.",
+    "cantJudge": "mead non sa dire quale copia rimuovere, perché altri pacchetti ne hanno bisogno. Per ora non c'è nulla da fare.",
+    "confirmTitle": "Tenere {{name}}?",
+    "confirmBody": "Queste copie verranno rimosse:",
+    "confirmTrash": "Le copie di app vanno nel Cestino, da cui puoi rimetterle a posto.",
+    "confirmLabel": "Rimuovi le altre"
   }
 }

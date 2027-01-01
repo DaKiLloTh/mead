@@ -20,7 +20,14 @@ export const SETTINGS_INDEX: readonly (readonly [id: string, ...keys: string[]])
   ['settings-house-rules', 'houseRulesTitle', 'houseRulesEnabled', 'houseRulesHelp'],
   ['settings-data', 'dataTitle', 'dataHelp', 'exportData', 'importData'],
   ['settings-data-clear', 'clearAllData'],
-  ['settings-homebrew', 'homebrewTitle', 'homebrewKeepOldVersions', 'homebrewDontQuitApps', 'homebrewCacheDays'],
+  [
+    'settings-homebrew',
+    'homebrewTitle',
+    'homebrewKeepOldVersions',
+    'homebrewDontQuitApps',
+    'homebrewDontQuitNote',
+    'homebrewCacheDays',
+  ],
   ['settings-casks-dir', 'casksTitle', 'casksDescription'],
   ['settings-mirrors', 'mirrorTitle', 'mirrorPreset', 'mirrorHelp', 'proxyHttps', 'proxyAll'],
 ]

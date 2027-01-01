@@ -131,7 +131,9 @@
     "review": "İncele",
     "noActivityHint": "Kurulumlar, yükseltmeler ve kaldırmalar burada görünecek.",
     "brokenCasks": "Bozuk cask'ler",
-    "brokenCasksTooltip": "Uygulaması eksik olan ya da güncellemenin yarım bıraktığı cask'ler"
+    "brokenCasksTooltip": "Uygulaması eksik olan ya da güncellemenin yarım bıraktığı cask'ler",
+    "duplicates": "Yinelenen kurulumlar",
+    "duplicatesTooltip": "İki kez kurulu paketler ve uygulamalar"
   },
   "installed": {
     "title": "Yüklü",
@@ -427,9 +429,8 @@
   },
   "security": {
     "title": "Güvenlik",
-    "subtitle": "Yüklü paketlerinizi güvenlik açıkları, kurcalama, yinelenenler ve eksik bağımlılıklar için denetleyin.",
+    "subtitle": "Yüklü paketlerinizi güvenlik açıkları, kurcalama ve eksik bağımlılıklar için denetleyin.",
     "tabVulnerabilities": "Güvenlik açıkları",
-    "tabDuplicates": "Yinelenenler",
     "tabMissingDeps": "Eksik bağımlılıklar",
     "vulnsDescription": "Yüklü formula'ları <a1>OSV.dev</a1> güvenlik bülteni veritabanına karşı denetler. Kullanılabiliyorsa Homebrew'un kendi \"brew vulns\" komutunu kullanır. En iyi çaba esasıyla çalışır: cask'ler kapsanmaz ve temiz bir tarama hiçbir sorun olmadığını garanti etmez, yalnızca bilinen bir sorun olmadığını gösterir.",
     "scanFormulae": "Yüklü formula'ları tara",
@@ -459,12 +460,7 @@
     "severityMedium": "orta",
     "severityLow": "düşük",
     "severityUnknown": "önem derecesi bilinmiyor",
-    "duplicatesDescription": "Hem formula hem cask olarak yüklenmiş adları işaretler. Bunlar genellikle aynı aracın iki kez yüklenmesidir.",
-    "scanDuplicates": "Yinelenenleri tara",
-    "noDuplicates": "Yinelenen bulunamadı.",
     "colName": "Ad",
-    "colFormulaVersion": "Formula sürümü",
-    "colCaskVersion": "Cask sürümü",
     "missingDescription": "Yüklü formula'larda yüklü olması gerektiği hâlde olmayan bağımlılıkları denetler. Bu genellikle yarım kalmış bir yüklemenin ya da elle kaldırılmış bir bağımlılığın işaretidir.",
     "checkMissing": "Eksik bağımlılıkları denetle",
     "nothingMissing": "Eksik bir şey yok.",
@@ -674,7 +670,8 @@
     "casksCaughtUp": "Homebrew'un cask'i artık {{version}} sürümünde, diskteki uygulamayla aynı.",
     "casksEntryBlocked": "Kaydı kaldır sunulmuyor: Homebrew'un klasöründe kayıttan fazlası olan {{file}} var.",
     "casksEntryConfirmTitle": "{{name}} için Homebrew kaydı kaldırılsın mı?",
-    "casksEntryConfirmBody": "Homebrew {{name}} uygulamasını listelemeyi bırakır. {{app}} olduğu gibi kalır ve kendi güncellemelerini almaya devam eder. Başka hiçbir şey değişmez.\n\nCask'i geri getirmek için Aramadan Yeniden kur'u kullanın."
+    "casksEntryConfirmBody": "Homebrew {{name}} uygulamasını listelemeyi bırakır. {{app}} olduğu gibi kalır ve kendi güncellemelerini almaya devam eder. Başka hiçbir şey değişmez.\n\nCask'i geri getirmek için Aramadan Yeniden kur'u kullanın.",
+    "tabDuplicates": "Yinelenenler"
   },
   "history": {
     "title": "Geçmiş",
@@ -798,7 +795,8 @@
       "scan_project": "Proje klasörünü oku (özel: siz açana kadar kapalı)",
       "list_snapshots": "Kurulu olanların anlık görüntülerini listele",
       "diff_snapshot": "Bir anlık görüntüyü şimdiki durumla karşılaştır",
-      "house_rules": "Ev kurallarınızı oku"
+      "house_rules": "Ev kurallarınızı oku",
+      "find_duplicates": "Yinelenen kurulumlar"
     },
     "assistantsApproveHint": "Her değişiklik sizi bekler: mead onu Touch ID ya da parolanızla onaylamanızı ister ve hangi asistanın istediğini söyler.",
     "assistantsActivityTitle": "Asistanların istedikleri",
@@ -966,7 +964,8 @@
     "houseRulesHelp": "{{name}} yeni konuşmalarda bu tercihlere uyar.",
     "dataHelp": "Favoriler, etiketler, notlar, ertelemeler ve geçmiş bu Mac'te saklanır.",
     "mirrorHelp": "Bir yansıdan veya vekil sunucu üzerinden indirin.",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead açık uygulamaları listeler ve güncelleme ya da kaldırmadan önce kapatmayı önerir."
   },
   "packageDetail": {
     "closeAriaLabel": "Kapat",
@@ -2121,5 +2120,49 @@
       "cleaning": "Temizleniyor",
       "uninstalling": "Kaldırılıyor"
     }
+  },
+  "runningApps": {
+    "listLabel": "Şu anda açık",
+    "open": "Açık",
+    "quitFirst": "Önce kapat",
+    "quitMyself": "Kendim kapatırım",
+    "upgradeTitle": "{{name}} güncellensin mi?",
+    "upgradeAllTitle": "Her şey güncellensin mi?",
+    "note": "Bu uygulamalar şu anda açık. Önce kapatmayı seçerseniz mead her birinden menüsündeki Çık seçeneği gibi kapanmasını ister. Kaydedilmemiş çalışması olan uygulama kaydetmenizi ister ve hiçbir şey zorlanmaz. Kendiniz kapatırsanız iş, hâlâ açık olanları günlüğüne not eder.",
+    "stillOpenTitle": "Hâlâ açık",
+    "stillOpenBody": "{{names}} kapanmadı. Bir uygulama kaydetmenizi istiyor olabilir. Yine de devam edilsin mi?",
+    "continueAnyway": "Yine de devam et",
+    "openTooltip": "{{name}} şu anda açık. Güncelleme onu değiştirir, bu yüzden uygun bir an seçin."
+  },
+  "duplicates": {
+    "title": "Yinelenen kurulumlar",
+    "intro": "İki kez kurulu olanlar ve her kopyanın diskte kapladığı yer. Hangi kopyanın kalacağını seçin, mead onayınızdan sonra diğerlerini kaldırır. Paketler normal kaldırma yoluyla gider, uygulama kopyası Çöp Sepeti'ne taşınır.",
+    "scan": "Yeniden tara",
+    "scanning": "Yinelenenler aranıyor…",
+    "none": "Hiçbir şey iki kez kurulu değil.",
+    "found": "Bulunan yinelenenler: {{count}}",
+    "reasonTwoTaps": "{{name}} birden fazla tap'ten kurulu: {{taps}}.",
+    "reasonSameName": "Bir formula ve bir cask'in adı da {{name}}.",
+    "reasonCommand": "Bir formula ve bir cask da {{commands}} komutunu sağlıyor.",
+    "reasonManualCopy": "{{name}} bir cask'ten geliyor ve {{folders}} içinde başka bir kopyası var.",
+    "reasonVersioned": "{{names}} birlikte bağlı, bu yüzden aynı komutlar için yarışıyor.",
+    "kind_formula": "Formula",
+    "kind_cask": "Cask",
+    "kind_app": "Uygulama",
+    "appStore": "App Store",
+    "linked": "Bağlı",
+    "colCopy": "Kopya",
+    "colType": "Tür",
+    "colVersion": "Sürüm",
+    "colSize": "Boyut",
+    "colAction": "Tut",
+    "neededBy": "{{names}} için gerekli",
+    "keep": "Bunu tut",
+    "keepBlocked": "Başka bir paket diğer kopyalardan birine ihtiyaç duyuyor, bu yüzden kaldırılamaz.",
+    "cantJudge": "mead hangi kopyanın kaldırılacağına karar veremiyor, çünkü başka paketlerin bunlara ihtiyacı var. Burada şimdilik yapılacak bir şey yok.",
+    "confirmTitle": "{{name}} kalsın mı?",
+    "confirmBody": "Bu kopyalar kaldırılacak:",
+    "confirmTrash": "Uygulama kopyaları Çöp Sepeti'ne taşınır, oradan geri alabilirsiniz.",
+    "confirmLabel": "Diğerlerini kaldır"
   }
 }

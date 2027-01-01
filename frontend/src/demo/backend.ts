@@ -11,6 +11,8 @@ import { fakeInstallCommandLine, fakeInstallOptionChoices } from './installOptio
 import {
   armMove,
   collections,
+  duplicates,
+  openApps,
   outdated,
   packages,
   services,
@@ -197,7 +199,7 @@ const reads: Record<string, Fake> = {
   Doctor: () => 'job-demo',
   DoctorWarnings: () => doctorWarnings,
   FindAppFiles: () => [],
-  FindDuplicateApps: () => [],
+  FindDuplicates: () => duplicates,
   GetCacheInfo: () => ({ path: '~/Library/Caches/Homebrew', sizeBytes: 1_240_000_000, sizeHuman: '1.2 GB' }),
   GetCollections: () => collections,
   GetInfo: (name: string, isCask: boolean) =>
@@ -317,6 +319,8 @@ const reads: Record<string, Fake> = {
     taps: taps.length,
   }),
   Outdated: () => outdated,
+  RunningApps: (casks: string[]) => openApps.filter((a) => casks.includes(a.cask)),
+  RunningAppsForUpgradeAll: () => openApps.filter((a) => outdated.some((o) => o.isCask && o.name === a.cask)),
   PickAssistantProgram: () => '',
   PickProjectFolder: () => '',
   PickBrewfile: () => '',
@@ -534,6 +538,8 @@ const silent = [
 const changing = [
   'SaveGitHubToken',
   'RemoveGitHubToken',
+  'QuitApps',
+  'TrashDuplicateApp',
   'AddToBrewfile',
   'StartArmMove',
   'SyncVersionManager',

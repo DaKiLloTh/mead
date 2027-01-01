@@ -128,7 +128,9 @@
     "review": "確認",
     "noActivityHint": "インストール、アップグレード、削除がここに表示されます。",
     "brokenCasks": "壊れたCask",
-    "brokenCasksTooltip": "アプリがない、または更新が途中で止まったCask"
+    "brokenCasksTooltip": "アプリがない、または更新が途中で止まったCask",
+    "duplicates": "重複インストール",
+    "duplicatesTooltip": "二重にインストールされたパッケージとアプリ"
   },
   "installed": {
     "title": "インストール済み",
@@ -419,9 +421,8 @@
   },
   "security": {
     "title": "セキュリティ",
-    "subtitle": "インストール済みのものに脆弱性、改ざん、重複、不足している依存関係がないか確認します。",
+    "subtitle": "インストール済みのものに脆弱性、改ざん、不足している依存関係がないか確認します。",
     "tabVulnerabilities": "脆弱性",
-    "tabDuplicates": "重複",
     "tabMissingDeps": "不足している依存関係",
     "vulnsDescription": "インストール済みのフォーミュラを<a1>OSV.dev</a1>のアドバイザリデータベースと照合します。利用可能な場合はHomebrew標準の\"brew vulns\"コマンドを使用します。ベストエフォートです。Caskは対象外で、スキャン結果に問題がなくても、既知の問題がないことを示すだけで、問題がないことの保証にはなりません。",
     "scanFormulae": "インストール済みのフォーミュラをスキャン",
@@ -451,12 +452,7 @@
     "severityMedium": "中",
     "severityLow": "低",
     "severityUnknown": "重大度不明",
-    "duplicatesDescription": "フォーミュラとCaskの両方としてインストールされている名前を検出します。多くの場合、同じツールが二重にインストールされています。",
-    "scanDuplicates": "重複をスキャン",
-    "noDuplicates": "重複は見つかりませんでした。",
     "colName": "名前",
-    "colFormulaVersion": "フォーミュラのバージョン",
-    "colCaskVersion": "Caskのバージョン",
     "missingDescription": "インストール済みのフォーミュラについて、インストールされているはずなのに存在しない依存関係を確認します。多くの場合、インストールが中断されたか、依存関係を手動で削除したことが原因です。",
     "checkMissing": "不足している依存関係を確認",
     "nothingMissing": "不足しているものはありません。",
@@ -660,7 +656,8 @@
     "casksCaughtUp": "Homebrewのcaskは現在{{version}}で、ディスク上のアプリと同じです。",
     "casksEntryBlocked": "項目を削除は表示されません: Homebrewのフォルダに記録以外の{{file}}があります。",
     "casksEntryConfirmTitle": "{{name}}のHomebrewの項目を削除しますか?",
-    "casksEntryConfirmBody": "Homebrewは{{name}}を一覧に出さなくなります。{{app}}はそのまま残り、自身で更新を続けます。ほかは何も変わりません。\n\ncaskを戻すには、検索から再インストールしてください。"
+    "casksEntryConfirmBody": "Homebrewは{{name}}を一覧に出さなくなります。{{app}}はそのまま残り、自身で更新を続けます。ほかは何も変わりません。\n\ncaskを戻すには、検索から再インストールしてください。",
+    "tabDuplicates": "重複"
   },
   "history": {
     "title": "履歴",
@@ -784,7 +781,8 @@
       "scan_project": "プロジェクトフォルダを読む（非公開：オンにするまでオフ）",
       "list_snapshots": "インストール内容のスナップショットを一覧表示",
       "diff_snapshot": "スナップショットを現在と比較",
-      "house_rules": "ハウスルールを読む"
+      "house_rules": "ハウスルールを読む",
+      "find_duplicates": "重複インストール"
     },
     "assistantsApproveHint": "変更はすべてあなたの承認待ちになります。mead が Touch ID かパスワードでの承認を求め、どのアシスタントが頼んだかを表示します。",
     "assistantsActivityTitle": "アシスタントからの要求",
@@ -952,7 +950,8 @@
     "houseRulesHelp": "新しい会話で {{name}} が従う希望です。",
     "dataHelp": "お気に入り、タグ、メモ、スヌーズ、履歴はこの Mac に保存されます。",
     "mirrorHelp": "ミラーやプロキシを使ってダウンロードします。",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead は開いているアプリを一覧し、アップグレードや削除の前に終了を提案します。"
   },
   "packageDetail": {
     "closeAriaLabel": "閉じる",
@@ -2104,5 +2103,49 @@
       "cleaning": "クリーンアップ中",
       "uninstalling": "アンインストール中"
     }
+  },
+  "runningApps": {
+    "listLabel": "現在開いています",
+    "open": "開いています",
+    "quitFirst": "先に終了する",
+    "quitMyself": "自分で終了する",
+    "upgradeTitle": "{{name}} をアップグレードしますか?",
+    "upgradeAllTitle": "すべてアップグレードしますか?",
+    "note": "これらのアプリは現在開いています。先に終了を選ぶと、mead は各アプリのメニューで「終了」を選ぶのと同じ方法で終了を依頼します。保存していない作業があるアプリは保存を尋ね、強制終了は一切しません。自分で終了する場合、まだ開いているアプリはジョブのログに記録されます。",
+    "stillOpenTitle": "まだ開いています",
+    "stillOpenBody": "{{names}} は終了しませんでした。アプリが保存を尋ねているかもしれません。このまま続けますか?",
+    "continueAnyway": "このまま続ける",
+    "openTooltip": "{{name}} は現在開いています。アップグレードするとアプリが置き換わるので、都合のよいタイミングを選んでください。"
+  },
+  "duplicates": {
+    "title": "重複インストール",
+    "intro": "二重にインストールされているものと、各コピーのディスク使用量です。残すコピーを選ぶと、確認後に mead が残りを削除します。パッケージは通常のアンインストールで、アプリのコピーはゴミ箱に移ります。",
+    "scan": "もう一度スキャン",
+    "scanning": "重複を探しています…",
+    "none": "二重にインストールされているものはありません。",
+    "found": "見つかった重複: {{count}}",
+    "reasonTwoTaps": "{{name}} は複数のタップからインストールされています: {{taps}}。",
+    "reasonSameName": "フォーミュラと Cask の名前がどちらも {{name}} です。",
+    "reasonCommand": "フォーミュラと Cask がどちらもコマンド {{commands}} を提供しています。",
+    "reasonManualCopy": "{{name}} は Cask 由来で、{{folders}} にもう1つコピーがあります。",
+    "reasonVersioned": "{{names}} はすべてリンクされているため、同じコマンドを取り合います。",
+    "kind_formula": "フォーミュラ",
+    "kind_cask": "Cask",
+    "kind_app": "アプリ",
+    "appStore": "App Store",
+    "linked": "リンク済み",
+    "colCopy": "コピー",
+    "colType": "種類",
+    "colVersion": "バージョン",
+    "colSize": "サイズ",
+    "colAction": "残す",
+    "neededBy": "{{names}} が必要としています",
+    "keep": "これを残す",
+    "keepBlocked": "ほかのパッケージが他のコピーを必要としているため、削除できません。",
+    "cantJudge": "他のパッケージが必要としているため、mead はどのコピーを削除すべきか判断できません。ここでできることはまだありません。",
+    "confirmTitle": "{{name}} を残しますか?",
+    "confirmBody": "次のコピーが削除されます:",
+    "confirmTrash": "アプリのコピーはゴミ箱に移動するので、元に戻せます。",
+    "confirmLabel": "ほかを削除"
   }
 }

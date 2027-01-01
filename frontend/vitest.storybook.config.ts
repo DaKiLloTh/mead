@@ -49,9 +49,10 @@ export default defineConfig({
       instances: [{ browser: 'chromium' }],
       commands: {
         // The themes follow the system, so a story that checks both has to set the browser's.
-        emulateColorScheme: async ({ page }, colorScheme: 'light' | 'dark') => {
+        // null puts the browser back. Later story files share the page, so a story must end with it.
+        emulateColorScheme: async ({ page }, colorScheme: 'light' | 'dark' | null) => {
           // Reduced motion, so colours don't fade while they are being checked.
-          await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+          await page.emulateMedia({ colorScheme, reducedMotion: colorScheme && 'reduce' })
         },
       },
     },

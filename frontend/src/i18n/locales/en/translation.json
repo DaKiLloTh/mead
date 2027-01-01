@@ -131,7 +131,9 @@
     "review": "Review",
     "noActivityHint": "Installs, upgrades and removals will show up here.",
     "brokenCasks": "Broken casks",
-    "brokenCasksTooltip": "Casks whose app is missing or that an update left half done"
+    "brokenCasksTooltip": "Casks whose app is missing or that an update left half done",
+    "duplicates": "Duplicate installs",
+    "duplicatesTooltip": "Packages and apps installed twice"
   },
   "installed": {
     "title": "Installed",
@@ -427,9 +429,8 @@
   },
   "security": {
     "title": "Security",
-    "subtitle": "Check what you have installed for vulnerabilities, tampering, duplicates and missing dependencies.",
+    "subtitle": "Check what you have installed for vulnerabilities, tampering and missing dependencies.",
     "tabVulnerabilities": "Vulnerabilities",
-    "tabDuplicates": "Duplicates",
     "tabMissingDeps": "Missing deps",
     "vulnsDescription": "Checks installed formulae against <a1>OSV.dev</a1>'s advisory database, via Homebrew's own \"brew vulns\" command when it's available. Best-effort: casks aren't covered, and a clean scan doesn't guarantee there's nothing wrong, just nothing known.",
     "scanFormulae": "Scan installed formulae",
@@ -459,12 +460,7 @@
     "severityMedium": "medium",
     "severityLow": "low",
     "severityUnknown": "unknown severity",
-    "duplicatesDescription": "Flags names installed as both a formula and a cask, usually the same tool pulled in twice.",
-    "scanDuplicates": "Scan for duplicates",
-    "noDuplicates": "No duplicates found.",
     "colName": "Name",
-    "colFormulaVersion": "Formula version",
-    "colCaskVersion": "Cask version",
     "missingDescription": "Checks installed formulae for a dependency that's supposed to be installed but isn't -- usually the sign of an interrupted install or a manually removed dependency.",
     "checkMissing": "Check for missing dependencies",
     "nothingMissing": "Nothing missing.",
@@ -674,7 +670,8 @@
     "casksCaughtUp": "Homebrew's cask is now at {{version}}, the same as the app on disk.",
     "casksEntryBlocked": "Remove entry isn't offered: Homebrew's folder for it holds {{file}}, which is more than its record.",
     "casksEntryConfirmTitle": "Remove Homebrew's entry for {{name}}?",
-    "casksEntryConfirmBody": "Homebrew stops listing {{name}}. {{app}} stays as it is and keeps its own updates. Nothing else changes.\n\nTo bring the cask back, use Reinstall from Search."
+    "casksEntryConfirmBody": "Homebrew stops listing {{name}}. {{app}} stays as it is and keeps its own updates. Nothing else changes.\n\nTo bring the cask back, use Reinstall from Search.",
+    "tabDuplicates": "Duplicates"
   },
   "history": {
     "title": "History",
@@ -798,7 +795,8 @@
       "scan_project": "Read a project folder (private: off until you turn it on)",
       "list_snapshots": "List snapshots of what was installed",
       "diff_snapshot": "Compare a snapshot with now",
-      "house_rules": "Read your house rules"
+      "house_rules": "Read your house rules",
+      "find_duplicates": "Duplicate installs"
     },
     "assistantsApproveHint": "Every change waits for you: mead asks you to approve it with Touch ID or your password, and says which assistant asked.",
     "assistantsActivityTitle": "What assistants asked",
@@ -966,7 +964,8 @@
     "houseRulesHelp": "Preferences {{name}} follows in new conversations.",
     "dataHelp": "Favorites, tags, notes, snoozes and history, stored on this Mac.",
     "mirrorHelp": "Download from a mirror or through a proxy.",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead lists open apps and offers to quit them before an upgrade or removal."
   },
   "packageDetail": {
     "closeAriaLabel": "Close",
@@ -2121,5 +2120,49 @@
       "cleaning": "Cleaning up",
       "uninstalling": "Uninstalling"
     }
+  },
+  "runningApps": {
+    "listLabel": "Open right now",
+    "open": "Open",
+    "quitFirst": "Quit them first",
+    "quitMyself": "I'll quit them myself",
+    "upgradeTitle": "Upgrade {{name}}?",
+    "upgradeAllTitle": "Upgrade everything?",
+    "note": "These apps are open right now. Quit them first and mead asks each one to quit, the same as choosing Quit in its menu. An app with unsaved work asks you to save, and nothing is ever forced. If you quit them yourself, the job notes in its log any that are still open.",
+    "stillOpenTitle": "Still open",
+    "stillOpenBody": "{{names}} didn't quit. An app may be asking you to save. Continue anyway?",
+    "continueAnyway": "Continue anyway",
+    "openTooltip": "{{name}} is open right now. Upgrading replaces it, so pick a good moment."
+  },
+  "duplicates": {
+    "title": "Duplicate installs",
+    "intro": "Things installed twice, with what each copy takes on disk. Choose which copy to keep and mead removes the others after you confirm. Packages go through the normal uninstall, and an app copy goes to the Trash.",
+    "scan": "Scan again",
+    "scanning": "Looking for duplicates…",
+    "none": "Nothing is installed twice.",
+    "found": "Duplicates found: {{count}}",
+    "reasonTwoTaps": "{{name}} is installed from more than one tap: {{taps}}.",
+    "reasonSameName": "A formula and a cask are both called {{name}}.",
+    "reasonCommand": "A formula and a cask both provide the command {{commands}}.",
+    "reasonManualCopy": "{{name}} comes from a cask, and there is another copy in {{folders}}.",
+    "reasonVersioned": "{{names}} are all linked, so they compete for the same commands.",
+    "kind_formula": "Formula",
+    "kind_cask": "Cask",
+    "kind_app": "App",
+    "appStore": "App Store",
+    "linked": "Linked",
+    "colCopy": "Copy",
+    "colType": "Type",
+    "colVersion": "Version",
+    "colSize": "Size",
+    "colAction": "Keep",
+    "neededBy": "Needed by {{names}}",
+    "keep": "Keep this one",
+    "keepBlocked": "Another package needs one of the other copies, so it can't be removed.",
+    "cantJudge": "mead can't tell which copy to remove, because other packages need them. Nothing to do here yet.",
+    "confirmTitle": "Keep {{name}}?",
+    "confirmBody": "These copies will be removed:",
+    "confirmTrash": "App copies move to the Trash, where you can put them back.",
+    "confirmLabel": "Remove the others"
   }
 }

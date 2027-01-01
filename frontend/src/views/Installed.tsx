@@ -1,3 +1,4 @@
+import { useRunningApps } from '../lib/useRunningApps'
 import { useComputed, useSignal } from '@preact/signals'
 import AskMeadowButton from '../components/AskMeadowButton'
 import { useScreenReport } from '../context/ScreenContextSignal'
@@ -48,6 +49,7 @@ export default function Installed({ initialFilter }: Props) {
   const { runAction, notify } = useJobs()
   const confirm = useConfirm()
   const uninstallWithElevation = useUninstall()
+  const running = useRunningApps()
   const uninstallMany = useUninstallMany()
   const userData = useUserData()
   const { packages: cachedPkgs, loading, error, refresh: refreshPackages } = useInstalledPackages()
@@ -127,14 +129,20 @@ export default function Installed({ initialFilter }: Props) {
   const selectedPkgs = filtered.value.filter((p) => selected.value.has(rowKey(p)))
 
   async function quickUninstall(p: BrewPackage) {
-    const { ok, checked } = await confirm({
+    const openApps = p.isCask ? await running.open([p.name]) : []
+    const answer = await confirm({
       title: t('installed.confirmUninstallTitle', { name: p.name }),
-      body: t('installed.confirmUninstallBody'),
+      body:
+        openApps.length > 0
+          ? `${t('installed.confirmUninstallBody')}\n\n${running.note}`
+          : t('installed.confirmUninstallBody'),
       danger: true,
       confirmLabel: t('common.uninstall'),
       checkboxes: p.isCask ? [{ label: t('installed.checkboxRemoveAppData') }] : [],
+      apps: openApps,
     })
-    if (!ok) return
+    const { checked } = answer
+    if (!(await running.settle(openApps, answer))) return
     const zap = checked[0] ?? false
     await rowBusy.track(p.name, () =>
       uninstallWithElevation(
@@ -151,7 +159,10 @@ export default function Installed({ initialFilter }: Props) {
   }
 
   async function quickUpgrade(p: BrewPackage) {
-    await rowBusy.track(p.name, () => runAction(() => api.upgrade(p.name, p.isCask)))
+    await rowBusy.track(p.name, async () => {
+      if (p.isCask && !(await running.beforeUpgrade([p.name], p.name))) return
+      await runAction(() => api.upgrade(p.name, p.isCask))
+    })
     loadLeaves()
     bump()
   }
@@ -183,14 +194,18 @@ export default function Installed({ initialFilter }: Props) {
 
   async function bulkUninstall() {
     const anyCasks = selectedPkgs.some((p) => p.isCask)
-    const { ok, checked } = await confirm({
+    const openApps = await running.open(selectedPkgs.filter((p) => p.isCask).map((p) => p.name))
+    const names = selectedPkgs.map((p) => p.name).join(', ')
+    const answer = await confirm({
       title: t('installed.confirmBulkUninstallTitle', { count: selectedPkgs.length }),
-      body: selectedPkgs.map((p) => p.name).join(', '),
+      body: openApps.length > 0 ? `${names}\n\n${running.note}` : names,
       danger: true,
       confirmLabel: t('installed.confirmBulkUninstallLabel'),
       checkboxes: anyCasks ? [{ label: t('installed.checkboxRemoveAppDataCasks') }] : [],
+      apps: openApps,
     })
-    if (!ok) return
+    const { checked } = answer
+    if (!(await running.settle(openApps, answer))) return
     const zap = checked[0] ?? false
     bulkBusy.value = true
     await uninstallMany(
@@ -210,6 +225,7 @@ export default function Installed({ initialFilter }: Props) {
   async function bulkUpgrade() {
     bulkBusy.value = true
     for (const p of selectedPkgs.filter((p) => p.outdated)) {
+      if (p.isCask && !(await running.beforeUpgrade([p.name], p.name))) continue
       await runAction(() => api.upgrade(p.name, p.isCask))
     }
     bulkBusy.value = false

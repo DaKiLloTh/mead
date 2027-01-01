@@ -6,7 +6,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { count?: number }) => (opts ? `${key}:${opts.count}` : key) }),
 }))
 
-const { api, bump, snoozed } = vi.hoisted(() => ({
+const { api, bump, snoozed, confirm } = vi.hoisted(() => ({
   api: {
     getUserData: vi.fn(),
     cacheInfo: vi.fn(),
@@ -17,11 +17,17 @@ const { api, bump, snoozed } = vi.hoisted(() => ({
     doctor: vi.fn(),
     scanVulnerabilities: vi.fn(),
     setupCheck: vi.fn(),
+    findDuplicates: vi.fn(),
+    runningApps: vi.fn(),
+    runningAppsForUpgradeAll: vi.fn(),
+    quitApps: vi.fn(),
   },
+  confirm: vi.fn(),
   bump: vi.fn(),
   snoozed: new Set<string>(),
 }))
 vi.mock('../lib/api', () => ({ api }))
+vi.mock('../context/ConfirmContext', () => ({ useConfirm: () => confirm }))
 vi.mock('../components/PackageIcon', () => ({ default: () => null }))
 vi.mock('../components/PackageDetailModal', () => ({
   default: ({ target }: { target: { name: string } | null }) =>
@@ -62,6 +68,7 @@ import { setupChecklistOpenSignal } from '../context/SetupSignal'
 import { initialVulnScanState, vulnScanSignal } from '../context/VulnScanSignal'
 import type { OutdatedPackage } from '../lib/api'
 import { openRepairTabSignal } from '../context/RepairSignal'
+import { duplicatesSignal, openDuplicatesTabSignal } from '../context/DuplicatesSignal'
 import Dashboard from './Dashboard'
 
 const pkg = (name: string, over = {}) =>
@@ -91,6 +98,12 @@ beforeEach(() => {
   api.getUserData.mockResolvedValue({ history: [] })
   api.cacheInfo.mockResolvedValue({ sizeHuman: '1.2 GB' })
   api.checkCasks.mockResolvedValue({ checked: 3, issues: [] })
+  api.findDuplicates.mockResolvedValue([])
+  api.runningApps.mockResolvedValue([])
+  api.runningAppsForUpgradeAll.mockResolvedValue([])
+  api.quitApps.mockResolvedValue({ asked: [], stillOpen: [] })
+  confirm.mockResolvedValue({ ok: true, checked: [] })
+  duplicatesSignal.value = { groups: null, scanning: false, error: null }
   api.services.mockResolvedValue([{ name: 'redis', status: 'error', running: false }])
   for (const job of [api.upgrade, api.upgradeAll, api.doctor]) job.mockResolvedValue('job')
 })
@@ -101,8 +114,8 @@ it('upgrades one package, then refreshes', async () => {
   expect(view.getByRole('status').textContent).toBe('updates.subtitleCanUpgrade:2')
   expect(view.getByRole('heading', { level: 1 }).textContent).toBe('dashboard.title')
   fireEvent.click(view.getByRole('button', { name: 'common.upgrade firefox' }))
-  expect(api.upgrade).toHaveBeenCalledWith('firefox', true)
   expect((view.getByText('common.upgradeAll') as HTMLButtonElement).disabled).toBe(true)
+  await waitFor(() => expect(api.upgrade).toHaveBeenCalledWith('firefox', true))
   await waitFor(() => expect(bump).toHaveBeenCalled())
   expect((view.getByText('common.upgradeAll') as HTMLButtonElement).disabled).toBe(false)
 })
@@ -295,4 +308,46 @@ it('shows a helpful empty state in Recent activity, with links and no extra bee'
   expect(props.onNavigate).toHaveBeenCalledWith('search')
   fireEvent.click(view.getByText('app.viewTitles.history'))
   expect(props.onNavigate).toHaveBeenCalledWith('history')
+})
+
+const firefoxOpen = { cask: 'firefox', name: 'Firefox', path: '/Applications/Firefox.app', bundleId: '' }
+
+it('asks before upgrading a cask whose app is open, and leaves it alone on cancel', async () => {
+  api.runningApps.mockResolvedValue([firefoxOpen])
+  confirm.mockResolvedValue({ ok: false, checked: [] })
+  const view = show([pkg('firefox', { isCask: true })])
+  fireEvent.click(view.getByRole('button', { name: 'common.upgrade firefox' }))
+  await waitFor(() => expect(confirm).toHaveBeenCalledOnce())
+  expect(confirm.mock.calls[0][0]).toMatchObject({ apps: [firefoxOpen] })
+  expect(api.upgrade).not.toHaveBeenCalled()
+  await waitFor(() => expect(bump).toHaveBeenCalled())
+})
+
+it('asks before Upgrade all about the open apps of the casks it would upgrade', async () => {
+  api.runningAppsForUpgradeAll.mockResolvedValue([firefoxOpen])
+  confirm.mockResolvedValue({ ok: true, checked: [], quit: true })
+  const view = show([pkg('firefox', { isCask: true })])
+  fireEvent.click(view.getByText('common.upgradeAll'))
+  await waitFor(() => expect(api.upgradeAll).toHaveBeenCalledOnce())
+  expect(api.quitApps).toHaveBeenCalledWith(['firefox'])
+})
+
+it('counts the duplicate installs in the health panel and opens the Duplicates tab', async () => {
+  api.findDuplicates.mockResolvedValue([{ id: 'a' }, { id: 'b' }])
+  openDuplicatesTabSignal.value = false
+  const view = show([pkg('node')])
+  const row = view.getByText('dashboard.duplicates').closest('button') as HTMLElement
+  await waitFor(() => expect(row.textContent).toBe('dashboard.duplicates2'))
+  fireEvent.click(row)
+  expect(props.onNavigate).toHaveBeenCalledWith('maintenance')
+  expect(openDuplicatesTabSignal.value).toBe(true)
+  openDuplicatesTabSignal.value = false
+})
+
+it('shows a dash for duplicates until they are looked at, and when that fails', async () => {
+  api.findDuplicates.mockRejectedValue(new Error('no brew'))
+  const view = show([pkg('node')])
+  const row = view.getByText('dashboard.duplicates').closest('button') as HTMLElement
+  await waitFor(() => expect(api.findDuplicates).toHaveBeenCalled())
+  expect(row.textContent).toBe('dashboard.duplicates\u2013')
 })

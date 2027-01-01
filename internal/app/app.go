@@ -127,6 +127,11 @@ type App struct {
 	token tokenState
 	// diag is what the bug report text is made from (see diagnostics.go).
 	diag diagState
+
+	// running finds and quits the open apps of casks (see runningapps.go).
+	running runningState
+	// duplicates replaces the scan for duplicate installs, in tests.
+	duplicates duplicateSource
 }
 
 // jobRunner is the part of the job manager the upgrade calls use.
@@ -135,6 +140,8 @@ type jobRunner interface {
 	StartTracked(title string, onDone func(success bool), args ...string) string
 	StartSequence(title string, onDone func(success bool), cmds ...[]string) string
 	StartUpgradeAll(title string, onDone func(success bool), cmds ...[]string) string
+	StartTrackedNoted(title string, note func() []string, onDone func(success bool), args ...string) string
+	StartUpgradeAllNoted(title string, note func() []string, onDone func(success bool), cmds ...[]string) string
 }
 
 // job is what runs the upgrade jobs: the job manager, unless a test replaced it.
@@ -515,7 +522,11 @@ func (a *App) Uninstall(name string, isCask bool, zap bool, force bool) string {
 		return a.jobs.Fail(fmt.Sprintf("Uninstall %s", name), err.Error())
 	}
 	args, title := buildUninstallArgsAndTitle(name, isCask, zap, force, false)
-	return a.jobs.StartTracked(title, a.record("uninstall", name, isCask), args...)
+	var note func() []string
+	if isCask {
+		note = a.caskNote(name)
+	}
+	return a.jobs.StartTrackedNoted(title, note, a.record("uninstall", name, isCask), args...)
 }
 
 // UninstallElevated retries an uninstall that needs root to remove a path
@@ -555,13 +566,15 @@ func (a *App) Upgrade(name string, isCask bool) string {
 	}
 	args := []string{"upgrade"}
 	done := a.record("upgrade", name, isCask)
+	var note func() []string
 	if isCask {
 		args = append(args, a.caskFlags()...)
+		note = a.caskNote(name)
 	} else {
 		done = a.recordUpgrade(name, a.versionBefore(name))
 	}
 	args = append(args, name)
-	return a.job().StartTracked(fmt.Sprintf("Upgrade %s", name), done, args...)
+	return a.job().StartTrackedNoted(fmt.Sprintf("Upgrade %s", name), note, done, args...)
 }
 
 // UpgradeFormulae upgrades just the named formulae, in one go.
@@ -672,7 +685,11 @@ func (a *App) UpgradeAll(greedy brew.Greedy) string {
 	// History can offer to put one back.
 	before := a.versionsBefore()
 	summary, perFormula := a.record("upgrade", "all packages", false), a.recordUpgrades(before)
-	return a.job().StartUpgradeAll(title, func(success bool) {
+	note := a.openNote(func(ctx context.Context) []string {
+		casks, _ := a.upgradeAllCasks(ctx, greedy)
+		return casks
+	})
+	return a.job().StartUpgradeAllNoted(title, note, func(success bool) {
 		summary(success)
 		perFormula(success)
 	}, cmds...)
@@ -1538,7 +1555,7 @@ func (a *App) GistLogs(name string) (string, error) {
 	return strings.TrimSpace(out), nil
 }
 
-// ---- adopt & duplicates ----
+// ---- adopt ----
 
 func (a *App) ScanAdoptableApps() ([]brew.AdoptCandidate, error) {
 	return brew.ScanAdoptableApps(a.ctx)
@@ -1581,10 +1598,6 @@ func (a *App) AdoptCask(name string, force bool) string {
 	}
 	args := buildAdoptCaskArgs(name, a.store.CaskAppDir(), force)
 	return a.jobs.StartTracked(fmt.Sprintf("Adopt %s", name), a.record("adopt", name, true), args...)
-}
-
-func (a *App) FindDuplicateApps() ([]brew.DuplicateApp, error) {
-	return brew.FindDuplicateApps(a.ctx)
 }
 
 // ScanLeftovers scans the well-known ~/Library locations for orphaned

@@ -27,9 +27,13 @@ type BrewPackage struct {
 	AutoUpdates           bool     `json:"autoUpdates"`
 	Artifacts             []string `json:"artifacts"`
 	AppPaths              []string `json:"appPaths"`
-	Linked                bool     `json:"linked"`
-	ConflictsWith         []string `json:"conflictsWith"`
-	ZapTrashPaths         []string `json:"zapTrashPaths"`
+	// QuitBundleIDs are the bundle identifiers the cask's uninstall stanza asks
+	// to quit (`uninstall quit:`), the cask's own statement of which apps it
+	// runs. Only the running-apps check reads them.
+	QuitBundleIDs []string `json:"-"`
+	Linked        bool     `json:"linked"`
+	ConflictsWith []string `json:"conflictsWith"`
+	ZapTrashPaths []string `json:"zapTrashPaths"`
 	// OtherVersions are the separate formulae Homebrew keeps for other versions
 	// of this one, such as node@22 for node.
 	OtherVersions []string `json:"otherVersions"`
@@ -208,14 +212,6 @@ type AdoptCandidate struct {
 	// separate, unofficial download, so the App Store is probably the
 	// preferred way to keep it updated instead of adopting it here.
 	IsAppStoreApp bool `json:"isAppStoreApp"`
-}
-
-// DuplicateApp flags a name that shows up as both an installed formula and
-// an installed cask, which usually means the same tool got installed twice.
-type DuplicateApp struct {
-	Name       string `json:"name"`
-	FormulaVer string `json:"formulaVersion"`
-	CaskVer    string `json:"caskVersion"`
 }
 
 // MasApp represents one row from `mas list` / `mas outdated`.

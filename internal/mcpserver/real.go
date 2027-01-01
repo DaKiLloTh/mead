@@ -21,6 +21,7 @@ import (
 	"mead/internal/platform"
 	"mead/internal/projectscan"
 	"mead/internal/releasenotes"
+	"mead/internal/runningapps"
 	"mead/internal/security"
 	"mead/internal/setupcheck"
 	"mead/internal/snapshots"
@@ -44,6 +45,10 @@ type Real struct {
 	// of installed packages, in tests.
 	DumpBrewfile func(ctx context.Context) (string, error)
 	ListPackages func(ctx context.Context) ([]brew.BrewPackage, error)
+	// OpenApps says which apps of casks are open. Tests replace it.
+	OpenApps func(ctx context.Context, casks []string) ([]runningapps.App, error)
+	// FindDuplicates replaces the scan for duplicate installs, in tests.
+	FindDuplicates func(ctx context.Context) ([]brew.DuplicateGroup, error)
 	// PermissionsPath is the assistants file. The activity log goes next to it.
 	PermissionsPath string
 
@@ -465,10 +470,74 @@ func (r *Real) Plan(ctx context.Context) (*Plan, error) {
 	}
 	advisories, vulnErr := r.advisories(ctx, outdated)
 	plan := planFrom(p, skipped, advisories)
+	plan.RunningApps = r.runningInPlan(ctx, outdated, snoozed)
 	if vulnErr != nil {
 		plan.VulnerabilitiesUnknown = vulnErr.Error()
 	}
 	return &plan, nil
+}
+
+// runningInPlan are the open apps of the casks an upgrade of everything would upgrade.
+func (r *Real) runningInPlan(ctx context.Context, outdated []brew.OutdatedPackage, snoozed func(name string, cask bool) bool) []RunningApp {
+	var casks []string
+	for _, o := range outdated {
+		if o.IsCask && !o.Pinned && !snoozed(o.Name, true) {
+			casks = append(casks, o.Name)
+		}
+	}
+	var out []RunningApp
+	for _, a := range r.openApps(ctx, casks) {
+		out = append(out, RunningApp{Name: a.Name, Cask: a.Cask})
+	}
+	return out
+}
+
+// openApps are the open apps of the casks. If they can't be found out, none
+// are reported: the answer is only a warning.
+func (r *Real) openApps(ctx context.Context, casks []string) []runningapps.App {
+	if len(casks) == 0 {
+		return nil
+	}
+	find := r.OpenApps
+	if find == nil {
+		find = func(ctx context.Context, casks []string) ([]runningapps.App, error) {
+			pkgs, err := brew.CaskInfos(ctx, casks)
+			if err != nil {
+				return nil, err
+			}
+			return runningapps.Finder{Dirs: []string{r.data().Settings.CaskAppDir}}.Find(ctx, pkgs)
+		}
+	}
+	apps, err := find(ctx, casks)
+	if err != nil {
+		return nil
+	}
+	return apps
+}
+
+// Duplicates is what is installed twice. It only reads.
+func (r *Real) Duplicates(ctx context.Context) (*DuplicatesAnswer, error) {
+	find := r.FindDuplicates
+	if find == nil {
+		dirs := []string{"/Applications"}
+		if home, err := os.UserHomeDir(); err == nil {
+			dirs = append(dirs, filepath.Join(home, "Applications"))
+		}
+		if d := r.data().Settings.CaskAppDir; d != "" {
+			dirs = append(dirs, d)
+		}
+		find = func(ctx context.Context) ([]brew.DuplicateGroup, error) {
+			return brew.FindDuplicates(ctx, dirs, func(path string) bool {
+				_, err := os.Stat(filepath.Join(path, "Contents", "_MASReceipt", "receipt"))
+				return err == nil
+			})
+		}
+	}
+	groups, err := find(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &DuplicatesAnswer{Groups: groups}, nil
 }
 
 // advisories is the open vulnerabilities in the outdated formulae.

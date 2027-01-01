@@ -27,7 +27,7 @@ type Story = StoryObj<typeof Settings>
 async function everyLook(root: HTMLElement) {
   if (!('__vitest_browser__' in window)) return expectNoA11yViolations(root)
   const { commands, page } = await import('vitest/browser')
-  const { emulateColorScheme } = commands as unknown as { emulateColorScheme: (s: string) => Promise<void> }
+  const { emulateColorScheme } = commands as unknown as { emulateColorScheme: (s: string | null) => Promise<void> }
   try {
     for (const scheme of ['light', 'dark']) {
       await emulateColorScheme(scheme)
@@ -38,7 +38,7 @@ async function everyLook(root: HTMLElement) {
       }
     }
   } finally {
-    await emulateColorScheme('light')
+    await emulateColorScheme(null)
     await page.viewport(1280, 800)
   }
 }

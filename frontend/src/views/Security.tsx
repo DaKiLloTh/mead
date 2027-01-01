@@ -3,7 +3,7 @@ import AskMeadowButton from '../components/AskMeadowButton'
 import CodeBox from '../components/CodeBox'
 import { useScreenReport } from '../context/ScreenContextSignal'
 import { Trans, useTranslation } from 'react-i18next'
-import { api, DuplicateApp, Vulnerability, VulnSeverity } from '../lib/api'
+import { api, Vulnerability, VulnSeverity } from '../lib/api'
 import { bySeverity, compareAffected, vulnUpgrade, type VulnUpgrade } from '../lib/vulnUpgrades'
 import { useConfirm } from '../context/ConfirmContext'
 import { useJobs } from '../context/JobsContext'
@@ -12,9 +12,7 @@ import { outdatedSignal } from '../context/OutdatedSignal'
 import { snoozedUntil } from '../context/UserDataContext'
 import { scanVulnerabilities, upgradeVulnerable, vulnScanSignal } from '../context/VulnScanSignal'
 import {
-  AlertIcon,
   ArrowUpCircleIcon,
-  CopyIcon,
   ExternalLinkIcon,
   FingerprintIcon,
   ShieldIcon,
@@ -34,7 +32,7 @@ import TableShell from '../components/TableShell'
 import StatusBanner from '../components/StatusBanner'
 import SummaryStat from '../components/SummaryStat'
 
-type Tab = 'vulns' | 'verify' | 'duplicates' | 'missing' | 'trust'
+type Tab = 'vulns' | 'verify' | 'missing' | 'trust'
 
 const ADVISORIES_SHOWN = 3
 
@@ -112,21 +110,8 @@ export default function Security() {
   const confirm = useConfirm()
   const { results: vulns, busy, cleared, rescanError } = vulnScanSignal.value
 
-  const dupes = useSignal<DuplicateApp[] | null>(null)
-  const dupesLoading = useSignal(false)
-
   const missing = useSignal<string[] | null>(null)
   const missingLoading = useSignal(false)
-
-  async function scanDupes() {
-    dupesLoading.value = true
-    try {
-      const results = await api.findDuplicateApps()
-      dupes.value = results
-    } finally {
-      dupesLoading.value = false
-    }
-  }
 
   async function scanMissing() {
     missingLoading.value = true
@@ -229,14 +214,6 @@ export default function Security() {
             label: (
               <>
                 <FingerprintIcon className="size-3.5 mr-1" /> {t('security.tabVerify')}
-              </>
-            ),
-          },
-          {
-            id: 'duplicates',
-            label: (
-              <>
-                <CopyIcon className="size-3.5 mr-1" /> {t('security.tabDuplicates')}
               </>
             ),
           },
@@ -478,64 +455,6 @@ export default function Security() {
 
         {tab.value === 'verify' && <VerifyTab />}
         {tab.value === 'trust' && <TrustTab />}
-
-        {tab.value === 'duplicates' && (
-          <div className="space-y-3">
-            <p className="text-sm text-base-content/70">{t('security.duplicatesDescription')}</p>
-            <button
-              data-guide="security-scan-duplicates"
-              type="button"
-              className="btn btn-sm btn-primary"
-              disabled={dupesLoading.value}
-              onClick={scanDupes}
-            >
-              {dupesLoading.value ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <CopyIcon className="size-4" />
-              )}
-              {t('security.scanDuplicates')}
-            </button>
-
-            {dupes.value && (
-              <div className="mt-2">
-                {dupes.value.length === 0 ? (
-                  <div role="status" className="alert alert-success alert-soft text-sm">
-                    {t('security.noDuplicates')}
-                  </div>
-                ) : (
-                  <TableShell
-                    colgroup={[<col />, <col className="w-28 @2xl:w-36" />, <col className="w-28 @2xl:w-36" />]}
-                  >
-                    <thead>
-                      <tr>
-                        <th>{t('security.colName')}</th>
-                        <th>{t('security.colFormulaVersion')}</th>
-                        <th>{t('security.colCaskVersion')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dupes.value.map((d) => (
-                        <tr key={d.name}>
-                          <td className="font-medium flex items-center gap-1.5 min-w-0">
-                            <AlertIcon className="size-4 text-warning shrink-0" />{' '}
-                            <span className="wrap-anywhere min-w-0">{d.name}</span>
-                          </td>
-                          <td className="font-mono text-xs truncate" title={d.formulaVersion}>
-                            {d.formulaVersion}
-                          </td>
-                          <td className="font-mono text-xs truncate" title={d.caskVersion}>
-                            {d.caskVersion}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </TableShell>
-                )}
-              </div>
-            )}
-          </div>
-        )}
 
         {tab.value === 'missing' && (
           <div className="space-y-3">
