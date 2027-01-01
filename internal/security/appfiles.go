@@ -160,3 +160,13 @@ func TrashAppFiles(ctx context.Context, cask string, paths []string) error {
 	}
 	return nil
 }
+
+// TrashApp moves an app mead found next to a cask's own copy to the Trash, as
+// Finder does, so it can be put back. The caller has checked that the path
+// is one it found.
+func TrashApp(path string) error {
+	if dryrun.Skip("move " + path + " to the Trash") {
+		return nil
+	}
+	return moveToTrash(path)
+}

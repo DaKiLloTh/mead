@@ -38,7 +38,6 @@ vi.mock('../lib/api', () => ({
     rescanVulnerabilities,
     upgradeFormulae,
     clearVulnAlerts: () => clearVulnAlerts(),
-    findDuplicateApps: async () => [{ name: 'foo', formulaVersion: '1', caskVersion: '2' }],
     missing: async () => ['libfoo'],
   },
 }))
@@ -263,13 +262,6 @@ describe('upgrading vulnerable packages', () => {
 })
 
 describe('Security other tabs', () => {
-  it('lists duplicate installs', async () => {
-    const view = render(<Security />)
-    fireEvent.click(view.getByText('security.tabDuplicates'))
-    fireEvent.click(view.getByText('security.scanDuplicates'))
-    await waitFor(() => view.getByText('foo'))
-  })
-
   it('lists missing dependencies', async () => {
     const view = render(<Security />)
     fireEvent.click(view.getByText('security.tabMissingDeps'))
@@ -346,7 +338,6 @@ describe('Security tabs', () => {
     expect(tabs.map((t) => t.textContent?.trim())).toEqual([
       'security.tabVulnerabilities',
       'security.tabVerify',
-      'security.tabDuplicates',
       'security.tabMissingDeps',
       'security.tabTrust',
     ])

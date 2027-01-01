@@ -324,3 +324,56 @@ export const PanelOpen: Story = {
     await expectTablesReadable(canvasElement)
   },
 }
+
+/** The Duplicates tab lists what is installed twice. */
+export const Duplicates: Story = {
+  parameters: {
+    backend: {
+      'app.App.FindDuplicates': () => [
+        {
+          id: 'formula-and-cask:docker',
+          kind: 'formula-and-cask',
+          name: 'docker',
+          commands: ['docker'],
+          judged: true,
+          sizeBytes: 1_760_000_000,
+          items: [
+            {
+              kind: 'formula',
+              name: 'docker',
+              fullName: 'docker',
+              tap: 'homebrew/core',
+              version: '28.2.2',
+              path: '',
+              sizeBytes: 60_000_000,
+              size: '',
+              linked: true,
+              neededBy: [],
+              appStore: false,
+              removable: true,
+            },
+            {
+              kind: 'cask',
+              name: 'docker-desktop',
+              fullName: 'Docker Desktop',
+              tap: 'homebrew/cask',
+              version: '4.42.0',
+              path: '',
+              sizeBytes: 1_700_000_000,
+              size: '',
+              linked: false,
+              neededBy: [],
+              appStore: false,
+              removable: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Duplicates' }))
+    await expect(await canvas.findByRole('heading', { name: 'docker' })).toBeVisible()
+    await expect(canvas.getAllByRole('button', { name: /^Keep this one/ })).toHaveLength(2)
+  },
+}

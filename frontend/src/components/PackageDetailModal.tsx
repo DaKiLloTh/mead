@@ -1,3 +1,4 @@
+import { useRunningApps } from '../lib/useRunningApps'
 import type { ComponentChildren } from 'preact'
 import DialogBackdrop from './DialogBackdrop'
 import CodeBox from './CodeBox'
@@ -93,6 +94,7 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
     }
   })
   const uninstallWithElevation = useUninstall()
+  const running = useRunningApps()
   const switchToReplacement = useSwitchToReplacement()
   const userData = useUserData()
   const capabilities = useCapabilities()
@@ -262,8 +264,9 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
   }
 
   async function doUpgrade() {
+    const { name, isCask } = viewTarget.value
     busy.value = true
-    await runAction(() => api.upgrade(viewTarget.value.name, viewTarget.value.isCask))
+    if (!isCask || (await running.beforeUpgrade([name], name))) await runAction(() => api.upgrade(name, isCask))
     busy.value = false
     refresh()
   }
@@ -285,14 +288,17 @@ export function PackageDetail({ target, onClose, onChanged, inWindow = false, on
         ? t('packageDetail.confirmUninstallBodyWithZap', { paths: zapTrashPaths.join('\n') })
         : t('packageDetail.confirmUninstallBody')
 
-    const { ok, checked } = await confirm({
+    const openApps = viewTarget.value.isCask ? await running.open([viewTarget.value.name]) : []
+    const answer = await confirm({
       title: t('packageDetail.confirmUninstallTitle', { name: viewTarget.value.name }),
-      body,
+      body: openApps.length > 0 ? `${body}\n\n${running.note}` : body,
       confirmLabel: t('common.uninstall'),
       danger: true,
       checkboxes,
+      apps: openApps,
     })
-    if (!ok) return
+    const { checked } = answer
+    if (!(await running.settle(openApps, answer))) return
     const zap = zapIdx >= 0 && checked[zapIdx]
     const force = checked[forceIdx]
     const snapshot = snapshotIdx >= 0 && checked[snapshotIdx]

@@ -94,6 +94,8 @@ type Backend interface {
 	WhyInstalled(ctx context.Context, name string, cask bool) (*WhyInstalled, error)
 	DiskUsage(ctx context.Context) (*DiskUsage, error)
 	Leftovers(ctx context.Context) ([]Leftover, error)
+	// Duplicates are the packages and apps installed twice. It only reads.
+	Duplicates(ctx context.Context) (*DuplicatesAnswer, error)
 	// CleanupSuggestions is what the evidence says could be removed. It only looks.
 	CleanupSuggestions(ctx context.Context) (*cleanup.Report, error)
 	// JobLog is the output of the app's most recent jobs, newest first.
@@ -507,7 +509,8 @@ func New(b Backend, version string) *mcp.Server {
 			return answer(b.Doctor(ctx))
 		})
 	addTool(g, readOnly("plan_upgrade", "What upgrading everything would do, without doing it: each package and version, what comes along with them, the download size, and known vulnerabilities, which are listed first. "+
-		"It leaves out what the user snoozed, pinned or is holding back for a few days, and says why. Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
+		"It leaves out what the user snoozed, pinned or is holding back for a few days, and says why. runningApps lists the apps of casks in the upgrade that are open right now: upgrading replaces an app that is open, so mention them and suggest the user quit them or pick a good moment. mead can ask them to quit, in its own Upgrade dialog, but an assistant can't. "+
+		"Use it before upgrading, then pass the upgrades to upgrade in packages, up to 10 at a time. Takes a while, because it checks for vulnerabilities."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Plan(ctx))
 		})
@@ -635,6 +638,12 @@ func New(b Backend, version string) *mcp.Server {
 		"mead never deletes them for an assistant: the user reviews and removes them in mead, under Maintenance."),
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
 			return answer(b.Leftovers(ctx))
+		})
+	addTool(g, readOnly(FindDuplicates, "Things installed twice: the same name from two taps, a formula and a cask with the same name or the same command (such as docker, or python from two sources), an app in /Applications or ~/Applications next to the copy a cask installed, and a package with a versioned formula of it that are both linked (node and node@22). "+
+		"Each group says why, and each copy has its size on disk, its version and tap, whether other packages need it (neededBy) and whether it can be removed. judged is false when mead can't tell which copy to keep, such as when another package needs them all, and then nothing should be suggested beyond explaining it. "+
+		"It only reads. Say which copy looks best to keep, and why, but never remove anything: the user picks which to keep in mead, under Maintenance, Duplicates (open it with ui_open_view, then ui_point duplicates-keep), which names what goes and asks them to approve. Uninstalling a package is also available through uninstall, which asks them too."),
+		func(ctx context.Context, _ *mcp.CallToolRequest, _ Permissions, _ none) (*mcp.CallToolResult, any, error) {
+			return answer(b.Duplicates(ctx))
 		})
 	addTool(g, readOnly("cleanup_suggestions", "Packages that look safe to remove, from evidence of real use: formulae none of whose programs have run since they were installed or for six months, "+
 		"formulae installed only for something that was removed (what brew autoremove would remove), and apps not opened in a year. Each has the reason, when it was installed, when it was last used and how that was found, and its size on disk, with the total that removing them all would free. "+

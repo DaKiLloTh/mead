@@ -14,7 +14,7 @@ var ReadTools = []string{
 	"list_installed", "list_updates", "search", "package_info", "check_tools",
 	"check_vulnerabilities", "verify_packages", "find_broken_packages", "check_casks", "trust_list", "check_mac_outlook", "check_setup", PlanArmMove, "homebrew_health",
 	"list_recent_changes", "list_services", "run_doctor",
-	"plan_upgrade", "plan_install", ProposeTry, "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions",
+	"plan_upgrade", "plan_install", ProposeTry, "check_app_signature", "why_installed", "disk_usage", "list_leftovers", "cleanup_suggestions", FindDuplicates,
 	"list_collections", "make_brewfile", "check_brewfile", ListSnapshots, DiffSnapshot, "release_notes", JobLog, DescribeMoveBundle, ScanProject,
 	UIMap, UIOpenView, UIPoint, HouseRules,
 }
@@ -37,6 +37,9 @@ const (
 	ListSnapshots = "list_snapshots"
 	DiffSnapshot  = "diff_snapshot"
 )
+
+// FindDuplicates is the read tool that lists what is installed twice.
+const FindDuplicates = "find_duplicates"
 
 // JobLog is the read tool that needs the running app, because only it has
 // seen the jobs.

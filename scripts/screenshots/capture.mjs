@@ -133,6 +133,16 @@ const EXTRA_VIEWS = [
   {
     label: 'Maintenance',
     heading: 'Maintenance',
+    file: 'duplicates',
+    // What is installed twice on the machine taking the shots: the list, or the line saying nothing is.
+    prepare: async (page) => {
+      await page.getByRole('tab', { name: 'Duplicates' }).click()
+      await page.getByText(/Nothing is installed twice|Duplicates found/).first().waitFor({ timeout: 60_000 })
+    },
+  },
+  {
+    label: 'Maintenance',
+    heading: 'Maintenance',
     file: 'move-to-new-mac',
     // The export lists what a bundle for a new Mac holds, with counts from this Mac.
     prepare: async (page) => {

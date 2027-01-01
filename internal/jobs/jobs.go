@@ -471,12 +471,37 @@ func resolveOsascript() (string, error) {
 func commandLine(args []string) string { return redact.Scrub("brew " + strings.Join(args, " ")) }
 
 func (jm *Manager) start(target binaryTarget, title string, lenient bool, quiet bool, env []string, onDone func(success bool), args ...string) string {
+	return jm.startNoted(target, title, nil, lenient, quiet, env, onDone, args...)
+}
+
+// StartTrackedNoted is StartTracked with a note: just before the job runs, it
+// is asked for lines to print first, such as a warning that an app is still
+// open. Asking when the job runs, not when it was queued, means the lines
+// describe how things are then.
+func (jm *Manager) StartTrackedNoted(title string, note func() []string, onDone func(success bool), args ...string) string {
+	return jm.startNoted(jm.brewTarget(), title, note, false, false, nil, onDone, args...)
+}
+
+// printNote prints the lines of a job's note.
+func (jm *Manager) printNote(id string, note func() []string) {
+	if note == nil {
+		return
+	}
+	for _, line := range note() {
+		jm.emit(eventJobOutput, OutputEvent{ID: id, Line: line, Stream: "stdout"})
+	}
+}
+
+func (jm *Manager) startNoted(target binaryTarget, title string, note func() []string, lenient bool, quiet bool, env []string, onDone func(success bool), args ...string) string {
 	id := newJobID()
 	lane := ""
 	if target.lane != nil {
 		lane = target.lane(args)
 	}
-	run := func() { jm.launch(target, id, lenient, env, onDone, args) }
+	run := func() {
+		jm.printNote(id, note)
+		jm.launch(target, id, lenient, env, onDone, args)
+	}
 	if jm.submit(lane, id, StartEvent{ID: id, Title: title, Quiet: quiet, Command: commandLine(args)}, ChangeInfo{Cmds: [][]string{args}}, run) {
 		run()
 	}

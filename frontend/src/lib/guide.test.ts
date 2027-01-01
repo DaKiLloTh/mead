@@ -167,6 +167,7 @@ describe('the guide registry', () => {
     }
     const entryOf: Record<string, string> = {
       'dialog:package': 'components/PackageDetailModal.tsx',
+      'dialog:confirm': 'components/ConfirmBox.tsx',
       'dialog:upgrade-preview': 'components/UpgradePreview.tsx',
       'dialog:install-preview': 'components/InstallPreview.tsx',
       'panel:assistant': 'components/AssistantPanel.tsx',

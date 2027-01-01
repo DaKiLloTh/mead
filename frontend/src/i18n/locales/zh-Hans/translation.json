@@ -128,7 +128,9 @@
     "review": "查看",
     "noActivityHint": "安装、升级和卸载记录会显示在这里。",
     "brokenCasks": "损坏的 Cask",
-    "brokenCasksTooltip": "应用缺失或更新到一半的 Cask"
+    "brokenCasksTooltip": "应用缺失或更新到一半的 Cask",
+    "duplicates": "重复安装",
+    "duplicatesTooltip": "安装了两次的软件包和应用"
   },
   "installed": {
     "title": "已安装",
@@ -419,9 +421,8 @@
   },
   "security": {
     "title": "安全",
-    "subtitle": "检查已安装的软件是否有漏洞、被篡改、重复安装或缺少依赖。",
+    "subtitle": "检查已安装的软件是否有漏洞、被篡改或缺少依赖。",
     "tabVulnerabilities": "漏洞",
-    "tabDuplicates": "重复项",
     "tabMissingDeps": "缺失的依赖",
     "vulnsDescription": "对照 <a1>OSV.dev</a1> 的公告数据库检查已安装的 Formula，可用时通过 Homebrew 自带的“brew vulns”命令进行。此功能尽力而为：不涵盖 Cask，扫描结果干净也不能保证没有问题，只表示没有已知问题。",
     "scanFormulae": "扫描已安装的 Formula",
@@ -451,12 +452,7 @@
     "severityMedium": "中",
     "severityLow": "低",
     "severityUnknown": "严重程度未知",
-    "duplicatesDescription": "标记同时以 Formula 和 Cask 形式安装的同名软件，通常是同一个工具被安装了两次。",
-    "scanDuplicates": "扫描重复项",
-    "noDuplicates": "未发现重复项。",
     "colName": "名称",
-    "colFormulaVersion": "Formula 版本",
-    "colCaskVersion": "Cask 版本",
     "missingDescription": "检查已安装的 Formula 是否缺少本应安装的依赖，这通常说明安装曾被中断，或依赖被手动移除。",
     "checkMissing": "检查缺失的依赖",
     "nothingMissing": "没有缺失项。",
@@ -660,7 +656,8 @@
     "casksCaughtUp": "Homebrew 的 cask 现在是 {{version}}，与磁盘上的应用一致。",
     "casksEntryBlocked": "不提供移除条目：Homebrew 的文件夹里有 {{file}}，不只是记录。",
     "casksEntryConfirmTitle": "移除 Homebrew 中 {{name}} 的条目？",
-    "casksEntryConfirmBody": "Homebrew 不再列出 {{name}}。{{app}} 保持原样，继续自行更新。其他都不变。\n\n要找回这个 cask，请在搜索中使用重新安装。"
+    "casksEntryConfirmBody": "Homebrew 不再列出 {{name}}。{{app}} 保持原样，继续自行更新。其他都不变。\n\n要找回这个 cask，请在搜索中使用重新安装。",
+    "tabDuplicates": "重复项"
   },
   "history": {
     "title": "历史记录",
@@ -784,7 +781,8 @@
       "scan_project": "读取项目文件夹（私密：开启前为关闭）",
       "list_snapshots": "列出已安装内容的快照",
       "diff_snapshot": "将快照与现在对比",
-      "house_rules": "读取你的使用规则"
+      "house_rules": "读取你的使用规则",
+      "find_duplicates": "重复安装"
     },
     "assistantsApproveHint": "每项更改都会等你确认:mead 会请你用 Touch ID 或密码批准,并说明是哪个助手提出的。",
     "assistantsActivityTitle": "助手的请求",
@@ -952,7 +950,8 @@
     "houseRulesHelp": "{{name}} 在新对话中遵循的偏好。",
     "dataHelp": "收藏、标签、备注、推迟项和历史记录存储在这台 Mac 上。",
     "mirrorHelp": "通过镜像或代理下载。",
-    "homebrewTitle": "Homebrew"
+    "homebrewTitle": "Homebrew",
+    "homebrewDontQuitNote": "mead 会列出已打开的应用,并在升级或移除前提供退出选项。"
   },
   "packageDetail": {
     "closeAriaLabel": "关闭",
@@ -2104,5 +2103,49 @@
       "cleaning": "正在清理",
       "uninstalling": "正在卸载"
     }
+  },
+  "runningApps": {
+    "listLabel": "当前已打开",
+    "open": "已打开",
+    "quitFirst": "先退出",
+    "quitMyself": "我自己退出",
+    "upgradeTitle": "升级 {{name}}?",
+    "upgradeAllTitle": "全部升级?",
+    "note": "这些应用当前已打开。选择先退出后,mead 会请每个应用退出,就像在它的菜单里选择“退出”一样。有未保存内容的应用会询问是否保存,不会强制关闭。如果你自己退出,任务会在日志中注明仍打开的应用。",
+    "stillOpenTitle": "仍然打开",
+    "stillOpenBody": "{{names}} 没有退出。可能有应用正在询问是否保存。仍要继续吗?",
+    "continueAnyway": "仍然继续",
+    "openTooltip": "{{name}} 当前已打开。升级会替换它,请选个合适的时机。"
+  },
+  "duplicates": {
+    "title": "重复安装",
+    "intro": "安装了两次的内容,以及每个副本占用的磁盘空间。选择要保留的副本,确认后 mead 会移除其余的。软件包走正常的卸载流程,应用副本会移到废纸篓。",
+    "scan": "重新扫描",
+    "scanning": "正在查找重复项…",
+    "none": "没有安装两次的内容。",
+    "found": "发现的重复项:{{count}}",
+    "reasonTwoTaps": "{{name}} 从多个 tap 安装:{{taps}}。",
+    "reasonSameName": "一个 formula 和一个 cask 都叫 {{name}}。",
+    "reasonCommand": "一个 formula 和一个 cask 都提供命令 {{commands}}。",
+    "reasonManualCopy": "{{name}} 来自一个 cask,{{folders}} 里还有另一个副本。",
+    "reasonVersioned": "{{names}} 同时处于链接状态,所以会争用相同的命令。",
+    "kind_formula": "Formula",
+    "kind_cask": "Cask",
+    "kind_app": "应用",
+    "appStore": "App Store",
+    "linked": "已链接",
+    "colCopy": "副本",
+    "colType": "类型",
+    "colVersion": "版本",
+    "colSize": "大小",
+    "colAction": "保留",
+    "neededBy": "被 {{names}} 需要",
+    "keep": "保留这个",
+    "keepBlocked": "另一个软件包需要其他副本之一,所以无法移除。",
+    "cantJudge": "其他软件包需要这些副本,mead 无法判断该移除哪个。这里暂时无事可做。",
+    "confirmTitle": "保留 {{name}}?",
+    "confirmBody": "将移除这些副本:",
+    "confirmTrash": "应用副本会移到废纸篓,可以从那里放回。",
+    "confirmLabel": "移除其他"
   }
 }

@@ -33,6 +33,8 @@ const m = vi.hoisted(() => ({
     upgrade: vi.fn(),
     pin: vi.fn(),
     unpin: vi.fn(),
+    runningApps: vi.fn(),
+    quitApps: vi.fn(),
     openPackageWindow: vi.fn(),
     brewfileEntries: vi.fn(),
     addToBrewfile: vi.fn(),
@@ -131,6 +133,8 @@ beforeEach(() => {
       m.current = name + suffix
       return 'job'
     })
+  m.api.runningApps.mockResolvedValue([])
+  m.api.quitApps.mockResolvedValue({ asked: [], stillOpen: [] })
   m.api.uninstall.mockImplementation(named())
   m.api.uninstallElevated.mockImplementation(named(':elevated'))
   m.api.upgrade.mockImplementation(named())
@@ -369,6 +373,31 @@ describe('Installed row actions', () => {
     fireEvent.click(within(row('iterm2')).getByTitle('installed.uninstallTooltip'))
     await waitFor(() => expect(m.confirm).toHaveBeenCalledTimes(2))
     expect(m.confirm.mock.calls[1][0].checkboxes).toHaveLength(1)
+  })
+
+  it('lists the open app of a cask in the uninstall confirm, and quits it first when asked', async () => {
+    const open = { cask: 'iterm2', name: 'iTerm', path: '/Applications/iTerm.app', bundleId: '' }
+    show(pkg('iterm2', { isCask: true }))
+    m.api.runningApps.mockResolvedValue([open])
+    m.confirm.mockResolvedValue({ ok: true, checked: [false], quit: true })
+    renderInstalled()
+    fireEvent.click(within(row('iterm2')).getByTitle('installed.uninstallTooltip'))
+    await waitFor(() => expect(m.api.uninstall).toHaveBeenCalledWith('iterm2', true, false, undefined))
+    expect(m.api.runningApps).toHaveBeenCalledWith(['iterm2'])
+    expect(m.confirm.mock.calls[0][0].apps).toEqual([open])
+    expect(m.api.quitApps).toHaveBeenCalledWith(['iterm2'])
+  })
+
+  it('does not quit or uninstall when the confirm with open apps is declined', async () => {
+    const open = { cask: 'iterm2', name: 'iTerm', path: '/Applications/iTerm.app', bundleId: '' }
+    show(pkg('iterm2', { isCask: true }))
+    m.api.runningApps.mockResolvedValue([open])
+    m.confirm.mockResolvedValue({ ok: false, checked: [false] })
+    renderInstalled()
+    fireEvent.click(within(row('iterm2')).getByTitle('installed.uninstallTooltip'))
+    await waitFor(() => expect(m.confirm).toHaveBeenCalled())
+    expect(m.api.quitApps).not.toHaveBeenCalled()
+    expect(m.api.uninstall).not.toHaveBeenCalled()
   })
 
   it('uninstalls a cask with its app data when asked', async () => {

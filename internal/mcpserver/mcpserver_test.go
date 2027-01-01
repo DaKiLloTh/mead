@@ -111,6 +111,9 @@ func (f *fake) Doctor(context.Context) ([]brew.DoctorWarning, error) {
 func (f *fake) Plan(context.Context) (*Plan, error) {
 	return &Plan{Upgrades: []PlanItem{{Name: "curl", To: "8.1", Advisories: []string{"CVE-2"}}}}, f.err
 }
+func (f *fake) Duplicates(context.Context) (*DuplicatesAnswer, error) {
+	return &DuplicatesAnswer{Groups: []brew.DuplicateGroup{{ID: "formula-and-cask:docker", Kind: brew.DupFormulaCask, Name: "docker", Judged: true}}}, f.err
+}
 func (f *fake) PlanInstall(_ context.Context, refs []PackageRef) (*installpreview.Preview, error) {
 	f.mu.Lock()
 	f.planned = refs
@@ -262,7 +265,7 @@ func TestTools(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	want := "house_rules list_collections make_brewfile check_brewfile list_snapshots diff_snapshot describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup plan_arm_move homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
+	want := "house_rules list_collections make_brewfile check_brewfile list_snapshots diff_snapshot describe_move_bundle scan_project release_notes list_installed list_updates search package_info check_vulnerabilities verify_packages find_broken_packages check_casks trust_list check_mac_outlook check_setup plan_arm_move homebrew_health check_tools list_recent_changes list_services run_doctor plan_upgrade plan_install propose_try check_app_signature why_installed disk_usage list_leftovers cleanup_suggestions find_duplicates job_log install upgrade uninstall reinstall restart_service install_version set_note set_tags snooze unsnooze ui_map ui_open_view ui_point"
 	if strings.Join(slices.Sorted(slices.Values(names)), " ") != strings.Join(slices.Sorted(slices.Values(strings.Fields(want))), " ") {
 		t.Errorf("tools = %v", names)
 	}
