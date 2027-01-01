@@ -1,0 +1,17 @@
+name: Wails CLI
+description: Installs the wails3 command, from the cache when it can. Needs Go set up first.
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/go/bin/wails3
+        key: wails3-v3.1.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('go.mod') }}
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+    - shell: bash
+      run: echo "$HOME/go/bin" >> "$GITHUB_PATH"

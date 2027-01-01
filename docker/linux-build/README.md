@@ -10,7 +10,7 @@ provides that as a container instead of a VM.
 
 Contents: Ubuntu 24.04, `build-essential`, `pkg-config`, `libgtk-4-dev`,
 `libwebkitgtk-6.0-dev`, Go, Node 24 and the Wails CLI (the same version
-`.github/workflows/ci.yml` pins). `xvfb`, `fluxbox` and ImageMagick are
+`.github/actions/wails-cli/action.yml` pins). `xvfb`, `fluxbox` and ImageMagick are
 included so the built binary can be started and screenshotted headlessly.
 
 ## Build the image

@@ -1,0 +1,19 @@
+name: Playwright Chromium
+description: Installs Playwright's headless Chromium, from the cache when it can. Needs the frontend dependencies first.
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      working-directory: frontend
+      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}
+
+    # Does nothing when the cache had it.
+    - shell: bash
+      working-directory: frontend
+      run: npx playwright install --only-shell chromium

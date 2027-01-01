@@ -95,6 +95,16 @@ func projectSource() *projectscan.Source {
 	}
 }
 
+// emptyPreviewer previews nothing, so a test of something else doesn't ask
+// this machine's Homebrew or the internet.
+func emptyPreviewer() *installpreview.Previewer {
+	return &installpreview.Previewer{
+		Brew: func(context.Context, ...string) (string, error) { return `{"formulae":[],"casks":[]}`, nil },
+		Plan: func(context.Context, []string, []string) (brew.InstallPlan, error) { return brew.InstallPlan{}, nil },
+		Scan: func(context.Context, []brew.BrewPackage) ([]security.VulnResult, error) { return nil, nil },
+	}
+}
+
 func TestRealScanProjectReadsFilesAndPreviewsTheSet(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "app")
 	if err := os.MkdirAll(dir, 0o755); err != nil {

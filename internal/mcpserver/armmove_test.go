@@ -151,7 +151,7 @@ func TestScanProjectSaysWhichVersionsAManagerHasNoLinkFor(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "home/.nodenv"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	r := &Real{ProjectSource: projectSource(), EnvSync: func(in envsync.Inputs) envsync.Inputs {
+	r := &Real{ProjectSource: projectSource(), Previewer: emptyPreviewer(), EnvSync: func(in envsync.Inputs) envsync.Inputs {
 		in.Home, in.Prefix = filepath.Join(root, "home"), filepath.Join(root, "brew")
 		in.Getenv = func(string) string { return "" }
 		return in

@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -11,8 +12,13 @@ import (
 	"mead/internal/store"
 )
 
-// TestRealReadsHomebrew asks this machine's Homebrew, read-only.
+// TestRealReadsHomebrew asks this machine's Homebrew, read-only. It takes a
+// minute or two, so it only runs when MEAD_REAL_BREW is set, as CI does in a
+// step of its own. TestRealReadsAFakeHomebrew runs the same reads every time.
 func TestRealReadsHomebrew(t *testing.T) {
+	if os.Getenv("MEAD_REAL_BREW") == "" {
+		t.Skip("set MEAD_REAL_BREW=1 to ask this machine's Homebrew")
+	}
 	if _, err := brew.ResolveBrewPath(); err != nil {
 		t.Skip("Homebrew isn't installed")
 	}
@@ -21,8 +27,12 @@ func TestRealReadsHomebrew(t *testing.T) {
 	t.Setenv("GITHUB_ACTIONS", "")
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	r := &Real{UserData: func() store.UserData { return data }, PermissionsPath: filepath.Join(t.TempDir(), "a.json")}
+	readEverything(ctx, t, &Real{UserData: func() store.UserData { return data }, PermissionsPath: filepath.Join(t.TempDir(), "a.json")})
+}
 
+// readEverything makes every read an assistant can ask for.
+func readEverything(ctx context.Context, t *testing.T, r *Real) {
+	t.Helper()
 	installedPkgs, err := r.Installed(ctx)
 	if err != nil {
 		t.Fatal(err)
