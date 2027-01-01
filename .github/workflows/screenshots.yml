@@ -118,9 +118,22 @@ jobs:
           cat "$RUNNER_TEMP/mead.log"
           exit 1
 
+      # Fails when any view is missing or shows the wrong state, so a bad set is never converted, uploaded as the
+      # screenshots artifact or offered to mead-site.
       - name: Capture screenshots
         working-directory: scripts/screenshots
         run: node capture.mjs http://localhost:8080 "$RUNNER_TEMP/screenshots-png"
+
+      - name: Upload what was captured, to find out why it failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-failed
+          path: |
+            ${{ runner.temp }}/screenshots-png
+            ${{ runner.temp }}/mead.log
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Stop mead
         if: always()

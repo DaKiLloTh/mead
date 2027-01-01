@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { Events } from '@wailsio/runtime'
 import { api, type InstallPreview, type ProjectItem, type ProjectPlan } from '../lib/api'
+import type { LaterVulns } from '../lib/installPreview'
 import { openPanelForProject } from './AssistantChatSignal'
 import { bump } from './RefreshSignal'
 
@@ -18,6 +19,8 @@ export interface ProjectSetup {
   preview: InstallPreview | null
   previewLoading: boolean
   previewError: string
+  /** Vulnerability answers that came after the preview. */
+  vulns: LaterVulns
   writeBrewfile: boolean
   /** Running or finished install: the card says how it went. */
   install: 'idle' | 'running' | 'done' | 'failed'
@@ -32,6 +35,7 @@ const idle = (over: Partial<ProjectSetup> = {}): ProjectSetup => ({
   preview: null,
   previewLoading: false,
   previewError: '',
+  vulns: {},
   writeBrewfile: false,
   install: 'idle',
   ...over,
@@ -113,11 +117,28 @@ export async function refreshPreview() {
     if (seq !== previewSeq) return
     const now = projectSetupSignal.peek()
     if (now) projectSetupSignal.value = { ...now, preview, previewLoading: false }
+    void checkVulns(preview, seq)
   } catch (e) {
     if (seq !== previewSeq) return
     const now = projectSetupSignal.peek()
     if (now) projectSetupSignal.value = { ...now, preview: null, previewLoading: false, previewError: String(e) }
   }
+}
+
+/** The preview leaves vulnerabilities pending, so they are asked for after it and filled in when they come. */
+async function checkVulns(preview: InstallPreview, seq: number) {
+  const pending = preview.items.filter((i) => i.vulns.state === 'pending').map((i) => i.fullName || i.name)
+  if (pending.length === 0) return
+  let found: LaterVulns
+  try {
+    found = await api.previewInstallVulns(pending)
+  } catch (e) {
+    const failed = { state: 'unknown', open: 0, patched: 0, reason: String(e) }
+    found = Object.fromEntries(pending.map((n) => [n, failed]))
+  }
+  if (seq !== previewSeq) return
+  const now = projectSetupSignal.peek()
+  if (now) projectSetupSignal.value = { ...now, vulns: { ...now.vulns, ...found } }
 }
 
 /** Ticks or unticks a tool. */

@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   previewProject: vi.fn(),
   installProject: vi.fn(),
   cancelInstallPreview: vi.fn(),
+  previewInstallVulns: vi.fn(),
 }))
 vi.mock('../lib/api', () => ({ api }))
 const on = vi.hoisted(() => vi.fn())
@@ -88,6 +89,28 @@ describe('scanning', () => {
     expect(selectedFormulae(s)).toEqual(['node@22', 'pnpm'])
     await vi.waitFor(() => expect(projectSetupSignal.value?.preview).not.toBeNull())
     expect(api.previewProject).toHaveBeenCalledWith(['node@22', 'pnpm'])
+  })
+
+  it('fills in the vulnerabilities that the preview left pending', async () => {
+    const preview = fakeProjectPreview()
+    preview.items[1].vulns = { state: 'pending', open: 0, patched: 0 }
+    api.previewProject.mockResolvedValue(preview)
+    const found = { pnpm: { state: 'checked', open: 0, patched: 0 } }
+    api.previewInstallVulns.mockResolvedValue(found)
+    await scanProjectFolder('/x')
+    await vi.waitFor(() => expect(projectSetupSignal.value?.vulns).toEqual(found))
+    expect(api.previewInstallVulns).toHaveBeenCalledWith(['pnpm'])
+  })
+
+  it('says unknown when the vulnerability check fails', async () => {
+    const preview = fakeProjectPreview()
+    preview.items[1].vulns = { state: 'pending', open: 0, patched: 0 }
+    api.previewProject.mockResolvedValue(preview)
+    api.previewInstallVulns.mockRejectedValue('offline')
+    await scanProjectFolder('/x')
+    await vi.waitFor(() =>
+      expect(projectSetupSignal.value?.vulns.pnpm).toMatchObject({ state: 'unknown', reason: 'offline' })
+    )
   })
 
   it('shows an error and keeps the path to try again', async () => {
