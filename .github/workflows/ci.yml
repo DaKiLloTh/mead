@@ -223,7 +223,6 @@ jobs:
       # behind a mutex. The script fails a slow mcpserver test.
       - name: Go test
         run: |
-          go test -race -v -coverprofile=cover.out ./internal/mcpserver 2>&1 | grep -vE '^(=== |    --- PASS|--- PASS)' || true
           scripts/ci/gotest.py -race -coverprofile=cover.out ./...
           {
             echo '### Go coverage (Linux)'

@@ -20,6 +20,8 @@ def main():
         ["go", "test", "-json", *sys.argv[1:]], stdout=subprocess.PIPE, text=True
     )
     held = collections.defaultdict(list)
+    # Tests that passed and then had a data race reported against them.
+    raced = []
     slow = []
     for line in process.stdout:
         try:
@@ -35,12 +37,17 @@ def main():
         elif action == "output" and test:
             held[package, test].append(event["Output"])
         elif action == "output":
+            if event["Output"].startswith("FAIL"):
+                print("".join(raced), end="")
+                raced.clear()
             if event["Output"].strip() != "PASS":
                 print(event["Output"], end="", flush=True)
         elif test and action in ("pass", "fail", "skip"):
             output = held.pop((package, test), [])
             if action == "fail":
                 print("".join(output), end="", flush=True)
+            elif any("WARNING: DATA RACE" in line for line in output):
+                raced.append("".join(output))
             elapsed = event.get("Elapsed", 0)
             if package in GUARDED and elapsed > LIMIT_SECONDS:
                 slow.append(f"{package} {test} took {elapsed:.1f}s")
