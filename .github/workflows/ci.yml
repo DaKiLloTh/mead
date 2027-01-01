@@ -16,51 +16,92 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The jobs run side by side. `ci` at the bottom waits for all of them and is
+# the one result to look at.
+#
+# Go uses each job's own cache (.github/cache-keys), because jobs compile
+# different things and the first to finish would otherwise fill the cache for
+# all of them. go.mod's `go` line is the source of truth for the Go version.
 jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 20
+  # A pull request that only changes docs skips everything else.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          code=true
+          if [ -n "$PR" ]; then
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+              -q '.[] | .filename, (.previous_filename // empty)')
+            echo "$files"
+            # Docs: docs/, the licence and the Markdown files at the top.
+            if [ -n "$files" ] && ! grep -qvE '^(docs/|LICENSE$|[^/]+\.md$)' <<< "$files"; then
+              code=false
+            fi
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  # Generates frontend/bindings (the Go<->TS bindings), which the frontend
+  # imports from, and installs node_modules, once for the jobs that follow.
+  bindings:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
-      # go.mod's `go` line is the source of truth. A hardcoded version here
-      # had drifted behind it (1.25 vs 1.27), which made setup-go download a
-      # second toolchain on every run.
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/cache-keys/bindings
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-
-      - name: gofmt
+      # The generator loads the Go code, which is cgo against GTK here.
+      - name: Install Linux build dependencies
         run: |
-          unformatted=$(gofmt -l internal *.go)
-          if [ -n "$unformatted" ]; then
-            echo "These files are not gofmt-formatted (run gofmt -w):"
-            echo "$unformatted"
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
 
-      # Generates frontend/bindings (the Go<->TS bindings) that the frontend
-      # imports from, and is a prerequisite for everything below: the
-      # frontend typecheck needs the bindings to exist.
+      - uses: ./.github/actions/wails-cli
+
       - name: Generate Wails bindings
         run: wails3 task bindings
 
-      - name: Frontend install
-        working-directory: frontend
-        run: npm ci
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bindings
+          path: frontend/bindings
+          retention-days: 1
 
-      # The same four checks as `npm run check`, split into steps so a
-      # failure says which one. Format and lint come first because they are
-      # the cheapest to fix.
+      - uses: ./.github/actions/frontend
+
+  # The same checks as `npm run check` (tests are the next job), split into
+  # steps so a failure says which one. Format and lint come first because
+  # they are the cheapest to fix.
+  frontend-static:
+    needs: bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bindings
+          path: frontend/bindings
+      - uses: ./.github/actions/frontend
+
       - name: Frontend format check
         working-directory: frontend
         run: npx prettier --check .
@@ -73,7 +114,20 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+  frontend-tests:
+    needs: bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bindings
+          path: frontend/bindings
+      - uses: ./.github/actions/frontend
+
       - name: Frontend tests with coverage
+        shell: bash
         working-directory: frontend
         run: |
           npm run coverage -- --coverage.reporter=text --coverage.reporter=text-summary | tee coverage.txt
@@ -84,52 +138,55 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  storybook:
+    needs: bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bindings
+          path: frontend/bindings
+      - uses: ./.github/actions/frontend
+      - uses: ./.github/actions/playwright
+
       # Renders every story in headless Chromium and runs its play function.
       - name: Storybook tests
         working-directory: frontend
-        run: |
-          npx playwright install --only-shell chromium
-          npm run storybook:test
+        run: npm run storybook:test
 
       - name: Storybook build
         working-directory: frontend
         run: npm run storybook:build
 
-      # The website demo (docs/demo.md): built, then driven in Chromium inside a sandboxed iframe. It checks
-      # the tour, pause and play, reduced motion and ?interactive=1, and fails on any console error or any
-      # request outside the demo's own files.
+  # The website demo (docs/demo.md): built, then driven in Chromium inside a
+  # sandboxed iframe. It checks the tour, pause and play, reduced motion and
+  # ?interactive=1, and fails on any console error or any request outside the
+  # demo's own files.
+  demo:
+    needs: bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bindings
+          path: frontend/bindings
+      - uses: ./.github/actions/frontend
+      - uses: ./.github/actions/playwright
+
       - name: Website demo build and end to end check
         working-directory: frontend
         run: |
           npm run build:demo
           npm run test:demo
 
-      - name: Go vet
-        run: go vet ./...
-
-      - name: Go build
-        run: go build ./...
-
-      # -race matters here: the jobs package runs goroutines that share maps
-      # behind a mutex.
-      - name: Go test
-        run: |
-          go test -race -coverprofile=cover.out ./...
-          {
-            echo '### Go coverage'
-            echo '```'
-            go tool cover -func=cover.out | grep 'total:'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Wails build
-        run: wails3 build
-
-  # Milestone 1 of issue #105: proves mead keeps compiling for Linux. A Wails
-  # Linux build is cgo against GTK 4 and WebKitGTK 6, so it needs a real Linux
-  # runner. See docker/linux-build/ for the same build run locally. This job
-  # does not launch the GUI.
-  build-linux:
+  # Every Go test that isn't particular to macOS (those run in `build` too).
+  go:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -138,12 +195,133 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/cache-keys/test
 
-      - uses: actions/setup-node@v7
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l internal *.go)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted (run gofmt -w):"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      # The root package is cgo against GTK 4 and WebKitGTK 6 here.
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+      # main.go embeds frontend/dist, so it has to exist.
+      - name: Make an empty frontend/dist
+        run: mkdir -p frontend/dist && touch frontend/dist/.gitkeep
+
+      # -race matters here: the jobs package runs goroutines that share maps
+      # behind a mutex. The script fails a slow mcpserver test.
+      - name: Go test
+        run: |
+          scripts/ci/gotest.py -race -coverprofile=cover.out ./...
+          {
+            echo '### Go coverage (Linux)'
+            echo '```'
+            go tool cover -func=cover.out | grep 'total:'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The macOS app: vet, build, tests and the Wails build. A pull request tests
+  # the packages that differ on macOS; master tests every package, so anything
+  # darwin-packages.sh misses shows up right after the merge.
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
         with:
-          node-version: '26'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/cache-keys/macos
+
+      - uses: ./.github/actions/wails-cli
+      - uses: ./.github/actions/frontend
+
+      - name: Generate Wails bindings
+        run: wails3 task bindings
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Go build
+        run: go build ./...
+
+      - name: Go test
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            packages=$(scripts/ci/darwin-packages.sh)
+          else
+            packages=./...
+          fi
+          echo "$packages"
+          scripts/ci/gotest.py -race -coverprofile=cover.out $packages
+          {
+            echo '### Go coverage (macOS)'
+            echo '```'
+            go tool cover -func=cover.out | grep 'total:'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wails build
+        run: wails3 build
+
+  # Asks the runner's real Homebrew everything an assistant can ask, read-only.
+  # It takes a couple of minutes, so it has a job of its own.
+  real-homebrew:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/cache-keys/homebrew
+
+      - name: Read the real Homebrew
+        env:
+          MEAD_REAL_BREW: '1'
+        run: go test -v -count=1 -run '^TestRealReadsHomebrew$' ./internal/mcpserver
+
+  # Milestone 1 of issue #105: proves mead keeps compiling for Linux. A Wails
+  # Linux build is cgo against GTK 4 and WebKitGTK 6, so it needs a real Linux
+  # runner. See docker/linux-build/ for the same build run locally. This job
+  # does not launch the GUI.
+  build-linux:
+    needs: bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            .github/cache-keys/linux
 
       # Same package list as docker/linux-build/Dockerfile.
       - name: Install Linux build dependencies
@@ -153,19 +331,8 @@ jobs:
             build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev \
             xvfb fluxbox imagemagick dbus-x11
 
-      - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-
-      - name: Generate Wails bindings
-        run: wails3 task bindings
-
-      - name: Frontend install
-        working-directory: frontend
-        run: npm ci
-
-      # Runs the Linux half of internal/platform's build-tagged tests.
-      - name: Go test
-        run: go test ./internal/...
+      - uses: ./.github/actions/wails-cli
+      - uses: ./.github/actions/frontend
 
       - name: Wails build (linux/amd64)
         run: wails3 build
@@ -177,3 +344,17 @@ jobs:
 
       - name: Confirm it starts
         run: dbus-run-session bash docker/linux-build/check-boot.sh
+
+  # Passes when every job above passed or was skipped for a docs-only change.
+  ci:
+    needs: [changes, bindings, frontend-static, frontend-tests, storybook, demo, go, build, real-homebrew, build-linux]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the other jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

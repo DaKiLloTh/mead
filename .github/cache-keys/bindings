@@ -1,0 +1,2 @@
+Part of the Go cache key, so that each CI job keeps its own build cache.
+(bindings)

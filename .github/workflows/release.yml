@@ -229,9 +229,10 @@ jobs:
           git push
 
   # Refreshes mead-site's app screenshots from the new tag. Called from here
-  # because the tag push itself can't start screenshots.yml (see there).
+  # because the tag push itself can't start screenshots.yml (see there). It
+  # builds the tag itself, so it runs alongside build-and-upload.
   screenshots:
-    needs: [release-please, build-and-upload]
+    needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
     permissions:
       contents: read

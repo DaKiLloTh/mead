@@ -37,8 +37,10 @@ func serve(t *testing.T, path string, trusted func(string) bool, handle func(con
 
 func TestBridge(t *testing.T) {
 	path := filepath.Join(shortDir(t), "run", "a.sock")
-	var peer string
-	serve(t, path, func(exe string) bool { peer = exe; return true }, func(_ context.Context, r ChangeRequest) ChangeResult {
+	// A channel, because on Linux the second Listen below, which only looks
+	// for a listener, is checked too, after peer has been read.
+	peers := make(chan string, 2)
+	serve(t, path, func(exe string) bool { peers <- exe; return true }, func(_ context.Context, r ChangeRequest) ChangeResult {
 		return ChangeResult{Done: true, Message: r.Action + " " + r.Name + " for " + r.Client}
 	})
 	res, err := SendChange(context.Background(), path, ChangeRequest{Action: "install", Name: "jq", Client: "Claude"})
@@ -47,7 +49,7 @@ func TestBridge(t *testing.T) {
 	}
 	// The kernel says who connected: this test program.
 	self, _ := os.Executable()
-	if filepath.Base(peer) != filepath.Base(self) {
+	if peer := <-peers; filepath.Base(peer) != filepath.Base(self) {
 		t.Errorf("peer = %q, want this program %q", peer, self)
 	}
 	if info, _ := os.Stat(filepath.Dir(path)); info.Mode().Perm() != 0o700 {

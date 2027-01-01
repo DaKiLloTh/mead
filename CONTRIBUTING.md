@@ -61,6 +61,14 @@ cd frontend && npm run check
 `npm run check` runs Prettier, ESLint, the TypeScript compiler and the tests.
 CI runs the same, and both have to pass.
 
+CI (`.github/workflows/ci.yml`) runs these in parallel jobs and ends with one
+job, `ci`, that passes when the rest did. A pull request that only changes
+docs skips the others. Go tests run on Linux, and the packages that differ on
+macOS run there too (`scripts/ci/darwin-packages.sh` lists them); on master
+macOS runs all of them. In
+`internal/mcpserver` a test that takes over 5 seconds fails CI. The test that
+reads your real Homebrew is off unless you set `MEAD_REAL_BREW=1`.
+
 ### Tests
 
 Every change needs tests. Keep logic that decides things separate from code
